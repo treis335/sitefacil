@@ -1,21 +1,24 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTipo } from "@/lib/negocios";
+import { getTipo, getEstilo, ESTILOS } from "@/lib/negocios";
 import { PRECO } from "@/lib/config";
 import SiteView from "@/components/SiteView";
 
-export default function Modelo({ params }: { params: { tipo: string } }) {
+export default function Modelo({ params, searchParams }: { params: { tipo: string }; searchParams: { estilo?: string } }) {
   const t = getTipo(params.tipo);
   if (!t) notFound();
+  const estilo = getEstilo(searchParams.estilo);
   return (
     <>
-      <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "instagram", facebook: "facebook", tiktok: "tiktok", ...t.demo }} demo />
+      <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "instagram", facebook: "facebook", tiktok: "tiktok", estilo, ...t.demo }} demo />
       <div className="barra-compra">
         <div className="wrap barra-in">
-          <div className="barra-txt"><strong>Modelo {t.nome}</strong><span>Site completo por {PRECO} €</span></div>
+          <div className="estilos-sel" role="group" aria-label="Estilo do site">
+            {ESTILOS.map((e) => (<Link key={e.id} replace scroll={false} href={`/modelo/${t.id}?estilo=${e.id}`} className={e.id === estilo ? "on" : ""}>{e.nome}</Link>))}
+          </div>
           <div className="linha">
             <Link href="/#modelos" className="btn btn-sec">Outros modelos</Link>
-            <Link href={`/comprar/${t.id}`} className="btn">Quero este site</Link>
+            <Link href={`/comprar/${t.id}?estilo=${estilo}`} className="btn">Quero este site · {PRECO} €</Link>
           </div>
         </div>
       </div>

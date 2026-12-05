@@ -41,6 +41,42 @@ export const NEGOCIOS: TipoNegocio[] = [
     servicos: ["Pintura interior", "Pintura exterior", "Barramentos e estuque", "Papel de parede", "Orçamento gratuito"],
     demo: { nome: "Pinturas Costa", cidade: "Coimbra", telefone: "915 678 901", morada: "Rua das Tintas 7", horario: "Seg-Sex 8h-18h", descricao: "Pintura interior e exterior, limpa e rápida. Acabamento perfeito e orçamento sem compromisso." },
   },
+  {
+    id: "cabeleireiro", nome: "Cabeleireiro", cor: "#c026d3",
+    titulo: (n, c) => `${n}: o seu estilo, bem cuidado em ${c}`,
+    servicos: ["Corte feminino e masculino", "Coloração e madeixas", "Brushing e penteados", "Tratamentos capilares", "Noivas e eventos"],
+    demo: { nome: "Salão Aurora", cidade: "Setúbal", telefone: "916 789 012", morada: "Rua da Beleza 14", horario: "Ter-Sáb 9h-19h", descricao: "Cortes, cor e tratamentos feitos com atenção ao detalhe. Marque a sua hora e saia a sentir-se bem." },
+  },
+  {
+    id: "canalizador", nome: "Canalizador", cor: "#1d4ed8",
+    titulo: (n, c) => `${n}: canalizador rápido e fiável em ${c}`,
+    servicos: ["Reparação de fugas", "Desentupimentos", "Instalação de loiças e torneiras", "Esquentadores e termoacumuladores", "Assistência urgente"],
+    demo: { nome: "Canalizações Reis", cidade: "Almada", telefone: "917 890 123", morada: "Rua dos Canos 3", horario: "Seg-Sáb 8h-20h", descricao: "Resolvemos fugas, entupimentos e instalações com rapidez e preço combinado. Atendimento urgente disponível." },
+  },
+  {
+    id: "eletricista", nome: "Eletricista", cor: "#a16207",
+    titulo: (n, c) => `${n}: eletricidade segura em ${c}`,
+    servicos: ["Instalações elétricas", "Quadros e avarias", "Iluminação", "Certificação elétrica", "Assistência urgente"],
+    demo: { nome: "Eletro Silva", cidade: "Leiria", telefone: "918 901 234", morada: "Rua da Corrente 9", horario: "Seg-Sex 8h-18h", descricao: "Instalações e reparações elétricas feitas com segurança e dentro das normas. Orçamento sem compromisso." },
+  },
+  {
+    id: "restaurante", nome: "Restaurante", cor: "#c2410c",
+    titulo: (n, c) => `${n}: sabores que valem a visita em ${c}`,
+    servicos: ["Almoços e jantares", "Pratos do dia", "Take-away", "Eventos e grupos", "Reservas por telefone"],
+    demo: { nome: "Tasca do Zé", cidade: "Aveiro", telefone: "919 012 345", morada: "Largo da Fonte 2", horario: "Ter-Dom 12h-23h", descricao: "Cozinha caseira, ingredientes frescos e um ambiente acolhedor. Reserve a sua mesa ou peça para levar." },
+  },
+  {
+    id: "jardinagem", nome: "Jardinagem", cor: "#15803d",
+    titulo: (n, c) => `${n}: jardins cuidados em ${c}`,
+    servicos: ["Manutenção de jardins", "Corte de relva e sebes", "Poda e limpeza de terrenos", "Plantação e rega", "Orçamento gratuito"],
+    demo: { nome: "Verde Vivo", cidade: "Viseu", telefone: "910 123 456", morada: "Estrada do Parque 21", horario: "Seg-Sáb 8h-18h", descricao: "Cuidamos do seu jardim durante todo o ano. Manutenção regular ou trabalhos pontuais, sempre com o espaço limpo no fim." },
+  },
+  {
+    id: "limpezas", nome: "Limpezas", cor: "#0d9488",
+    titulo: (n, c) => `${n}: limpeza completa em ${c}`,
+    servicos: ["Limpeza de casas", "Limpeza de escritórios", "Limpeza pós-obra", "Vidros e estores", "Limpeza de condomínios"],
+    demo: { nome: "Brilho Total", cidade: "Faro", telefone: "911 234 567", morada: "Rua Limpa 5", horario: "Seg-Sáb 8h-19h", descricao: "Equipa de confiança para a limpeza da sua casa ou empresa. Produtos de qualidade e resultados que se notam." },
+  },
 ];
 
 export const getTipo = (id: string) => NEGOCIOS.find((n) => n.id === id);
@@ -69,3 +105,35 @@ export const CHAMADA: Record<string, string> = {
   mecanico: "O seu carro precisa de atenção?",
   pintor: "Quer renovar o seu espaço?",
 };
+
+export const ESTILOS = [
+  { id: "moderno", nome: "Moderno", desc: "Cores vivas e degradês" },
+  { id: "elegante", nome: "Elegante", desc: "Claro, calmo e sofisticado" },
+  { id: "ousado", nome: "Ousado", desc: "Escuro e de grande impacto" },
+] as const;
+export const getEstilo = (id?: string) => ESTILOS.find((e) => e.id === id)?.id ?? "moderno";
+
+Object.assign(VANTAGENS, {
+  cabeleireiro: [["Marcação fácil", "Ligue ou envie mensagem e reservamos a sua hora."], ["Produtos de qualidade", "Cuidamos do seu cabelo com o que ele merece."], ["Atenção ao detalhe", "Ouvimos o que quer e aconselhamos."]],
+  canalizador: [["Resposta rápida", "Chegamos depressa quando mais precisa."], ["Preço combinado", "Sabe o valor antes de começarmos."], ["Trabalho garantido", "Reparação feita à primeira."]],
+  eletricista: [["Segurança primeiro", "Trabalho feito dentro das normas."], ["Orçamento sem compromisso", "Avaliamos e explicamos tudo."], ["Atendimento urgente", "Avarias resolvidas com rapidez."]],
+  restaurante: [["Ingredientes frescos", "Cozinha feita com produtos de qualidade."], ["Ambiente acolhedor", "Venha sozinho, em família ou com amigos."], ["Reservas e take-away", "Ligue e deixamos tudo pronto."]],
+  jardinagem: [["Orçamento gratuito", "Visitamos o espaço e damos-lhe um preço."], ["Manutenção regular", "O seu jardim sempre bonito."], ["Espaço limpo", "Levamos os resíduos no fim do trabalho."]],
+  limpezas: [["Equipa de confiança", "Profissionais cuidadosos e pontuais."], ["Produtos de qualidade", "Resultados que se notam."], ["Horários flexíveis", "Adaptamo-nos à sua rotina."]],
+});
+Object.assign(PASSOS, {
+  cabeleireiro: [["Marque a sua hora", "Por telefone ou WhatsApp, quando lhe der jeito."], ["Fale connosco", "Diga-nos o que imagina e aconselhamos."], ["Saia a brilhar", "Um resultado de que vai gostar."]],
+  canalizador: [["Ligue-nos", "Explique o problema e combinamos a visita."], ["Diagnóstico e preço", "Dizemos o que é preciso e quanto custa."], ["Problema resolvido", "Reparação feita e tudo limpo."]],
+  eletricista: [["Contacte-nos", "Descreva o que precisa."], ["Avaliação e orçamento", "Vemos o local e damos um preço claro."], ["Trabalho concluído", "Instalação segura e testada."]],
+  restaurante: [["Escolha o prato", "Pratos do dia e ementa variada."], ["Reserve ou peça", "Por telefone ou WhatsApp."], ["Desfrute", "Boa comida, bom ambiente."]],
+  jardinagem: [["Visita e orçamento", "Vemos o jardim e propomos um plano."], ["Trabalho no jardim", "Corte, poda, limpeza e plantação."], ["Jardim a brilhar", "Tudo arrumado e a crescer bem."]],
+  limpezas: [["Peça orçamento", "Diga-nos o espaço e a frequência."], ["Combinamos o horário", "Quando e como for mais prático."], ["Tudo a brilhar", "Limpeza completa e verificada."]],
+});
+Object.assign(CHAMADA, {
+  cabeleireiro: "Pronta para um novo visual?",
+  canalizador: "Tem uma fuga ou um entupimento?",
+  eletricista: "Precisa de um eletricista de confiança?",
+  restaurante: "Venha comer connosco. Reserve a sua mesa.",
+  jardinagem: "Quer o seu jardim sempre bonito?",
+  limpezas: "Precisa de ajuda com a limpeza?",
+});

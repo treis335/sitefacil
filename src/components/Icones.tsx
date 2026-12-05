@@ -12,6 +12,12 @@ const P: Record<string, React.ReactNode> = {
   pintor: <><rect x="4" y="3" width="13" height="5" rx="1" /><path d="M17 5.5h3v5h-8v3M11 13.5h2V21h-2z" /></>,
   construcao: <path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6" />,
   lavandaria: <><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="14" r="4" /><path d="M8 6.5h.01M11 6.5h.01" /></>,
+  cabeleireiro: <><circle cx="6" cy="7" r="3" /><circle cx="6" cy="17" r="3" /><path d="M8.5 8.5L20 19M8.5 15.5L20 5" /></>,
+  canalizador: <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />,
+  eletricista: <path d="M13 2L5 14h6l-1 8 8-12h-6z" />,
+  restaurante: <path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 3c-2 2-3 5-3 8h3v10" />,
+  jardinagem: <path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19c3-5 6-8 10-10" />,
+  limpezas: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />,
 };
 
 export default function Ico({ n, size = 22 }: { n: string; size?: number }) {

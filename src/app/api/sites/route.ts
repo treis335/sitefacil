@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getTipo } from "@/lib/negocios";
+import { getTipo, getEstilo } from "@/lib/negocios";
 
 const slugify = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
       instagram: String(b.instagram ?? "").trim(),
       facebook: String(b.facebook ?? "").trim(),
       tiktok: String(b.tiktok ?? "").trim(),
+      estilo: getEstilo(b.estilo),
       servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
     });
     return NextResponse.json({ slug: site.slug });

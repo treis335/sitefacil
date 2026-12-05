@@ -1,6 +1,6 @@
 // Template ÚNICO de todos os sites. Cor, textos, ilustração e passos vêm do tipo de negócio.
 import type { SiteData } from "@/lib/types";
-import { getTipo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA, foto } from "@/lib/negocios";
+import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA, foto } from "@/lib/negocios";
 import { COM_FOTOS, MARCA } from "@/lib/config";
 import Ico from "./Icones";
 import Cena from "./Cena";
@@ -25,7 +25,7 @@ export default function SiteView({ data, preview, demo }: { data: SiteData; prev
   const inicial = data.nome.trim().charAt(0).toUpperCase();
 
   return (
-    <div className={`site${real ? " site-real" : ""}`} style={{ ["--cor" as string]: tipo.cor }}>
+    <div className={`site${real ? " site-real" : ""}`} data-estilo={getEstilo(data.estilo)} style={{ ["--base" as string]: tipo.cor }}>
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
 
       <header className="st-topo">

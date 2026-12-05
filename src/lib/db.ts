@@ -9,7 +9,7 @@ const sb = () =>
 const paraSite = (r: any): Site => ({
   id: r.id, slug: r.slug, tipo: r.tipo, nome: r.nome, cidade: r.cidade, telefone: r.telefone,
   email: r.email, morada: r.morada, horario: r.horario, descricao: r.descricao,
-  servicos: r.servicos ?? [], instagram: r.instagram ?? "", facebook: r.facebook ?? "", tiktok: r.tiktok ?? "", estado: r.estado, criadoEm: r.criado_em,
+  servicos: r.servicos ?? [], instagram: r.instagram ?? "", facebook: r.facebook ?? "", tiktok: r.tiktok ?? "", estilo: r.estilo ?? "moderno", estado: r.estado, criadoEm: r.criado_em,
 });
 
 export const db = {
@@ -22,6 +22,11 @@ export const db = {
     if (r.error && /instagram|facebook|tiktok/i.test(r.error.message)) {
       // Colunas das redes ainda não criadas (migração em falta): grava sem elas.
       const { instagram, facebook, tiktok, ...base } = d; void instagram; void facebook; void tiktok;
+      r = await sb().from("sites").insert({ slug, ...base }).select().single();
+    }
+    if (r.error && /estilo/i.test(r.error.message)) {
+      // Coluna do estilo ainda não criada (migração em falta): grava sem ela.
+      const { estilo, ...base } = d; void estilo;
       r = await sb().from("sites").insert({ slug, ...base }).select().single();
     }
     if (r.error) throw new Error(r.error.message);

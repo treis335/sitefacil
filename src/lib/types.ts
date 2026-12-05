@@ -11,6 +11,7 @@ export interface SiteData {
   instagram: string;
   facebook: string;
   tiktok: string;
+  estilo?: string; // moderno | elegante | ousado
 }
 
 export interface Site extends SiteData {

@@ -1,21 +1,22 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { getTipo } from "@/lib/negocios";
+import { getTipo, ESTILOS } from "@/lib/negocios";
 import { PRECO, siteUrl } from "@/lib/config";
 import SiteView from "./SiteView";
 import Topo from "./Topo";
 
-export default function Comprar({ tipoId }: { tipoId: string }) {
+export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId: string; estiloInicial?: string }) {
   const tipo = getTipo(tipoId)!;
   const [passo, setPasso] = useState<"form" | "ver">("form");
   const [f, setF] = useState({ nome: "", cidade: "", telefone: "", email: "", morada: "", horario: "", instagram: "", facebook: "", tiktok: "", servicos: tipo.servicos.join("\n") });
+  const [estilo, setEstilo] = useState(estiloInicial);
   const [erro, setErro] = useState("");
   const [aCriar, setACriar] = useState(false);
   const [feito, setFeito] = useState<string | null>(null);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const dados = { tipo: tipo.id, ...f, descricao: tipo.demo.descricao, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
+  const dados = { tipo: tipo.id, estilo, ...f, descricao: tipo.demo.descricao, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
 
   async function comprar() {
     setErro(""); setACriar(true);
@@ -84,9 +85,12 @@ export default function Comprar({ tipoId }: { tipoId: string }) {
             <label>Facebook<input placeholder="facebook.com/onegocio" value={f.facebook} onChange={set("facebook")} /></label>
             <label>TikTok<input placeholder="@onegocio" value={f.tiktok} onChange={set("tiktok")} /></label>
           </fieldset>
+          <fieldset className="redes-campos"><legend>Estilo do site</legend>
+            <div className="escolha">{ESTILOS.map((e) => (<label key={e.id}><input type="radio" name="estilo" checked={estilo === e.id} onChange={() => setEstilo(e.id)} />{e.nome}<small>{e.desc}</small></label>))}</div>
+          </fieldset>
           <label>Os seus serviços <small>(um por linha)</small><textarea rows={6} value={f.servicos} onChange={set("servicos")} /></label>
           <div className="linha">
-            <Link className="btn btn-sec" href={`/modelo/${tipo.id}`}>Voltar</Link>
+            <Link className="btn btn-sec" href={`/modelo/${tipo.id}?estilo=${estilo}`}>Voltar</Link>
             <button className="btn btn-grande">Ver o meu site</button>
           </div>
         </form>

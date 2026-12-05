@@ -54,6 +54,71 @@ const C = {
       <g opacity=".95"><circle cx="352" cy="262" r="12" fill="#fff" /><circle cx="384" cy="292" r="9" fill="#fff" opacity=".8" /><circle cx="48" cy="300" r="10" fill="#fff" opacity=".7" /></g>
     </g>
   ),
+  cabeleireiro: (
+    <g>
+      <ellipse cx="190" cy="150" rx="94" ry="114" fill="#fff" opacity=".97" />
+      <ellipse cx="190" cy="150" rx="76" ry="96" fill="var(--cor)" opacity=".22" />
+      <path d="M150 130c18-22 52-22 70 0" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" opacity=".9" />
+      <rect x="176" y="258" width="28" height="64" rx="12" fill="#fff" />
+      <g transform="translate(318 200) rotate(-28)" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round"><circle cx="0" cy="74" r="18" /><circle cx="34" cy="74" r="18" /><path d="M2 54L34-66M32 54L0-66" /></g>
+      <g transform="translate(40 262)"><rect width="104" height="28" rx="7" fill="#fff" opacity=".95" /><g stroke="var(--cor)" strokeWidth="4" opacity=".6"><path d="M14 8v14M28 8v14M42 8v14M56 8v14M70 8v14M84 8v14" /></g></g>
+      <g fill="#fff"><path d="M345 70l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" /><path d="M60 92l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".8" /></g>
+    </g>
+  ),
+  canalizador: (
+    <g>
+      <rect x="40" y="118" width="226" height="42" rx="12" fill="#fff" opacity=".97" />
+      <rect x="230" y="118" width="42" height="120" rx="12" fill="#fff" opacity=".97" />
+      <rect x="216" y="232" width="70" height="26" rx="9" fill="#fff" />
+      <rect x="140" y="92" width="14" height="30" fill="var(--esc)" /><rect x="114" y="80" width="66" height="16" rx="8" fill="var(--esc)" />
+      <rect x="64" y="110" width="14" height="58" rx="5" fill="var(--cor)" opacity=".4" /><rect x="190" y="110" width="14" height="58" rx="5" fill="var(--cor)" opacity=".4" />
+      <g fill="#fff"><path d="M251 276c-12 18-12 28 0 28s12-10 0-28z" /><path d="M251 312c-7 11-7 17 0 17s7-6 0-17z" opacity=".7" /></g>
+      <path d="M60 300c30-16 60 16 90 0s60 16 90 0" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" opacity=".5" />
+      <g fill="#fff" opacity=".75"><circle cx="340" cy="150" r="10" /><circle cx="366" cy="190" r="6" /><circle cx="50" cy="60" r="8" /></g>
+    </g>
+  ),
+  eletricista: (
+    <g>
+      <g stroke="#fff" strokeWidth="8" strokeLinecap="round" opacity=".75"><path d="M210 12v28M110 44l18 22M310 44l-18 22M52 120l28 8M368 120l-28 8" /></g>
+      <circle cx="210" cy="148" r="96" fill="#fff" opacity=".97" />
+      <path d="M228 78l-56 88h40l-14 70 62-98h-42z" fill="var(--cor)" />
+      <rect x="170" y="238" width="80" height="18" rx="9" fill="#fff" /><rect x="180" y="262" width="60" height="18" rx="9" fill="#fff" opacity=".85" /><rect x="194" y="286" width="32" height="16" rx="8" fill="#fff" opacity=".7" />
+      <path d="M60 310c40-30 60 20 100-10" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" opacity=".6" />
+    </g>
+  ),
+  restaurante: (
+    <g>
+      <circle cx="210" cy="190" r="118" fill="#fff" opacity=".97" />
+      <circle cx="210" cy="190" r="88" fill="var(--cor)" opacity=".16" />
+      <circle cx="210" cy="190" r="62" fill="#fff" stroke="var(--cor)" strokeWidth="6" />
+      <path d="M190 160c14 10 30 8 40 26-18 4-34 12-48 8z" fill="var(--cor)" opacity=".5" />
+      <g fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" opacity=".9"><path d="M188 58c-14 16 14 24 0 42M212 50c-14 16 14 24 0 42M236 58c-14 16 14 24 0 42" /></g>
+      <g stroke="#fff" strokeWidth="8" strokeLinecap="round" fill="none"><path d="M40 110v62M56 110v62M72 110v62M40 172c0 20 32 20 32 0M56 192v128" /><path d="M370 110c-26 22-26 82-8 102v108" strokeWidth="11" /></g>
+    </g>
+  ),
+  jardinagem: (
+    <g>
+      <circle cx="350" cy="80" r="34" fill="#fff" opacity=".92" />
+      <g stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".7"><path d="M350 28v12M350 120v12M298 80h12M390 80h12M313 43l8 8M379 109l8 8M387 43l-8 8M321 109l-8 8" /></g>
+      <path d="M142 262h136l-16 62h-104z" fill="#fff" opacity=".97" /><rect x="132" y="248" width="156" height="20" rx="8" fill="var(--esc)" />
+      <path d="M210 250V120" stroke="#fff" strokeWidth="10" strokeLinecap="round" />
+      <ellipse cx="164" cy="176" rx="52" ry="24" transform="rotate(-32 164 176)" fill="#fff" opacity=".97" />
+      <ellipse cx="258" cy="150" rx="52" ry="24" transform="rotate(32 258 150)" fill="#fff" opacity=".97" />
+      <path d="M210 120c-34-18-36-62 0-84 36 22 34 66 0 84z" fill="#fff" />
+      <path d="M210 112V52" stroke="var(--cor)" strokeWidth="5" opacity=".35" strokeLinecap="round" />
+      <path d="M40 324c20-30 24-30 44 0M70 324c10-20 18-20 26 0M320 324c14-26 22-26 36 0" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".7" />
+    </g>
+  ),
+  limpezas: (
+    <g>
+      <path d="M118 170h184l-18 150H136z" fill="#fff" opacity=".97" />
+      <rect x="128" y="226" width="164" height="30" fill="var(--cor)" opacity=".25" />
+      <path d="M118 170c-6-30 24-46 40-36 16-26 56-26 66-4 24-14 60 4 56 40z" fill="#fff" opacity=".98" />
+      <path d="M130 170c10-70 50-96 80-96s70 26 80 96" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" opacity=".55" />
+      <g fill="none" stroke="#fff" strokeWidth="5" opacity=".9"><circle cx="330" cy="96" r="22" /><circle cx="364" cy="150" r="12" /><circle cx="80" cy="120" r="16" /><circle cx="52" cy="190" r="8" /></g>
+      <g fill="#fff"><path d="M290 40l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" /><path d="M120 50l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".8" /></g>
+    </g>
+  ),
 };
 
 export default function Cena({ tipo, className }: { tipo: string; className?: string }) {
