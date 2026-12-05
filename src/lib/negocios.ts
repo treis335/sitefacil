@@ -54,3 +54,18 @@ export const VANTAGENS: Record<string, [string, string][]> = {
   mecanico: [["Diagnóstico claro", "Explicamos o problema antes de reparar."], ["Preço combinado", "Orçamento antes de começar."], ["Atendimento rápido", "Marque e traga o seu carro."]],
   pintor: [["Orçamento sem compromisso", "Vemos o espaço e damos-lhe um preço."], ["Trabalho limpo", "Protegemos a mobília e deixamos tudo arrumado."], ["Acabamento perfeito", "Cores e detalhes ao seu gosto."]],
 };
+
+// Passos de trabalho por tipo (textos genéricos e seguros, sem números inventados)
+export const PASSOS: Record<string, [string, string][]> = {
+  lavandaria: [["Entregue a roupa", "Na loja ou com recolha ao domicílio."], ["Tratamos de tudo", "Lavagem, secagem e engomadoria com cuidado."], ["Receba pronta", "No dia combinado, limpa e dobrada."]],
+  construcao: [["Visita e orçamento", "Vemos a obra e damos-lhe um preço claro."], ["Planeamento", "Combinamos prazos, materiais e etapas."], ["Obra concluída", "Acabamento cuidado e espaço limpo."]],
+  mecanico: [["Marque ou passe cá", "Por telefone, WhatsApp ou diretamente na oficina."], ["Diagnóstico e orçamento", "Explicamos o que se passa antes de reparar."], ["Carro pronto", "Reparado e testado, com o preço combinado."]],
+  pintor: [["Visita e orçamento", "Medimos o espaço e damos-lhe um preço."], ["Preparação", "Protegemos tudo e tratamos as superfícies."], ["Pintura e acabamento", "Trabalho limpo e cores ao seu gosto."]],
+};
+
+export const CHAMADA: Record<string, string> = {
+  lavandaria: "Precisa de roupa limpa sem perder tempo?",
+  construcao: "Tem uma obra em mente? Peça um orçamento.",
+  mecanico: "O seu carro precisa de atenção?",
+  pintor: "Quer renovar o seu espaço?",
+};
