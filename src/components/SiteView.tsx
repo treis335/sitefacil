@@ -1,7 +1,8 @@
 // Template ÚNICO de todos os sites. Cor, textos, ilustração e passos vêm do tipo de negócio.
 import type { SiteData } from "@/lib/types";
-import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA, foto } from "@/lib/negocios";
-import { COM_FOTOS, MARCA } from "@/lib/config";
+import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA } from "@/lib/negocios";
+import { fotosDe } from "@/lib/fotos";
+import { MARCA } from "@/lib/config";
 import Ico from "./Icones";
 import Cena from "./Cena";
 
@@ -13,13 +14,14 @@ const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   return r === "tiktok" ? `https://www.tiktok.com/@${h}` : `https://www.${r}.com/${h}`;
 };
 
-export default function SiteView({ data, preview, demo }: { data: SiteData; preview?: boolean; demo?: boolean }) {
+export default function SiteView({ data, preview, demo, mini }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const tel = data.telefone.replace(/\D/g, "");
   const wa = `https://wa.me/${tel.length === 9 ? "351" + tel : tel}`;
   const redes = (["instagram", "facebook", "tiktok"] as const).map((r) => [r, rede(r, data[r])] as const).filter(([, u]) => u);
   const mapa = data.morada ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${data.morada}, ${data.cidade}`)}` : "";
-  const img = (n: string) => ({ backgroundImage: `url(${foto(tipo.id, n)})` });
+  const f = fotosDe(tipo.id, mini);
+  const bg = (url: string) => ({ backgroundImage: `url(${url})` });
   const real = !preview && !demo;
   const passos = PASSOS[tipo.id] ?? [];
   const inicial = data.nome.trim().charAt(0).toUpperCase();
@@ -31,13 +33,14 @@ export default function SiteView({ data, preview, demo }: { data: SiteData; prev
       <header className="st-topo">
         <div className="st-w st-topo-in">
           <a href="#topo" className="st-marca"><span className="st-logo">{inicial}</span><strong className="st-nome">{data.nome}</strong></a>
-          <nav className="st-nav"><a href="#servicos">Serviços</a><a href="#como">Como trabalhamos</a><a href="#sobre">Sobre</a>{COM_FOTOS && <a href="#galeria">Galeria</a>}<a href="#contacto">Contacto</a></nav>
+          <nav className="st-nav"><a href="#servicos">Serviços</a><a href="#como">Como trabalhamos</a><a href="#sobre">Sobre</a>{f && !mini && <a href="#galeria">Galeria</a>}<a href="#contacto">Contacto</a></nav>
           <a className="st-btn st-btn-peq" href={`tel:${tel}`}><Ico n="telefone" size={18} />Ligar</a>
         </div>
       </header>
 
-      <section id="topo" className="st-hero">
-        {COM_FOTOS && <div className="st-foto" style={img("hero")} />}
+      <section id="topo" className={`st-hero${f ? " st-com-foto" : ""}`} style={f ? { ["--hero-foto" as string]: `url(${f.hero})` } : undefined}>
+        {f && <div className="st-foto st-kb" />}
+        {f?.video && !mini && <video className="st-video" src={f.video} poster={f.hero} autoPlay muted loop playsInline preload="metadata" />}
         <span className="st-blob st-b1" /><span className="st-blob st-b2" />
         <div className="st-w st-hero-in">
           <div className="st-hero-txt">
@@ -85,7 +88,7 @@ export default function SiteView({ data, preview, demo }: { data: SiteData; prev
 
       <section id="sobre" className="st-sec">
         <div className="st-w st-sobre">
-          <div className="st-ilus">{COM_FOTOS ? <div className="st-foto" style={img("sobre")} /> : <Cena tipo={tipo.id} />}</div>
+          <div className="st-ilus"><Cena tipo={tipo.id} />{f && <div className="st-foto" style={bg(f.sobre)} role="img" aria-label={`${data.nome}`} />}</div>
           <div>
             <span className="st-eyebrow">Quem somos</span>
             <h2>Sobre {data.nome}</h2>
@@ -99,11 +102,12 @@ export default function SiteView({ data, preview, demo }: { data: SiteData; prev
         </div>
       </section>
 
-      {COM_FOTOS && (
+      {f && !mini && (
         <section id="galeria" className="st-sec st-alt">
           <div className="st-w">
+            <span className="st-eyebrow">O nosso trabalho</span>
             <h2>Galeria</h2>
-            <div className="st-gal">{["1", "2", "3", "4"].map((n) => (<div key={n} className="st-ilus"><div className="st-foto" style={img(n)} role="img" aria-label={`Foto ${n}`} /></div>))}</div>
+            <div className="st-gal">{f.galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`}><div className="st-foto" style={bg(g)} role="img" aria-label={`Foto ${i + 1}`} /></div>))}</div>
           </div>
         </section>
       )}
