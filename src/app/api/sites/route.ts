@@ -23,6 +23,9 @@ export async function POST(req: Request) {
       morada: String(b.morada ?? "").trim(),
       horario: String(b.horario ?? "").trim(),
       descricao: String(b.descricao ?? "").trim(),
+      instagram: String(b.instagram ?? "").trim(),
+      facebook: String(b.facebook ?? "").trim(),
+      tiktok: String(b.tiktok ?? "").trim(),
       servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
     });
     return NextResponse.json({ slug: site.slug });

@@ -44,3 +44,13 @@ export const NEGOCIOS: TipoNegocio[] = [
 ];
 
 export const getTipo = (id: string) => NEGOCIOS.find((n) => n.id === id);
+
+export const foto = (tipo: string, nome: string) => `/fotos/${tipo}/${nome}.jpg`;
+
+// Três vantagens genéricas e seguras por tipo de negócio
+export const VANTAGENS: Record<string, [string, string][]> = {
+  lavandaria: [["Entrega no prazo", "Combinamos o dia e cumprimos."], ["Cuidado com cada peça", "Tratamos a sua roupa como se fosse nossa."], ["Preços simples", "Sem surpresas na hora de pagar."]],
+  construcao: [["Orçamento sem compromisso", "Visitamos a obra e explicamos tudo."], ["Prazos combinados", "Acompanhamos a obra do início ao fim."], ["Acabamento cuidado", "Cada detalhe conta."]],
+  mecanico: [["Diagnóstico claro", "Explicamos o problema antes de reparar."], ["Preço combinado", "Orçamento antes de começar."], ["Atendimento rápido", "Marque e traga o seu carro."]],
+  pintor: [["Orçamento sem compromisso", "Vemos o espaço e damos-lhe um preço."], ["Trabalho limpo", "Protegemos a mobília e deixamos tudo arrumado."], ["Acabamento perfeito", "Cores e detalhes ao seu gosto."]],
+};

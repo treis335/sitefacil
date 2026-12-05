@@ -9,7 +9,7 @@ import Topo from "./Topo";
 export default function Comprar({ tipoId }: { tipoId: string }) {
   const tipo = getTipo(tipoId)!;
   const [passo, setPasso] = useState<"form" | "ver">("form");
-  const [f, setF] = useState({ nome: "", cidade: "", telefone: "", email: "", morada: "", horario: "", servicos: tipo.servicos.join("\n") });
+  const [f, setF] = useState({ nome: "", cidade: "", telefone: "", email: "", morada: "", horario: "", instagram: "", facebook: "", tiktok: "", servicos: tipo.servicos.join("\n") });
   const [erro, setErro] = useState("");
   const [aCriar, setACriar] = useState(false);
   const [feito, setFeito] = useState<string | null>(null);
@@ -79,6 +79,11 @@ export default function Comprar({ tipoId }: { tipoId: string }) {
           <label>Email<input required type="email" autoComplete="email" value={f.email} onChange={set("email")} /></label>
           <label>Morada <small>(opcional)</small><input value={f.morada} onChange={set("morada")} /></label>
           <label>Horário <small>(opcional)</small><input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
+          <fieldset className="redes-campos"><legend>Redes sociais <small>(opcional)</small></legend>
+            <label>Instagram<input placeholder="@onegocio" value={f.instagram} onChange={set("instagram")} /></label>
+            <label>Facebook<input placeholder="facebook.com/onegocio" value={f.facebook} onChange={set("facebook")} /></label>
+            <label>TikTok<input placeholder="@onegocio" value={f.tiktok} onChange={set("tiktok")} /></label>
+          </fieldset>
           <label>Os seus serviços <small>(um por linha)</small><textarea rows={6} value={f.servicos} onChange={set("servicos")} /></label>
           <div className="linha">
             <Link className="btn btn-sec" href={`/modelo/${tipo.id}`}>Voltar</Link>

@@ -9,7 +9,7 @@ export default function Modelo({ params }: { params: { tipo: string } }) {
   if (!t) notFound();
   return (
     <>
-      <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, ...t.demo }} />
+      <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "instagram", facebook: "facebook", tiktok: "tiktok", ...t.demo }} demo />
       <div className="barra-compra">
         <div className="wrap barra-in">
           <div className="barra-txt"><strong>Modelo {t.nome}</strong><span>Site completo por {PRECO} €</span></div>

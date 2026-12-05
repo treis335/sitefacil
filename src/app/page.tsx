@@ -14,6 +14,7 @@ const incluido = [
   "Site feito à medida do seu tipo de negócio",
   "Perfeito no telemóvel, no tablet e no computador",
   "Botões para ligar e enviar WhatsApp",
+  "Ligação ao seu Instagram, Facebook e TikTok",
   "Alojamento e endereço na internet incluídos",
 ];
 const perguntas = [

@@ -8,6 +8,9 @@ export interface SiteData {
   horario: string;
   descricao: string;
   servicos: string[];
+  instagram: string;
+  facebook: string;
+  tiktok: string;
 }
 
 export interface Site extends SiteData {

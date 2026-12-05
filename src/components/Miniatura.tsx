@@ -6,7 +6,7 @@ export default function Miniatura({ tipoId }: { tipoId: string }) {
   const t = getTipo(tipoId)!;
   return (
     <div className="mini" aria-hidden>
-      <div className="mini-in"><SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, ...t.demo }} /></div>
+      <div className="mini-in"><SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "", facebook: "", tiktok: "", ...t.demo }} demo /></div>
     </div>
   );
 }

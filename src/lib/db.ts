@@ -9,7 +9,7 @@ const sb = () =>
 const paraSite = (r: any): Site => ({
   id: r.id, slug: r.slug, tipo: r.tipo, nome: r.nome, cidade: r.cidade, telefone: r.telefone,
   email: r.email, morada: r.morada, horario: r.horario, descricao: r.descricao,
-  servicos: r.servicos ?? [], estado: r.estado, criadoEm: r.criado_em,
+  servicos: r.servicos ?? [], instagram: r.instagram ?? "", facebook: r.facebook ?? "", tiktok: r.tiktok ?? "", estado: r.estado, criadoEm: r.criado_em,
 });
 
 export const db = {
@@ -18,8 +18,13 @@ export const db = {
     return data ? paraSite(data) : null;
   },
   async createSite(slug: string, d: SiteData): Promise<Site> {
-    const { data, error } = await sb().from("sites").insert({ slug, ...d }).select().single();
-    if (error) throw new Error(error.message);
-    return paraSite(data);
+    let r = await sb().from("sites").insert({ slug, ...d }).select().single();
+    if (r.error && /instagram|facebook|tiktok/i.test(r.error.message)) {
+      // Colunas das redes ainda não criadas (migração em falta): grava sem elas.
+      const { instagram, facebook, tiktok, ...base } = d; void instagram; void facebook; void tiktok;
+      r = await sb().from("sites").insert({ slug, ...base }).select().single();
+    }
+    if (r.error) throw new Error(r.error.message);
+    return paraSite(r.data);
   },
 };
