@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getTipo } from "@/lib/negocios";
 import { PRECO, siteUrl } from "@/lib/config";
 import SiteView from "./SiteView";
+import Topo from "./Topo";
 
 export default function Comprar({ tipoId }: { tipoId: string }) {
   const tipo = getTipo(tipoId)!;
@@ -14,11 +15,7 @@ export default function Comprar({ tipoId }: { tipoId: string }) {
   const [feito, setFeito] = useState<string | null>(null);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const dados = {
-    tipo: tipo.id, ...f,
-    descricao: tipo.demo.descricao,
-    servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean),
-  };
+  const dados = { tipo: tipo.id, ...f, descricao: tipo.demo.descricao, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
 
   async function comprar() {
     setErro(""); setACriar(true);
@@ -33,22 +30,35 @@ export default function Comprar({ tipoId }: { tipoId: string }) {
     setACriar(false);
   }
 
+  const progresso = (
+    <div className="progresso" aria-label={`Passo ${passo === "form" ? 1 : 2} de 2`}>
+      <span className="on" /><span className={passo === "ver" ? "on" : ""} />
+    </div>
+  );
+
   if (passo === "ver")
     return (
       <>
-        <div className="moldura"><SiteView data={dados} preview /></div>
+        <Topo />
+        <div className="wrap estreito cab-passo">{progresso}<h1>Confirme o seu site</h1><p className="sub">Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.</p></div>
+        <div className="moldura"><div className="moldura-in"><SiteView data={dados} preview /></div></div>
         <div className="barra-compra">
-          <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-          <button className="btn" onClick={comprar} disabled={aCriar}>{aCriar ? "A criar…" : `Comprar · ${PRECO} €`}</button>
+          <div className="wrap barra-in">
+            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : "Site completo"}</span></div>
+            <div className="linha">
+              <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
+              <button className="btn" onClick={comprar} disabled={aCriar}>{aCriar ? "A criar o site…" : "Comprar"}</button>
+            </div>
+          </div>
         </div>
-        {erro && <p className="erro aviso-fixo">{erro}</p>}
         {feito && (
           <div className="modal-fundo">
-            <div className="modal" role="dialog" aria-modal="true">
-              <h2>Pagamento de teste concluído</h2>
-              <p>Nenhum valor foi cobrado. O seu site já está criado.</p>
-              <a className="btn" href={feito}>Ver o meu site</a>
-              <p className="nota">Endereço: {feito}</p>
+            <div className="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
+              <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden><circle cx="28" cy="28" r="28" fill="#1F9D6B" /><path d="M17 29l8 8 14-16" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <h2 id="m-t">Pagamento de teste concluído</h2>
+              <p>Nenhum valor foi cobrado. O seu site já está online.</p>
+              <a className="btn btn-grande" href={feito}>Ver o meu site</a>
+              <p className="nota">{feito}</p>
             </div>
           </div>
         )}
@@ -56,21 +66,26 @@ export default function Comprar({ tipoId }: { tipoId: string }) {
     );
 
   return (
-    <main className="app">
-      <h1>Dados do seu negócio</h1>
-      <form className="form" onSubmit={(e) => { e.preventDefault(); setPasso("ver"); }}>
-        <label>Nome do negócio<input required value={f.nome} onChange={set("nome")} /></label>
-        <label>Cidade<input required value={f.cidade} onChange={set("cidade")} /></label>
-        <label>Telefone<input required type="tel" value={f.telefone} onChange={set("telefone")} /></label>
-        <label>Email<input required type="email" value={f.email} onChange={set("email")} /></label>
-        <label>Morada<input value={f.morada} onChange={set("morada")} /></label>
-        <label>Horário<input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
-        <label>Serviços (um por linha)<textarea rows={6} value={f.servicos} onChange={set("servicos")} /></label>
-        <div className="linha">
-          <Link className="btn btn-sec" href={`/modelo/${tipo.id}`}>Voltar</Link>
-          <button className="btn">Ver o meu site</button>
-        </div>
-      </form>
-    </main>
+    <>
+      <Topo />
+      <main className="wrap estreito">
+        <div className="cab-passo">{progresso}<h1>Os dados do seu negócio</h1><p className="sub">Preencha o essencial. Só demora um minuto.</p></div>
+        <form className="form" onSubmit={(e) => { e.preventDefault(); setPasso("ver"); }}>
+          <label>Nome do negócio<input required autoComplete="organization" value={f.nome} onChange={set("nome")} /></label>
+          <div className="duplo">
+            <label>Cidade<input required value={f.cidade} onChange={set("cidade")} /></label>
+            <label>Telefone<input required type="tel" autoComplete="tel" value={f.telefone} onChange={set("telefone")} /></label>
+          </div>
+          <label>Email<input required type="email" autoComplete="email" value={f.email} onChange={set("email")} /></label>
+          <label>Morada <small>(opcional)</small><input value={f.morada} onChange={set("morada")} /></label>
+          <label>Horário <small>(opcional)</small><input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
+          <label>Os seus serviços <small>(um por linha)</small><textarea rows={6} value={f.servicos} onChange={set("servicos")} /></label>
+          <div className="linha">
+            <Link className="btn btn-sec" href={`/modelo/${tipo.id}`}>Voltar</Link>
+            <button className="btn btn-grande">Ver o meu site</button>
+          </div>
+        </form>
+      </main>
+    </>
   );
 }

@@ -11,8 +11,13 @@ export default function Modelo({ params }: { params: { tipo: string } }) {
     <>
       <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, ...t.demo }} />
       <div className="barra-compra">
-        <Link href="/" className="btn btn-sec">Voltar</Link>
-        <Link href={`/comprar/${t.id}`} className="btn">Quero este site · {PRECO} €</Link>
+        <div className="wrap barra-in">
+          <div className="barra-txt"><strong>Modelo {t.nome}</strong><span>Site completo por {PRECO} €</span></div>
+          <div className="linha">
+            <Link href="/#modelos" className="btn btn-sec">Outros modelos</Link>
+            <Link href={`/comprar/${t.id}`} className="btn">Quero este site</Link>
+          </div>
+        </div>
       </div>
     </>
   );
