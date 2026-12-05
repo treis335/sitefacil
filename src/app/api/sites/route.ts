@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { getTipo } from "@/lib/negocios";
+
+const slugify = (t: string) =>
+  t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+
+// TESTE: cria e publica o site logo. Com Stripe, isto passa a correr no webhook de pagamento.
+export async function POST(req: Request) {
+  const b = await req.json();
+  if (!getTipo(b.tipo) || !b.nome?.trim() || !b.cidade?.trim() || !b.telefone?.trim()) {
+    return NextResponse.json({ erro: "Preencha nome, cidade e telefone." }, { status: 400 });
+  }
+  let slug = slugify(b.nome) || "site";
+  if (await db.siteBySlug(slug)) slug += "-" + Math.random().toString(36).slice(2, 6);
+  try {
+    const site = await db.createSite(slug, {
+      tipo: b.tipo,
+      nome: String(b.nome).trim(),
+      cidade: String(b.cidade).trim(),
+      telefone: String(b.telefone).trim(),
+      email: String(b.email ?? "").trim(),
+      morada: String(b.morada ?? "").trim(),
+      horario: String(b.horario ?? "").trim(),
+      descricao: String(b.descricao ?? "").trim(),
+      servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
+    });
+    return NextResponse.json({ slug: site.slug });
+  } catch (e) {
+    return NextResponse.json({ erro: "Erro ao guardar o site: " + (e as Error).message }, { status: 500 });
+  }
+}
