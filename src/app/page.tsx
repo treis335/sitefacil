@@ -3,28 +3,28 @@ import { NEGOCIOS } from "@/lib/negocios";
 import { PRECO, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
-import Miniatura from "@/components/Miniatura";
 import Revelar from "@/components/Revelar";
 import Ico from "@/components/Icones";
+import HeroDemo from "@/components/HeroDemo";
+import BarraCta from "@/components/BarraCta";
 
-const passos = [
-  ["Escolha o negócio e o estilo", "Veja o site de exemplo completo e escolha entre três estilos visuais."],
-  ["Preencha os dados", "Nome, telefone, cidade e serviços. Demora cerca de dois minutos."],
-  ["Está online", "Recebe o endereço de imediato e já pode mostrá-lo aos seus clientes."],
+const valor: [string, string, string][] = [
+  ["telefone", "Contacto num toque", "Botões para ligar ou enviar WhatsApp, sempre à vista, em qualquer ecrã."],
+  ["pin", "Informação num só sítio", "Serviços, horário, morada e mapa organizados para quem o procura."],
+  ["visto", "Uma imagem profissional", "Modelos com fotografias e três estilos, pensados para o seu setor."],
 ];
-const bento = [
-  ["telefone", "Chamadas e WhatsApp", "Botões grandes para os clientes ligarem ou enviarem mensagem com um toque."],
-  ["pin", "Mapa e horário", "A morada abre direto no mapa e o horário está sempre à vista."],
-  ["instagram", "Redes sociais", "Instagram, Facebook e TikTok ligados ao site."],
-  ["visto", "Perfeito no telemóvel", "Pensado primeiro para o ecrã que os seus clientes mais usam."],
+const passos: [string, string][] = [
+  ["Escolha o negócio", "Veja o exemplo completo do seu setor e escolha o estilo que mais gosta."],
+  ["Preencha os dados", "Nome, telefone, cidade e serviços. Leva cerca de dois minutos."],
+  ["Publique", "Confirme a compra e o site fica online no seu endereço."],
 ];
-const perguntas = [
-  ["Preciso de saber de informática?", "Não. Só preenche os dados do seu negócio. O site é criado e publicado por si, sem instalar nada."],
+const incluido = ["Site feito para o seu tipo de negócio", "Perfeito no telemóvel e no computador", "Botões de chamada e WhatsApp", "Redes sociais, mapa e horário", "Alojamento e endereço incluídos"];
+const perguntas: [string, string][] = [
+  ["Preciso de saber de informática?", "Não. Só preenche os dados do seu negócio. O site é criado e publicado sem instalar nada."],
   ["Quanto tempo demora?", "Poucos minutos. Assim que concluir a compra, o site fica online."],
   ["E depois do primeiro ano?", `Os ${PRECO} € incluem o primeiro ano de alojamento. A partir do segundo ano, a renovação custa ${RENOVACAO} € por ano. Se não quiser renovar, o site deixa de estar publicado.`],
-  ["Posso escolher o aspeto do site?", "Sim. Cada modelo tem três estilos: moderno, elegante e ousado."],
+  ["Posso ver antes de comprar?", "Sim. Vê o site com os seus dados antes de finalizar a compra."],
   ["E se quiser mudar alguma coisa?", "Diga-nos o que pretende alterar e tratamos disso por si."],
-  ["Posso ver antes de comprar?", "Sim. Vê o site com os seus dados antes de finalizar."],
 ];
 
 export default function Home() {
@@ -32,103 +32,93 @@ export default function Home() {
     <>
       <Topo escuro />
       <main>
-        <section className="l-hero">
-          <span className="l-glow l-g1" /><span className="l-glow l-g2" /><span className="l-glow l-g3" />
-          <div className="wrap l-hero-in">
-            <div className="l-hero-txt">
-              <span className="l-pill"><i />Para negócios locais</span>
-              <h1>O site do seu negócio. <em>Online em minutos.</em></h1>
-              <p>Oficina, restaurante, cabeleireiro, obras ou limpezas. Escolha um modelo, preencha os dados e o seu site fica pronto no telemóvel e no computador.</p>
-              <div className="linha">
-                <Link href="/modelos" className="btn btn-grande">Ver modelos</Link>
-                <Link href="#como" className="btn btn-grande btn-vidro">Como funciona</Link>
+        <section className="f-hero">
+          <span className="f-glow f-g1" /><span className="f-glow f-g2" />
+          <div className="wrap f-hero-in">
+            <div className="f-copy">
+              <span className="f-pill"><i />Sites para negócios locais</span>
+              <h1>O site do seu negócio, pronto em minutos.</h1>
+              <p>Escolha um modelo para o seu tipo de negócio, preencha os dados e publique. Sem programar, sem designers e com alojamento incluído.</p>
+              <div className="f-cta">
+                <Link href="/modelos" className="btn btn-grande">Criar o meu site</Link>
+                <a href="#como" className="f-link">Ver como funciona</a>
               </div>
-              <ul className="l-provas"><li><Ico n="visto" size={18} />Sem programar</li><li><Ico n="visto" size={18} />{PRECO} € com 1.º ano incluído</li><li><Ico n="visto" size={18} />Alojamento incluído</li></ul>
+              <ul className="f-trust">
+                <li><Ico n="visto" size={18} />Veja o site antes de comprar</li>
+                <li><Ico n="visto" size={18} />{PRECO} € com o 1.º ano incluído</li>
+              </ul>
             </div>
-            <div className="l-pilha" aria-hidden>
-              <div className="l-win l-w3"><div className="l-barra"><i /><i /><i /><span>oficina-luis.pt</span></div><Miniatura tipoId="mecanico" estilo="moderno" /></div>
-              <span className="l-flut l-f1"><Ico n="visto" size={16} />Site publicado</span>
-              <span className="l-flut l-f2"><Ico n="whatsapp" size={16} />Novo contacto</span>
+            <HeroDemo />
+          </div>
+          <div className="wrap f-escolha-w">
+            <div className="f-escolha">
+              <div><h2>Comece agora: qual é o seu negócio?</h2><p>Abra o exemplo do seu setor e veja como ficaria o seu site.</p></div>
+              <div className="f-tipos">
+                {NEGOCIOS.map((n) => (<Link key={n.id} href={`/modelo/${n.id}`} className="f-tipo"><span><Ico n={n.id} size={22} /></span>{n.nome}</Link>))}
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="sec">
-          <div className="wrap l-tipos">
-            <Revelar>
-              <span className="l-eyebrow">Modelos</span>
-              <h2>Para o seu tipo de negócio</h2>
-              <p className="sub">Cada negócio tem um modelo pensado para si, com serviços e textos já preparados.</p>
-              <div className="l-chips">
-                {NEGOCIOS.map((n) => (<Link key={n.id} href={`/modelos?tipo=${n.id}`} className="l-chip"><Ico n={n.id} size={20} />{n.nome}</Link>))}
-              </div>
-              <Link href="/modelos" className="btn btn-grande">Ver todos os modelos</Link>
-            </Revelar>
-          </div>
-        </section>
-
-        <section className="sec">
+        <section className="f-sec">
           <div className="wrap">
-            <Revelar><span className="l-eyebrow">Incluído</span><h2>Tudo o que um bom site precisa</h2></Revelar>
-            <div className="l-bento">
-              {bento.map(([ic, t, d], i) => (
-                <Revelar key={t} atraso={(i % 3) * 80} className="l-bento-it">
-                  <div className="l-tile"><span className="l-tile-ic"><Ico n={ic} size={26} /></span><h3>{t}</h3><p>{d}</p></div>
-                </Revelar>
+            <Revelar><h2 className="f-h2">Tudo o que os seus clientes procuram, num só endereço</h2><p className="f-sub">Uma página clara, feita para ser vista no telemóvel.</p></Revelar>
+            <div className="f-valor">
+              {valor.map(([ic, t, d], i) => (
+                <Revelar key={t} atraso={i * 90}><div className="f-card"><span className="f-ic"><Ico n={ic} size={26} /></span><h3>{t}</h3><p>{d}</p></div></Revelar>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="como" className="sec sec-alt">
+        <section id="como" className="f-sec f-alt">
           <div className="wrap">
-            <Revelar><span className="l-eyebrow">Passo a passo</span><h2>Como funciona</h2></Revelar>
-            <ol className="l-passos">
-              {passos.map(([t, d], i) => (
-                <li key={t}><Revelar atraso={i * 100}><span className="l-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></Revelar></li>
-              ))}
+            <Revelar><h2 className="f-h2">Do zero ao site publicado em 3 passos</h2></Revelar>
+            <ol className="f-passos">
+              {passos.map(([t, d], i) => (<li key={t}><Revelar atraso={i * 100}><span className="f-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></Revelar></li>))}
             </ol>
+            <Revelar><Link href="/modelos" className="btn btn-grande">Começar agora</Link></Revelar>
           </div>
         </section>
 
-        <section className="sec">
+        <section className="f-sec">
           <div className="wrap">
             <Revelar>
-              <div className="l-preco">
-                <span className="l-glow l-g1" />
+              <div className="f-preco">
                 <div>
-                  <span className="l-eyebrow">Preço simples</span>
-                  <h2>Um site completo, sem surpresas.</h2>
-                  <p>Pague {PRECO} € e fique com o site online, com alojamento e endereço incluídos durante o 1.º ano. A partir do 2.º ano, a renovação custa {RENOVACAO} € por ano.</p>
-                  <Link href="/modelos" className="btn btn-grande">Escolher o meu modelo</Link>
+                  <h2 className="f-h2">Um preço simples e claro</h2>
+                  <ul className="f-lista">{incluido.map((i) => <li key={i}><Ico n="visto" size={18} />{i}</li>)}</ul>
                 </div>
-                <div className="l-valor"><b>{PRECO} €</b><span>1.º ano incluído</span></div>
+                <div className="f-preco-cx">
+                  <b>{PRECO} €</b>
+                  <span>com o 1.º ano incluído</span>
+                  <p>A partir do 2.º ano, a renovação custa {RENOVACAO} € por ano.</p>
+                  <Link href="/modelos" className="btn btn-grande">Criar o meu site</Link>
+                </div>
               </div>
             </Revelar>
           </div>
         </section>
 
-        <section className="sec sec-alt">
+        <section className="f-sec f-alt">
           <div className="wrap estreito">
-            <Revelar><h2>Perguntas frequentes</h2></Revelar>
+            <Revelar><h2 className="f-h2">Perguntas frequentes</h2></Revelar>
             {perguntas.map(([q, a]) => (<details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>))}
           </div>
         </section>
-        <section className="sec">
-          <div className="wrap">
-            <Revelar>
-              <div className="parc-faixa">
-                <div>
-                  <h2>Conhece negócios que ainda não têm site?</h2>
-                  <p>Torne-se parceiro e receba uma comissão por cada venda concluída através do seu link. Adesão gratuita.</p>
-                </div>
-                <Link href="/parceiros" className="btn btn-grande">Saber mais</Link>
-              </div>
-            </Revelar>
+
+        <section className="f-fim">
+          <span className="f-glow f-g1" />
+          <div className="wrap f-fim-in">
+            <h2>Pronto para ter o seu negócio online?</h2>
+            <p>Escolha o modelo, veja o resultado e publique quando estiver tudo certo.</p>
+            <Link href="/modelos" className="btn btn-grande">Criar o meu site</Link>
+            <Link href="/parceiros" className="f-link">Conhece negócios sem site? Torne-se parceiro</Link>
           </div>
         </section>
       </main>
       <Rodape />
+      <BarraCta texto={`Criar o meu site · ${PRECO} €`} />
     </>
   );
 }
