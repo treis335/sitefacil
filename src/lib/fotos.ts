@@ -8,7 +8,11 @@ export interface FotosTipo {
   video?: string; // opcional: MP4 curto para o fundo do topo
 }
 
-const u = (id: string, w: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=70&w=${w}`;
+// id só com dígitos = foto da Pexels (licença gratuita); caso contrário = id da Unsplash.
+const u = (id: string, w: number) =>
+  /^\d+$/.test(id)
+    ? `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`
+    : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=70&w=${w}`;
 
 const IDS: Record<string, { hero: string; sobre: string; galeria: [string, string, string, string]; video?: string }> = {
   mecanico: {
@@ -20,6 +24,21 @@ const IDS: Record<string, { hero: string; sobre: string; galeria: [string, strin
     hero: "1626806819282-2c1dc01a5e0c",
     sobre: "1604335398980-ededcadcc37d",
     galeria: ["1582735689369-4fe89db7114c", "1635274605638-d44babc08a4f", "1782908199925-15d46fd1d9d4", "1770756248890-32d9cd964023"],
+  },
+  construcao: {
+    hero: "1541888946425-d81bb19240f5",
+    sobre: "1504307651254-35680f356dfd",
+    galeria: ["1587582423116-ec07293f0395", "1768677903496-becc4be07258", "1774931363306-5a896cd4dd02", "1508450859948-4e04fabaa4ea"],
+  },
+  pintor: {
+    hero: "5583116",
+    sobre: "7218029",
+    galeria: ["1669754", "5691694", "6764289", "5482138"],
+  },
+  cabeleireiro: {
+    hero: "1634449571010-02389ed0f9b0",
+    sobre: "1774660810725-fb04e002003d",
+    galeria: ["1605497788044-5a32c7078486", "1734111719430-fe4a3973f8af", "1763048208932-cbe149724374", "1700760934268-8aa0ef52ce0a"],
   },
   limpezas: {
     hero: "1758273238415-01ec03d9ef27",
