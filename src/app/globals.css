@@ -384,3 +384,24 @@ select { padding: 13px 14px; font: 400 16px "Public Sans", system-ui, sans-serif
 @media (min-width: 720px) { .parc-faixa { grid-template-columns: 1fr auto; } .passos-4 { grid-template-columns: repeat(4, 1fr); } }
 .vazio { padding-top: 96px; padding-bottom: 96px; text-align: left; }
 .modal-acoes { justify-content: center; margin-top: 8px; }
+
+/* Legal, cookies e rodapé */
+.legal { padding-top: 56px; padding-bottom: 80px; }
+.legal h1 { margin-bottom: 4px; }
+.legal h2 { font-size: 22px; margin: 32px 0 8px; }
+.legal p { color: #2a3b4c; max-width: 68ch; }
+.legal-aviso { background: #fef3c7; border-radius: 10px; padding: 12px 14px; font-size: 15px; }
+.cookies { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 80; max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid var(--giz); border-radius: 16px; padding: 18px; box-shadow: 0 18px 50px rgba(15,42,67,.25); display: grid; gap: 14px; }
+.cookies p { margin: 0; font-size: 15px; }
+.check-linha { display: flex; gap: 12px; align-items: flex-start; font-weight: 400 !important; font-size: 15px; }
+.check-linha input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--tinta); }
+.consent-box { display: grid; gap: 14px; padding-bottom: 140px; margin-top: 8px; }
+.rodape-grid { display: grid; gap: 32px; grid-template-columns: 1fr; }
+.rodape-grid h4 { margin: 0 0 12px; font-size: 15px; color: #fff; }
+.rodape-grid nav { display: grid; gap: 8px; align-content: start; }
+.rodape-grid a, .link-botao { color: #c9d4df; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; }
+.rodape-grid a:hover, .link-botao:hover { color: #fff; text-decoration: underline; }
+.rodape-marca { font: 700 22px "Bricolage Grotesque", sans-serif; }
+.rodape-peq { font-size: 14px; color: #8497ab !important; }
+.rodape-fim { border-top: 1px solid rgba(255,255,255,.12); margin-top: 32px; padding-top: 20px; }
+@media (min-width: 720px) { .rodape-grid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; } .cookies { grid-template-columns: 1fr auto; align-items: center; } }

@@ -11,3 +11,6 @@ alter table public.parceiros_interesse enable row level security;
 create policy "candidatar parceiros" on public.parceiros_interesse for insert with check (true);
 
 alter table public.sites add column if not exists ref text not null default '';
+
+-- Prova de aceitação dos termos (versão e data)
+alter table public.sites add column if not exists termos text not null default '';

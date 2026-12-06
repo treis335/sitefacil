@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getTipo, getEstilo } from "@/lib/negocios";
+import { TERMOS_VERSAO } from "@/lib/config";
 
 const slugify = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -11,6 +12,7 @@ export async function POST(req: Request) {
   if (!getTipo(b.tipo) || !b.nome?.trim() || !b.cidade?.trim() || !b.telefone?.trim()) {
     return NextResponse.json({ erro: "Preencha nome, cidade e telefone." }, { status: 400 });
   }
+  if (b.aceito !== true) return NextResponse.json({ erro: "É necessário aceitar os Termos e a Política de Privacidade." }, { status: 400 });
   let slug = slugify(b.nome) || "site";
   if (await db.siteBySlug(slug)) slug += "-" + Math.random().toString(36).slice(2, 6);
   try {
@@ -27,6 +29,7 @@ export async function POST(req: Request) {
       facebook: String(b.facebook ?? "").trim(),
       tiktok: String(b.tiktok ?? "").trim(),
       estilo: getEstilo(b.estilo),
+      termos: `${TERMOS_VERSAO} ${new Date().toISOString()}`,
       ref: String(b.ref ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30),
       servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
     });

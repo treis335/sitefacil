@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
+  if (b.consent !== true) return NextResponse.json({ erro: "É necessário aceitar a Política de Privacidade." }, { status: 400 });
   const nome = String(b.nome ?? "").trim().slice(0, 120);
   const email = String(b.email ?? "").trim().slice(0, 160);
   if (!nome || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

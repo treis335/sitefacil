@@ -4,7 +4,13 @@ import Link from "next/link";
 import { getTipo, ESTILOS } from "@/lib/negocios";
 import { PRECO, RENOVACAO, siteUrl } from "@/lib/config";
 
-const lerRef = () => { try { return localStorage.getItem("sf_ref") ?? ""; } catch { return ""; } };
+const lerRef = () => {
+  try {
+    if (localStorage.getItem("sf_consent") !== "all") return "";
+    const r = JSON.parse(localStorage.getItem("sf_ref") ?? "null");
+    return r && Date.now() - r.t < 30 * 864e5 ? String(r.c) : "";
+  } catch { return ""; }
+};
 import SiteView from "./SiteView";
 import Topo from "./Topo";
 
@@ -17,6 +23,8 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
   const [aCriar, setACriar] = useState(false);
   const [feito, setFeito] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
+  const [aceito, setAceito] = useState(false);
+  const [imediato, setImediato] = useState(false);
 
   // Guarda o rascunho neste separador, para não perder o que já preencheu.
   const chave = `sf_rascunho_${tipoId}`;
@@ -35,7 +43,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
   async function comprar() {
     setErro(""); setACriar(true);
     try {
-      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...dados, ref: lerRef() }) });
+      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...dados, ref: lerRef(), aceito: true }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.erro);
       setFeito(siteUrl(d.slug));
@@ -58,12 +66,16 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
         <Topo />
         <div className="wrap estreito cab-passo">{progresso}<h1>Confirme o seu site</h1><p className="sub">Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.</p><p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por ano.</p></div>
         <div className="moldura"><div className="moldura-in"><SiteView data={dados} preview /></div></div>
+        <div className="wrap estreito consent-box">
+          <label className="check-linha"><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} /><span>Li e aceito os <Link href="/termos" target="_blank">Termos e Condições</Link> e a <Link href="/privacidade" target="_blank">Política de Privacidade</Link>.</span></label>
+          <label className="check-linha"><input type="checkbox" checked={imediato} onChange={(e) => setImediato(e.target.checked)} /><span>Peço que o site seja publicado de imediato e reconheço que, depois de o serviço estar totalmente executado, perco o direito de livre resolução (nos termos da lei).</span></label>
+        </div>
         <div className="barra-compra">
           <div className="wrap barra-in">
-            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : `1.º ano incluído, depois ${RENOVACAO} €/ano`}</span></div>
+            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : !aceito || !imediato ? "Aceite as condições para continuar" : `1.º ano incluído, depois ${RENOVACAO} €/ano`}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-              <button className="btn" onClick={comprar} disabled={aCriar}>{aCriar ? "A criar o site…" : "Comprar"}</button>
+              <button className="btn" onClick={comprar} disabled={aCriar || !aceito || !imediato}>{aCriar ? "A criar o site…" : "Comprar"}</button>
             </div>
           </div>
         </div>

@@ -35,6 +35,26 @@ const IDS: Record<string, { hero: string; sobre: string; galeria: [string, strin
     sobre: "7218029",
     galeria: ["1669754", "5691694", "6764289", "5482138"],
   },
+  canalizador: {
+    hero: "16509869",
+    sobre: "6419128",
+    galeria: ["29226620", "16047354", "6419128", "16509869"],
+  },
+  eletricista: {
+    hero: "17842834",
+    sobre: "257736",
+    galeria: ["5767595", "17842843", "17321814", "29083050"],
+  },
+  restaurante: {
+    hero: "12530522",
+    sobre: "36505848",
+    galeria: ["13793182", "1843653", "17056963", "1843656"],
+  },
+  jardinagem: {
+    hero: "4162011",
+    sobre: "7658811",
+    galeria: ["4162016", "27176071", "27177521", "6728926"],
+  },
   cabeleireiro: {
     hero: "1634449571010-02389ed0f9b0",
     sobre: "1774660810725-fb04e002003d",

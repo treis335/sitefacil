@@ -7,3 +7,8 @@ export const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "";
 
 // Endereço público de um site: subdomínio se houver domínio, senão /s/slug
 export const siteUrl = (slug: string) => (ROOT_DOMAIN ? `https://${slug}.${ROOT_DOMAIN}` : `/s/${slug}`);
+
+// Identificação da empresa (aparece nos Termos, na Privacidade e no rodapé). PREENCHER antes do lançamento.
+export const EMPRESA = { nome: "[NOME DA EMPRESA]", nif: "[NIF]", morada: "[MORADA]", email: "[EMAIL DE CONTACTO]" };
+export const LEGAL_PENDENTE = Object.values(EMPRESA).some((v) => v.startsWith("["));
+export const TERMOS_VERSAO = "2026-12-06";
