@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getTipo, ESTILOS } from "@/lib/negocios";
 import { PRECO, RENOVACAO, siteUrl } from "@/lib/config";
@@ -16,6 +16,18 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
   const [erro, setErro] = useState("");
   const [aCriar, setACriar] = useState(false);
   const [feito, setFeito] = useState<string | null>(null);
+  const [copiado, setCopiado] = useState(false);
+
+  // Guarda o rascunho neste separador, para não perder o que já preencheu.
+  const chave = `sf_rascunho_${tipoId}`;
+  useEffect(() => {
+    try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => ({ ...a, ...d.f })); } } catch {}
+  }, [chave]);
+  useEffect(() => { try { sessionStorage.setItem(chave, JSON.stringify({ f })); } catch {} }, [chave, f]);
+  const absoluto = (u: string) => (u.startsWith("/") ? window.location.origin + u : u);
+  async function copiar(u: string) {
+    try { await navigator.clipboard.writeText(absoluto(u)); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch {}
+  }
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   const dados = { tipo: tipo.id, estilo, ...f, descricao: tipo.demo.descricao, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
@@ -27,6 +39,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
       const d = await r.json();
       if (!r.ok) throw new Error(d.erro);
       setFeito(siteUrl(d.slug));
+      try { sessionStorage.removeItem(chave); } catch {}
     } catch (e) {
       setErro((e as Error).message || "Não foi possível criar o site. Tente outra vez.");
     }
@@ -61,6 +74,10 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
               <h2 id="m-t">Pagamento de teste concluído</h2>
               <p>Nenhum valor foi cobrado. O seu site já está online.</p>
               <a className="btn btn-grande" href={feito}>Ver o meu site</a>
+              <div className="linha modal-acoes">
+                <button type="button" className="btn btn-sec btn-sm" onClick={() => copiar(feito)}>{copiado ? "Copiado" : "Copiar link"}</button>
+                <a className="btn btn-sec btn-sm" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent("O meu novo site: " + absoluto(feito))}`}>Enviar por WhatsApp</a>
+              </div>
               <p className="nota">{feito}</p>
             </div>
           </div>

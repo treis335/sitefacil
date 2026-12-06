@@ -1,0 +1,11 @@
+import type { MetadataRoute } from "next";
+import { NEGOCIOS } from "@/lib/negocios";
+import { SITE_URL } from "@/lib/config";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: SITE_URL, priority: 1 },
+    { url: `${SITE_URL}/parceiros`, priority: 0.5 },
+    ...NEGOCIOS.map((n) => ({ url: `${SITE_URL}/modelo/${n.id}`, priority: 0.8 })),
+  ];
+}
