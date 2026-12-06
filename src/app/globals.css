@@ -424,3 +424,21 @@ select { padding: 13px 14px; font: 400 16px "Public Sans", system-ui, sans-serif
   .barra-compra .barra-in .linha .btn-sec { flex: none; }
   .barra-compra { padding-top: 8px; }
 }
+
+/* Landing mais limpa e galeria de modelos */
+.l-pilha { height: auto; max-width: 520px; padding-bottom: 28px; }
+.l-win.l-w3 { position: relative; left: auto; top: auto; width: 100%; animation: none; }
+.l-win .mini { height: 300px; }
+.l-win .mini-in { zoom: .4; }
+.l-tipos { text-align: left; }
+.l-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 28px; }
+.l-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1.5px solid var(--giz); border-radius: 999px; background: #fff; font-weight: 600; text-decoration: none; transition: border-color .15s, transform .15s; }
+.l-chip:hover { border-color: var(--tinta); transform: translateY(-2px); }
+.l-chip svg { color: #b45309; }
+.mod-topo { padding-top: 48px; }
+.mod-h1 { font-size: clamp(30px, 5vw, 48px); margin-bottom: 8px; }
+.chips-filtro { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 20px; scrollbar-width: none; }
+.chips-filtro button { flex: none; padding: 9px 16px; border: 1.5px solid var(--giz); border-radius: 999px; background: #fff; font: 600 15px "Public Sans", sans-serif; cursor: pointer; }
+.chips-filtro button.on { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+@media (min-width: 900px) { .l-win .mini { height: 340px; } .l-win .mini-in { zoom: .46; } }
+.mini:not(.mini-tel) .mini-in { width: 100%; }

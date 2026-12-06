@@ -12,7 +12,7 @@ export default function Rodape() {
         </div>
         <nav aria-label="Produto">
           <h4>Produto</h4>
-          <Link href="/#modelos">Modelos</Link>
+          <Link href="/modelos">Modelos</Link>
           <Link href="/#como">Como funciona</Link>
           <Link href="/parceiros">Programa de parceiros</Link>
         </nav>

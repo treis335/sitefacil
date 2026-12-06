@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NEGOCIOS, ESTILOS } from "@/lib/negocios";
+import { NEGOCIOS } from "@/lib/negocios";
 import { PRECO, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
@@ -17,8 +17,6 @@ const bento = [
   ["pin", "Mapa e horário", "A morada abre direto no mapa e o horário está sempre à vista."],
   ["instagram", "Redes sociais", "Instagram, Facebook e TikTok ligados ao site."],
   ["visto", "Perfeito no telemóvel", "Pensado primeiro para o ecrã que os seus clientes mais usam."],
-  ["relogio", "Alojamento incluído", "Sem servidores, sem instalações, sem preocupações."],
-  ["email", "Alterações a pedido", "Quer mudar um texto ou um serviço? Diga-nos e tratamos disso."],
 ];
 const perguntas = [
   ["Preciso de saber de informática?", "Não. Só preenche os dados do seu negócio. O site é criado e publicado por si, sem instalar nada."],
@@ -30,7 +28,6 @@ const perguntas = [
 ];
 
 export default function Home() {
-  const fila = [...NEGOCIOS, ...NEGOCIOS];
   return (
     <>
       <Topo escuro />
@@ -43,14 +40,12 @@ export default function Home() {
               <h1>O site do seu negócio. <em>Online em minutos.</em></h1>
               <p>Oficina, restaurante, cabeleireiro, obras ou limpezas. Escolha um modelo, preencha os dados e o seu site fica pronto no telemóvel e no computador.</p>
               <div className="linha">
-                <Link href="#modelos" className="btn btn-grande">Ver modelos</Link>
+                <Link href="/modelos" className="btn btn-grande">Ver modelos</Link>
                 <Link href="#como" className="btn btn-grande btn-vidro">Como funciona</Link>
               </div>
               <ul className="l-provas"><li><Ico n="visto" size={18} />Sem programar</li><li><Ico n="visto" size={18} />{PRECO} € com 1.º ano incluído</li><li><Ico n="visto" size={18} />Alojamento incluído</li></ul>
             </div>
             <div className="l-pilha" aria-hidden>
-              <div className="l-win l-w1"><div className="l-barra"><i /><i /><i /></div><Miniatura tipoId="cabeleireiro" estilo="elegante" /></div>
-              <div className="l-win l-w2"><div className="l-barra"><i /><i /><i /></div><Miniatura tipoId="restaurante" estilo="ousado" /></div>
               <div className="l-win l-w3"><div className="l-barra"><i /><i /><i /><span>oficina-luis.pt</span></div><Miniatura tipoId="mecanico" estilo="moderno" /></div>
               <span className="l-flut l-f1"><Ico n="visto" size={16} />Site publicado</span>
               <span className="l-flut l-f2"><Ico n="whatsapp" size={16} />Novo contacto</span>
@@ -58,44 +53,17 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="l-marq" aria-hidden>
-          <div className="l-marq-in">{fila.map((n, i) => (<span key={i}><Ico n={n.id} size={20} />{n.nome}</span>))}</div>
-        </div>
-
-        <section id="modelos" className="sec">
-          <div className="wrap">
-            <Revelar><span className="l-eyebrow">Modelos</span><h2>Escolha o seu tipo de negócio</h2>
-            <p className="sub">Cada modelo já vem com textos, serviços e ilustrações pensados para o seu setor.</p></Revelar>
-            <div className="cartoes">
-              {NEGOCIOS.map((n, i) => {
-                const e = ESTILOS[i % 3].id;
-                return (
-                  <Revelar key={n.id} atraso={(i % 4) * 70}>
-                    <Link href={`/modelo/${n.id}?estilo=${e}`} className="cart-neg">
-                      <Miniatura tipoId={n.id} estilo={e} />
-                      <div className="cart-info"><strong>{n.nome}</strong><span>Ver exemplo completo →</span></div>
-                    </Link>
-                  </Revelar>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        <section id="estilos" className="sec l-escuro">
-          <div className="wrap">
-            <Revelar><span className="l-eyebrow">Estilos</span><h2>O mesmo negócio, três personalidades</h2>
-            <p className="sub">Escolha o aspeto que mais combina com a sua marca. Pode ver cada um antes de comprar.</p></Revelar>
-            <div className="l-estilos">
-              {ESTILOS.map((e, i) => (
-                <Revelar key={e.id} atraso={i * 100}>
-                  <Link href={`/modelo/restaurante?estilo=${e.id}`} className="l-estilo">
-                    <Miniatura tipoId="restaurante" estilo={e.id} />
-                    <div><strong>{e.nome}</strong><span>{e.desc}</span></div>
-                  </Link>
-                </Revelar>
-              ))}
-            </div>
+        <section className="sec">
+          <div className="wrap l-tipos">
+            <Revelar>
+              <span className="l-eyebrow">Modelos</span>
+              <h2>Para o seu tipo de negócio</h2>
+              <p className="sub">Cada negócio tem um modelo pensado para si, com serviços e textos já preparados.</p>
+              <div className="l-chips">
+                {NEGOCIOS.map((n) => (<Link key={n.id} href={`/modelos?tipo=${n.id}`} className="l-chip"><Ico n={n.id} size={20} />{n.nome}</Link>))}
+              </div>
+              <Link href="/modelos" className="btn btn-grande">Ver todos os modelos</Link>
+            </Revelar>
           </div>
         </section>
 
@@ -132,7 +100,7 @@ export default function Home() {
                   <span className="l-eyebrow">Preço simples</span>
                   <h2>Um site completo, sem surpresas.</h2>
                   <p>Pague {PRECO} € e fique com o site online, com alojamento e endereço incluídos durante o 1.º ano. A partir do 2.º ano, a renovação custa {RENOVACAO} € por ano.</p>
-                  <Link href="#modelos" className="btn btn-grande">Escolher o meu modelo</Link>
+                  <Link href="/modelos" className="btn btn-grande">Escolher o meu modelo</Link>
                 </div>
                 <div className="l-valor"><b>{PRECO} €</b><span>1.º ano incluído</span></div>
               </div>
