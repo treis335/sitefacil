@@ -2,15 +2,34 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Site, SiteData } from "./types";
 
-const sb = () =>
-  createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, { auth: { persistSession: false } });
+const sb = () => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, { auth: { persistSession: false } });
+// Chave secreta (só no servidor): usada pelo painel de administração.
+const sbAdmin = () => {
+  const k = process.env.SUPABASE_SERVICE_KEY;
+  if (!k) throw new Error("Falta a variável SUPABASE_SERVICE_KEY.");
+  return createClient(process.env.SUPABASE_URL!, k, { auth: { persistSession: false } });
+};
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const paraSite = (r: any): Site => ({
   id: r.id, slug: r.slug, tipo: r.tipo, nome: r.nome, cidade: r.cidade, telefone: r.telefone,
   email: r.email, morada: r.morada, horario: r.horario, descricao: r.descricao,
-  servicos: r.servicos ?? [], instagram: r.instagram ?? "", facebook: r.facebook ?? "", tiktok: r.tiktok ?? "", estilo: r.estilo ?? "moderno", estado: r.estado, criadoEm: r.criado_em,
+  servicos: r.servicos ?? [], instagram: r.instagram ?? "", facebook: r.facebook ?? "", tiktok: r.tiktok ?? "",
+  estilo: r.estilo ?? "moderno", ref: r.ref ?? "", estado: r.estado, criadoEm: r.criado_em,
 });
+
+// Se uma coluna ainda não existir (migração por correr), tira-a do pedido e tenta de novo.
+async function gravar(fn: (p: Record<string, unknown>) => PromiseLike<{ data: any; error: { message: string } | null }>, payload: Record<string, unknown>) {
+  const p = { ...payload };
+  for (let i = 0; i < 8; i++) {
+    const r = await fn(p);
+    if (!r.error) return r.data;
+    const m = /'([a-z_]+)' column/i.exec(r.error.message);
+    if (m && m[1] in p && m[1] !== "slug") { delete p[m[1]]; continue; }
+    throw new Error(r.error.message);
+  }
+  throw new Error("Não foi possível guardar.");
+}
 
 export const db = {
   async siteBySlug(slug: string): Promise<Site | null> {
@@ -18,18 +37,25 @@ export const db = {
     return data ? paraSite(data) : null;
   },
   async createSite(slug: string, d: SiteData): Promise<Site> {
-    let r = await sb().from("sites").insert({ slug, ...d }).select().single();
-    if (r.error && /instagram|facebook|tiktok/i.test(r.error.message)) {
-      // Colunas das redes ainda não criadas (migração em falta): grava sem elas.
-      const { instagram, facebook, tiktok, ...base } = d; void instagram; void facebook; void tiktok;
-      r = await sb().from("sites").insert({ slug, ...base }).select().single();
-    }
-    if (r.error && /estilo/i.test(r.error.message)) {
-      // Coluna do estilo ainda não criada (migração em falta): grava sem ela.
-      const { estilo, ...base } = d; void estilo;
-      r = await sb().from("sites").insert({ slug, ...base }).select().single();
-    }
-    if (r.error) throw new Error(r.error.message);
-    return paraSite(r.data);
+    const data = await gravar((p) => sb().from("sites").insert(p).select().single(), { slug, ...d });
+    return paraSite(data);
+  },
+  async addParceiro(p: { nome: string; email: string; telefone: string; canal: string }) {
+    const { error } = await sb().from("parceiros_interesse").insert(p);
+    if (error) throw new Error(error.message);
+  },
+  // Administração
+  async listar(q = ""): Promise<Site[]> {
+    const { data, error } = await sbAdmin().from("sites").select("*").order("criado_em", { ascending: false }).limit(500);
+    if (error) throw new Error(error.message);
+    const t = q.trim().toLowerCase();
+    return (data ?? []).map(paraSite).filter((s) => !t || `${s.nome} ${s.slug} ${s.cidade} ${s.email}`.toLowerCase().includes(t));
+  },
+  async siteAdmin(slug: string): Promise<Site | null> {
+    const { data } = await sbAdmin().from("sites").select("*").eq("slug", slug).maybeSingle();
+    return data ? paraSite(data) : null;
+  },
+  async atualizar(slug: string, patch: Record<string, unknown>) {
+    await gravar((p) => sbAdmin().from("sites").update(p).eq("slug", slug).select().single(), patch);
   },
 };

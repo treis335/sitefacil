@@ -2,7 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { getTipo, ESTILOS } from "@/lib/negocios";
-import { PRECO, siteUrl } from "@/lib/config";
+import { PRECO, RENOVACAO, siteUrl } from "@/lib/config";
+
+const lerRef = () => { try { return localStorage.getItem("sf_ref") ?? ""; } catch { return ""; } };
 import SiteView from "./SiteView";
 import Topo from "./Topo";
 
@@ -21,7 +23,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
   async function comprar() {
     setErro(""); setACriar(true);
     try {
-      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) });
+      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...dados, ref: lerRef() }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.erro);
       setFeito(siteUrl(d.slug));
@@ -41,11 +43,11 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
     return (
       <>
         <Topo />
-        <div className="wrap estreito cab-passo">{progresso}<h1>Confirme o seu site</h1><p className="sub">Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.</p></div>
+        <div className="wrap estreito cab-passo">{progresso}<h1>Confirme o seu site</h1><p className="sub">Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.</p><p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por ano.</p></div>
         <div className="moldura"><div className="moldura-in"><SiteView data={dados} preview /></div></div>
         <div className="barra-compra">
           <div className="wrap barra-in">
-            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : "Site completo"}</span></div>
+            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : `1.º ano incluído, depois ${RENOVACAO} €/ano`}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
               <button className="btn" onClick={comprar} disabled={aCriar}>{aCriar ? "A criar o site…" : "Comprar"}</button>

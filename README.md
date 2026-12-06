@@ -31,3 +31,13 @@ Local: `npm install && npm run dev` (com `.env.local` igual ao `.env.example`).
 3. `/admin` com password para ver vendas e corrigir sites
 4. Domínio próprio com wildcard `*.dominio.com` na Vercel
 5. Fotos/logótipo, mais tipos de negócio, email com o link do site
+
+## Variáveis de ambiente (Vercel)
+| Nome | Para quê |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_KEY` | Base de dados (chave pública) |
+| `SUPABASE_SERVICE_KEY` | Chave secreta, só para o `/admin` (Supabase > Project Settings > API > service_role) |
+| `ADMIN_PASSWORD` | Palavra-passe do `/admin` (8+ caracteres) |
+| `NEXT_PUBLIC_ROOT_DOMAIN` | Domínio com wildcard para subdomínios (opcional) |
+
+SQL a correr no Supabase, por ordem: tudo em `supabase/migrations/`.

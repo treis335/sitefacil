@@ -27,6 +27,7 @@ export async function POST(req: Request) {
       facebook: String(b.facebook ?? "").trim(),
       tiktok: String(b.tiktok ?? "").trim(),
       estilo: getEstilo(b.estilo),
+      ref: String(b.ref ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30),
       servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
     });
     return NextResponse.json({ slug: site.slug });

@@ -11,6 +11,7 @@ export interface SiteData {
   instagram: string;
   facebook: string;
   tiktok: string;
+  ref?: string; // código do parceiro que recomendou (opcional)
   estilo?: string; // moderno | elegante | ousado
 }
 

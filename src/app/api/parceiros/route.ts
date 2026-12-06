@@ -1,0 +1,17 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+
+export async function POST(req: Request) {
+  const b = await req.json().catch(() => ({}));
+  const nome = String(b.nome ?? "").trim().slice(0, 120);
+  const email = String(b.email ?? "").trim().slice(0, 160);
+  if (!nome || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json({ erro: "Indique o nome e um email válido." }, { status: 400 });
+  }
+  try {
+    await db.addParceiro({ nome, email, telefone: String(b.telefone ?? "").trim().slice(0, 40), canal: String(b.canal ?? "").trim().slice(0, 300) });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ erro: "Não foi possível guardar. Tente outra vez daqui a pouco." }, { status: 500 });
+  }
+}

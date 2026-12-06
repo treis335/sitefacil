@@ -365,3 +365,20 @@ input:focus, textarea:focus { border-color: var(--tinta); outline: none; }
 .site[data-estilo="ousado"] .st-com-foto .st-foto.st-kb::after { background: linear-gradient(100deg, rgba(10,12,17,.94) 20%, rgba(10,12,17,.55) 60%, rgba(10,12,17,.3)), radial-gradient(700px 400px at 90% 0%, color-mix(in srgb, var(--cor) 40%, transparent), transparent 60%); }
 .site[data-estilo="ousado"] .st-gi { border: 1px solid var(--brd); }
 @media (max-width: 899px) { .site[data-estilo="elegante"] .st-com-foto .st-hero-in { grid-template-columns: 1fr !important; } }
+
+/* Preço, parceiros e administração */
+.aviso-preco { background: var(--papel); border: 1px solid var(--giz); border-radius: 10px; padding: 10px 14px; font-size: 15px; margin: 12px 0 0; }
+.parc-faixa { display: grid; gap: 20px; align-items: center; background: var(--tinta); color: #fff; border-radius: 22px; padding: 36px; }
+.parc-faixa h2 { margin-bottom: 8px; }
+.parc-faixa p { color: #c9d4df; margin: 0; max-width: 520px; }
+.parc-ok { background: var(--papel); border-radius: 16px; padding: 24px; }
+.passos-4 { grid-template-columns: 1fr; }
+select { padding: 13px 14px; font: 400 16px "Public Sans", system-ui, sans-serif; border: 2px solid var(--giz); border-radius: 10px; background: #fff; width: 100%; }
+.admin { padding-top: 32px; padding-bottom: 64px; }
+.admin-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.admin-ok { background: #e7f6ef; border-radius: 10px; padding: 10px 14px; }
+.tabela-w { overflow-x: auto; margin-top: 16px; }
+.tabela { width: 100%; border-collapse: collapse; min-width: 640px; }
+.tabela th, .tabela td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--giz); vertical-align: top; }
+.tabela small { color: var(--suave); }
+@media (min-width: 720px) { .parc-faixa { grid-template-columns: 1fr auto; } .passos-4 { grid-template-columns: repeat(4, 1fr); } }

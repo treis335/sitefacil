@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { NEGOCIOS, ESTILOS } from "@/lib/negocios";
-import { PRECO } from "@/lib/config";
+import { PRECO, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import Miniatura from "@/components/Miniatura";
@@ -23,6 +23,7 @@ const bento = [
 const perguntas = [
   ["Preciso de saber de informática?", "Não. Só preenche os dados do seu negócio. O site é criado e publicado por si, sem instalar nada."],
   ["Quanto tempo demora?", "Poucos minutos. Assim que concluir a compra, o site fica online."],
+  ["E depois do primeiro ano?", `Os ${PRECO} € incluem o primeiro ano de alojamento. A partir do segundo ano, a renovação custa ${RENOVACAO} € por ano. Se não quiser renovar, o site deixa de estar publicado.`],
   ["Posso escolher o aspeto do site?", "Sim. Cada modelo tem três estilos: moderno, elegante e ousado."],
   ["E se quiser mudar alguma coisa?", "Diga-nos o que pretende alterar e tratamos disso por si."],
   ["Posso ver antes de comprar?", "Sim. Vê o site com os seus dados antes de finalizar."],
@@ -45,7 +46,7 @@ export default function Home() {
                 <Link href="#modelos" className="btn btn-grande">Ver modelos</Link>
                 <Link href="#como" className="btn btn-grande btn-vidro">Como funciona</Link>
               </div>
-              <ul className="l-provas"><li><Ico n="visto" size={18} />Sem programar</li><li><Ico n="visto" size={18} />{PRECO} € pagamento único</li><li><Ico n="visto" size={18} />Alojamento incluído</li></ul>
+              <ul className="l-provas"><li><Ico n="visto" size={18} />Sem programar</li><li><Ico n="visto" size={18} />{PRECO} € com 1.º ano incluído</li><li><Ico n="visto" size={18} />Alojamento incluído</li></ul>
             </div>
             <div className="l-pilha" aria-hidden>
               <div className="l-win l-w1"><div className="l-barra"><i /><i /><i /></div><Miniatura tipoId="cabeleireiro" estilo="elegante" /></div>
@@ -130,10 +131,10 @@ export default function Home() {
                 <div>
                   <span className="l-eyebrow">Preço simples</span>
                   <h2>Um site completo, sem surpresas.</h2>
-                  <p>Pague uma vez e fique com o site online, com alojamento e endereço incluídos.</p>
+                  <p>Pague {PRECO} € e fique com o site online, com alojamento e endereço incluídos durante o 1.º ano. A partir do 2.º ano, a renovação custa {RENOVACAO} € por ano.</p>
                   <Link href="#modelos" className="btn btn-grande">Escolher o meu modelo</Link>
                 </div>
-                <div className="l-valor"><b>{PRECO} €</b><span>pagamento único</span></div>
+                <div className="l-valor"><b>{PRECO} €</b><span>1.º ano incluído</span></div>
               </div>
             </Revelar>
           </div>
@@ -143,6 +144,19 @@ export default function Home() {
           <div className="wrap estreito">
             <Revelar><h2>Perguntas frequentes</h2></Revelar>
             {perguntas.map(([q, a]) => (<details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>))}
+          </div>
+        </section>
+        <section className="sec">
+          <div className="wrap">
+            <Revelar>
+              <div className="parc-faixa">
+                <div>
+                  <h2>Conhece negócios que ainda não têm site?</h2>
+                  <p>Torne-se parceiro e receba uma comissão por cada venda concluída através do seu link. Adesão gratuita.</p>
+                </div>
+                <Link href="/parceiros" className="btn btn-grande">Saber mais</Link>
+              </div>
+            </Revelar>
           </div>
         </section>
       </main>
