@@ -7,6 +7,9 @@ import Revelar from "@/components/Revelar";
 import Ico from "@/components/Icones";
 import HeroDemo from "@/components/HeroDemo";
 import BarraCta from "@/components/BarraCta";
+import Showcase from "@/components/Showcase";
+
+const ROT = ["do seu negócio", "da sua oficina", "do seu salão", "da sua lavandaria", "da sua obra"];
 
 const valor: [string, string, string][] = [
   ["telefone", "Contacto num toque", "Botões para ligar ou enviar WhatsApp, sempre à vista, em qualquer ecrã."],
@@ -37,7 +40,7 @@ export default function Home() {
           <div className="wrap f-hero-in">
             <div className="f-copy">
               <span className="f-pill"><i />Sites para negócios locais</span>
-              <h1>O site do seu negócio, pronto em minutos.</h1>
+              <h1>O site <span className="f-rot"><span className="so-sr">do seu negócio</span>{ROT.map((t, i) => (<span key={t} aria-hidden style={{ animationDelay: `${i * 2.5}s` }}>{t}</span>))}</span> pronto em minutos.</h1>
               <p>Escolha um modelo para o seu tipo de negócio, preencha os dados e publique. Sem programar, sem designers e com alojamento incluído.</p>
               <div className="f-cta">
                 <Link href="/modelos" className="btn btn-grande">Criar o meu site</Link>
@@ -60,13 +63,28 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="f-sec">
+        <section className="f-sec f-show-sec">
+          <div className="wrap"><Revelar><h2 className="f-h2">Modelos prontos para o seu setor</h2><p className="f-sub">Alguns exemplos. Escolha o seu e veja-o completo antes de comprar.</p></Revelar></div>
+          <Showcase />
+          <div className="wrap f-show-cta"><Link href="/modelos" className="btn btn-sec btn-grande">Ver todos os modelos</Link></div>
+        </section>
+
+        <section className="f-sec f-alt">
           <div className="wrap">
             <Revelar><h2 className="f-h2">Tudo o que os seus clientes procuram, num só endereço</h2><p className="f-sub">Uma página clara, feita para ser vista no telemóvel.</p></Revelar>
-            <div className="f-valor">
-              {valor.map(([ic, t, d], i) => (
-                <Revelar key={t} atraso={i * 90}><div className="f-card"><span className="f-ic"><Ico n={ic} size={26} /></span><h3>{t}</h3><p>{d}</p></div></Revelar>
-              ))}
+            <div className="f-bento">
+              <Revelar><div className="f-b f-b1">
+                <h3>Contacto num toque</h3><p>Botões para ligar ou enviar WhatsApp, sempre à vista, em qualquer ecrã.</p>
+                <div className="f-ui"><span className="f-ui-b y"><Ico n="telefone" size={18} />Ligar agora</span><span className="f-ui-b g"><Ico n="whatsapp" size={18} />WhatsApp</span></div>
+              </div></Revelar>
+              <Revelar atraso={90}><div className="f-b">
+                <h3>Informação num só sítio</h3><p>Serviços, horário, morada e mapa organizados.</p>
+                <div className="f-ui f-ui-col"><span><Ico n="relogio" size={16} />Seg-Sex 9h-18h</span><span><Ico n="pin" size={16} />Rua das Flores, 25</span><span><Ico n="instagram" size={16} />@onegocio</span></div>
+              </div></Revelar>
+              <Revelar atraso={180}><div className="f-b">
+                <h3>Três estilos à escolha</h3><p>Moderno, elegante ou ousado, em cada modelo.</p>
+                <div className="f-ui f-estilos"><span className="e1">Moderno</span><span className="e2">Elegante</span><span className="e3">Ousado</span></div>
+              </div></Revelar>
             </div>
           </div>
         </section>
@@ -75,7 +93,9 @@ export default function Home() {
           <div className="wrap">
             <Revelar><h2 className="f-h2">Do zero ao site publicado em 3 passos</h2></Revelar>
             <ol className="f-passos">
-              {passos.map(([t, d], i) => (<li key={t}><Revelar atraso={i * 100}><span className="f-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></Revelar></li>))}
+              <li><Revelar><div className="f-pi"><div className="f-pi-g"><i /><i className="on" /><i /><i /></div></div><span className="f-n">1</span><h3>Escolha o negócio</h3><p>Veja o exemplo completo do seu setor e escolha o estilo que mais gosta.</p></Revelar></li>
+              <li><Revelar atraso={100}><div className="f-pi"><div className="f-pi-f"><i /><i /><i className="w" /></div></div><span className="f-n">2</span><h3>Preencha os dados</h3><p>Nome, telefone, cidade e serviços. Leva cerca de dois minutos.</p></Revelar></li>
+              <li><Revelar atraso={200}><div className="f-pi"><div className="f-pi-p"><b>Publicado</b><i /><i /></div></div><span className="f-n">3</span><h3>Publique</h3><p>Confirme a compra e o site fica online no seu endereço.</p></Revelar></li>
             </ol>
             <Revelar><Link href="/modelos" className="btn btn-grande">Começar agora</Link></Revelar>
           </div>
