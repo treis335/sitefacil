@@ -45,7 +45,22 @@ export const NEGOCIOS: TipoNegocio[] = [
 
 export const getTipo = (id: string) => NEGOCIOS.find((n) => n.id === id);
 
-export const foto = (tipo: string, nome: string) => `/fotos/${tipo}/${nome}.jpg`;
+const U = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=70&w=1600`;
+const PX = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1600`;
+
+// Fotografias gratuitas (Unsplash e Pexels), só para testes. Trocar por fotos próprias antes de lançar.
+const FOTOS: Record<string, { hero: string; sobre: string; galeria: string[] }> = {
+  mecanico: { hero: U("1727893119356-1702fe921cf9"), sobre: U("1771340012319-0b4fca008b54"), galeria: [U("1486262715619-67b85e0b08d3"), U("1615906655593-ad0386982a0f"), U("1487754180451-c456f719a1fc"), U("1771340742493-52fbd5476ccb")] },
+  lavandaria: { hero: U("1604335398980-ededcadcc37d"), sobre: U("1626806819282-2c1dc01a5e0c"), galeria: [U("1635274605638-d44babc08a4f"), U("1582735689369-4fe89db7114c"), U("1782908199925-15d46fd1d9d4"), U("1610305401607-8745a10c75dd")] },
+  construcao: { hero: U("1541888946425-d81bb19240f5"), sobre: U("1504307651254-35680f356dfd"), galeria: [U("1587582423116-ec07293f0395"), U("1768677903496-becc4be07258"), U("1774931363306-5a896cd4dd02"), U("1508450859948-4e04fabaa4ea")] },
+  pintor: { hero: PX(5583116), sobre: PX(7218029), galeria: [PX(1669754), PX(5691694), PX(6764289), PX(5482138)] },
+};
+
+export const foto = (tipo: string, nome: string) => {
+  const f = FOTOS[tipo];
+  if (!f) return "";
+  return nome === "hero" ? f.hero : nome === "sobre" ? f.sobre : f.galeria[Number(nome) - 1] ?? "";
+};
 
 // Três vantagens genéricas e seguras por tipo de negócio
 export const VANTAGENS: Record<string, [string, string][]> = {

@@ -30,4 +30,4 @@ Local: `npm install && npm run dev` (com `.env.local` igual ao `.env.example`).
 2. Remover a política de insert público em `sites` e criar sites só no servidor (chave secreta)
 3. `/admin` com password para ver vendas e corrigir sites
 4. Domínio próprio com wildcard `*.dominio.com` na Vercel
-5. Fotos/logótipo, mais tipos de negócio, email com o link do site
+5. Trocar as fotos de teste (Unsplash/Pexels, em `src/lib/negocios.ts`) por fotos próprias; mais tipos de negócio; email com o link do site

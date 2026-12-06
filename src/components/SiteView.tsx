@@ -12,6 +12,12 @@ const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   return r === "tiktok" ? `https://www.tiktok.com/@${h}` : `https://www.${r}.com/${h}`;
 };
 
+const COMO: [string, string][] = [
+  ["Fale connosco", "Ligue ou envie uma mensagem no WhatsApp."],
+  ["Combinamos os detalhes", "Explicamos o que é preciso e quanto custa."],
+  ["Tratamos de tudo", "Serviço feito com cuidado e sem complicações."],
+];
+
 export default function SiteView({ data, preview, demo }: { data: SiteData; preview?: boolean; demo?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const tel = data.telefone.replace(/\D/g, "");
@@ -39,49 +45,72 @@ export default function SiteView({ data, preview, demo }: { data: SiteData; prev
           <h1>{tipo.titulo(data.nome, data.cidade)}</h1>
           <p>{data.descricao}</p>
           <div className="st-botoes">
-            <a className="st-btn" href={`tel:${tel}`}><Ico n="telefone" size={20} />Ligar agora</a>
-            <a className="st-btn st-btn-vazio" href={`https://wa.me/${tel}`}><Ico n="whatsapp" size={20} />WhatsApp</a>
+            <a className="st-btn st-btn-grande" href={`tel:${tel}`}><Ico n="telefone" size={20} />Ligar agora</a>
+            <a className="st-btn st-btn-grande st-btn-vazio" href={`https://wa.me/${tel}`}><Ico n="whatsapp" size={20} />WhatsApp</a>
           </div>
         </div>
       </section>
 
-      <section className="st-w st-vant">
-        {(VANTAGENS[tipo.id] ?? []).map(([t, d]) => (
-          <div key={t} className="st-card"><span className="st-ic"><Ico n="visto" /></span><h3>{t}</h3><p>{d}</p></div>
-        ))}
-      </section>
+      <div className="st-w">
+        <div className="st-info">
+          <a href={`tel:${tel}`}><span className="st-ic"><Ico n="telefone" /></span><div><small>Telefone</small><strong>{data.telefone}</strong></div></a>
+          {data.horario && <div><span className="st-ic"><Ico n="relogio" /></span><div><small>Horário</small><strong>{data.horario}</strong></div></div>}
+          <div><span className="st-ic"><Ico n="pin" /></span><div><small>Onde estamos</small><strong>{data.morada || data.cidade}</strong></div></div>
+        </div>
+      </div>
 
       <section id="servicos" className="st-sec">
         <div className="st-w">
           <h2>Os nossos serviços</h2>
+          <p className="st-sub">Tudo o que precisa, num só sítio e com atendimento direto.</p>
           <div className="st-serv">
-            {data.servicos.map((s) => (<div key={s} className="st-servico"><span className="st-ic"><Ico n={tipo.id} /></span>{s}</div>))}
+            {data.servicos.map((s) => (<div key={s} className="st-servico"><span className="st-ic"><Ico n={tipo.id} /></span><strong>{s}</strong></div>))}
           </div>
         </div>
       </section>
 
       <section id="sobre" className="st-sec st-alt">
         <div className="st-w st-sobre">
-          <div className="st-ilus"><span><Ico n={tipo.id} size={72} /></span>{COM_FOTOS && <div className="st-foto" style={img("sobre")} />}</div>
+          <div className="st-ilus st-ilus-grande"><span><Ico n={tipo.id} size={72} /></span>{COM_FOTOS && <div className="st-foto" style={img("sobre")} />}<div className="st-selo"><strong>{data.cidade}</strong><small>Atendimento local</small></div></div>
           <div>
             <h2>Sobre {data.nome}</h2>
             <p className="st-texto">{data.descricao}</p>
-            {data.horario && <p className="st-linha"><Ico n="relogio" size={20} />{data.horario}</p>}
-            <p className="st-linha"><Ico n="pin" size={20} />{data.cidade}</p>
+            <ul className="st-vants">
+              {(VANTAGENS[tipo.id] ?? []).map(([t, d]) => (<li key={t}><span className="st-ic st-ic-peq"><Ico n="visto" size={18} /></span><div><strong>{t}</strong><small>{d}</small></div></li>))}
+            </ul>
           </div>
         </div>
       </section>
 
+      <section className="st-sec">
+        <div className="st-w">
+          <h2>Como trabalhamos</h2>
+          <ol className="st-passos">
+            {COMO.map(([t, d], i) => (<li key={t}><span className="st-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>))}
+          </ol>
+        </div>
+      </section>
+
       {COM_FOTOS && (
-        <section id="galeria" className="st-sec">
+        <section id="galeria" className="st-sec st-alt">
           <div className="st-w">
-            <h2>Galeria</h2>
+            <h2>O nosso trabalho</h2>
             <div className="st-gal">{["1", "2", "3", "4"].map((n) => (<div key={n} className="st-ilus"><span><Ico n={tipo.id} size={40} /></span><div className="st-foto" style={img(n)} role="img" aria-label={`Foto ${n}`} /></div>))}</div>
           </div>
         </section>
       )}
 
-      <section id="contacto" className="st-sec st-alt">
+      <section className="st-cta">
+        <div className="st-w st-cta-in">
+          <div><h2>Precisa de ajuda? Fale com {data.nome}.</h2><p>Respondemos depressa e sem compromisso.</p></div>
+          <div className="st-botoes">
+            <a className="st-btn st-btn-branco" href={`tel:${tel}`}><Ico n="telefone" size={20} />Ligar agora</a>
+            <a className="st-btn st-btn-vazio" href={`https://wa.me/${tel}`}><Ico n="whatsapp" size={20} />WhatsApp</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="contacto" className="st-sec">
         <div className="st-w">
           <h2>Contacte-nos</h2>
           <div className="st-contacto">
@@ -96,9 +125,7 @@ export default function SiteView({ data, preview, demo }: { data: SiteData; prev
                 <a className="st-btn" href={`https://wa.me/${tel}`}><Ico n="whatsapp" size={20} />Falar no WhatsApp</a>
                 {mapa && <a className="st-btn st-btn-escuro" href={mapa} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />Ver no mapa</a>}
               </div>
-              {redes.length > 0 && (
-                <div className="st-redes"><span>Siga-nos</span>{redes.map(([r, u]) => (<a key={r} href={u} target="_blank" rel="noreferrer" aria-label={r}><Ico n={r} size={22} /></a>))}</div>
-              )}
+              {redes.length > 0 && (<div className="st-redes"><span>Siga-nos</span>{redes.map(([r, u]) => (<a key={r} href={u} target="_blank" rel="noreferrer" aria-label={r}><Ico n={r} size={22} /></a>))}</div>)}
             </div>
           </div>
         </div>
@@ -111,12 +138,7 @@ export default function SiteView({ data, preview, demo }: { data: SiteData; prev
         </div>
       </footer>
 
-      {real && (
-        <div className="st-acoes">
-          <a href={`tel:${tel}`}><Ico n="telefone" size={20} />Ligar</a>
-          <a href={`https://wa.me/${tel}`}><Ico n="whatsapp" size={20} />WhatsApp</a>
-        </div>
-      )}
+      {real && (<div className="st-acoes"><a href={`tel:${tel}`}><Ico n="telefone" size={20} />Ligar</a><a href={`https://wa.me/${tel}`}><Ico n="whatsapp" size={20} />WhatsApp</a></div>)}
     </div>
   );
 }
