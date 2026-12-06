@@ -4,6 +4,7 @@ import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA } from "@/lib/
 import { fotosDe } from "@/lib/fotos";
 import { MARCA } from "@/lib/config";
 import Ico from "./Icones";
+import { descricaoServico } from "@/lib/servicos";
 import Cena from "./Cena";
 
 const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
@@ -25,6 +26,12 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
   const real = !preview && !demo;
   const passos = PASSOS[tipo.id] ?? [];
   const inicial = data.nome.trim().charAt(0).toUpperCase();
+
+  const perguntas: [string, string][] = [
+    ["Como posso pedir um orçamento?", `Ligue para ${data.telefone} ou envie uma mensagem por WhatsApp. Respondemos assim que possível.`],
+    ...(data.morada ? ([["Onde estão localizados?", `${data.morada}, ${data.cidade}.`]] as [string, string][]) : []),
+    ...(data.horario ? ([["Qual é o horário de atendimento?", `${data.horario}.`]] as [string, string][]) : []),
+  ];
 
   return (
     <div className={`site${real ? " site-real" : ""}`} data-estilo={getEstilo(data.estilo)} style={{ ["--base" as string]: tipo.cor }}>
@@ -70,7 +77,7 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
           <h2>Os nossos serviços</h2>
           <div className="st-serv">
             {data.servicos.map((s, i) => (
-              <div key={s} className="st-servico"><span className="st-num">{String(i + 1).padStart(2, "0")}</span><span className="st-ic"><Ico n={tipo.id} /></span><strong>{s}</strong></div>
+              <div key={s} className="st-servico"><span className="st-num">{String(i + 1).padStart(2, "0")}</span><span className="st-ic"><Ico n={tipo.id} /></span><div><strong>{s}</strong>{descricaoServico(s) && <p>{descricaoServico(s)}</p>}</div></div>
             ))}
           </div>
         </div>
@@ -108,6 +115,15 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
             <span className="st-eyebrow">O nosso trabalho</span>
             <h2>Galeria</h2>
             <div className="st-gal">{f.galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`}><div className="st-foto" style={bg(g)} role="img" aria-label={`Foto ${i + 1}`} /></div>))}</div>
+          </div>
+        </section>
+      )}
+
+      {perguntas.length > 0 && (
+        <section id="perguntas" className="st-sec st-alt">
+          <div className="st-w st-faq-w">
+            <h2>Perguntas frequentes</h2>
+            {perguntas.map(([q, a]) => (<details key={q} className="st-faq"><summary>{q}</summary><p>{a}</p></details>))}
           </div>
         </section>
       )}
