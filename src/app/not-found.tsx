@@ -1,15 +1,14 @@
 import Link from "next/link";
 import Topo from "@/components/Topo";
+import PageHero from "@/components/PageHero";
 
 export default function NaoEncontrado() {
   return (
     <>
-      <Topo />
-      <main className="wrap estreito vazio">
-        <h1>Página não encontrada</h1>
-        <p className="sub">O endereço que abriu não existe ou o site já não está publicado.</p>
-        <Link href="/" className="btn btn-grande">Ir para o início</Link>
-      </main>
+      <Topo escuro />
+      <PageHero cheio titulo="Página não encontrada" sub="O endereço que abriu não existe ou o site já não está publicado.">
+        <p style={{ marginTop: 28 }}><Link href="/" className="btn btn-grande">Ir para o início</Link></p>
+      </PageHero>
     </>
   );
 }

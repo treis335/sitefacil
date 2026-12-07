@@ -599,3 +599,41 @@ select { padding: 13px 14px; font: 400 16px "Public Sans", system-ui, sans-serif
 @keyframes f-pulsa { 50% { transform: scale(1.06); } }
 @keyframes f-brilho { to { transform: translateX(100%); } }
 @media (min-width: 720px) { .f-bento { grid-template-columns: 1.3fr 1fr 1fr; } .f-sc { width: 330px; } .f-sc .mini { height: 230px; } .f-sc .mini-in { zoom: .33; } }
+
+/* Páginas interiores com o estilo da capa */
+.ph { position: relative; overflow-x: clip; background: #060b16; color: #fff; padding: 128px 0 56px; }
+.ph-cheio { min-height: 100vh; display: grid; align-content: center; padding-bottom: 96px; }
+.ph-in { position: relative; }
+.ph h1 { font-size: clamp(32px, 5.4vw, 56px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 14px; max-width: 20ch; }
+.ph p { color: #b9c6d8; font-size: 18px; max-width: 600px; margin: 0; }
+.ph .ph-nota { margin-top: 18px; font-size: 15px; color: #8fa3bb; }
+.ph .progresso { margin: 0 0 24px; max-width: 360px; }
+.ph .progresso span { background: rgba(255,255,255,.2); }
+.ph .progresso .on { background: var(--sinal); }
+.ph .aviso-preco { margin-top: 20px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #dfe7f1; }
+.ph .chips-filtro { margin-top: 28px; padding-bottom: 0; }
+.ph .chips-filtro button { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); color: #e6edf6; transition: background .15s, transform .15s; }
+.ph .chips-filtro button:hover { background: rgba(255,255,255,.16); }
+.ph .chips-filtro button.on { background: var(--sinal); border-color: var(--sinal); color: var(--tinta); }
+.mod-corpo { padding-top: 48px; background: var(--papel); }
+.mod-corpo .cart-neg { background: #fff; }
+.form-wrap { margin-top: -28px; position: relative; z-index: 2; }
+.form-card { background: #fff; border: 1px solid var(--giz); border-radius: 24px; padding: 28px; box-shadow: 0 30px 70px rgba(6,11,22,.14); }
+.form-wrap .form { padding-bottom: 28px; margin-bottom: 64px; }
+.parc-form h2 { margin-bottom: 18px; }
+.f-passos-4 { margin: 32px 0 0; }
+.f-passos-4 .f-card { height: 100%; }
+.f-passos-4 .f-n { margin-bottom: 14px; }
+.legal { padding-top: 40px; }
+/* barra de compra escura, igual à capa */
+.barra-compra { background: rgba(6,11,22,.94); backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,.1); box-shadow: none; color: #fff; }
+.barra-compra .barra-txt span { color: #9fb0c5; }
+.barra-compra .erro { color: #ff8a80; }
+.barra-compra .estilos-sel { background: rgba(255,255,255,.1); }
+.barra-compra .estilos-sel a { color: #d3deec; }
+.barra-compra .estilos-sel a.on { background: var(--sinal); color: var(--tinta); }
+.barra-compra .btn-sec { border-color: rgba(255,255,255,.28); color: #fff; }
+.barra-compra .btn-sec:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+.moldura { background: #eef1f6; }
+.ph .progresso { margin: 26px 0 0; }
+.barra-compra .btn { white-space: nowrap; }

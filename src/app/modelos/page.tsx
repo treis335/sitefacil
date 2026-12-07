@@ -12,25 +12,19 @@ export default function Modelos({ searchParams }: { searchParams: { tipo?: strin
   const inicial = NEGOCIOS.some((n) => n.id === searchParams.tipo) ? searchParams.tipo! : "todos";
   return (
     <>
-      <Topo />
+      <Topo escuro />
       <main>
-        <section className="sec mod-topo">
-          <div className="wrap">
-            <h1 className="mod-h1">Escolha o modelo do seu negócio</h1>
-            <p className="sub">Abra um exemplo completo e escolha entre três estilos: moderno, elegante e ousado.</p>
-            <GaleriaFiltro tipos={NEGOCIOS.map((n) => ({ id: n.id, nome: n.nome }))} inicial={inicial}>
-              {NEGOCIOS.map((n, i) => {
-                const e = ESTILOS[i % 3].id;
-                return (
-                  <Link key={n.id} href={`/modelo/${n.id}?estilo=${e}`} className="cart-neg" data-tipo={n.id}>
-                    <Miniatura tipoId={n.id} estilo={e} />
-                    <div className="cart-info"><strong>{n.nome}</strong><span>Ver exemplo completo →</span></div>
-                  </Link>
-                );
-              })}
-            </GaleriaFiltro>
-          </div>
-        </section>
+        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub="Abra um exemplo completo e escolha entre três estilos: moderno, elegante e ousado." tipos={NEGOCIOS.map((n) => ({ id: n.id, nome: n.nome }))} inicial={inicial}>
+          {NEGOCIOS.map((n, i) => {
+            const e = ESTILOS[i % 3].id;
+            return (
+              <Link key={n.id} href={`/modelo/${n.id}?estilo=${e}`} className="cart-neg" data-tipo={n.id}>
+                <Miniatura tipoId={n.id} estilo={e} />
+                <div className="cart-info"><strong>{n.nome}</strong><span>Ver exemplo completo</span></div>
+              </Link>
+            );
+          })}
+        </GaleriaFiltro>
         <section className="sec l-escuro">
           <div className="wrap">
             <h2>O mesmo negócio, três estilos</h2>

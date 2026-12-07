@@ -1,6 +1,7 @@
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import ParceiroForm from "@/components/ParceiroForm";
+import PageHero from "@/components/PageHero";
 import { MARCA } from "@/lib/config";
 
 export const metadata = { title: `Programa de parceiros | ${MARCA}` };
@@ -21,19 +22,15 @@ const regras = [
 export default function Parceiros() {
   return (
     <>
-      <Topo />
+      <Topo escuro />
       <main>
-        <section className="hero">
-          <div className="wrap estreito">
-            <h1>Recomende sites. Receba por cada venda.</h1>
-            <p className="lead">Conhece negócios que ainda não têm site? Com o programa de parceiros, partilha o seu link e recebe uma comissão quando alguém compra. Nós criamos e tratamos do site.</p>
-            <p className="nota">Programa em preparação. Deixe o seu contacto e avisamos quando abrir.</p>
-          </div>
-        </section>
+        <PageHero titulo="Recomende sites. Receba por cada venda." sub="Conhece negócios que ainda não têm site? Com o programa de parceiros, partilha o seu link e recebe uma comissão quando alguém compra. Nós criamos e tratamos do site.">
+          <p className="ph-nota">Programa em preparação. Deixe o seu contacto e avisamos quando abrir.</p>
+        </PageHero>
         <section className="sec">
           <div className="wrap">
             <h2>Como vai funcionar</h2>
-            <ol className="passos passos-4">{passos.map(([t, d], i) => (<li key={t}><span className="passo-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>))}</ol>
+            <ol className="f-passos f-passos-4">{passos.map(([t, d], i) => (<li key={t}><div className="f-card"><span className="f-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></div></li>))}</ol>
           </div>
         </section>
         <section className="sec sec-alt">
@@ -43,7 +40,7 @@ export default function Parceiros() {
               <ul className="check">{regras.map((r) => <li key={r}>{r}</li>)}</ul>
               <p className="nota">As comissões dependem das vendas efetivamente concluídas e não são um rendimento garantido. Valor, prazos de pagamento e condições ficam definidos nos termos do programa antes da abertura.</p>
             </div>
-            <div className="parc-form"><h2>Quero ser parceiro</h2><ParceiroForm /></div>
+            <div className="parc-form form-card"><h2>Quero ser parceiro</h2><ParceiroForm /></div>
           </div>
         </section>
       </main>

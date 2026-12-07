@@ -17,7 +17,7 @@ export default function Modelo({ params, searchParams }: { params: { tipo: strin
             {ESTILOS.map((e) => (<Link key={e.id} replace scroll={false} href={`/modelo/${t.id}?estilo=${e.id}`} className={e.id === estilo ? "on" : ""}>{e.nome}</Link>))}
           </div>
           <div className="linha">
-            <Link href="/modelos" className="btn btn-sec">Outros modelos</Link>
+            <Link href="/modelos" className="btn btn-sec">Modelos</Link>
             <Link href={`/comprar/${t.id}?estilo=${estilo}`} className="btn">Quero este site · {PRECO} €</Link>
           </div>
         </div>
