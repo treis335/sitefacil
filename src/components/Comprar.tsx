@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getTipo, ESTILOS } from "@/lib/negocios";
+import { getTipo } from "@/lib/negocios";
 import { PRECO, RENOVACAO, siteUrl } from "@/lib/config";
 
 const lerRef = () => {
@@ -16,11 +16,11 @@ import Topo from "./Topo";
 import PageHero from "./PageHero";
 import DispositivoToggle from "./DispositivoToggle";
 
-export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId: string; estiloInicial?: string }) {
+export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "" }: { tipoId: string; estiloInicial?: string; emailInicial?: string }) {
   const tipo = getTipo(tipoId)!;
   const [passo, setPasso] = useState<"form" | "ver">("form");
-  const [f, setF] = useState({ nome: "", cidade: "", telefone: "", emailConta: "", email: "", morada: "", horario: "", instagram: "", facebook: "", tiktok: "", servicos: tipo.servicos.join("\n") });
-  const [estilo, setEstilo] = useState(estiloInicial);
+  const [f, setF] = useState({ nome: "", cidade: "", telefone: "", emailConta: emailInicial, email: "", morada: "", horario: "", instagram: "", facebook: "", tiktok: "", servicos: tipo.servicos.join("\n") });
+  const estilo = estiloInicial; // o estilo já foi escolhido na página do modelo; não se muda aqui
   const [erro, setErro] = useState("");
   const [aCriar, setACriar] = useState(false);
   const [feito, setFeito] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
   // Guarda o rascunho neste separador, para não perder o que já preencheu.
   const chave = `sf_rascunho_${tipoId}`;
   useEffect(() => {
-    try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => ({ ...a, ...d.f })); } } catch {}
+    try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => ({ ...a, ...d.f, emailConta: d.f.emailConta || a.emailConta })); } } catch {}
   }, [chave]);
   useEffect(() => { try { sessionStorage.setItem(chave, JSON.stringify({ f })); } catch {} }, [chave, f]);
   const absoluto = (u: string) => (u.startsWith("/") ? window.location.origin + u : u);
@@ -114,6 +114,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
             <label>Telefone<input required type="tel" autoComplete="tel" value={f.telefone} onChange={set("telefone")} /></label>
           </div>
           <label>O seu email <small>(para aceder à sua conta e receber avisos; não aparece no site)</small><input required type="email" autoComplete="email" value={f.emailConta} onChange={set("emailConta")} /></label>
+          {emailInicial && <p className="nota">{f.emailConta.trim().toLowerCase() === emailInicial.toLowerCase() ? `Sessão iniciada como ${emailInicial}. O site fica na sua conta.` : `Este site vai ficar na conta deste email. Para o ver na conta com que está agora, use ${emailInicial}.`}</p>}
           <label>Email do negócio <small>(opcional, aparece no site)</small><input type="email" value={f.email} onChange={set("email")} /></label>
           <label>Morada <small>(opcional)</small><input value={f.morada} onChange={set("morada")} /></label>
           <label>Horário <small>(opcional)</small><input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
@@ -121,9 +122,6 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
             <label>Instagram<input placeholder="@onegocio" value={f.instagram} onChange={set("instagram")} /></label>
             <label>Facebook<input placeholder="facebook.com/onegocio" value={f.facebook} onChange={set("facebook")} /></label>
             <label>TikTok<input placeholder="@onegocio" value={f.tiktok} onChange={set("tiktok")} /></label>
-          </fieldset>
-          <fieldset className="redes-campos"><legend>Estilo do site</legend>
-            <div className="escolha">{ESTILOS.map((e) => (<label key={e.id}><input type="radio" name="estilo" checked={estilo === e.id} onChange={() => setEstilo(e.id)} />{e.nome}<small>{e.desc}</small></label>))}</div>
           </fieldset>
           <label>Os seus serviços <small>(um por linha)</small><textarea rows={6} value={f.servicos} onChange={set("servicos")} /></label>
           <div className="linha">

@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { getTipo, getEstilo } from "@/lib/negocios";
 import Comprar from "@/components/Comprar";
+import { utilizador } from "@/lib/auth";
 
-export default function ComprarPage({ params, searchParams }: { params: { tipo: string }; searchParams: { estilo?: string } }) {
+export default async function ComprarPage({ params, searchParams }: { params: { tipo: string }; searchParams: { estilo?: string } }) {
   if (!getTipo(params.tipo)) notFound();
-  return <Comprar tipoId={params.tipo} estiloInicial={getEstilo(searchParams.estilo)} />;
+  const u = await utilizador(); // com sessão iniciada, o email da conta vem preenchido
+  return <Comprar tipoId={params.tipo} estiloInicial={getEstilo(searchParams.estilo)} emailInicial={u?.email ?? ""} />;
 }
