@@ -5,8 +5,14 @@
    (ex.: "O seu código de acesso: {{ .Token }}"). Pode manter também o link `{{ .ConfirmationURL }}`.
 3. **URLs**: Authentication > URL Configuration. *Site URL* = o endereço da app. Em *Redirect URLs* juntar `<endereço da app>/auth/callback`.
 4. **Variáveis na Vercel**: `SUPABASE_URL`, `SUPABASE_KEY` (pública) e `SUPABASE_SERVICE_KEY` (secreta). `NEXT_PUBLIC_SITE_URL` com o endereço final.
-5. **Email a sério**: o email padrão do Supabase tem limite baixo. Antes de lançar, ligar SMTP próprio (Authentication > SMTP Settings).
-6. **Papéis** (admin/parceiro): ver os exemplos no fim da migração. Ninguém consegue mudar o próprio papel.
+5. **Entrar com Google** (opcional, recomendado):
+   - Google Cloud Console > APIs e serviços > Ecrã de consentimento OAuth: tipo *Externo*, nome da app, email de apoio.
+   - Credenciais > Criar credenciais > ID de cliente OAuth > *Aplicação Web*.
+     Em *URIs de redirecionamento autorizados* pôr: `https://ehvydrfccjvqaxvhhywl.supabase.co/auth/v1/callback`
+   - Supabase > Authentication > Providers > Google: ativar e colar o *Client ID* e o *Client Secret*.
+   - O Supabase liga automaticamente a conta Google à conta por email se o email for o mesmo.
+6. **Email a sério**: o email padrão do Supabase tem limite baixo. Antes de lançar, ligar SMTP próprio (Authentication > SMTP Settings).
+7. **Papéis** (admin/parceiro): ver os exemplos no fim da migração. Ninguém consegue mudar o próprio papel.
 
 Compras feitas antes das contas não têm dono: ligar com
 `insert into public.sites_donos (site_id, email_conta) select id, 'email@cliente.pt' from public.sites where slug = 'o-slug';`

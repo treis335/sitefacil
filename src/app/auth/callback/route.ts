@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
-import { sbSessao, authConfigurado } from "@/lib/auth";
+import { sbSessao, authConfigurado, destinoPorPapel, type Papel } from "@/lib/auth";
 
-// Quem clicar no link do email (em vez de escrever o código) entra aqui.
+// Regresso do Google ou do link do email: troca o código por sessão e vai para a área certa.
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
   if (authConfigurado() && code) {
-    const { error } = await sbSessao().auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL("/conta", url.origin));
+    const sb = sbSessao();
+    const { data, error } = await sb.auth.exchangeCodeForSession(code);
+    if (!error && data.user) {
+      const { data: p } = await sb.from("perfis").select("papel").eq("id", data.user.id).maybeSingle();
+      return NextResponse.redirect(new URL(destinoPorPapel((p?.papel ?? "cliente") as Papel), url.origin));
+    }
   }
   return NextResponse.redirect(new URL("/entrar?erro=link", url.origin));
 }
