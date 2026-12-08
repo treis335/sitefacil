@@ -36,8 +36,18 @@ export async function POST(req: Request) {
       ref: String(b.ref ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30),
       servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
     });
-    if (process.env.SUPABASE_SERVICE_KEY) { try { await db.registarDono(site.id, emailConta); await db.registarCompra(site.id, emailConta, `Site ${site.nome} (1.º ano de alojamento incluído)`, PRECO * 100); } catch (e) { console.error("registarDono:", e); } }
-    return NextResponse.json({ slug: site.slug });
+    // Liga o site à conta e regista a compra. Se falhar, o site continua criado, mas dizemos ao cliente e registamos o motivo.
+    let contaOk = true;
+    if (!process.env.SUPABASE_SERVICE_KEY) {
+      contaOk = false;
+      console.error(`[conta] SUPABASE_SERVICE_KEY em falta: o site ${site.slug} não ficou ligado à conta ${emailConta}.`);
+    } else {
+      try { await db.registarDono(site.id, emailConta); }
+      catch (e) { contaOk = false; console.error(`[conta] site ${site.slug} (${site.id}) sem dono (${emailConta}):`, (e as Error).message); }
+      try { await db.registarCompra(site.id, emailConta, `Site ${site.nome} (1.º ano de alojamento incluído)`, PRECO * 100); }
+      catch (e) { console.error(`[conta] compra do site ${site.slug} (${site.id}) por registar (${emailConta}):`, (e as Error).message); }
+    }
+    return NextResponse.json({ slug: site.slug, contaOk });
   } catch (e) {
     return NextResponse.json({ erro: "Erro ao guardar o site: " + (e as Error).message }, { status: 500 });
   }

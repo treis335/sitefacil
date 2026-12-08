@@ -24,6 +24,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const [erro, setErro] = useState("");
   const [aCriar, setACriar] = useState(false);
   const [feito, setFeito] = useState<string | null>(null);
+  const [contaOk, setContaOk] = useState(true);
   const [copiado, setCopiado] = useState(false);
   const [aceito, setAceito] = useState(false);
   const [imediato, setImediato] = useState(false);
@@ -48,6 +49,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...dados, ref: lerRef(), aceito: true }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.erro);
+      setContaOk(d.contaOk !== false);
       setFeito(siteUrl(d.slug));
       try { sessionStorage.removeItem(chave); } catch {}
     } catch (e) {
@@ -95,7 +97,9 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
                 <a className="btn btn-sec btn-sm" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent("O meu novo site: " + absoluto(feito))}`}>Enviar por WhatsApp</a>
               </div>
               <p className="nota">{feito}</p>
-              <p className="nota">Para ver o estado do site e pedir alterações, entre na sua conta em <a href="/entrar">/entrar</a> com o email que indicou.</p>
+              {contaOk
+                ? <p className="nota">Para ver o estado do site e pedir alterações, entre na sua conta em <a href="/entrar">/entrar</a> com o email <b>{f.emailConta}</b>.</p>
+                : <p className="erro" role="alert">O site foi criado, mas não ficou ligado à sua conta. Guarde este endereço e fale connosco para o associarmos.</p>}
             </div>
           </div>
         )}

@@ -44,15 +44,15 @@ export const db = {
     const { error } = await sb().from("parceiros_interesse").insert(p);
     if (error) throw new Error(error.message);
   },
-  // Contas: liga o site ao email da conta (só servidor). Falha em silêncio se a migração ainda não foi corrida.
+  // Contas: liga o site ao email da conta (só servidor). Lança erro se falhar (a rota de compra regista-o e avisa o cliente).
   async registarDono(siteId: string, emailConta: string) {
     const { error } = await sbAdmin().from("sites_donos").insert({ site_id: siteId, email_conta: emailConta.toLowerCase() });
-    if (error) console.error("sites_donos:", error.message);
+    if (error) throw new Error("sites_donos: " + error.message);
   },
   // Histórico: regista o pagamento (só servidor). Por agora é o pagamento de teste.
   async registarCompra(siteId: string, emailConta: string, descricao: string, valorCent: number, metodo = "teste") {
     const { error } = await sbAdmin().from("compras").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), descricao, valor_cent: valorCent, metodo });
-    if (error) console.error("compras:", error.message);
+    if (error) throw new Error("compras: " + error.message);
   },
   // Parceiros: vendas feitas com o código (só nome, cidade e data; sem contactos do cliente).
   async vendasPorRef(ref: string): Promise<{ nome: string; cidade: string; criadoEm: string }[]> {
