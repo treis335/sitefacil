@@ -21,5 +21,5 @@ function lerDados(raw?: string | string[]) {
 export default function Embed({ params, searchParams }: { params: { tipo: string }; searchParams: { estilo?: string; d?: string | string[] } }) {
   const t = getTipo(params.tipo);
   if (!t) notFound();
-  return <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "", facebook: "", tiktok: "", estilo: searchParams.estilo, ...t.demo, ...lerDados(searchParams.d) }} demo mini />;
+  return <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "", facebook: "", tiktok: "", estilo: searchParams.estilo, ...t.demo, ...lerDados(searchParams.d) }} demo mini animar />;
 }

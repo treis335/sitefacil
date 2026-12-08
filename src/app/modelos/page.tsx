@@ -16,7 +16,7 @@ export default function Modelos({ searchParams }: { searchParams: { tipo?: strin
       <main>
         <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub="Abra um exemplo completo e escolha entre três estilos: moderno, elegante e ousado." tipos={NEGOCIOS.map((n) => ({ id: n.id, nome: n.nome }))} inicial={inicial}>
           {NEGOCIOS.map((n, i) => {
-            const e = ESTILOS[i % 3].id;
+            const e = ESTILOS[i % ESTILOS.length].id;
             return (
               <Link key={n.id} href={`/modelo/${n.id}?estilo=${e}`} className="cart-neg" data-tipo={n.id}>
                 <Miniatura tipoId={n.id} estilo={e} />

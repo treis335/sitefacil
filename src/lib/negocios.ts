@@ -110,6 +110,9 @@ export const ESTILOS = [
   { id: "moderno", nome: "Moderno", desc: "Cores vivas e degradês" },
   { id: "elegante", nome: "Elegante", desc: "Claro, calmo e sofisticado" },
   { id: "ousado", nome: "Ousado", desc: "Escuro e de grande impacto" },
+  { id: "vidro", nome: "Vidro", desc: "Vidro fosco e brilhos suaves" },
+  { id: "minimal", nome: "Minimal", desc: "Limpo, branco e direto" },
+  { id: "pop", nome: "Pop", desc: "Cores fortes e muito caráter" },
 ] as const;
 export const getEstilo = (id?: string) => ESTILOS.find((e) => e.id === id)?.id ?? "moderno";
 

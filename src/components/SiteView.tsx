@@ -6,6 +6,7 @@ import { MARCA } from "@/lib/config";
 import Ico from "./Icones";
 import { descricaoServico } from "@/lib/servicos";
 import Cena from "./Cena";
+import Animacoes from "./Animacoes";
 
 const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   const t = (v ?? "").trim();
@@ -15,7 +16,7 @@ const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   return r === "tiktok" ? `https://www.tiktok.com/@${h}` : `https://www.${r}.com/${h}`;
 };
 
-export default function SiteView({ data, preview, demo, mini }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean }) {
+export default function SiteView({ data, preview, demo, mini, animar }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const tel = data.telefone.replace(/\D/g, "");
   const wa = `https://wa.me/${tel.length === 9 ? "351" + tel : tel}`;
@@ -35,6 +36,7 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
 
   return (
     <div className={`site${real ? " site-real" : ""}`} data-estilo={getEstilo(data.estilo)} style={{ ["--base" as string]: tipo.cor }}>
+      {(!mini || animar) && <Animacoes />}
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
 
       <header className="st-topo">
@@ -66,18 +68,18 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
       </section>
 
       <section className="st-w st-vant">
-        {(VANTAGENS[tipo.id] ?? []).map(([t, d]) => (
-          <div key={t} className="st-card"><span className="st-ic"><Ico n="visto" /></span><h3>{t}</h3><p>{d}</p></div>
+        {(VANTAGENS[tipo.id] ?? []).map(([t, d], i) => (
+          <div key={t} className="st-card" data-an="up" style={{ ["--i" as string]: i }}><span className="st-ic"><Ico n="visto" /></span><h3>{t}</h3><p>{d}</p></div>
         ))}
       </section>
 
       <section id="servicos" className="st-sec">
         <div className="st-w">
-          <span className="st-eyebrow">O que fazemos</span>
-          <h2>Os nossos serviços</h2>
+          <span className="st-eyebrow" data-an="up">O que fazemos</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Os nossos serviços</h2>
           <div className="st-serv">
             {data.servicos.map((s, i) => (
-              <div key={s} className="st-servico"><span className="st-num">{String(i + 1).padStart(2, "0")}</span><span className="st-ic"><Ico n={tipo.id} /></span><div><strong>{s}</strong>{descricaoServico(s) && <p>{descricaoServico(s)}</p>}</div></div>
+              <div key={s} className="st-servico" data-an="up" style={{ ["--i" as string]: i % 6 }}><span className="st-num">{String(i + 1).padStart(2, "0")}</span><span className="st-ic"><Ico n={tipo.id} /></span><div><strong>{s}</strong>{descricaoServico(s) && <p>{descricaoServico(s)}</p>}</div></div>
             ))}
           </div>
         </div>
@@ -85,18 +87,18 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
 
       <section id="como" className="st-sec st-alt">
         <div className="st-w">
-          <span className="st-eyebrow">Simples e transparente</span>
-          <h2>Como trabalhamos</h2>
+          <span className="st-eyebrow" data-an="up">Simples e transparente</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Como trabalhamos</h2>
           <ol className="st-passos">
-            {passos.map(([t, d], i) => (<li key={t}><span className="st-passo-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>))}
+            {passos.map(([t, d], i) => (<li key={t} data-an="up" style={{ ["--i" as string]: i }}><span className="st-passo-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>))}
           </ol>
         </div>
       </section>
 
       <section id="sobre" className="st-sec">
         <div className="st-w st-sobre">
-          <div className="st-ilus"><Cena tipo={tipo.id} />{f && <div className="st-foto" style={bg(f.sobre)} role="img" aria-label={`${data.nome}`} />}</div>
-          <div>
+          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{f && <div className="st-foto" style={bg(f.sobre)} role="img" aria-label={`${data.nome}`} />}</div>
+          <div data-an="right">
             <span className="st-eyebrow">Quem somos</span>
             <h2>Sobre {data.nome}</h2>
             <p className="st-texto">{data.descricao}</p>
@@ -112,9 +114,9 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
       {f && !mini && (
         <section id="galeria" className="st-sec st-alt">
           <div className="st-w">
-            <span className="st-eyebrow">O nosso trabalho</span>
-            <h2>Galeria</h2>
-            <div className="st-gal">{f.galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`}><div className="st-foto" style={bg(g)} role="img" aria-label={`Foto ${i + 1}`} /></div>))}</div>
+            <span className="st-eyebrow" data-an="up">O nosso trabalho</span>
+            <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Galeria</h2>
+            <div className="st-gal">{f.galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><div className="st-foto" style={bg(g)} role="img" aria-label={`Foto ${i + 1}`} /></div>))}</div>
           </div>
         </section>
       )}
@@ -122,14 +124,14 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
       {perguntas.length > 0 && (
         <section id="perguntas" className="st-sec st-alt">
           <div className="st-w st-faq-w">
-            <h2>Perguntas frequentes</h2>
-            {perguntas.map(([q, a]) => (<details key={q} className="st-faq"><summary>{q}</summary><p>{a}</p></details>))}
+            <h2 data-an="up">Perguntas frequentes</h2>
+            {perguntas.map(([q, a], i) => (<details key={q} className="st-faq" data-an="up" style={{ ["--i" as string]: i }}><summary>{q}</summary><p>{a}</p></details>))}
           </div>
         </section>
       )}
 
       <section className="st-w st-cta-w">
-        <div className="st-cta">
+        <div className="st-cta" data-an="zoom">
           <span className="st-blob st-b2" />
           <h2>{CHAMADA[tipo.id] ?? "Fale connosco."}</h2>
           <p>Ligue ou envie mensagem. Respondemos o mais depressa possível.</p>
@@ -142,16 +144,16 @@ export default function SiteView({ data, preview, demo, mini }: { data: SiteData
 
       <section id="contacto" className="st-sec">
         <div className="st-w">
-          <span className="st-eyebrow">Fale connosco</span>
-          <h2>Contacto</h2>
+          <span className="st-eyebrow" data-an="up">Fale connosco</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Contacto</h2>
           <div className="st-contacto">
-            <div className="st-lista">
+            <div className="st-lista" data-an="left">
               <a className="st-linha" href={`tel:${tel}`}><span className="st-ic"><Ico n="telefone" size={20} /></span>{data.telefone}</a>
               {data.email && <a className="st-linha" href={`mailto:${data.email}`}><span className="st-ic"><Ico n="email" size={20} /></span>{data.email}</a>}
               {data.morada && <p className="st-linha"><span className="st-ic"><Ico n="pin" size={20} /></span>{data.morada}, {data.cidade}</p>}
               {data.horario && <p className="st-linha"><span className="st-ic"><Ico n="relogio" size={20} /></span>{data.horario}</p>}
             </div>
-            <div className="st-lista">
+            <div className="st-lista" data-an="right">
               <div className="st-botoes">
                 <a className="st-btn" href={wa}><Ico n="whatsapp" size={20} />Falar no WhatsApp</a>
                 {mapa && <a className="st-btn st-btn-escuro" href={mapa} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />Ver no mapa</a>}
