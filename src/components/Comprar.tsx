@@ -14,6 +14,7 @@ const lerRef = () => {
 import SiteView from "./SiteView";
 import Topo from "./Topo";
 import PageHero from "./PageHero";
+import DispositivoToggle from "./DispositivoToggle";
 
 export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId: string; estiloInicial?: string }) {
   const tipo = getTipo(tipoId)!;
@@ -66,7 +67,9 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
       <>
         <Topo escuro />
         <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por ano.</p></PageHero>
-        <div className="moldura"><div className="moldura-in"><SiteView data={dados} preview /></div></div>
+        <DispositivoToggle src={`/embed/${tipo.id}?estilo=${estilo}&d=${encodeURIComponent(JSON.stringify(dados))}`}>
+          <div className="moldura"><div className="moldura-in"><SiteView data={dados} preview /></div></div>
+        </DispositivoToggle>
         <div className="wrap estreito consent-box">
           <label className="check-linha"><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} /><span>Li e aceito os <Link href="/termos" target="_blank">Termos e Condições</Link> e a <Link href="/privacidade" target="_blank">Política de Privacidade</Link>.</span></label>
           <label className="check-linha"><input type="checkbox" checked={imediato} onChange={(e) => setImediato(e.target.checked)} /><span>Peço que o site seja publicado de imediato e reconheço que, depois de o serviço estar totalmente executado, perco o direito de livre resolução (nos termos da lei).</span></label>

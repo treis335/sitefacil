@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTipo, getEstilo, ESTILOS } from "@/lib/negocios";
 import { PRECO } from "@/lib/config";
 import SiteView from "@/components/SiteView";
+import DispositivoToggle from "@/components/DispositivoToggle";
 
 export default function Modelo({ params, searchParams }: { params: { tipo: string }; searchParams: { estilo?: string } }) {
   const t = getTipo(params.tipo);
@@ -10,7 +11,9 @@ export default function Modelo({ params, searchParams }: { params: { tipo: strin
   const estilo = getEstilo(searchParams.estilo);
   return (
     <>
-      <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "instagram", facebook: "facebook", tiktok: "tiktok", estilo, ...t.demo }} demo />
+      <DispositivoToggle src={`/embed/${t.id}?estilo=${estilo}`}>
+        <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "instagram", facebook: "facebook", tiktok: "tiktok", estilo, ...t.demo }} demo />
+      </DispositivoToggle>
       <div className="barra-compra">
         <div className="wrap barra-in">
           <div className="estilos-sel" role="group" aria-label="Estilo do site">
