@@ -44,6 +44,17 @@ export const db = {
     const { error } = await sb().from("parceiros_interesse").insert(p);
     if (error) throw new Error(error.message);
   },
+  // Contas: liga o site ao email da conta (só servidor). Falha em silêncio se a migração ainda não foi corrida.
+  async registarDono(siteId: string, emailConta: string) {
+    const { error } = await sbAdmin().from("sites_donos").insert({ site_id: siteId, email_conta: emailConta.toLowerCase() });
+    if (error) console.error("sites_donos:", error.message);
+  },
+  // Parceiros: vendas feitas com o código (só nome, cidade e data; sem contactos do cliente).
+  async vendasPorRef(ref: string): Promise<{ nome: string; cidade: string; criadoEm: string }[]> {
+    const { data, error } = await sbAdmin().from("sites").select("nome, cidade, criado_em").eq("ref", ref).order("criado_em", { ascending: false }).limit(200);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((r: any) => ({ nome: r.nome, cidade: r.cidade, criadoEm: r.criado_em }));
+  },
   // Administração
   async listar(q = ""): Promise<Site[]> {
     const { data, error } = await sbAdmin().from("sites").select("*").order("criado_em", { ascending: false }).limit(500);

@@ -831,3 +831,26 @@ select { padding: 13px 14px; font: 400 16px "Public Sans", system-ui, sans-serif
 .estilos-sel { flex-wrap: wrap; justify-content: center; border-radius: 18px; }
 .escolha { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 @media (max-width: 719px) { .escolha { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===== Contas ===== */
+.topo-dir { display: flex; align-items: center; gap: 14px; }
+.topo-entrar { font-weight: 600; font-size: 15px; text-decoration: none; opacity: .9; padding: 8px 4px; }
+.topo-entrar:hover { opacity: 1; text-decoration: underline; }
+.codigo { font-size: 28px; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }
+.conta-site { border: 1px solid var(--giz); border-radius: 18px; padding: 22px; margin: 0 0 18px; background: #fff; display: grid; gap: 14px; }
+.conta-topo { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.conta-topo h3 { margin: 0 0 2px; font-size: 22px; }
+.conta-badge { padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #e6f6ee; color: #0b6b43; }
+.conta-badge.aviso { background: #fff3d6; color: #8a5a00; }
+.conta-badge.mau { background: #fde7e7; color: #a02020; }
+.conta-dados { display: grid; gap: 10px; margin: 0; }
+.conta-dados dt { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+.conta-dados dd { margin: 2px 0 0; font-weight: 500; word-break: break-all; }
+.conta-pedidos { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.conta-pedidos li { display: grid; gap: 2px; padding: 10px 12px; background: var(--papel); border-radius: 10px; font-size: 15px; }
+.conta-pedidos em { font-style: normal; color: var(--suave); font-size: 13px; }
+.conta-vazio { padding: 22px; border: 1px dashed var(--giz); border-radius: 14px; }
+.conta-pedido { width: 100%; }
+.conta-link { padding: 12px 14px; background: var(--papel); border-radius: 10px; word-break: break-all; font-weight: 600; }
+.conta-num b { font-size: 44px; font-family: "Bricolage Grotesque", sans-serif; }
+.nota.ok { color: #0b6b43; }

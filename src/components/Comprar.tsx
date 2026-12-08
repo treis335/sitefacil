@@ -19,7 +19,7 @@ import DispositivoToggle from "./DispositivoToggle";
 export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId: string; estiloInicial?: string }) {
   const tipo = getTipo(tipoId)!;
   const [passo, setPasso] = useState<"form" | "ver">("form");
-  const [f, setF] = useState({ nome: "", cidade: "", telefone: "", email: "", morada: "", horario: "", instagram: "", facebook: "", tiktok: "", servicos: tipo.servicos.join("\n") });
+  const [f, setF] = useState({ nome: "", cidade: "", telefone: "", emailConta: "", email: "", morada: "", horario: "", instagram: "", facebook: "", tiktok: "", servicos: tipo.servicos.join("\n") });
   const [estilo, setEstilo] = useState(estiloInicial);
   const [erro, setErro] = useState("");
   const [aCriar, setACriar] = useState(false);
@@ -95,6 +95,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
                 <a className="btn btn-sec btn-sm" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent("O meu novo site: " + absoluto(feito))}`}>Enviar por WhatsApp</a>
               </div>
               <p className="nota">{feito}</p>
+              <p className="nota">Para ver o estado do site e pedir alterações, entre na sua conta em <a href="/entrar">/entrar</a> com o email que indicou.</p>
             </div>
           </div>
         )}
@@ -112,7 +113,8 @@ export default function Comprar({ tipoId, estiloInicial = "moderno" }: { tipoId:
             <label>Cidade<input required value={f.cidade} onChange={set("cidade")} /></label>
             <label>Telefone<input required type="tel" autoComplete="tel" value={f.telefone} onChange={set("telefone")} /></label>
           </div>
-          <label>Email<input required type="email" autoComplete="email" value={f.email} onChange={set("email")} /></label>
+          <label>O seu email <small>(para aceder à sua conta e receber avisos; não aparece no site)</small><input required type="email" autoComplete="email" value={f.emailConta} onChange={set("emailConta")} /></label>
+          <label>Email do negócio <small>(opcional, aparece no site)</small><input type="email" value={f.email} onChange={set("email")} /></label>
           <label>Morada <small>(opcional)</small><input value={f.morada} onChange={set("morada")} /></label>
           <label>Horário <small>(opcional)</small><input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
           <fieldset className="redes-campos"><legend>Redes sociais <small>(opcional)</small></legend>

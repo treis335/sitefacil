@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getTipo, getEstilo } from "@/lib/negocios";
 import { TERMOS_VERSAO } from "@/lib/config";
+import { emailValido } from "@/lib/auth";
 
 const slugify = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -12,6 +13,8 @@ export async function POST(req: Request) {
   if (!getTipo(b.tipo) || !b.nome?.trim() || !b.cidade?.trim() || !b.telefone?.trim()) {
     return NextResponse.json({ erro: "Preencha nome, cidade e telefone." }, { status: 400 });
   }
+  const emailConta = String(b.emailConta ?? b.email ?? "").trim().toLowerCase();
+  if (!emailValido(emailConta)) return NextResponse.json({ erro: "Escreva o seu email, para aceder à sua conta." }, { status: 400 });
   if (b.aceito !== true) return NextResponse.json({ erro: "É necessário aceitar os Termos e a Política de Privacidade." }, { status: 400 });
   let slug = slugify(b.nome) || "site";
   if (await db.siteBySlug(slug)) slug += "-" + Math.random().toString(36).slice(2, 6);
@@ -33,6 +36,7 @@ export async function POST(req: Request) {
       ref: String(b.ref ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30),
       servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
     });
+    if (process.env.SUPABASE_SERVICE_KEY) { try { await db.registarDono(site.id, emailConta); } catch (e) { console.error("registarDono:", e); } }
     return NextResponse.json({ slug: site.slug });
   } catch (e) {
     return NextResponse.json({ erro: "Erro ao guardar o site: " + (e as Error).message }, { status: 500 });
