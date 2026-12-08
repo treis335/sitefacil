@@ -637,3 +637,8 @@ select { padding: 13px 14px; font: 400 16px "Public Sans", system-ui, sans-serif
 .moldura { background: #eef1f6; }
 .ph .progresso { margin: 26px 0 0; }
 .barra-compra .btn { white-space: nowrap; }
+
+/* Páginas por setor */
+.f-slide-st { opacity: 1; animation: none; }
+.cap::first-letter { text-transform: uppercase; }
+@media (min-width: 720px) { .rodape-grid { grid-template-columns: 1.3fr .9fr .9fr .9fr 1.1fr; } }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MARCA, EMPRESA } from "@/lib/config";
 import BotaoCookies from "./BotaoCookies";
+import { NICHOS } from "@/lib/nichos";
 
 export default function Rodape() {
   return (
@@ -15,6 +16,10 @@ export default function Rodape() {
           <Link href="/modelos">Modelos</Link>
           <Link href="/#como">Como funciona</Link>
           <Link href="/parceiros">Programa de parceiros</Link>
+        </nav>
+        <nav aria-label="Setores">
+          <h4>Sites para</h4>
+          {NICHOS.slice(0, 6).map((n) => (<Link key={n.slug} href={`/sites-para/${n.slug}`} className="cap">{n.plural.replace(/^empresas de /, "")}</Link>))}
         </nav>
         <nav aria-label="Legal">
           <h4>Legal</h4>
