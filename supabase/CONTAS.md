@@ -10,6 +10,8 @@
    - Credenciais > Criar credenciais > ID de cliente OAuth > *Aplicação Web*.
      Em *URIs de redirecionamento autorizados* pôr: `https://ehvydrfccjvqaxvhhywl.supabase.co/auth/v1/callback`
    - Supabase > Authentication > Providers > Google: ativar e colar o *Client ID* e o *Client Secret*.
+   - O botão "Continuar com Google" só aparece na app depois de o fornecedor estar ativado (pode demorar 1 minuto).
+   - Em Providers > Email, manter *Confirm email* ligado: é o que impede alguém de ficar com o site de outra pessoa.
    - O Supabase liga automaticamente a conta Google à conta por email se o email for o mesmo.
 6. **Email a sério**: o email padrão do Supabase tem limite baixo. Antes de lançar, ligar SMTP próprio (Authentication > SMTP Settings).
 7. **Papéis** (admin/parceiro): ver os exemplos no fim da migração. Ninguém consegue mudar o próprio papel.

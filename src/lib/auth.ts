@@ -6,6 +6,27 @@ export type Papel = "cliente" | "parceiro" | "admin";
 
 export const authConfigurado = () => !!process.env.SUPABASE_URL && !!process.env.SUPABASE_KEY;
 
+// O botão só aparece quando o Google está mesmo ligado no Supabase (Authentication > Providers).
+export async function googleAtivo() {
+  if (!authConfigurado()) return false;
+  try {
+    const r = await fetch(`${process.env.SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.SUPABASE_KEY! },
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(3000),
+    });
+    return r.ok && (await r.json())?.external?.google === true;
+  } catch { return false; }
+}
+
+// Endereço em que a pessoa está. O regresso tem de ser ao mesmo, porque é lá que fica o cookie da entrada.
+export function origemDoPedido(req: Request) {
+  const url = new URL(req.url);
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? url.host;
+  const proto = req.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
+  return `${proto}://${host}`;
+}
+
 export function sbSessao() {
   const c = cookies();
   return createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, {

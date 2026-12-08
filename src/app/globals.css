@@ -854,7 +854,7 @@ select { padding: 13px 14px; font: 400 16px "Public Sans", system-ui, sans-serif
 .conta-link { padding: 12px 14px; background: var(--papel); border-radius: 10px; word-break: break-all; font-weight: 600; }
 .conta-num b { font-size: 44px; font-family: "Bricolage Grotesque", sans-serif; }
 .nota.ok { color: #0b6b43; }
-.btn-google { display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; box-shadow: none; }
+.btn-google { padding-inline: 12px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; box-shadow: none; }
 .btn-google:hover { background: #f8f9fa; border-color: #c6c9cc; }
 .ou { display: flex; align-items: center; gap: 12px; margin: 4px 0; color: var(--suave); font-size: 14px; }
 .ou::before, .ou::after { content: ""; flex: 1; height: 1px; background: var(--giz); }
