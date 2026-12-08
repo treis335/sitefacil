@@ -49,6 +49,11 @@ export const db = {
     const { error } = await sbAdmin().from("sites_donos").insert({ site_id: siteId, email_conta: emailConta.toLowerCase() });
     if (error) console.error("sites_donos:", error.message);
   },
+  // Histórico: regista o pagamento (só servidor). Por agora é o pagamento de teste.
+  async registarCompra(siteId: string, emailConta: string, descricao: string, valorCent: number, metodo = "teste") {
+    const { error } = await sbAdmin().from("compras").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), descricao, valor_cent: valorCent, metodo });
+    if (error) console.error("compras:", error.message);
+  },
   // Parceiros: vendas feitas com o código (só nome, cidade e data; sem contactos do cliente).
   async vendasPorRef(ref: string): Promise<{ nome: string; cidade: string; criadoEm: string }[]> {
     const { data, error } = await sbAdmin().from("sites").select("nome, cidade, criado_em").eq("ref", ref).order("criado_em", { ascending: false }).limit(200);

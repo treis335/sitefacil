@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getTipo, getEstilo } from "@/lib/negocios";
-import { TERMOS_VERSAO } from "@/lib/config";
+import { TERMOS_VERSAO, PRECO } from "@/lib/config";
 import { emailValido } from "@/lib/auth";
 
 const slugify = (t: string) =>
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       ref: String(b.ref ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30),
       servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
     });
-    if (process.env.SUPABASE_SERVICE_KEY) { try { await db.registarDono(site.id, emailConta); } catch (e) { console.error("registarDono:", e); } }
+    if (process.env.SUPABASE_SERVICE_KEY) { try { await db.registarDono(site.id, emailConta); await db.registarCompra(site.id, emailConta, `Site ${site.nome} (1.º ano de alojamento incluído)`, PRECO * 100); } catch (e) { console.error("registarDono:", e); } }
     return NextResponse.json({ slug: site.slug });
   } catch (e) {
     return NextResponse.json({ erro: "Erro ao guardar o site: " + (e as Error).message }, { status: 500 });

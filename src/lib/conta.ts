@@ -1,0 +1,46 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Dados e formatação da área do cliente. Tudo é lido com a sessão da pessoa (a base de dados só devolve o que é dela).
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SiteData } from "./types";
+
+export const eur = (c: number) => new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(c / 100);
+export const dataLonga = (d: string) => new Date(d).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
+export const dataCurta = (d: string) => new Date(d).toLocaleDateString("pt-PT", { day: "numeric", month: "short", year: "numeric" });
+
+export const METODO: Record<string, string> = { teste: "Pagamento de teste", cartao: "Cartão", mbway: "MB WAY", multibanco: "Multibanco" };
+export const TIPO_COMPRA: Record<string, string> = { site: "Site novo", renovacao: "Renovação", dominio: "Domínio" };
+export const ESTADO_COMPRA: Record<string, string> = { pago: "Pago", pendente: "Pendente", falhado: "Falhado", reembolsado: "Reembolsado" };
+export const ESTADO_PEDIDO: Record<string, string> = { novo: "Recebido", em_curso: "Em curso", feito: "Feito" };
+
+export function estadoSite(renovaEm: string, estado: string) {
+  const dias = Math.ceil((new Date(renovaEm).getTime() - Date.now()) / 86400000);
+  const expirado = dias < 0;
+  const brevemente = !expirado && dias <= 30;
+  const suspenso = estado !== "publicado";
+  const tom: "bom" | "aviso" | "mau" = suspenso || expirado ? "mau" : brevemente ? "aviso" : "bom";
+  const rotulo = suspenso ? "Suspenso" : expirado ? "Expirado" : brevemente ? `Renova em ${dias} ${dias === 1 ? "dia" : "dias"}` : "Online";
+  return { dias, expirado, brevemente, suspenso, tom, rotulo, atencao: suspenso || expirado || brevemente };
+}
+
+export interface SiteConta { id: string; slug: string; estado: string; renovaEm: string; comprado: string; dados: SiteData }
+
+export async function carregarConta(sb: SupabaseClient) {
+  const [d, c, p] = await Promise.all([
+    sb.from("sites_donos").select("site_id, renova_em, criado_em, sites(id, slug, nome, cidade, tipo, estado, estilo, telefone, email, morada, horario, descricao, servicos, instagram, facebook, tiktok)").order("criado_em", { ascending: false }),
+    sb.from("compras").select("id, numero, site_id, tipo, descricao, valor_cent, estado, metodo, criado_em").order("criado_em", { ascending: false }),
+    sb.from("pedidos_alteracao").select("id, site_id, texto, estado, resposta, criado_em").order("criado_em", { ascending: false }).limit(100),
+  ]);
+  const sites: SiteConta[] = ((d.data ?? []) as any[])
+    .map((x) => ({ ...x, s: Array.isArray(x.sites) ? x.sites[0] : x.sites }))
+    .filter((x) => x.s)
+    .map((x) => ({
+      id: x.s.id, slug: x.s.slug, estado: x.s.estado, renovaEm: x.renova_em, comprado: x.criado_em,
+      dados: { tipo: x.s.tipo, nome: x.s.nome, cidade: x.s.cidade, telefone: x.s.telefone ?? "", email: x.s.email ?? "", morada: x.s.morada ?? "", horario: x.s.horario ?? "", descricao: x.s.descricao ?? "", servicos: x.s.servicos ?? [], instagram: x.s.instagram ?? "", facebook: x.s.facebook ?? "", tiktok: x.s.tiktok ?? "", estilo: x.s.estilo ?? "moderno" },
+    }));
+  return {
+    sites,
+    compras: (c.data ?? []) as any[],
+    pedidos: (p.data ?? []) as any[],
+    erroSites: !!d.error,
+  };
+}

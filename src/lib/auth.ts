@@ -1,6 +1,7 @@
 // Sessões de utilizador (Supabase Auth). Código por email, sem palavra-passe. Só corre no servidor.
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 export type Papel = "cliente" | "parceiro" | "admin";
 
@@ -40,7 +41,7 @@ export function sbSessao() {
   });
 }
 
-export async function utilizador() {
+export const utilizador = cache(async function utilizador() {
   if (!authConfigurado()) return null;
   const sb = sbSessao();
   const { data } = await sb.auth.getUser();
@@ -54,8 +55,10 @@ export async function utilizador() {
     papel: (p?.papel ?? "cliente") as Papel,
     nome: (p?.nome ?? "") as string,
     codigoRef: (p?.codigo_ref ?? null) as string | null,
+    metodos: ((u.app_metadata?.providers as string[] | undefined) ?? []) as string[],
+    criadoEm: u.created_at,
   };
-}
+});
 
 export const destinoPorPapel = (p: Papel) => (p === "parceiro" ? "/parceiro" : "/conta");
 

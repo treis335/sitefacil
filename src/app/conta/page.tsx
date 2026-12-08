@@ -1,89 +1,59 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import Topo from "@/components/Topo";
-import Rodape from "@/components/Rodape";
-import PageHero from "@/components/PageHero";
-import PedidoForm from "@/components/PedidoForm";
-import SairBotao from "@/components/SairBotao";
+import SiteCard from "@/components/SiteCard";
 import { utilizador } from "@/lib/auth";
-import { getTipo } from "@/lib/negocios";
-import { MARCA, RENOVACAO, siteUrl } from "@/lib/config";
+import { carregarConta, estadoSite, dataLonga, dataCurta, eur, ESTADO_PEDIDO } from "@/lib/conta";
 
-export const metadata = { title: `A minha conta | ${MARCA}`, robots: { index: false, follow: false } };
-export const dynamic = "force-dynamic";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const data = (d: string) => new Date(d).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
-const ESTADO_PEDIDO: Record<string, string> = { novo: "Recebido", em_curso: "Em curso", feito: "Feito" };
-
-export default async function Conta() {
+export default async function Resumo() {
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  await u.sb.rpc("reivindicar_sites");
-  const { data: donos, error } = await u.sb.from("sites_donos").select("site_id, renova_em, sites(id, slug, nome, cidade, tipo, estado)").order("criado_em", { ascending: false });
-  const { data: pedidos } = await u.sb.from("pedidos_alteracao").select("id, site_id, texto, estado, criado_em").order("criado_em", { ascending: false }).limit(30);
-  const itens = (donos ?? []).map((d: any) => ({ ...d, site: Array.isArray(d.sites) ? d.sites[0] : d.sites })).filter((d: any) => d.site);
-  const agora = Date.now();
+  const { sites, compras, pedidos, erroSites } = await carregarConta(u.sb);
+  const estados = sites.map((s) => ({ s, e: estadoSite(s.renovaEm, s.estado) }));
+  const online = estados.filter((x) => !x.e.suspenso && !x.e.expirado).length;
+  const proxima = estados.filter((x) => !x.e.suspenso).sort((a, b) => +new Date(a.s.renovaEm) - +new Date(b.s.renovaEm))[0];
+  const abertos = pedidos.filter((p: any) => p.estado !== "feito").length;
+  const atencao = estados.filter((x) => x.e.atencao);
+  const nomeSite = (id: string) => sites.find((s) => s.id === id)?.dados.nome ?? "Site";
+  const atividade = [
+    ...compras.map((c: any) => ({ quando: c.criado_em, titulo: c.descricao, detalhe: `${eur(c.valor_cent)}${c.metodo === "teste" ? " · pagamento de teste" : ""}` })),
+    ...pedidos.map((p: any) => ({ quando: p.criado_em, titulo: `Pedido de alteração: ${nomeSite(p.site_id)}`, detalhe: ESTADO_PEDIDO[p.estado] ?? p.estado })),
+  ].sort((a, b) => +new Date(b.quando) - +new Date(a.quando)).slice(0, 6);
+
+  if (erroSites) return <div className="pcard"><p>A área de cliente está a ser preparada. Volte a tentar daqui a pouco.</p></div>;
+
+  if (sites.length === 0) {
+    return (
+      <div className="pcard pvazio">
+        <h2>Ainda não tem sites nesta conta</h2>
+        <p className="nota">Se acabou de comprar, confirme que entrou com o mesmo email da compra. Se ainda não tem site, escolha um modelo e tem o seu negócio online em poucos minutos.</p>
+        <Link href="/modelos" className="btn">Ver modelos</Link>
+      </div>
+    );
+  }
 
   return (
     <>
-      <Topo escuro />
-      <main>
-        <PageHero titulo="A minha conta" sub={u.email}>
-          <div className="linha">
-            {u.papel === "parceiro" && <Link href="/parceiro" className="btn btn-sm">Área de parceiro</Link>}
-            {u.papel === "admin" && <Link href="/admin" className="btn btn-sm">Administração</Link>}
-            <SairBotao />
-          </div>
-        </PageHero>
-        <section className="sec">
-          <div className="wrap estreito">
-            <h2>Os meus sites</h2>
-            {error && <p className="nota">A área de cliente está a ser preparada. Volte a tentar daqui a pouco.</p>}
-            {!error && itens.length === 0 && (
-              <div className="conta-vazio">
-                <p>Ainda não tem sites nesta conta.</p>
-                <p className="nota">Se acabou de comprar, confirme que entrou com o mesmo email da compra. Se ainda não tem site, veja os <Link href="/modelos">modelos</Link>.</p>
-              </div>
-            )}
-            {itens.map((d: any) => {
-              const s = d.site;
-              const dias = Math.ceil((new Date(d.renova_em).getTime() - agora) / 86400000);
-              const expirado = dias < 0;
-              const brevemente = !expirado && dias <= 30;
-              const meus = (pedidos ?? []).filter((p: any) => p.site_id === s.id);
-              return (
-                <article key={s.id} className="conta-site">
-                  <div className="conta-topo">
-                    <div>
-                      <h3>{s.nome}</h3>
-                      <p className="nota">{getTipo(s.tipo)?.nome ?? s.tipo} · {s.cidade}</p>
-                    </div>
-                    <span className={`conta-badge ${s.estado !== "publicado" || expirado ? "mau" : brevemente ? "aviso" : "bom"}`}>
-                      {s.estado !== "publicado" ? "Suspenso" : expirado ? "Expirado" : brevemente ? `Renova em ${dias} dias` : "Online"}
-                    </span>
-                  </div>
-                  <dl className="conta-dados">
-                    <div><dt>Endereço</dt><dd><a href={siteUrl(s.slug)}>{siteUrl(s.slug)}</a></dd></div>
-                    <div><dt>{expirado ? "Expirou em" : "Alojamento até"}</dt><dd>{data(d.renova_em)}</dd></div>
-                  </dl>
-                  <div className="linha">
-                    <a className="btn btn-sm" href={siteUrl(s.slug)}>Ver o site</a>
-                    <PedidoForm siteId={s.id} />
-                  </div>
-                  <p className="nota">Renovação: {RENOVACAO} €/ano. O pagamento da renovação por cartão ou MB WAY chega em breve. Avisamos por email antes de expirar.</p>
-                  {meus.length > 0 && (
-                    <ul className="conta-pedidos">
-                      {meus.slice(0, 5).map((p: any) => (<li key={p.id}><span>{p.texto}</span><em>{ESTADO_PEDIDO[p.estado] ?? p.estado} · {data(p.criado_em)}</em></li>))}
-                    </ul>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      </main>
-      <Rodape />
+      {atencao.map(({ s, e }) => (
+        <div key={s.id} className={`palerta ${e.tom}`}>
+          <div><b>{s.dados.nome}</b>{" "}{e.suspenso ? "está suspenso." : e.expirado ? `expirou a ${dataLonga(s.renovaEm)}.` : `renova a ${dataLonga(s.renovaEm)}, daqui a ${e.dias} ${e.dias === 1 ? "dia" : "dias"}.`}</div>
+          <Link href={`/conta/sites/${s.id}`} className="btn btn-sm btn-sec">Ver</Link>
+        </div>
+      ))}
+      <div className="pstats">
+        <div className="pstat"><b>{online}</b><span>{online === 1 ? "site online" : "sites online"}</span></div>
+        <div className="pstat"><b>{proxima ? dataCurta(proxima.s.renovaEm) : "-"}</b><span>próxima renovação</span></div>
+        <div className="pstat"><b>{abertos}</b><span>{abertos === 1 ? "pedido em curso" : "pedidos em curso"}</span></div>
+        <div className="pstat"><b>{compras.length}</b><span>{compras.length === 1 ? "compra" : "compras"}</span></div>
+      </div>
+      <div className="pseccao"><h2>Os meus sites</h2><Link href="/conta/sites">Ver todos</Link></div>
+      <div className="pgrid">{sites.slice(0, 3).map((s) => (<SiteCard key={s.id} s={s} />))}</div>
+      {atividade.length > 0 && (
+        <>
+          <div className="pseccao"><h2>Atividade recente</h2><Link href="/conta/compras">Histórico de compras</Link></div>
+          <ul className="ptimeline">{atividade.map((a, i) => (<li key={i}><span className="ponto" /><div><b>{a.titulo}</b><em>{a.detalhe} · {dataCurta(a.quando)}</em></div></li>))}</ul>
+        </>
+      )}
     </>
   );
 }
