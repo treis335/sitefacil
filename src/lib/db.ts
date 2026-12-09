@@ -74,8 +74,11 @@ export const db = {
   },
   // Textos personalizados (só servidor; a rota confirma antes que o site é da pessoa com sessão).
   async atualizarTextos(siteId: string, textos: Record<string, string>) {
-    const { error } = await sbAdmin().from("sites").update({ textos }).eq("id", siteId);
+    const { data, error } = await sbAdmin().from("sites").update({ textos }).eq("id", siteId).select("id, textos");
     if (error) throw new Error(/textos/i.test(error.message) ? "COLUNA_EM_FALTA" : error.message);
+    // Sem erro mas sem linha alterada = não gravou (ex.: chave sem permissão). Não pode dizer "guardado".
+    if (!data || data.length !== 1) throw new Error("NENHUMA_LINHA_ALTERADA");
+    if (JSON.stringify(limparTextos(data[0].textos)) !== JSON.stringify(textos)) throw new Error("NAO_CONFERE");
   },
   async atualizar(slug: string, patch: Record<string, unknown>) {
     await gravar((p) => sbAdmin().from("sites").update(p).eq("slug", slug).select().single(), patch);

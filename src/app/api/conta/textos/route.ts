@@ -26,5 +26,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ erro: m === "COLUNA_EM_FALTA" ? "A edição de textos ainda não está ativa. Tente mais tarde." : "Não foi possível guardar. Tente outra vez." }, { status: 500 });
   }
   revalidatePath(`/s/${s.slug}`);
+  revalidatePath("/s/[slug]", "page"); // reforço: renova todas as páginas de clientes na próxima visita
   return NextResponse.json({ ok: true, textos });
 }
