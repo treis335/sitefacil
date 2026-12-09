@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getTipo, getEstilo } from "@/lib/negocios";
 import { TERMOS_VERSAO, PRECO } from "@/lib/config";
 import { utilizador, origemValida } from "@/lib/auth";
+import { limparTextos } from "@/lib/textos";
 
 const slugify = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -36,6 +37,7 @@ export async function POST(req: Request) {
       facebook: String(b.facebook ?? "").trim(),
       tiktok: String(b.tiktok ?? "").trim(),
       estilo: getEstilo(b.estilo),
+      textos: limparTextos(b.textos),
       termos: `${TERMOS_VERSAO} ${new Date().toISOString()}`,
       ref: String(b.ref ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30),
       servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),

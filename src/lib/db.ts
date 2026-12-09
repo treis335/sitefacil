@@ -1,6 +1,7 @@
 // Única ligação à base de dados (Supabase). O resto da app só usa `db`.
 import { createClient } from "@supabase/supabase-js";
 import type { Site, SiteData } from "./types";
+import { limparTextos } from "./textos";
 
 const sb = () => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, { auth: { persistSession: false } });
 // Chave secreta (só no servidor): usada pelo painel de administração.
@@ -15,7 +16,7 @@ const paraSite = (r: any): Site => ({
   id: r.id, slug: r.slug, tipo: r.tipo, nome: r.nome, cidade: r.cidade, telefone: r.telefone,
   email: r.email, morada: r.morada, horario: r.horario, descricao: r.descricao,
   servicos: r.servicos ?? [], instagram: r.instagram ?? "", facebook: r.facebook ?? "", tiktok: r.tiktok ?? "",
-  estilo: r.estilo ?? "moderno", ref: r.ref ?? "", estado: r.estado, criadoEm: r.criado_em,
+  estilo: r.estilo ?? "moderno", textos: limparTextos(r.textos), ref: r.ref ?? "", estado: r.estado, criadoEm: r.criado_em,
 });
 
 // Se uma coluna ainda não existir (migração por correr), tira-a do pedido e tenta de novo.
@@ -70,6 +71,11 @@ export const db = {
   async siteAdmin(slug: string): Promise<Site | null> {
     const { data } = await sbAdmin().from("sites").select("*").eq("slug", slug).maybeSingle();
     return data ? paraSite(data) : null;
+  },
+  // Textos personalizados (só servidor; a rota confirma antes que o site é da pessoa com sessão).
+  async atualizarTextos(siteId: string, textos: Record<string, string>) {
+    const { error } = await sbAdmin().from("sites").update({ textos }).eq("id", siteId);
+    if (error) throw new Error(/textos/i.test(error.message) ? "COLUNA_EM_FALTA" : error.message);
   },
   async atualizar(slug: string, patch: Record<string, unknown>) {
     await gravar((p) => sbAdmin().from("sites").update(p).eq("slug", slug).select().single(), patch);

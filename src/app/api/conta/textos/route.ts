@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { utilizador, origemValida } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { limparTextos } from "@/lib/textos";
+
+// O cliente grava os textos do seu site. Só funciona se o site for dele: a base de dados só devolve os sites da pessoa com sessão.
+export async function POST(req: Request) {
+  if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
+  const u = await utilizador();
+  if (!u) return NextResponse.json({ erro: "Inicie sessão." }, { status: 401 });
+  const b = await req.json().catch(() => ({}));
+  const siteId = String(b.siteId ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(siteId)) return NextResponse.json({ erro: "Site inválido." }, { status: 400 });
+  const textos = limparTextos(b.textos);
+
+  const { data: dono } = await u.sb.from("sites_donos").select("site_id").eq("site_id", siteId).maybeSingle();
+  if (!dono) return NextResponse.json({ erro: "Site não encontrado nesta conta." }, { status: 404 });
+  const { data: s } = await u.sb.from("sites").select("slug").eq("id", siteId).maybeSingle();
+  if (!s) return NextResponse.json({ erro: "Site não encontrado." }, { status: 404 });
+
+  try { await db.atualizarTextos(siteId, textos); }
+  catch (e) {
+    const m = (e as Error).message;
+    console.error(`[textos] site ${siteId}:`, m);
+    return NextResponse.json({ erro: m === "COLUNA_EM_FALTA" ? "A edição de textos ainda não está ativa. Tente mais tarde." : "Não foi possível guardar. Tente outra vez." }, { status: 500 });
+  }
+  revalidatePath(`/s/${s.slug}`);
+  return NextResponse.json({ ok: true, textos });
+}

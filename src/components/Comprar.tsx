@@ -15,6 +15,8 @@ import SiteView from "./SiteView";
 import Topo from "./Topo";
 import PageHero from "./PageHero";
 import DispositivoToggle from "./DispositivoToggle";
+import { EditorProvider } from "./Txt";
+import { limparTextos } from "@/lib/textos";
 
 export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "" }: { tipoId: string; estiloInicial?: string; emailInicial?: string }) {
   const tipo = getTipo(tipoId)!;
@@ -30,20 +32,22 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const [copiado, setCopiado] = useState(false);
   const [aceito, setAceito] = useState(false);
   const [imediato, setImediato] = useState(false);
+  const [textos, setTextos] = useState<Record<string, string>>({});
+  const [versao, setVersao] = useState(0);
 
   // Guarda o rascunho neste separador, para não perder o que já preencheu.
   const chave = `sf_rascunho_${tipoId}`;
   useEffect(() => {
-    try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => { const { emailConta: _x, ...resto } = d.f; void _x; return { ...a, ...resto }; }); if (d.passo === "ver") setPasso("ver"); } } catch {}
+    try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => { const { emailConta: _x, ...resto } = d.f; void _x; return { ...a, ...resto }; }); if (d.textos) setTextos(limparTextos(d.textos)); if (d.passo === "ver") setPasso("ver"); } } catch {}
   }, [chave]);
-  useEffect(() => { try { sessionStorage.setItem(chave, JSON.stringify({ f, passo })); } catch {} }, [chave, f, passo]);
+  useEffect(() => { try { sessionStorage.setItem(chave, JSON.stringify({ f, passo, textos })); } catch {} }, [chave, f, passo, textos]);
   const absoluto = (u: string) => (u.startsWith("/") ? window.location.origin + u : u);
   async function copiar(u: string) {
     try { await navigator.clipboard.writeText(absoluto(u)); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch {}
   }
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const dados = { tipo: tipo.id, estilo, ...f, descricao: tipo.demo.descricao, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
+  const dados = { tipo: tipo.id, estilo, ...f, descricao: tipo.demo.descricao, textos, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
 
   async function comprar() {
     setErro(""); setACriar(true);
@@ -72,8 +76,16 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       <>
         <Topo escuro />
         <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por ano.</p></PageHero>
+        <div className="wrap estreito ed-dica">
+          <p><b>Pode alterar os textos.</b> Clique em qualquer título ou texto do site e escreva por cima. Na vista Telemóvel vê o resultado; para editar, use a vista Computador.</p>
+          {Object.keys(textos).length > 0 && <button type="button" className="btn btn-sec btn-sm" onClick={() => { setTextos({}); setVersao((v) => v + 1); }}>Repor os textos originais</button>}
+        </div>
         <DispositivoToggle src={`/embed/${tipo.id}?estilo=${estilo}&d=${encodeURIComponent(JSON.stringify(dados))}`}>
-          <div className="moldura"><div className="moldura-in"><SiteView data={dados} preview /></div></div>
+          <div className="moldura"><div className="moldura-in">
+            <EditorProvider versao={versao} onTexto={(k, v) => setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; })}>
+              <SiteView data={dados} preview editavel />
+            </EditorProvider>
+          </div></div>
         </DispositivoToggle>
         <div className="wrap estreito consent-box">
           <label className="check-linha"><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} /><span>Li e aceito os <Link href="/termos" target="_blank">Termos e Condições</Link> e a <Link href="/privacidade" target="_blank">Política de Privacidade</Link>.</span></label>
@@ -106,7 +118,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
               </div>
               <p className="nota">{feito}</p>
               {contaOk
-                ? <p className="nota">O site já está na sua conta. <a href="/conta">Ver a minha conta</a>, onde vê o estado, a renovação e pode pedir alterações.</p>
+                ? <p className="nota">O site já está na sua conta. <a href="/conta">Ver a minha conta</a>, onde vê o estado e a renovação, e pode alterar os textos do site quando quiser.</p>
                 : <p className="erro" role="alert">O site foi criado, mas não ficou ligado à sua conta. Guarde este endereço e fale connosco para o associarmos.</p>}
             </div>
           </div>

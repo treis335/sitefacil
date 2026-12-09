@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import EditorSite from "@/components/EditorSite";
+import { utilizador } from "@/lib/auth";
+import { carregarConta } from "@/lib/conta";
+import { limparTextos } from "@/lib/textos";
+import { siteUrl } from "@/lib/config";
+
+export const metadata = { title: "Editar os textos do site" };
+
+export default async function EditarTextos({ params }: { params: { id: string } }) {
+  const u = await utilizador();
+  if (!u) redirect("/entrar");
+  if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
+  const { sites } = await carregarConta(u.sb);
+  const s = sites.find((x) => x.id === params.id);
+  if (!s) notFound();
+  // Lido à parte: se a coluna ainda não existir, o resto da conta continua a funcionar.
+  const { data, error } = await u.sb.from("sites").select("textos").eq("id", s.id).maybeSingle();
+  const h = headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const rel = siteUrl(s.slug);
+  const endereco = rel.startsWith("http") || !host ? rel : `${h.get("x-forwarded-proto") ?? "https"}://${host}${rel}`;
+
+  return (
+    <>
+      <p className="pvoltar"><Link href={`/conta/sites/${s.id}`}>← {s.dados.nome}</Link></p>
+      <h2>Editar os textos do site</h2>
+      <p className="nota">Clique num título ou texto e escreva por cima. Só o texto muda; o estilo e o tamanho ficam como estão. As alterações só aparecem no site depois de carregar em Guardar.</p>
+      {error
+        ? <p className="nota">A edição de textos ainda não está ativa. Volte a tentar daqui a pouco.</p>
+        : <EditorSite siteId={s.id} dados={s.dados} inicial={limparTextos(data?.textos)} endereco={endereco} />}
+    </>
+  );
+}

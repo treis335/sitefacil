@@ -18,3 +18,5 @@
 
 Compras feitas antes das contas não têm dono: ligar com
 `insert into public.sites_donos (site_id, email_conta) select id, 'email@cliente.pt' from public.sites where slug = 'o-slug';`
+
+Textos editáveis: correr também `migrations/20261211000000_textos.sql` (acrescenta a coluna `textos` aos sites). Sem ela, a edição de textos fica desativada mas o resto funciona.

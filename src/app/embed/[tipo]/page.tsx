@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTipo } from "@/lib/negocios";
 import SiteView from "@/components/SiteView";
+import { limparTextos } from "@/lib/textos";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -13,6 +14,7 @@ function lerDados(raw?: string | string[]) {
     const o = JSON.parse(Array.isArray(raw) ? raw[0] : raw ?? "");
     for (const c of CAMPOS) if (typeof o[c] === "string") r[c] = o[c].slice(0, 300);
     if (Array.isArray(o.servicos)) r.servicos = o.servicos.filter((s: unknown) => typeof s === "string").slice(0, 12).map((s: string) => s.slice(0, 80));
+    r.textos = limparTextos(o.textos);
   } catch {}
   return r;
 }

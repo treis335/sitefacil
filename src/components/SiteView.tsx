@@ -7,6 +7,7 @@ import Ico from "./Icones";
 import { descricaoServico } from "@/lib/servicos";
 import Cena from "./Cena";
 import Animacoes from "./Animacoes";
+import { Txt } from "./Txt";
 
 const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   const t = (v ?? "").trim();
@@ -16,7 +17,7 @@ const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   return r === "tiktok" ? `https://www.tiktok.com/@${h}` : `https://www.${r}.com/${h}`;
 };
 
-export default function SiteView({ data, preview, demo, mini, animar, thumb }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean }) {
+export default function SiteView({ data, preview, demo, mini, animar, thumb, editavel }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean; editavel?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const tel = data.telefone.replace(/\D/g, "");
   const wa = `https://wa.me/${tel.length === 9 ? "351" + tel : tel}`;
@@ -27,10 +28,16 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
   const passos = PASSOS[tipo.id] ?? [];
   const inicial = data.nome.trim().charAt(0).toUpperCase();
 
-  const perguntas: [string, string][] = [
-    ["Como posso pedir um orçamento?", `Ligue para ${data.telefone} ou envie uma mensagem por WhatsApp. Respondemos assim que possível.`],
-    ...(data.morada ? ([["Onde estão localizados?", `${data.morada}, ${data.cidade}.`]] as [string, string][]) : []),
-    ...(data.horario ? ([["Qual é o horário de atendimento?", `${data.horario}.`]] as [string, string][]) : []),
+  // Textos: o que o cliente alterou (data.textos) ou o texto do modelo. Em modo de edição cada texto é editável.
+  const tx = data.textos ?? {};
+  const ed = !!editavel && !mini && !thumb;
+  const T = (k: string, def: string) => (ed ? <Txt k={k} def={def} valor={tx[k]} /> : (tx[k] || def));
+  const L = (url: string) => (ed ? undefined : url); // em edição, os links não navegam
+
+  const perguntas: [string, string, string][] = [
+    ["orc", "Como posso pedir um orçamento?", `Ligue para ${data.telefone} ou envie uma mensagem por WhatsApp. Respondemos assim que possível.`],
+    ...(data.morada ? ([["loc", "Onde estão localizados?", `${data.morada}, ${data.cidade}.`]] as [string, string, string][]) : []),
+    ...(data.horario ? ([["hor", "Qual é o horário de atendimento?", `${data.horario}.`]] as [string, string, string][]) : []),
   ];
 
   return (
@@ -40,9 +47,9 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
 
       <header className="st-topo">
         <div className="st-w st-topo-in">
-          <a href="#topo" className="st-marca"><span className="st-logo">{inicial}</span><strong className="st-nome">{data.nome}</strong></a>
-          <nav className="st-nav"><a href="#servicos">Serviços</a><a href="#como">Como trabalhamos</a><a href="#sobre">Sobre</a>{f && !mini && <a href="#galeria">Galeria</a>}<a href="#contacto">Contacto</a></nav>
-          <a className="st-btn st-btn-peq" href={`tel:${tel}`}><Ico n="telefone" size={18} />Ligar</a>
+          <a href={L("#topo")} className="st-marca"><span className="st-logo">{inicial}</span><strong className="st-nome">{data.nome}</strong></a>
+          <nav className="st-nav"><a href={L("#servicos")}>{T("nav.servicos", "Serviços")}</a><a href={L("#como")}>{T("nav.como", "Como trabalhamos")}</a><a href={L("#sobre")}>{T("nav.sobre", "Sobre")}</a>{f && !mini && <a href={L("#galeria")}>{T("nav.galeria", "Galeria")}</a>}<a href={L("#contacto")}>{T("nav.contacto", "Contacto")}</a></nav>
+          <a className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</a>
         </div>
       </header>
 
@@ -53,11 +60,11 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
         <div className="st-w st-hero-in">
           <div className="st-hero-txt">
             <span className="st-chip"><Ico n="pin" size={16} />{data.cidade}</span>
-            <h1>{tipo.titulo(data.nome, data.cidade)}</h1>
-            <p>{data.descricao}</p>
+            <h1>{T("hero.titulo", tipo.titulo(data.nome, data.cidade))}</h1>
+            <p>{T("hero.sub", data.descricao)}</p>
             <div className="st-botoes">
-              <a className="st-btn st-btn-claro" href={`tel:${tel}`}><Ico n="telefone" size={20} />Ligar agora</a>
-              <a className="st-btn st-btn-vazio" href={wa}><Ico n="whatsapp" size={20} />WhatsApp</a>
+              <a className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("hero.ligar", "Ligar agora")}</a>
+              <a className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("hero.wa", "WhatsApp")}</a>
             </div>
             {data.horario && <p className="st-hora"><Ico n="relogio" size={18} />{data.horario}</p>}
           </div>
@@ -68,18 +75,18 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
 
       <section className="st-w st-vant">
         {(VANTAGENS[tipo.id] ?? []).map(([t, d], i) => (
-          <div key={t} className="st-card" data-an="up" style={{ ["--i" as string]: i }}><span className="st-ic"><Ico n="visto" /></span><h3>{t}</h3><p>{d}</p></div>
+          <div key={t} className="st-card" data-an="up" style={{ ["--i" as string]: i }}><span className="st-ic"><Ico n="visto" /></span><h3>{T(`vant.${i}.t`, t)}</h3><p>{T(`vant.${i}.d`, d)}</p></div>
         ))}
       </section>
 
       {!thumb && (<>
       <section id="servicos" className="st-sec">
         <div className="st-w">
-          <span className="st-eyebrow" data-an="up">O que fazemos</span>
-          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Os nossos serviços</h2>
+          <span className="st-eyebrow" data-an="up">{T("serv.eyebrow", "O que fazemos")}</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("serv.titulo", "Os nossos serviços")}</h2>
           <div className="st-serv">
             {data.servicos.map((s, i) => (
-              <div key={s} className="st-servico" data-an="up" style={{ ["--i" as string]: i % 6 }}><span className="st-num">{String(i + 1).padStart(2, "0")}</span><span className="st-ic"><Ico n={tipo.id} /></span><div><strong>{s}</strong>{descricaoServico(s) && <p>{descricaoServico(s)}</p>}</div></div>
+              <div key={s} className="st-servico" data-an="up" style={{ ["--i" as string]: i % 6 }}><span className="st-num">{String(i + 1).padStart(2, "0")}</span><span className="st-ic"><Ico n={tipo.id} /></span><div><strong>{T(`serv.${i}.n`, s)}</strong>{(ed || descricaoServico(s) || tx[`serv.${i}.d`]) && <p>{T(`serv.${i}.d`, descricaoServico(s))}</p>}</div></div>
             ))}
           </div>
         </div>
@@ -87,10 +94,10 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
 
       <section id="como" className="st-sec st-alt">
         <div className="st-w">
-          <span className="st-eyebrow" data-an="up">Simples e transparente</span>
-          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Como trabalhamos</h2>
+          <span className="st-eyebrow" data-an="up">{T("como.eyebrow", "Simples e transparente")}</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("como.titulo", "Como trabalhamos")}</h2>
           <ol className="st-passos">
-            {passos.map(([t, d], i) => (<li key={t} data-an="up" style={{ ["--i" as string]: i }}><span className="st-passo-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>))}
+            {passos.map(([t, d], i) => (<li key={t} data-an="up" style={{ ["--i" as string]: i }}><span className="st-passo-n">{i + 1}</span><h3>{T(`passo.${i}.t`, t)}</h3><p>{T(`passo.${i}.d`, d)}</p></li>))}
           </ol>
         </div>
       </section>
@@ -99,13 +106,13 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
         <div className="st-w st-sobre">
           <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{f && !thumb && <img className="st-foto" src={f.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} />}</div>
           <div data-an="right">
-            <span className="st-eyebrow">Quem somos</span>
-            <h2>Sobre {data.nome}</h2>
-            <p className="st-texto">{data.descricao}</p>
+            <span className="st-eyebrow">{T("sobre.eyebrow", "Quem somos")}</span>
+            <h2>{T("sobre.titulo", `Sobre ${data.nome}`)}</h2>
+            <p className="st-texto">{T("sobre.texto", data.descricao)}</p>
             <ul className="st-info">
-              {data.horario && <li><Ico n="relogio" size={20} /><span><b>Horário</b>{data.horario}</span></li>}
-              <li><Ico n="pin" size={20} /><span><b>Localização</b>{data.morada ? `${data.morada}, ` : ""}{data.cidade}</span></li>
-              <li><Ico n="telefone" size={20} /><span><b>Telefone</b>{data.telefone}</span></li>
+              {data.horario && <li><Ico n="relogio" size={20} /><span><b>{T("info.hor", "Horário")}</b>{data.horario}</span></li>}
+              <li><Ico n="pin" size={20} /><span><b>{T("info.loc", "Localização")}</b>{data.morada ? `${data.morada}, ` : ""}{data.cidade}</span></li>
+              <li><Ico n="telefone" size={20} /><span><b>{T("info.tel", "Telefone")}</b>{data.telefone}</span></li>
             </ul>
           </div>
         </div>
@@ -114,8 +121,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
       {f && !mini && (
         <section id="galeria" className="st-sec st-alt">
           <div className="st-w">
-            <span className="st-eyebrow" data-an="up">O nosso trabalho</span>
-            <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Galeria</h2>
+            <span className="st-eyebrow" data-an="up">{T("gal.eyebrow", "O nosso trabalho")}</span>
+            <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("gal.titulo", "Galeria")}</h2>
             <div className="st-gal">{f.galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><img className="st-foto" src={g} alt={`Foto ${i + 1}`} loading="lazy" decoding="async" width={700} height={525} /></div>))}</div>
           </div>
         </section>
@@ -124,8 +131,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
       {perguntas.length > 0 && (
         <section id="perguntas" className="st-sec st-alt">
           <div className="st-w st-faq-w">
-            <h2 data-an="up">Perguntas frequentes</h2>
-            {perguntas.map(([q, a], i) => (<details key={q} className="st-faq" data-an="up" style={{ ["--i" as string]: i }}><summary>{q}</summary><p>{a}</p></details>))}
+            <h2 data-an="up">{T("faq.titulo", "Perguntas frequentes")}</h2>
+            {perguntas.map(([id, q, a], i) => (<details key={id} open={ed || undefined} className="st-faq" data-an="up" style={{ ["--i" as string]: i }}><summary>{T(`faq.${id}.q`, q)}</summary><p>{T(`faq.${id}.a`, a)}</p></details>))}
           </div>
         </section>
       )}
@@ -133,33 +140,33 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
       <section className="st-w st-cta-w">
         <div className="st-cta" data-an="zoom">
           <span className="st-blob st-b2" />
-          <h2>{CHAMADA[tipo.id] ?? "Fale connosco."}</h2>
-          <p>Ligue ou envie mensagem. Respondemos o mais depressa possível.</p>
+          <h2>{T("cta.titulo", CHAMADA[tipo.id] ?? "Fale connosco.")}</h2>
+          <p>{T("cta.sub", "Ligue ou envie mensagem. Respondemos o mais depressa possível.")}</p>
           <div className="st-botoes">
-            <a className="st-btn st-btn-claro" href={`tel:${tel}`}><Ico n="telefone" size={20} />Ligar agora</a>
-            <a className="st-btn st-btn-vazio" href={wa}><Ico n="whatsapp" size={20} />WhatsApp</a>
+            <a className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("cta.ligar", "Ligar agora")}</a>
+            <a className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cta.wa", "WhatsApp")}</a>
           </div>
         </div>
       </section>
 
       <section id="contacto" className="st-sec">
         <div className="st-w">
-          <span className="st-eyebrow" data-an="up">Fale connosco</span>
-          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Contacto</h2>
+          <span className="st-eyebrow" data-an="up">{T("cont.eyebrow", "Fale connosco")}</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("cont.titulo", "Contacto")}</h2>
           <div className="st-contacto">
             <div className="st-lista" data-an="left">
-              <a className="st-linha" href={`tel:${tel}`}><span className="st-ic"><Ico n="telefone" size={20} /></span>{data.telefone}</a>
-              {data.email && <a className="st-linha" href={`mailto:${data.email}`}><span className="st-ic"><Ico n="email" size={20} /></span>{data.email}</a>}
+              <a className="st-linha" href={L(`tel:${tel}`)}><span className="st-ic"><Ico n="telefone" size={20} /></span>{data.telefone}</a>
+              {data.email && <a className="st-linha" href={L(`mailto:${data.email}`)}><span className="st-ic"><Ico n="email" size={20} /></span>{data.email}</a>}
               {data.morada && <p className="st-linha"><span className="st-ic"><Ico n="pin" size={20} /></span>{data.morada}, {data.cidade}</p>}
               {data.horario && <p className="st-linha"><span className="st-ic"><Ico n="relogio" size={20} /></span>{data.horario}</p>}
             </div>
             <div className="st-lista" data-an="right">
               <div className="st-botoes">
-                <a className="st-btn" href={wa}><Ico n="whatsapp" size={20} />Falar no WhatsApp</a>
-                {mapa && <a className="st-btn st-btn-escuro" href={mapa} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />Ver no mapa</a>}
+                <a className="st-btn" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cont.wa", "Falar no WhatsApp")}</a>
+                {mapa && <a className="st-btn st-btn-escuro" href={L(mapa)} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />{T("cont.mapa", "Ver no mapa")}</a>}
               </div>
               {redes.length > 0 && (
-                <div className="st-redes"><span>Siga-nos</span>{redes.map(([r, u]) => (<a key={r} href={u} target="_blank" rel="noreferrer" aria-label={r}><Ico n={r} size={22} /></a>))}</div>
+                <div className="st-redes"><span>{T("cont.redes", "Siga-nos")}</span>{redes.map(([r, u]) => (<a key={r} href={u} target="_blank" rel="noreferrer" aria-label={r}><Ico n={r} size={22} /></a>))}</div>
               )}
             </div>
           </div>
@@ -177,8 +184,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb }: {
 
       {real && (
         <div className="st-acoes">
-          <a href={`tel:${tel}`}><Ico n="telefone" size={20} />Ligar</a>
-          <a href={wa}><Ico n="whatsapp" size={20} />WhatsApp</a>
+          <a href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />Ligar</a>
+          <a href={L(wa)}><Ico n="whatsapp" size={20} />WhatsApp</a>
         </div>
       )}
     </div>
