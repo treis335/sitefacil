@@ -114,6 +114,9 @@ export const ESTILOS = [
   { id: "minimal", nome: "Minimal", desc: "Limpo, branco e direto" },
   { id: "pop", nome: "Pop", desc: "Cores fortes e muito caráter" },
 ] as const;
+const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+export const N_ESTILOS = ESTILOS.length;
+export const nEstilosTxt = NUMEROS[ESTILOS.length] ?? String(ESTILOS.length);
 export const getEstilo = (id?: string) => ESTILOS.find((e) => e.id === id)?.id ?? "moderno";
 
 Object.assign(VANTAGENS, {

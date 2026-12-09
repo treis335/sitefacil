@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NEGOCIOS, ESTILOS } from "@/lib/negocios";
+import { NEGOCIOS, ESTILOS, nEstilosTxt } from "@/lib/negocios";
 import { MARCA } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
@@ -14,7 +14,7 @@ export default function Modelos({ searchParams }: { searchParams: { tipo?: strin
     <>
       <Topo escuro />
       <main>
-        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub="Abra um exemplo completo e escolha entre três estilos: moderno, elegante e ousado." tipos={NEGOCIOS.map((n) => ({ id: n.id, nome: n.nome }))} inicial={inicial}>
+        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub={`Abra um exemplo completo e escolha entre ${nEstilosTxt} estilos.`} tipos={NEGOCIOS.map((n) => ({ id: n.id, nome: n.nome }))} inicial={inicial}>
           {NEGOCIOS.map((n, i) => {
             const e = ESTILOS[i % ESTILOS.length].id;
             return (
@@ -27,7 +27,7 @@ export default function Modelos({ searchParams }: { searchParams: { tipo?: strin
         </GaleriaFiltro>
         <section className="sec l-escuro">
           <div className="wrap">
-            <h2>O mesmo negócio, três estilos</h2>
+            <h2>O mesmo negócio, {nEstilosTxt} estilos</h2>
             <p className="sub">Escolha o aspeto que mais combina com a sua marca. Pode ver cada um antes de comprar.</p>
             <div className="l-estilos">
               {ESTILOS.map((e) => (

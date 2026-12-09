@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NEGOCIOS } from "@/lib/negocios";
+import { NEGOCIOS, ESTILOS, nEstilosTxt } from "@/lib/negocios";
 import { PRECO, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
@@ -14,7 +14,7 @@ const ROT = ["do seu negócio", "da sua oficina", "do seu salão", "da sua lavan
 const valor: [string, string, string][] = [
   ["telefone", "Contacto num toque", "Botões para ligar ou enviar WhatsApp, sempre à vista, em qualquer ecrã."],
   ["pin", "Informação num só sítio", "Serviços, horário, morada e mapa organizados para quem o procura."],
-  ["visto", "Uma imagem profissional", "Modelos com fotografias e três estilos, pensados para o seu setor."],
+  ["visto", "Uma imagem profissional", `Modelos com fotografias e ${nEstilosTxt} estilos, pensados para o seu setor.`],
 ];
 const passos: [string, string][] = [
   ["Escolha o negócio", "Veja o exemplo completo do seu setor e escolha o estilo que mais gosta."],
@@ -82,8 +82,8 @@ export default function Home() {
                 <div className="f-ui f-ui-col"><span><Ico n="relogio" size={16} />Seg-Sex 9h-18h</span><span><Ico n="pin" size={16} />Rua das Flores, 25</span><span><Ico n="instagram" size={16} />@onegocio</span></div>
               </div></Revelar>
               <Revelar atraso={180}><div className="f-b">
-                <h3>Três estilos à escolha</h3><p>Moderno, elegante ou ousado, em cada modelo.</p>
-                <div className="f-ui f-estilos"><span className="e1">Moderno</span><span className="e2">Elegante</span><span className="e3">Ousado</span></div>
+                <h3>{nEstilosTxt[0].toUpperCase() + nEstilosTxt.slice(1)} estilos à escolha</h3><p>Do moderno ao minimal, em cada modelo.</p>
+                <div className="f-ui f-estilos">{ESTILOS.map((e) => (<span key={e.id} className={`e-${e.id}`}>{e.nome}</span>))}</div>
               </div></Revelar>
             </div>
           </div>
