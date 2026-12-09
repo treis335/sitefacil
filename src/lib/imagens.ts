@@ -2,6 +2,9 @@
 export interface Imagens { logo?: string; hero?: string; sobre?: string; galeria?: string[]; semExemplos?: boolean }
 
 export const MAX_GALERIA = 8;
+// Na galeria, "ex:0".."ex:3" é uma foto de EXEMPLO do modelo (as 4 de série). Assim, trocar uma foto não apaga as outras.
+const EX_OK = /^ex:([0-3])$/;
+export const ehExemplo = (e: string) => EX_OK.test(e);
 const BLOB_OK = /^blob:https?:\/\/[^/\s]+\/[0-9a-f-]{36}$/i;
 const URL_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/sites\/([0-9a-f-]{36})\/[A-Za-z0-9._-]{1,80}$/i;
 
@@ -22,8 +25,8 @@ export function limparImagens(raw: unknown, siteId?: string, permitirBlob = fals
   if (ok(x.hero)) r.hero = x.hero;
   if (ok(x.sobre)) r.sobre = x.sobre;
   if (Array.isArray(x.galeria)) {
-    const g = [...new Set(x.galeria.filter(ok))].slice(0, MAX_GALERIA);
-    if (g.length) r.galeria = g;
+    // Mantém a lista mesmo vazia: "[]" quer dizer que a pessoa removeu todas (e as de exemplo não voltam).
+    r.galeria = [...new Set(x.galeria.filter((e): e is string => typeof e === "string" && (EX_OK.test(e) || ok(e))))].slice(0, MAX_GALERIA);
   }
   if (x.semExemplos === true) r.semExemplos = true;
   return r;
@@ -41,23 +44,36 @@ export function tipoImagem(b: Uint8Array): { mime: string; ext: string } | null 
 export type TipoImagem = "logo" | "hero" | "sobre" | "galeria";
 export const tipoDoSlot = (slot: string): TipoImagem => (slot === "logo" || slot === "hero" || slot === "sobre" ? slot : "galeria");
 export const maxPx = (t: TipoImagem) => (t === "logo" ? 512 : t === "hero" ? 1800 : 1400);
-export const vagasGaleria = (im: Imagens) => MAX_GALERIA - (im.galeria?.length ?? 0);
+// Lista completa da galeria. Enquanto a pessoa não mexer, é a das fotos de exemplo; ao mexer, essa lista passa a ser dela (com as de exemplo que ficam).
+export const listaGaleria = (im: Imagens, nEx = 0): string[] => im.galeria ?? (im.semExemplos ? [] : Array.from({ length: nEx }, (_, k) => `ex:${k}`));
+export const vagasGaleria = (im: Imagens, nEx = 0) => MAX_GALERIA - listaGaleria(im, nEx).length;
 
-export function aplicarTroca(im: Imagens, slot: string, urls: string[]): Imagens {
+// O que se vê: cada foto com o seu lugar (i) na lista, para o editor saber qual trocar. As de exemplo só aparecem se não estiverem escondidas.
+export function itensGaleria(im: Imagens, exemplos?: string[]): { url: string; i: number }[] {
+  const out: { url: string; i: number }[] = [];
+  listaGaleria(im, exemplos?.length ?? 0).forEach((e, i) => {
+    const m = EX_OK.exec(e);
+    if (!m) { out.push({ url: e, i }); return; }
+    const u = im.semExemplos ? undefined : exemplos?.[Number(m[1])];
+    if (u) out.push({ url: u, i });
+  });
+  return out;
+}
+
+export function aplicarTroca(im: Imagens, slot: string, urls: string[], nEx = 0): Imagens {
   const n: Imagens = { ...im };
   if (slot === "logo" || slot === "hero" || slot === "sobre") { if (urls[0]) n[slot] = urls[0]; return n; }
-  const gal = [...(im.galeria ?? [])];
+  const gal = [...listaGaleria(im, nEx)];
   if (slot === "g:novo") gal.push(...urls);
   else { const i = Number(slot.slice(2)); if (Number.isInteger(i) && i >= 0 && i < gal.length && urls[0]) gal[i] = urls[0]; }
   n.galeria = gal.slice(0, MAX_GALERIA);
   return n;
 }
 
-export function aplicarRemocao(im: Imagens, slot: string): Imagens {
+export function aplicarRemocao(im: Imagens, slot: string, nEx = 0): Imagens {
   const n: Imagens = { ...im };
   if (slot === "logo" || slot === "hero" || slot === "sobre") { delete n[slot]; return n; }
   const i = Number(slot.slice(2));
-  const gal = (im.galeria ?? []).filter((_, j) => j !== i);
-  if (gal.length) n.galeria = gal; else delete n.galeria;
+  n.galeria = listaGaleria(im, nEx).filter((_, j) => j !== i);
   return n;
 }

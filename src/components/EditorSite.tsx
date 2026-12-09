@@ -4,7 +4,8 @@ import SiteView from "./SiteView";
 import { EditorProvider } from "./Txt";
 import { ESTILOS } from "@/lib/negocios";
 import type { DadosEditaveis } from "@/lib/dadosSite";
-import { MAX_GALERIA, aplicarRemocao, aplicarTroca, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
+import { MAX_GALERIA, aplicarRemocao, aplicarTroca, itensGaleria, listaGaleria, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
+import { fotosDe } from "@/lib/fotos";
 import { redimensionar } from "@/lib/redimensionar";
 import type { SiteData } from "@/lib/types";
 
@@ -23,6 +24,9 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const [guardadoIm, setGuardadoIm] = useState<Imagens>(imagens);
   const [ocupado, setOcupado] = useState<string | null>(null); // lugar da foto que está a ser enviada
   const aEnviar = ocupado !== null;
+  const exemplos = fotosDe(dados.tipo)?.galeria; // fotos de série da galeria: ficam, a não ser que a pessoa as troque ou remova
+  const nEx = exemplos?.length ?? 0;
+  const cheia = listaGaleria(im, nEx).length >= MAX_GALERIA;
   const [erroIm, setErroIm] = useState("");
   const [versao, setVersao] = useState(0);
   const [aGuardar, setAGuardar] = useState(false);
@@ -65,17 +69,17 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     try {
       let lista = ficheiros;
       if (slot === "g:novo") {
-        const livres = vagasGaleria(im);
+        const livres = vagasGaleria(im, nEx);
         if (livres <= 0) throw new Error(`A galeria já tem ${MAX_GALERIA} fotos. Remova uma para juntar outra.`);
         if (lista.length > livres) { lista = lista.slice(0, livres); setErroIm(`Só cabem ${MAX_GALERIA} fotos: juntei ${livres}.`); }
       } else lista = lista.slice(0, 1);
       const urls: string[] = [];
       for (const f of lista) urls.push(await enviar(f, tipoDoSlot(slot)));
-      setIm((a) => aplicarTroca(a, slot, urls));
+      setIm((a) => aplicarTroca(a, slot, urls, nEx));
     } catch (x) { setErroIm((x as Error).message); }
     setOcupado(null);
   }
-  const remover = (slot: string) => { setMsg(""); setErroIm(""); setIm((a) => aplicarRemocao(a, slot)); };
+  const remover = (slot: string) => { setMsg(""); setErroIm(""); setIm((a) => aplicarRemocao(a, slot, nEx)); };
 
   function escolher(e: React.ChangeEvent<HTMLInputElement>, tipo: "logo" | "hero" | "galeria") {
     const fs = Array.from(e.target.files ?? []);
@@ -151,11 +155,12 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
               </div>
             </div>
             <div>
-              <h4>Galeria <small>({im.galeria?.length ?? 0} de {MAX_GALERIA} fotos do seu trabalho)</small></h4>
+              <h4>Galeria <small>({itensGaleria(im, exemplos).length} de {MAX_GALERIA} fotos. As de exemplo ficam até as trocar ou remover)</small></h4>
               <div className="foto-grelha">
-                {(im.galeria ?? []).map((g, i) => (<div className="foto-mini" key={g}><img src={g} alt={`Foto ${i + 1}`} /><button type="button" aria-label={`Remover a foto ${i + 1}`} onClick={() => setIm((a) => { const gal = (a.galeria ?? []).filter((x) => x !== g); const n: Imagens = { ...a, galeria: gal }; if (!gal.length) delete n.galeria; return n; })}>×</button></div>))}
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || (im.galeria?.length ?? 0) >= MAX_GALERIA}>Adicionar fotos<input type="file" accept="image/*" multiple disabled={aEnviar || (im.galeria?.length ?? 0) >= MAX_GALERIA} onChange={(e) => escolher(e, "galeria")} /></label>
+                {itensGaleria(im, exemplos).map((it, k) => (<div className="foto-mini" key={it.url}><img src={it.url} alt={`Foto ${k + 1}`} /><button type="button" aria-label={`Remover a foto ${k + 1}`} onClick={() => remover(`g:${it.i}`)}>×</button></div>))}
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || cheia}>Adicionar fotos<input type="file" accept="image/*" multiple disabled={aEnviar || cheia} onChange={(e) => escolher(e, "galeria")} /></label>
               </div>
+              {im.galeria && nEx > 0 && !im.semExemplos && <button type="button" className="btn btn-sec btn-sm" disabled={aEnviar} onClick={() => { setMsg(""); setErroIm(""); setIm((a) => { const n = { ...a }; delete n.galeria; return n; }); }}>Repor a galeria de exemplo</button>}
             </div>
             <label className="check-linha"><input type="checkbox" checked={!im.semExemplos} onChange={(e) => setIm((a) => { const n = { ...a }; if (e.target.checked) delete n.semExemplos; else n.semExemplos = true; return n; })} /><span>Mostrar também as fotos de exemplo do modelo. <b>Desligue</b> quando tiver as suas fotos, para o site só mostrar imagens do seu negócio.</span></label>
             {aEnviar && <p className="nota">A enviar...</p>}

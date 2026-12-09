@@ -9,7 +9,7 @@ import Cena from "./Cena";
 import Animacoes from "./Animacoes";
 import { Txt } from "./Txt";
 import FotoSlot from "./FotoSlot";
-import { MAX_GALERIA } from "@/lib/imagens";
+import { MAX_GALERIA, itensGaleria, listaGaleria } from "@/lib/imagens";
 
 const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   const t = (v ?? "").trim();
@@ -31,7 +31,9 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const fx = im.semExemplos ? null : f;
   const heroUrl = im.hero ?? fx?.hero;
   const heroM = im.hero ?? fx?.heroM;
-  const galeria = im.galeria?.length ? im.galeria : fx?.galeria;
+  // Galeria: as fotos de série mantêm-se; trocar ou remover uma só mexe nessa.
+  const itens = itensGaleria(im, f?.galeria);
+  const galeria = itens.length ? itens : null;
   const semProprias = !im.hero && !im.galeria?.length && !im.sobre;
   const real = !preview && !demo;
   const passos = PASSOS[tipo.id] ?? [];
@@ -133,7 +135,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <div className="st-w">
             <span className="st-eyebrow" data-an="up">{T("gal.eyebrow", "O nosso trabalho")}</span>
             <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("gal.titulo", "Galeria")}</h2>
-            <div className={`st-gal${im.galeria?.length || !galeria ? " st-gal-livre" : ""}`}>{(galeria ?? []).map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><img className="st-foto" src={g} alt={`Foto ${i + 1}`} loading="lazy" decoding="async" width={700} height={525} />{ed && <FotoSlot slot={im.galeria?.length ? `g:${i}` : "g:novo"} rotulo={im.galeria?.length ? "Mudar esta foto" : "Usar as minhas fotos"} modo="cobrir" tem={!!im.galeria?.length} remover />}</div>))}{ed && (!galeria || !!im.galeria?.length) && (im.galeria?.length ?? 0) < MAX_GALERIA && <div className="st-gi st-gi-novo"><FotoSlot slot="g:novo" rotulo="Adicionar fotos" modo="cobrir" visivel /></div>}</div>
+            <div className={`st-gal${im.galeria || !galeria ? " st-gal-livre" : ""}`}>{(galeria ?? []).map((it, k) => (<div key={it.url} className={`st-gi st-gi${k + 1}`} data-an="zoom" style={{ ["--i" as string]: k }}><img className="st-foto" src={it.url} alt={`Foto ${k + 1}`} loading="lazy" decoding="async" width={700} height={525} />{ed && <FotoSlot slot={`g:${it.i}`} rotulo="Mudar esta foto" modo="cobrir" tem remover />}</div>))}{ed && listaGaleria(im, f?.galeria.length ?? 0).length < MAX_GALERIA && <div className="st-gi st-gi-novo"><FotoSlot slot="g:novo" rotulo="Adicionar fotos" modo="cobrir" visivel /></div>}</div>
           </div>
         </section>
       )}

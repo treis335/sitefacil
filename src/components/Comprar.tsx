@@ -17,12 +17,14 @@ import PageHero from "./PageHero";
 import DispositivoToggle from "./DispositivoToggle";
 import { EditorProvider } from "./Txt";
 import { limparTextos } from "@/lib/textos";
-import { MAX_GALERIA, aplicarRemocao, aplicarTroca, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
+import { MAX_GALERIA, aplicarRemocao, aplicarTroca, ehExemplo, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
+import { fotosDe } from "@/lib/fotos";
 import { redimensionar } from "@/lib/redimensionar";
 import { guardarRascunho, lerRascunho } from "@/lib/rascunhoImagens";
 
 export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "" }: { tipoId: string; estiloInicial?: string; emailInicial?: string }) {
   const tipo = getTipo(tipoId)!;
+  const nEx = fotosDe(tipo.id)?.galeria.length ?? 0; // fotos de série da galeria (ficam até serem trocadas ou removidas)
   const [passo, setPasso] = useState<"form" | "ver">("form");
   const logado = !!emailInicial;
   const [semSessao, setSemSessao] = useState(false);
@@ -64,8 +66,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         if (t(r.im.logo)) n.logo = t(r.im.logo);
         if (t(r.im.hero)) n.hero = t(r.im.hero);
         if (t(r.im.sobre)) n.sobre = t(r.im.sobre);
-        const g = (r.im.galeria ?? []).map(t).filter((x): x is string => !!x);
-        if (g.length) n.galeria = g;
+        if (Array.isArray(r.im.galeria)) n.galeria = r.im.galeria.map((e) => (ehExemplo(e) ? e : t(e))).filter((x): x is string => !!x);
         if (r.im.semExemplos) n.semExemplos = true;
         setIm(n);
       }
@@ -76,7 +77,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   useEffect(() => {
     if (!carregado.current) return;
     const urls = [im.logo, im.hero, im.sobre, ...(im.galeria ?? [])].filter((u): u is string => !!u);
-    guardarRascunho(chave, urls.length || im.semExemplos ? { im, blobs: Object.fromEntries(urls.map((u) => [u, blobs.current[u]]).filter(([, b]) => b)) } : null);
+    guardarRascunho(chave, urls.length || im.semExemplos || im.galeria ? { im, blobs: Object.fromEntries(urls.map((u) => [u, blobs.current[u]]).filter(([, b]) => b)) } : null);
   }, [chave, im]);
 
   async function trocar(slot: string, ficheiros: File[]) {
@@ -84,7 +85,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     try {
       let lista = ficheiros;
       if (slot === "g:novo") {
-        const livres = vagasGaleria(im);
+        const livres = vagasGaleria(im, nEx);
         if (livres <= 0) throw new Error(`A galeria já tem ${MAX_GALERIA} fotos. Remova uma para juntar outra.`);
         if (lista.length > livres) { lista = lista.slice(0, livres); setErroIm(`Só cabem ${MAX_GALERIA} fotos: juntei ${livres}.`); }
       } else lista = lista.slice(0, 1);
@@ -96,11 +97,11 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         blobs.current[u] = b;
         urls.push(u);
       }
-      setIm((a) => aplicarTroca(a, slot, urls));
+      setIm((a) => aplicarTroca(a, slot, urls, nEx));
     } catch (x) { setErroIm((x as Error).message); }
     setOcupado(null);
   }
-  const remover = (slot: string) => { setErroIm(""); setIm((a) => aplicarRemocao(a, slot)); };
+  const remover = (slot: string) => { setErroIm(""); setIm((a) => aplicarRemocao(a, slot, nEx)); };
 
   // Depois de o site existir: envia cada foto para o armazenamento do site e liga-as a ele.
   async function enviarFotos(siteId: string) {
@@ -119,7 +120,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     if (im.logo) fin.logo = await subir(im.logo, "logo");
     if (im.hero) fin.hero = await subir(im.hero, "hero");
     if (im.sobre) fin.sobre = await subir(im.sobre, "sobre");
-    if (im.galeria?.length) { fin.galeria = []; for (const g of im.galeria) fin.galeria.push(await subir(g, "galeria")); }
+    if (im.galeria) { fin.galeria = []; for (const g of im.galeria) fin.galeria.push(ehExemplo(g) ? g : await subir(g, "galeria")); }
     if (im.semExemplos) fin.semExemplos = true;
     const r = await fetch("/api/conta/textos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId, textos, imagens: fin }) });
     if (!r.ok) throw new Error("gravação falhou");
@@ -141,7 +142,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       if (r.status === 401) setSemSessao(true);
       if (!r.ok) throw new Error(d.erro);
       setContaOk(d.contaOk !== false);
-      const temFotos = !!(im.logo || im.hero || im.sobre || im.galeria?.length);
+      const temFotos = !!(im.logo || im.hero || im.sobre || im.galeria || im.semExemplos);
       if (temFotos) {
         setFase("A enviar as fotos…");
         try { if (d.contaOk === false || !d.id) throw new Error("sem conta"); await enviarFotos(d.id); } catch { setFotosFalhou(true); }
