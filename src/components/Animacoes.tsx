@@ -22,7 +22,7 @@ export default function Animacoes() {
     els.forEach((e) => io.observe(e));
 
     const topo = raiz.querySelector<HTMLElement>(".st-topo");
-    const hero = raiz.querySelector<HTMLElement>(".st-hero");
+    const kb = raiz.querySelector<HTMLElement>(".st-foto.st-kb");
     let tick = false;
     const aoScroll = () => {
       if (tick) return;
@@ -33,7 +33,7 @@ export default function Animacoes() {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         barra.current?.style.setProperty("--sp", String(max > 0 ? Math.min(1, y / max) : 0));
         topo?.classList.toggle("st-scrolled", y > 8);
-        if (hero && y < window.innerHeight * 1.2) hero.style.setProperty("--sy", String(Math.round(y * 0.18)));
+        if (kb && y < window.innerHeight * 1.2) kb.style.translate = `0 ${Math.round(y * 0.18)}px`;
       });
     };
     window.addEventListener("scroll", aoScroll, { passive: true });

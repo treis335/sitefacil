@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getTipo, getEstilo } from "@/lib/negocios";
 import { TERMOS_VERSAO, PRECO } from "@/lib/config";
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
       try { await db.registarCompra(site.id, emailConta, `Site ${site.nome} (1.º ano de alojamento incluído)`, PRECO * 100, "teste", u.id); }
       catch (e) { console.error(`[conta] compra do site ${site.slug} (${site.id}) por registar (${emailConta}):`, (e as Error).message); }
     }
+    revalidatePath(`/s/${site.slug}`);
     return NextResponse.json({ slug: site.slug, contaOk });
   } catch (e) {
     return NextResponse.json({ erro: "Erro ao guardar o site: " + (e as Error).message }, { status: 500 });

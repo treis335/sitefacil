@@ -3,6 +3,7 @@
 // Para um tipo sem entrada aqui, o site usa só ilustrações. Para acrescentar: juntar uma linha com os IDs.
 export interface FotosTipo {
   hero: string;
+  heroM: string; // versão mais leve para telemóvel
   sobre: string;
   galeria: string[]; // 4 fotos
   video?: string; // opcional: MP4 curto para o fundo do topo
@@ -71,7 +72,8 @@ export function fotosDe(tipo: string, mini = false): FotosTipo | null {
   const f = IDS[tipo];
   if (!f) return null;
   return {
-    hero: u(f.hero, mini ? 640 : 1600),
+    hero: u(f.hero, mini ? 480 : 1600),
+    heroM: u(f.hero, mini ? 480 : 800),
     sobre: u(f.sobre, 900),
     galeria: f.galeria.map((g) => u(g, 700)),
     video: f.video,

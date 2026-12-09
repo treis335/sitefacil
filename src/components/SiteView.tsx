@@ -16,14 +16,13 @@ const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   return r === "tiktok" ? `https://www.tiktok.com/@${h}` : `https://www.${r}.com/${h}`;
 };
 
-export default function SiteView({ data, preview, demo, mini, animar }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean }) {
+export default function SiteView({ data, preview, demo, mini, animar, thumb }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const tel = data.telefone.replace(/\D/g, "");
   const wa = `https://wa.me/${tel.length === 9 ? "351" + tel : tel}`;
   const redes = (["instagram", "facebook", "tiktok"] as const).map((r) => [r, rede(r, data[r])] as const).filter(([, u]) => u);
   const mapa = data.morada ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${data.morada}, ${data.cidade}`)}` : "";
-  const f = fotosDe(tipo.id, mini);
-  const bg = (url: string) => ({ backgroundImage: `url(${url})` });
+  const f = fotosDe(tipo.id, mini || thumb);
   const real = !preview && !demo;
   const passos = PASSOS[tipo.id] ?? [];
   const inicial = data.nome.trim().charAt(0).toUpperCase();
@@ -36,7 +35,7 @@ export default function SiteView({ data, preview, demo, mini, animar }: { data: 
 
   return (
     <div className={`site${real ? " site-real" : ""}`} data-estilo={getEstilo(data.estilo)} style={{ ["--base" as string]: tipo.cor }}>
-      {(!mini || animar) && <Animacoes />}
+      {(!mini || animar) && !thumb && <Animacoes />}
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
 
       <header className="st-topo">
@@ -47,7 +46,7 @@ export default function SiteView({ data, preview, demo, mini, animar }: { data: 
         </div>
       </header>
 
-      <section id="topo" className={`st-hero${f ? " st-com-foto" : ""}`} style={f ? { ["--hero-foto" as string]: `url(${f.hero})` } : undefined}>
+      <section id="topo" className={`st-hero${f ? " st-com-foto" : ""}`} style={f ? { ["--hero-foto" as string]: `url(${f.hero})`, ["--hero-foto-m" as string]: `url(${f.heroM})` } : undefined}>
         {f && <div className="st-foto st-kb" />}
         {f?.video && !mini && <video className="st-video" src={f.video} poster={f.hero} autoPlay muted loop playsInline preload="metadata" />}
         <span className="st-blob st-b1" /><span className="st-blob st-b2" />
@@ -73,6 +72,7 @@ export default function SiteView({ data, preview, demo, mini, animar }: { data: 
         ))}
       </section>
 
+      {!thumb && (<>
       <section id="servicos" className="st-sec">
         <div className="st-w">
           <span className="st-eyebrow" data-an="up">O que fazemos</span>
@@ -97,7 +97,7 @@ export default function SiteView({ data, preview, demo, mini, animar }: { data: 
 
       <section id="sobre" className="st-sec">
         <div className="st-w st-sobre">
-          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{f && <div className="st-foto" style={bg(f.sobre)} role="img" aria-label={`${data.nome}`} />}</div>
+          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{f && !thumb && <img className="st-foto" src={f.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} />}</div>
           <div data-an="right">
             <span className="st-eyebrow">Quem somos</span>
             <h2>Sobre {data.nome}</h2>
@@ -116,7 +116,7 @@ export default function SiteView({ data, preview, demo, mini, animar }: { data: 
           <div className="st-w">
             <span className="st-eyebrow" data-an="up">O nosso trabalho</span>
             <h2 data-an="up" style={{ ["--i" as string]: 1 }}>Galeria</h2>
-            <div className="st-gal">{f.galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><div className="st-foto" style={bg(g)} role="img" aria-label={`Foto ${i + 1}`} /></div>))}</div>
+            <div className="st-gal">{f.galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><img className="st-foto" src={g} alt={`Foto ${i + 1}`} loading="lazy" decoding="async" width={700} height={525} /></div>))}</div>
           </div>
         </section>
       )}
@@ -172,6 +172,8 @@ export default function SiteView({ data, preview, demo, mini, animar }: { data: 
           <span>© {new Date().getFullYear()} {data.nome}. Site criado com {MARCA}.</span>
         </div>
       </footer>
+
+      </>)}
 
       {real && (
         <div className="st-acoes">

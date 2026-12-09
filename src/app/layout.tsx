@@ -6,17 +6,12 @@ import "@fontsource/public-sans/latin-600.css";
 import "@fontsource/bricolage-grotesque/latin-600.css";
 import "@fontsource/bricolage-grotesque/latin-700.css";
 import "@fontsource/bricolage-grotesque/latin-800.css";
-import "@fontsource/fraunces/latin-500.css";
 import "@fontsource/fraunces/latin-600.css";
-import "@fontsource/fraunces/latin-700.css";
-import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-grotesk/latin-600.css";
 import "@fontsource/space-grotesk/latin-700.css";
 import "@fontsource/sora/latin-400.css";
 import "@fontsource/sora/latin-600.css";
-import "@fontsource/sora/latin-700.css";
 import "@fontsource/inter-tight/latin-400.css";
-import "@fontsource/inter-tight/latin-500.css";
 import "@fontsource/inter-tight/latin-600.css";
 import "@fontsource/archivo/latin-600.css";
 import "@fontsource/archivo/latin-800.css";
@@ -27,7 +22,10 @@ export const metadata = { title: MARCA, description: "O site do teu negócio onl
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt">
-      <head><meta name="viewport" content="width=device-width, initial-scale=1" /></head>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
+      </head>
       <body><Consentimento />{children}</body>
     </html>
   );

@@ -6,7 +6,8 @@ import { getTipo } from "@/lib/negocios";
 import { redeUrl } from "@/lib/redes";
 import SiteView from "@/components/SiteView";
 
-export const dynamic = "force-dynamic";
+// Páginas dos clientes: guardadas em cache e renovadas a cada 5 minutos (e logo que o admin edita). Aguentam muito tráfego sem tocar na base de dados.
+export const revalidate = 300;
 
 const obter = cache((slug: string) => db.siteBySlug(slug));
 
