@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getTipo } from "@/lib/negocios";
 import { PRECO, RENOVACAO, siteUrl } from "@/lib/config";
@@ -17,6 +17,9 @@ import PageHero from "./PageHero";
 import DispositivoToggle from "./DispositivoToggle";
 import { EditorProvider } from "./Txt";
 import { limparTextos } from "@/lib/textos";
+import { MAX_GALERIA, aplicarRemocao, aplicarTroca, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
+import { redimensionar } from "@/lib/redimensionar";
+import { guardarRascunho, lerRascunho } from "@/lib/rascunhoImagens";
 
 export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "" }: { tipoId: string; estiloInicial?: string; emailInicial?: string }) {
   const tipo = getTipo(tipoId)!;
@@ -34,6 +37,14 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const [imediato, setImediato] = useState(false);
   const [textos, setTextos] = useState<Record<string, string>>({});
   const [versao, setVersao] = useState(0);
+  // Fotos escolhidas antes de comprar: ficam neste navegador e só se enviam depois de o site existir.
+  const [im, setIm] = useState<Imagens>({});
+  const blobs = useRef<Record<string, Blob>>({}); // endereço temporário (blob:) -> ficheiro
+  const carregado = useRef(false);
+  const [ocupado, setOcupado] = useState<string | null>(null);
+  const [erroIm, setErroIm] = useState("");
+  const [fase, setFase] = useState("");
+  const [fotosFalhou, setFotosFalhou] = useState(false);
 
   // Guarda o rascunho neste separador, para não perder o que já preencheu.
   const chave = `sf_rascunho_${tipoId}`;
@@ -41,22 +52,102 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => { const { emailConta: _x, ...resto } = d.f; void _x; return { ...a, ...resto }; }); if (d.textos) setTextos(limparTextos(d.textos)); if (d.passo === "ver") setPasso("ver"); } } catch {}
   }, [chave]);
   useEffect(() => { try { sessionStorage.setItem(chave, JSON.stringify({ f, passo, textos })); } catch {} }, [chave, f, passo, textos]);
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const r = await lerRascunho<{ im: Imagens; blobs: Record<string, Blob> }>(chave);
+      if (r && vivo) {
+        const mapa: Record<string, string> = {};
+        for (const [antigo, blob] of Object.entries(r.blobs ?? {})) { const u = URL.createObjectURL(blob); mapa[antigo] = u; blobs.current[u] = blob; }
+        const t = (u?: string) => (u ? mapa[u] : undefined);
+        const n: Imagens = {};
+        if (t(r.im.logo)) n.logo = t(r.im.logo);
+        if (t(r.im.hero)) n.hero = t(r.im.hero);
+        if (t(r.im.sobre)) n.sobre = t(r.im.sobre);
+        const g = (r.im.galeria ?? []).map(t).filter((x): x is string => !!x);
+        if (g.length) n.galeria = g;
+        if (r.im.semExemplos) n.semExemplos = true;
+        setIm(n);
+      }
+      carregado.current = true;
+    })();
+    return () => { vivo = false; };
+  }, [chave]);
+  useEffect(() => {
+    if (!carregado.current) return;
+    const urls = [im.logo, im.hero, im.sobre, ...(im.galeria ?? [])].filter((u): u is string => !!u);
+    guardarRascunho(chave, urls.length || im.semExemplos ? { im, blobs: Object.fromEntries(urls.map((u) => [u, blobs.current[u]]).filter(([, b]) => b)) } : null);
+  }, [chave, im]);
+
+  async function trocar(slot: string, ficheiros: File[]) {
+    setErroIm(""); setOcupado(slot);
+    try {
+      let lista = ficheiros;
+      if (slot === "g:novo") {
+        const livres = vagasGaleria(im);
+        if (livres <= 0) throw new Error(`A galeria já tem ${MAX_GALERIA} fotos. Remova uma para juntar outra.`);
+        if (lista.length > livres) { lista = lista.slice(0, livres); setErroIm(`Só cabem ${MAX_GALERIA} fotos: juntei ${livres}.`); }
+      } else lista = lista.slice(0, 1);
+      const urls: string[] = [];
+      for (const f of lista) {
+        const tipo = tipoDoSlot(slot);
+        const b = await redimensionar(f, maxPx(tipo), tipo === "logo");
+        const u = URL.createObjectURL(b);
+        blobs.current[u] = b;
+        urls.push(u);
+      }
+      setIm((a) => aplicarTroca(a, slot, urls));
+    } catch (x) { setErroIm((x as Error).message); }
+    setOcupado(null);
+  }
+  const remover = (slot: string) => { setErroIm(""); setIm((a) => aplicarRemocao(a, slot)); };
+
+  // Depois de o site existir: envia cada foto para o armazenamento do site e liga-as a ele.
+  async function enviarFotos(siteId: string) {
+    const feitas = new Map<string, string>();
+    const subir = async (u: string, tipo: "logo" | "hero" | "sobre" | "galeria") => {
+      const j = feitas.get(u); if (j) return j;
+      const b = blobs.current[u]; if (!b) throw new Error("foto em falta");
+      const fd = new FormData();
+      fd.append("siteId", siteId); fd.append("tipo", tipo); fd.append("file", b, "imagem");
+      const r = await fetch("/api/conta/imagem", { method: "POST", body: fd });
+      const x = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(x.erro || "envio falhou");
+      feitas.set(u, x.url); return x.url as string;
+    };
+    const fin: Imagens = {};
+    if (im.logo) fin.logo = await subir(im.logo, "logo");
+    if (im.hero) fin.hero = await subir(im.hero, "hero");
+    if (im.sobre) fin.sobre = await subir(im.sobre, "sobre");
+    if (im.galeria?.length) { fin.galeria = []; for (const g of im.galeria) fin.galeria.push(await subir(g, "galeria")); }
+    if (im.semExemplos) fin.semExemplos = true;
+    const r = await fetch("/api/conta/textos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId, textos, imagens: fin }) });
+    if (!r.ok) throw new Error("gravação falhou");
+  }
   const absoluto = (u: string) => (u.startsWith("/") ? window.location.origin + u : u);
   async function copiar(u: string) {
     try { await navigator.clipboard.writeText(absoluto(u)); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch {}
   }
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const dados = { tipo: tipo.id, estilo, ...f, descricao: tipo.demo.descricao, textos, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
+  const base = { tipo: tipo.id, estilo, ...f, descricao: tipo.demo.descricao, textos, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
+  const dados = { ...base, imagens: im }; // para ver; ao comprar só vão os dados (as fotos seguem à parte)
 
   async function comprar() {
     setErro(""); setACriar(true);
     try {
-      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...dados, ref: lerRef(), aceito: true }) });
+      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, ref: lerRef(), aceito: true }) });
       const d = await r.json();
       if (r.status === 401) setSemSessao(true);
       if (!r.ok) throw new Error(d.erro);
       setContaOk(d.contaOk !== false);
+      const temFotos = !!(im.logo || im.hero || im.sobre || im.galeria?.length);
+      if (temFotos) {
+        setFase("A enviar as fotos…");
+        try { if (d.contaOk === false || !d.id) throw new Error("sem conta"); await enviarFotos(d.id); } catch { setFotosFalhou(true); }
+        setFase("");
+      }
+      guardarRascunho(chave, null);
       setFeito(siteUrl(d.slug));
       try { sessionStorage.removeItem(chave); } catch {}
     } catch (e) {
@@ -77,12 +168,14 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         <Topo escuro />
         <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por ano.</p></PageHero>
         <div className="wrap estreito ed-dica">
-          <p><b>Pode alterar os textos.</b> Clique em qualquer título ou texto do site e escreva por cima. Na vista Telemóvel vê o resultado; para editar, use a vista Computador.</p>
+          <p><b>Pode alterar os textos e as fotos.</b> Clique num título ou texto e escreva por cima, ou clique numa foto para a trocar pela sua. As suas fotos ficam guardadas neste navegador até finalizar a compra. Na vista Telemóvel vê o resultado; para editar, use a vista Computador.</p>
+          {erroIm && <p className="erro" role="alert" style={{ flexBasis: "100%" }}>{erroIm}</p>}
+          <label className="check-linha" style={{ flexBasis: "100%" }}><input type="checkbox" checked={!im.semExemplos} onChange={(e) => setIm((a) => { const n = { ...a }; if (e.target.checked) delete n.semExemplos; else n.semExemplos = true; return n; })} /><span>Mostrar as fotos de exemplo do modelo. Desligue quando tiver as suas, para o site só mostrar imagens do seu negócio.</span></label>
           {Object.keys(textos).length > 0 && <button type="button" className="btn btn-sec btn-sm" onClick={() => { setTextos({}); setVersao((v) => v + 1); }}>Repor os textos originais</button>}
         </div>
         <DispositivoToggle src={`/embed/${tipo.id}?estilo=${estilo}&d=${encodeURIComponent(JSON.stringify(dados))}`}>
           <div className="moldura"><div className="moldura-in">
-            <EditorProvider versao={versao} onTexto={(k, v) => setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; })}>
+            <EditorProvider versao={versao} imagens={{ trocar, remover, ocupado }} onTexto={(k, v) => setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; })}>
               <SiteView data={dados} preview editavel />
             </EditorProvider>
           </div></div>
@@ -101,7 +194,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
             <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : `1.º ano incluído, depois ${RENOVACAO} €/ano`}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-              <button className="btn" onClick={comprar} disabled={aCriar || !aceito || !imediato || !logado || semSessao}>{aCriar ? "A criar o site…" : "Comprar"}</button>
+              <button className="btn" onClick={comprar} disabled={aCriar || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A criar o site…") : "Comprar"}</button>
             </div>
           </div>
         </div>
@@ -118,8 +211,9 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
               </div>
               <p className="nota">{feito}</p>
               {contaOk
-                ? <p className="nota">O site já está na sua conta. <a href="/conta">Ver a minha conta</a>, onde vê o estado e a renovação, e pode alterar os textos do site quando quiser.</p>
+                ? <p className="nota">O site já está na sua conta. <a href="/conta">Ver a minha conta</a>, onde vê o estado e a renovação, e pode alterar os textos e as fotos do site quando quiser.</p>
                 : <p className="erro" role="alert">O site foi criado, mas não ficou ligado à sua conta. Guarde este endereço e fale connosco para o associarmos.</p>}
+              {fotosFalhou && <p className="erro" role="alert">O site foi criado, mas não conseguimos enviar as suas fotos. Pode juntá-las na sua conta, em Editar os textos.</p>}
             </div>
           </div>
         )}

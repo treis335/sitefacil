@@ -4,7 +4,7 @@ import SiteView from "./SiteView";
 import { EditorProvider } from "./Txt";
 import { ESTILOS } from "@/lib/negocios";
 import type { DadosEditaveis } from "@/lib/dadosSite";
-import { MAX_GALERIA, type Imagens } from "@/lib/imagens";
+import { MAX_GALERIA, aplicarRemocao, aplicarTroca, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
 import { redimensionar } from "@/lib/redimensionar";
 import type { SiteData } from "@/lib/types";
 
@@ -21,7 +21,8 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const [guardadoC, setGuardadoC] = useState<DadosEditaveis>(campos(dados));
   const [im, setIm] = useState<Imagens>(imagens);
   const [guardadoIm, setGuardadoIm] = useState<Imagens>(imagens);
-  const [aEnviar, setAEnviar] = useState(false);
+  const [ocupado, setOcupado] = useState<string | null>(null); // lugar da foto que está a ser enviada
+  const aEnviar = ocupado !== null;
   const [erroIm, setErroIm] = useState("");
   const [versao, setVersao] = useState(0);
   const [aGuardar, setAGuardar] = useState(false);
@@ -48,8 +49,8 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     setServTxt(v);
   }
 
-  async function enviar(f: File, tipo: "logo" | "hero" | "galeria"): Promise<string> {
-    const blob = await redimensionar(f, tipo === "logo" ? 512 : tipo === "hero" ? 1800 : 1400, tipo === "logo");
+  async function enviar(f: File, tipo: "logo" | "hero" | "sobre" | "galeria"): Promise<string> {
+    const blob = await redimensionar(f, maxPx(tipo), tipo === "logo");
     const fd = new FormData();
     fd.append("siteId", siteId); fd.append("tipo", tipo); fd.append("file", blob, "imagem");
     const r = await fetch("/api/conta/imagem", { method: "POST", body: fd });
@@ -58,25 +59,28 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     return d.url as string;
   }
 
-  async function escolher(e: React.ChangeEvent<HTMLInputElement>, tipo: "logo" | "hero" | "galeria") {
-    const ficheiros = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (!ficheiros.length) return;
-    setErroIm(""); setMsg(""); setAEnviar(true);
+  // Chamado pelo próprio site (clicar numa foto) e pelo painel de fotos.
+  async function trocar(slot: string, ficheiros: File[]) {
+    setErroIm(""); setMsg(""); setOcupado(slot);
     try {
-      if (tipo === "galeria") {
-        const livres = MAX_GALERIA - (im.galeria?.length ?? 0);
+      let lista = ficheiros;
+      if (slot === "g:novo") {
+        const livres = vagasGaleria(im);
         if (livres <= 0) throw new Error(`A galeria já tem ${MAX_GALERIA} fotos. Remova uma para juntar outra.`);
-        const novas: string[] = [];
-        for (const f of ficheiros.slice(0, livres)) novas.push(await enviar(f, "galeria"));
-        setIm((a) => ({ ...a, galeria: [...(a.galeria ?? []), ...novas] }));
-        if (ficheiros.length > livres) setErroIm(`Só cabem ${MAX_GALERIA} fotos: juntei ${livres}.`);
-      } else {
-        const url = await enviar(ficheiros[0], tipo);
-        setIm((a) => ({ ...a, [tipo]: url }));
-      }
+        if (lista.length > livres) { lista = lista.slice(0, livres); setErroIm(`Só cabem ${MAX_GALERIA} fotos: juntei ${livres}.`); }
+      } else lista = lista.slice(0, 1);
+      const urls: string[] = [];
+      for (const f of lista) urls.push(await enviar(f, tipoDoSlot(slot)));
+      setIm((a) => aplicarTroca(a, slot, urls));
     } catch (x) { setErroIm((x as Error).message); }
-    setAEnviar(false);
+    setOcupado(null);
+  }
+  const remover = (slot: string) => { setMsg(""); setErroIm(""); setIm((a) => aplicarRemocao(a, slot)); };
+
+  function escolher(e: React.ChangeEvent<HTMLInputElement>, tipo: "logo" | "hero" | "galeria") {
+    const fs = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (fs.length) trocar(tipo === "galeria" ? "g:novo" : tipo, fs);
   }
 
   async function guardar() {
@@ -98,7 +102,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   return (
     <>
       <div className="ed-barra">
-        <p className="ed-barra-txt">{erro ? <b className="erro" role="alert">{erro}</b> : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? "Tem alterações por guardar." : "Clique em qualquer texto do site e escreva por cima."}</p>
+        <p className="ed-barra-txt">{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? "Tem alterações por guardar." : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
         <div className="linha">
           {Object.keys(textos).length > 0 && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar} onClick={() => { setTextos({}); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>
@@ -162,7 +166,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       </details>
 
       <div className="moldura moldura-ed"><div className="moldura-in">
-        <EditorProvider versao={versao} onTexto={(k, v) => { setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
+        <EditorProvider versao={versao} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
           <SiteView data={{ ...dados, ...atual, textos, imagens: im }} preview editavel />
         </EditorProvider>
       </div></div>

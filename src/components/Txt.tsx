@@ -3,14 +3,17 @@
 import { createContext, useContext, useState } from "react";
 import { MAX_TEXTO } from "@/lib/textos";
 
-interface Ctx { onTexto: (chave: string, valor: string | null) => void; versao: number }
+// Fotos: o editor (conta ou compra) diz como se troca e remove uma foto; o site só mostra os botões.
+export interface ImgApi { trocar: (slot: string, ficheiros: File[]) => void; remover: (slot: string) => void; ocupado: string | null }
+interface Ctx { onTexto: (chave: string, valor: string | null) => void; versao: number; imagens?: ImgApi }
 const EditorCtx = createContext<Ctx | null>(null);
+export const useEditor = () => useContext(EditorCtx);
 
-export function EditorProvider({ onTexto, versao, children }: Ctx & { children: React.ReactNode }) {
+export function EditorProvider({ onTexto, versao, imagens, children }: Ctx & { children: React.ReactNode }) {
   return (
-    <EditorCtx.Provider value={{ onTexto, versao }}>
+    <EditorCtx.Provider value={{ onTexto, versao, imagens }}>
       {/* Em modo de edição os links não navegam e as perguntas não abrem/fecham ao clicar. */}
-      <div onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a, summary")) e.preventDefault(); }}>{children}</div>
+      <div onClickCapture={(e) => { const t = e.target as HTMLElement; if (t.closest(".ed-foto")) return; if (t.closest("a, summary")) e.preventDefault(); }}>{children}</div>
     </EditorCtx.Provider>
   );
 }

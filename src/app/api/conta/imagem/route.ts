@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const siteId = String(fd.get("siteId") ?? "");
   const tipo = String(fd.get("tipo") ?? "");
   const ficheiro = fd.get("file");
-  if (!/^[0-9a-f-]{36}$/i.test(siteId) || !["logo", "hero", "galeria"].includes(tipo) || !(ficheiro instanceof Blob)) {
+  if (!/^[0-9a-f-]{36}$/i.test(siteId) || !["logo", "hero", "sobre", "galeria"].includes(tipo) || !(ficheiro instanceof Blob)) {
     return NextResponse.json({ erro: "Pedido inválido." }, { status: 400 });
   }
   if (ficheiro.size > MAX_BYTES) return NextResponse.json({ erro: "A imagem é demasiado pesada. Escolha uma mais pequena." }, { status: 413 });

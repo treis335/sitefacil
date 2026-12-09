@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       catch (e) { console.error(`[conta] compra do site ${site.slug} (${site.id}) por registar (${emailConta}):`, (e as Error).message); }
     }
     revalidatePath(`/s/${site.slug}`);
-    return NextResponse.json({ slug: site.slug, contaOk });
+    return NextResponse.json({ slug: site.slug, id: site.id, contaOk });
   } catch (e) {
     return NextResponse.json({ erro: "Erro ao guardar o site: " + (e as Error).message }, { status: 500 });
   }

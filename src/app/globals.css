@@ -1014,3 +1014,24 @@ img.st-foto { display: block; object-fit: cover; width: 100%; height: 100%; }
 .btn-ficheiro input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .btn-ficheiro[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .ed-fotos .check-linha { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+
+/* Fotos clicáveis no editor */
+.st-logo { position: relative; }
+.ed-foto { position: absolute; z-index: 6; display: grid; place-items: center; cursor: pointer; }
+.ed-foto input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.ed-foto span { pointer-events: none; }
+.ed-foto-cobrir { inset: 0; border: 2px dashed transparent; border-radius: inherit; transition: background-color .15s, border-color .15s; }
+.ed-foto-cobrir span { opacity: 0; background: rgba(6,11,22,.82); color: #fff; padding: 9px 16px; border-radius: 999px; font: 600 14px "Public Sans", system-ui, sans-serif; transition: opacity .15s; text-align: center; }
+.ed-foto-cobrir:hover, .ed-foto-cobrir:focus-within { background: rgba(37,99,235,.2); border-color: #2563eb; }
+.ed-foto-cobrir:hover span, .ed-foto-cobrir:focus-within span, .ed-foto-cobrir.visivel span { opacity: 1; }
+@media (hover: none) { .ed-foto-cobrir span { opacity: 1; font-size: 12px; padding: 6px 11px; } }
+.st-logo .ed-foto { border-color: #2563eb; border-radius: inherit; }
+.st-logo .ed-foto span { display: none; }
+.ed-foto-grupo { position: absolute; z-index: 6; top: 84px; right: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 28px); }
+.ed-foto-grupo .ed-foto { position: relative; inset: auto; }
+.ed-foto-pilula span, .ed-foto-rm { background: rgba(6,11,22,.85); color: #fff; padding: 10px 16px; border-radius: 999px; font: 600 14px "Public Sans", system-ui, sans-serif; border: 0; }
+.ed-foto-pilula:hover span { background: #2563eb; }
+.ed-foto-rm { cursor: pointer; background: rgba(255,255,255,.92); color: #0b1220; }
+.ed-foto-x { position: absolute; top: 8px; right: 8px; z-index: 7; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(6,11,22,.85); color: #fff; font-size: 19px; line-height: 1; cursor: pointer; }
+.st-gi-novo { background: color-mix(in srgb, var(--cor) 8%, #fff); border: 2px dashed var(--cor); }
+.st-gi-novo .ed-foto-cobrir { border: 0; }

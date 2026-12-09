@@ -8,6 +8,8 @@ import { descricaoServico } from "@/lib/servicos";
 import Cena from "./Cena";
 import Animacoes from "./Animacoes";
 import { Txt } from "./Txt";
+import FotoSlot from "./FotoSlot";
+import { MAX_GALERIA } from "@/lib/imagens";
 
 const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   const t = (v ?? "").trim();
@@ -30,7 +32,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const heroUrl = im.hero ?? fx?.hero;
   const heroM = im.hero ?? fx?.heroM;
   const galeria = im.galeria?.length ? im.galeria : fx?.galeria;
-  const semProprias = !im.hero && !im.galeria?.length;
+  const semProprias = !im.hero && !im.galeria?.length && !im.sobre;
   const real = !preview && !demo;
   const passos = PASSOS[tipo.id] ?? [];
   const inicial = data.nome.trim().charAt(0).toUpperCase();
@@ -54,14 +56,15 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       <header className="st-topo">
         <div className="st-w st-topo-in">
-          <a href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}>{im.logo ? <img src={im.logo} alt="" width={38} height={38} decoding="async" /> : inicial}</span><strong className="st-nome">{data.nome}</strong></a>
-          <nav className="st-nav"><a href={L("#servicos")}>{T("nav.servicos", "Serviços")}</a><a href={L("#como")}>{T("nav.como", "Como trabalhamos")}</a><a href={L("#sobre")}>{T("nav.sobre", "Sobre")}</a>{galeria && !mini && <a href={L("#galeria")}>{T("nav.galeria", "Galeria")}</a>}<a href={L("#contacto")}>{T("nav.contacto", "Contacto")}</a></nav>
+          <a href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}>{im.logo ? <img src={im.logo} alt="" width={38} height={38} decoding="async" /> : inicial}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></a>
+          <nav className="st-nav"><a href={L("#servicos")}>{T("nav.servicos", "Serviços")}</a><a href={L("#como")}>{T("nav.como", "Como trabalhamos")}</a><a href={L("#sobre")}>{T("nav.sobre", "Sobre")}</a>{(galeria || ed) && !mini && <a href={L("#galeria")}>{T("nav.galeria", "Galeria")}</a>}<a href={L("#contacto")}>{T("nav.contacto", "Contacto")}</a></nav>
           <a className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</a>
         </div>
       </header>
 
       <section id="topo" className={`st-hero${heroUrl ? " st-com-foto" : ""}`} style={heroUrl ? { ["--hero-foto" as string]: `url(${heroUrl})`, ["--hero-foto-m" as string]: `url(${heroM})` } : undefined}>
         {heroUrl && <div className="st-foto st-kb" />}
+        {ed && <FotoSlot slot="hero" rotulo={im.hero ? "Mudar a foto do topo" : "Juntar a foto do topo"} modo="pilula" tem={!!im.hero} remover />}
         {fx?.video && !im.hero && !mini && <video className="st-video" src={fx.video} poster={fx.hero} autoPlay muted loop playsInline preload="metadata" />}
         <span className="st-blob st-b1" /><span className="st-blob st-b2" />
         <div className="st-w st-hero-in">
@@ -111,7 +114,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       <section id="sobre" className="st-sec">
         <div className="st-w st-sobre">
-          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{fx && semProprias && !thumb && <img className="st-foto" src={fx.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} />}</div>
+          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{!thumb && (im.sobre ? <img className="st-foto" src={im.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : fx && semProprias ? <img className="st-foto" src={fx.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : null)}{ed && <FotoSlot slot="sobre" rotulo={im.sobre ? "Mudar esta foto" : "Juntar uma foto"} modo="cobrir" tem={!!im.sobre} remover />}</div>
           <div data-an="right">
             <span className="st-eyebrow">{T("sobre.eyebrow", "Quem somos")}</span>
             <h2>{T("sobre.titulo", `Sobre ${data.nome}`)}</h2>
@@ -125,12 +128,12 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </section>
 
-      {galeria && !mini && (
+      {(galeria || ed) && !mini && (
         <section id="galeria" className="st-sec st-alt">
           <div className="st-w">
             <span className="st-eyebrow" data-an="up">{T("gal.eyebrow", "O nosso trabalho")}</span>
             <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("gal.titulo", "Galeria")}</h2>
-            <div className={`st-gal${im.galeria?.length ? " st-gal-livre" : ""}`}>{galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><img className="st-foto" src={g} alt={`Foto ${i + 1}`} loading="lazy" decoding="async" width={700} height={525} /></div>))}</div>
+            <div className={`st-gal${im.galeria?.length || !galeria ? " st-gal-livre" : ""}`}>{(galeria ?? []).map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><img className="st-foto" src={g} alt={`Foto ${i + 1}`} loading="lazy" decoding="async" width={700} height={525} />{ed && <FotoSlot slot={im.galeria?.length ? `g:${i}` : "g:novo"} rotulo={im.galeria?.length ? "Mudar esta foto" : "Usar as minhas fotos"} modo="cobrir" tem={!!im.galeria?.length} remover />}</div>))}{ed && (!galeria || !!im.galeria?.length) && (im.galeria?.length ?? 0) < MAX_GALERIA && <div className="st-gi st-gi-novo"><FotoSlot slot="g:novo" rotulo="Adicionar fotos" modo="cobrir" visivel /></div>}</div>
           </div>
         </section>
       )}
