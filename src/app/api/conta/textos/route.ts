@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { utilizador, origemValida } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, sbAdmin } from "@/lib/db";
+import { limparImagens } from "@/lib/imagens";
 import { limparTextos } from "@/lib/textos";
 import { limparDados, podarServicos } from "@/lib/dadosSite";
 
@@ -23,12 +24,13 @@ export async function POST(req: Request) {
     textos = podarServicos(textos, dados.servicos.length);
   }
 
+  const imagens = b.imagens === undefined ? undefined : limparImagens(b.imagens, siteId); // só endereços deste site
   const { data: dono } = await u.sb.from("sites_donos").select("site_id").eq("site_id", siteId).maybeSingle();
   if (!dono) return NextResponse.json({ erro: "Site não encontrado nesta conta." }, { status: 404 });
   const { data: s } = await u.sb.from("sites").select("slug").eq("id", siteId).maybeSingle();
   if (!s) return NextResponse.json({ erro: "Site não encontrado." }, { status: 404 });
 
-  try { await db.atualizarSiteCliente(siteId, { textos, ...(dados ?? {}) }); }
+  try { await db.atualizarSiteCliente(siteId, { textos, ...(dados ?? {}), ...(imagens ? { imagens } : {}) }); }
   catch (e) {
     const m = (e as Error).message;
     console.error(`[textos] site ${siteId}:`, m);
@@ -40,7 +42,17 @@ export async function POST(req: Request) {
       : `Não foi possível guardar. [${m.slice(0, 120)}]`;
     return NextResponse.json({ erro: motivo }, { status: 500 });
   }
+  // Limpeza: apaga do armazenamento as imagens que já não fazem parte do site (melhor esforço).
+  if (imagens) {
+    try {
+      const bucket = sbAdmin().storage.from("sites");
+      const usadas = JSON.stringify(imagens);
+      const { data: lista } = await bucket.list(siteId, { limit: 100 });
+      const sobras = (lista ?? []).filter((x) => !usadas.includes(`/${siteId}/${x.name}`)).map((x) => `${siteId}/${x.name}`);
+      if (sobras.length) await bucket.remove(sobras);
+    } catch (e) { console.error(`[imagem] limpeza do site ${siteId}:`, (e as Error).message); }
+  }
   revalidatePath(`/s/${s.slug}`);
   revalidatePath("/s/[slug]", "page"); // reforço: renova todas as páginas de clientes na próxima visita
-  return NextResponse.json({ ok: true, textos, dados });
+  return NextResponse.json({ ok: true, textos, dados, imagens });
 }

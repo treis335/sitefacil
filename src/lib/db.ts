@@ -2,11 +2,12 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Site, SiteData } from "./types";
 import { limparTextos } from "./textos";
+import { limparImagens, type Imagens } from "./imagens";
 import type { DadosEditaveis } from "./dadosSite";
 
 const sb = () => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, { auth: { persistSession: false } });
 // Chave secreta (só no servidor): usada pelo painel de administração.
-const sbAdmin = () => {
+export const sbAdmin = () => {
   const k = process.env.SUPABASE_SERVICE_KEY;
   if (!k) throw new Error("Falta a variável SUPABASE_SERVICE_KEY.");
   return createClient(process.env.SUPABASE_URL!, k, { auth: { persistSession: false } });
@@ -17,7 +18,7 @@ const paraSite = (r: any): Site => ({
   id: r.id, slug: r.slug, tipo: r.tipo, nome: r.nome, cidade: r.cidade, telefone: r.telefone,
   email: r.email, morada: r.morada, horario: r.horario, descricao: r.descricao,
   servicos: r.servicos ?? [], instagram: r.instagram ?? "", facebook: r.facebook ?? "", tiktok: r.tiktok ?? "",
-  estilo: r.estilo ?? "moderno", textos: limparTextos(r.textos), ref: r.ref ?? "", estado: r.estado, criadoEm: r.criado_em,
+  estilo: r.estilo ?? "moderno", textos: limparTextos(r.textos), imagens: limparImagens(r.imagens), ref: r.ref ?? "", estado: r.estado, criadoEm: r.criado_em,
 });
 
 // Se uma coluna ainda não existir (migração por correr), tira-a do pedido e tenta de novo.
@@ -74,16 +75,17 @@ export const db = {
     return data ? paraSite(data) : null;
   },
   // Textos personalizados (só servidor; a rota confirma antes que o site é da pessoa com sessão).
-  async atualizarSiteCliente(siteId: string, patch: { textos: Record<string, string> } & Partial<DadosEditaveis>) {
-    const { data, error } = await sbAdmin().from("sites").update(patch).eq("id", siteId).select("id, textos, nome, servicos, estilo");
-    if (error) throw new Error(/textos/i.test(error.message) ? "COLUNA_EM_FALTA" : error.message);
+  async atualizarSiteCliente(siteId: string, patch: { textos: Record<string, string>; imagens?: Imagens } & Partial<DadosEditaveis>) {
+    const { data, error } = await sbAdmin().from("sites").update(patch).eq("id", siteId).select(); // todas as colunas: assim funciona mesmo antes de correr o SQL das imagens
+    if (error) throw new Error(/textos|imagens/i.test(error.message) ? "COLUNA_EM_FALTA" : error.message);
     // Sem erro mas sem linha alterada = não gravou (ex.: chave sem permissão). Não pode dizer "guardado".
     if (!data || data.length !== 1) throw new Error("NENHUMA_LINHA_ALTERADA");
     const r = data[0];
     const igual = JSON.stringify(limparTextos(r.textos)) === JSON.stringify(patch.textos)
       && (patch.nome === undefined || r.nome === patch.nome)
       && (patch.servicos === undefined || JSON.stringify(r.servicos) === JSON.stringify(patch.servicos))
-      && (patch.estilo === undefined || r.estilo === patch.estilo);
+      && (patch.estilo === undefined || r.estilo === patch.estilo)
+      && (patch.imagens === undefined || JSON.stringify(limparImagens(r.imagens)) === JSON.stringify(patch.imagens));
     if (!igual) throw new Error("NAO_CONFERE");
   },
   async atualizar(slug: string, patch: Record<string, unknown>) {

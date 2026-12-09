@@ -4,6 +4,8 @@ import SiteView from "./SiteView";
 import { EditorProvider } from "./Txt";
 import { ESTILOS } from "@/lib/negocios";
 import type { DadosEditaveis } from "@/lib/dadosSite";
+import { MAX_GALERIA, type Imagens } from "@/lib/imagens";
+import { redimensionar } from "@/lib/redimensionar";
 import type { SiteData } from "@/lib/types";
 
 const chave = (t: Record<string, string>) => JSON.stringify(Object.keys(t).sort().map((k) => [k, t[k]]));
@@ -11,19 +13,23 @@ const campos = (d: SiteData): DadosEditaveis => ({ nome: d.nome, cidade: d.cidad
 const linhas = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
 // Editor de um site já comprado: dados do negócio num painel e textos clicando no próprio site. Tudo se guarda junto.
-export default function EditorSite({ siteId, dados, inicial, endereco }: { siteId: string; dados: SiteData; inicial: Record<string, string>; endereco: string }) {
+export default function EditorSite({ siteId, dados, inicial, imagens, imagensAtivas, endereco }: { siteId: string; dados: SiteData; inicial: Record<string, string>; imagens: Imagens; imagensAtivas: boolean; endereco: string }) {
   const [textos, setTextos] = useState(inicial);
   const [guardado, setGuardado] = useState(inicial);
   const [c, setC] = useState<DadosEditaveis>(campos(dados));
   const [servTxt, setServTxt] = useState(dados.servicos.join("\n"));
   const [guardadoC, setGuardadoC] = useState<DadosEditaveis>(campos(dados));
+  const [im, setIm] = useState<Imagens>(imagens);
+  const [guardadoIm, setGuardadoIm] = useState<Imagens>(imagens);
+  const [aEnviar, setAEnviar] = useState(false);
+  const [erroIm, setErroIm] = useState("");
   const [versao, setVersao] = useState(0);
   const [aGuardar, setAGuardar] = useState(false);
   const [msg, setMsg] = useState("");
   const [erro, setErro] = useState("");
 
   const atual: DadosEditaveis = { ...c, servicos: linhas(servTxt) };
-  const alterado = chave(textos) !== chave(guardado) || JSON.stringify(atual) !== JSON.stringify(guardadoC);
+  const alterado = chave(textos) !== chave(guardado) || JSON.stringify(atual) !== JSON.stringify(guardadoC) || JSON.stringify(im) !== JSON.stringify(guardadoIm);
 
   useEffect(() => {
     if (!alterado) return;
@@ -42,16 +48,48 @@ export default function EditorSite({ siteId, dados, inicial, endereco }: { siteI
     setServTxt(v);
   }
 
+  async function enviar(f: File, tipo: "logo" | "hero" | "galeria"): Promise<string> {
+    const blob = await redimensionar(f, tipo === "logo" ? 512 : tipo === "hero" ? 1800 : 1400, tipo === "logo");
+    const fd = new FormData();
+    fd.append("siteId", siteId); fd.append("tipo", tipo); fd.append("file", blob, "imagem");
+    const r = await fetch("/api/conta/imagem", { method: "POST", body: fd });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erro || "Não foi possível enviar a imagem.");
+    return d.url as string;
+  }
+
+  async function escolher(e: React.ChangeEvent<HTMLInputElement>, tipo: "logo" | "hero" | "galeria") {
+    const ficheiros = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!ficheiros.length) return;
+    setErroIm(""); setMsg(""); setAEnviar(true);
+    try {
+      if (tipo === "galeria") {
+        const livres = MAX_GALERIA - (im.galeria?.length ?? 0);
+        if (livres <= 0) throw new Error(`A galeria já tem ${MAX_GALERIA} fotos. Remova uma para juntar outra.`);
+        const novas: string[] = [];
+        for (const f of ficheiros.slice(0, livres)) novas.push(await enviar(f, "galeria"));
+        setIm((a) => ({ ...a, galeria: [...(a.galeria ?? []), ...novas] }));
+        if (ficheiros.length > livres) setErroIm(`Só cabem ${MAX_GALERIA} fotos: juntei ${livres}.`);
+      } else {
+        const url = await enviar(ficheiros[0], tipo);
+        setIm((a) => ({ ...a, [tipo]: url }));
+      }
+    } catch (x) { setErroIm((x as Error).message); }
+    setAEnviar(false);
+  }
+
   async function guardar() {
     setErro(""); setMsg(""); setAGuardar(true);
     try {
-      const r = await fetch("/api/conta/textos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId, textos, dados: atual }) });
+      const r = await fetch("/api/conta/textos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId, textos, dados: atual, ...(imagensAtivas ? { imagens: im } : {}) }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.erro || "Não foi possível guardar.");
       setGuardado(d.textos ?? textos);
       setTextos(d.textos ?? textos);
       const g: DadosEditaveis = d.dados ?? atual;
       setGuardadoC(g); setC(g); setServTxt(g.servicos.join("\n"));
+      if (imagensAtivas) { const gi: Imagens = d.imagens ?? im; setIm(gi); setGuardadoIm(gi); }
       setMsg("Guardado. O seu site já mostra as alterações.");
     } catch (x) { setErro((x as Error).message); }
     setAGuardar(false);
@@ -90,9 +128,42 @@ export default function EditorSite({ siteId, dados, inicial, endereco }: { siteI
         </div>
       </details>
 
+      <details className="ed-painel">
+        <summary>Fotos e logótipo <small>o seu logótipo, a foto do topo e a galeria</small></summary>
+        {!imagensAtivas ? <p className="nota" style={{ padding: "0 18px 18px" }}>O envio de fotos ainda não está ativo. Volte a tentar daqui a pouco.</p> : (
+          <div className="ed-fotos">
+            <div>
+              <h4>Logótipo <small>(opcional; fundo transparente fica melhor)</small></h4>
+              <div className="foto-linha">
+                <div className="foto-mini logo">{im.logo ? <><img src={im.logo} alt="O seu logótipo" /><button type="button" aria-label="Remover o logótipo" onClick={() => setIm((a) => { const n = { ...a }; delete n.logo; return n; })}>×</button></> : "Sem logótipo"}</div>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.logo ? "Trocar" : "Escolher ficheiro"}<input type="file" accept="image/*" disabled={aEnviar} onChange={(e) => escolher(e, "logo")} /></label>
+              </div>
+            </div>
+            <div>
+              <h4>Foto do topo <small>(fica por trás do título; use uma foto larga)</small></h4>
+              <div className="foto-linha">
+                <div className="foto-mini">{im.hero ? <><img src={im.hero} alt="Foto do topo" /><button type="button" aria-label="Remover a foto do topo" onClick={() => setIm((a) => { const n = { ...a }; delete n.hero; return n; })}>×</button></> : "Sem foto"}</div>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.hero ? "Trocar" : "Escolher foto"}<input type="file" accept="image/*" disabled={aEnviar} onChange={(e) => escolher(e, "hero")} /></label>
+              </div>
+            </div>
+            <div>
+              <h4>Galeria <small>({im.galeria?.length ?? 0} de {MAX_GALERIA} fotos do seu trabalho)</small></h4>
+              <div className="foto-grelha">
+                {(im.galeria ?? []).map((g, i) => (<div className="foto-mini" key={g}><img src={g} alt={`Foto ${i + 1}`} /><button type="button" aria-label={`Remover a foto ${i + 1}`} onClick={() => setIm((a) => { const gal = (a.galeria ?? []).filter((x) => x !== g); const n: Imagens = { ...a, galeria: gal }; if (!gal.length) delete n.galeria; return n; })}>×</button></div>))}
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || (im.galeria?.length ?? 0) >= MAX_GALERIA}>Adicionar fotos<input type="file" accept="image/*" multiple disabled={aEnviar || (im.galeria?.length ?? 0) >= MAX_GALERIA} onChange={(e) => escolher(e, "galeria")} /></label>
+              </div>
+            </div>
+            <label className="check-linha"><input type="checkbox" checked={!im.semExemplos} onChange={(e) => setIm((a) => { const n = { ...a }; if (e.target.checked) delete n.semExemplos; else n.semExemplos = true; return n; })} /><span>Mostrar também as fotos de exemplo do modelo. <b>Desligue</b> quando tiver as suas fotos, para o site só mostrar imagens do seu negócio.</span></label>
+            {aEnviar && <p className="nota">A enviar...</p>}
+            {erroIm && <p className="erro" role="alert">{erroIm}</p>}
+            <p className="nota">As fotos só aparecem no site depois de carregar em Guardar. Aceitamos JPG, PNG e WebP; reduzimo-las para carregarem depressa.</p>
+          </div>
+        )}
+      </details>
+
       <div className="moldura moldura-ed"><div className="moldura-in">
         <EditorProvider versao={versao} onTexto={(k, v) => { setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
-          <SiteView data={{ ...dados, ...atual, textos }} preview editavel />
+          <SiteView data={{ ...dados, ...atual, textos, imagens: im }} preview editavel />
         </EditorProvider>
       </div></div>
     </>

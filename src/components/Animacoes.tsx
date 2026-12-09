@@ -20,6 +20,13 @@ export default function Animacoes() {
       { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
     );
     els.forEach((e) => io.observe(e));
+    // Blocos que aparecem depois (ex.: no editor, ao juntar uma foto) também têm de ser revelados.
+    const mo = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+      if (!(n instanceof HTMLElement)) return;
+      if (n.matches("[data-an]")) io.observe(n);
+      n.querySelectorAll<HTMLElement>("[data-an]").forEach((e) => io.observe(e));
+    })));
+    mo.observe(raiz, { childList: true, subtree: true });
 
     const topo = raiz.querySelector<HTMLElement>(".st-topo");
     const kb = raiz.querySelector<HTMLElement>(".st-foto.st-kb");
@@ -38,7 +45,7 @@ export default function Animacoes() {
     };
     window.addEventListener("scroll", aoScroll, { passive: true });
     aoScroll();
-    return () => { io.disconnect(); window.removeEventListener("scroll", aoScroll); raiz.classList.remove("js-an"); };
+    return () => { io.disconnect(); mo.disconnect(); window.removeEventListener("scroll", aoScroll); raiz.classList.remove("js-an"); };
   }, []);
 
   return (<><span ref={ref} hidden /><div ref={barra} className="st-prog" aria-hidden /></>);

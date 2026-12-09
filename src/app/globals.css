@@ -992,3 +992,25 @@ img.st-foto { display: block; object-fit: cover; width: 100%; height: 100%; }
 .ed-painel[open] > summary::after { content: "Fechar"; }
 .ed-painel > summary small { font-weight: 400; color: var(--suave); }
 .ed-painel .form { padding: 4px 18px 18px; }
+
+/* Logótipo e galeria do cliente */
+.st-logo-img { background: #fff; padding: 3px; overflow: hidden; }
+.st-logo-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.st-gal-livre { grid-auto-rows: 170px; }
+.st-gal-livre .st-gi { grid-row: auto !important; grid-column: auto !important; }
+@media (min-width: 900px) { .st-gal-livre { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 210px; } }
+
+/* Painel de fotos no editor */
+.ed-fotos { display: grid; gap: 22px; padding: 4px 18px 18px; }
+.ed-fotos h4 { margin: 0 0 8px; font-size: 15px; }
+.ed-fotos h4 small { font-weight: 400; color: var(--suave); }
+.foto-linha { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.foto-mini { position: relative; width: 96px; height: 72px; border-radius: 10px; overflow: hidden; background: var(--papel); border: 1px solid var(--giz); display: grid; place-items: center; color: var(--suave); font-size: 12px; }
+.foto-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-mini.logo img { object-fit: contain; padding: 4px; }
+.foto-mini button { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(6,11,22,.8); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+.foto-grelha { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-ficheiro { position: relative; overflow: hidden; }
+.btn-ficheiro input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.btn-ficheiro[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.ed-fotos .check-linha { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }

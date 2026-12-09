@@ -24,6 +24,13 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const redes = (["instagram", "facebook", "tiktok"] as const).map((r) => [r, rede(r, data[r])] as const).filter(([, u]) => u);
   const mapa = data.morada ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${data.morada}, ${data.cidade}`)}` : "";
   const f = fotosDe(tipo.id, mini || thumb);
+  // Fotos do cliente têm prioridade. As de exemplo do modelo só aparecem se o cliente não as esconder.
+  const im = data.imagens ?? {};
+  const fx = im.semExemplos ? null : f;
+  const heroUrl = im.hero ?? fx?.hero;
+  const heroM = im.hero ?? fx?.heroM;
+  const galeria = im.galeria?.length ? im.galeria : fx?.galeria;
+  const semProprias = !im.hero && !im.galeria?.length;
   const real = !preview && !demo;
   const passos = PASSOS[tipo.id] ?? [];
   const inicial = data.nome.trim().charAt(0).toUpperCase();
@@ -47,15 +54,15 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       <header className="st-topo">
         <div className="st-w st-topo-in">
-          <a href={L("#topo")} className="st-marca"><span className="st-logo">{inicial}</span><strong className="st-nome">{data.nome}</strong></a>
-          <nav className="st-nav"><a href={L("#servicos")}>{T("nav.servicos", "Serviços")}</a><a href={L("#como")}>{T("nav.como", "Como trabalhamos")}</a><a href={L("#sobre")}>{T("nav.sobre", "Sobre")}</a>{f && !mini && <a href={L("#galeria")}>{T("nav.galeria", "Galeria")}</a>}<a href={L("#contacto")}>{T("nav.contacto", "Contacto")}</a></nav>
+          <a href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}>{im.logo ? <img src={im.logo} alt="" width={38} height={38} decoding="async" /> : inicial}</span><strong className="st-nome">{data.nome}</strong></a>
+          <nav className="st-nav"><a href={L("#servicos")}>{T("nav.servicos", "Serviços")}</a><a href={L("#como")}>{T("nav.como", "Como trabalhamos")}</a><a href={L("#sobre")}>{T("nav.sobre", "Sobre")}</a>{galeria && !mini && <a href={L("#galeria")}>{T("nav.galeria", "Galeria")}</a>}<a href={L("#contacto")}>{T("nav.contacto", "Contacto")}</a></nav>
           <a className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</a>
         </div>
       </header>
 
-      <section id="topo" className={`st-hero${f ? " st-com-foto" : ""}`} style={f ? { ["--hero-foto" as string]: `url(${f.hero})`, ["--hero-foto-m" as string]: `url(${f.heroM})` } : undefined}>
-        {f && <div className="st-foto st-kb" />}
-        {f?.video && !mini && <video className="st-video" src={f.video} poster={f.hero} autoPlay muted loop playsInline preload="metadata" />}
+      <section id="topo" className={`st-hero${heroUrl ? " st-com-foto" : ""}`} style={heroUrl ? { ["--hero-foto" as string]: `url(${heroUrl})`, ["--hero-foto-m" as string]: `url(${heroM})` } : undefined}>
+        {heroUrl && <div className="st-foto st-kb" />}
+        {fx?.video && !im.hero && !mini && <video className="st-video" src={fx.video} poster={fx.hero} autoPlay muted loop playsInline preload="metadata" />}
         <span className="st-blob st-b1" /><span className="st-blob st-b2" />
         <div className="st-w st-hero-in">
           <div className="st-hero-txt">
@@ -104,7 +111,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       <section id="sobre" className="st-sec">
         <div className="st-w st-sobre">
-          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{f && !thumb && <img className="st-foto" src={f.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} />}</div>
+          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{fx && semProprias && !thumb && <img className="st-foto" src={fx.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} />}</div>
           <div data-an="right">
             <span className="st-eyebrow">{T("sobre.eyebrow", "Quem somos")}</span>
             <h2>{T("sobre.titulo", `Sobre ${data.nome}`)}</h2>
@@ -118,12 +125,12 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </section>
 
-      {f && !mini && (
+      {galeria && !mini && (
         <section id="galeria" className="st-sec st-alt">
           <div className="st-w">
             <span className="st-eyebrow" data-an="up">{T("gal.eyebrow", "O nosso trabalho")}</span>
             <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("gal.titulo", "Galeria")}</h2>
-            <div className="st-gal">{f.galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><img className="st-foto" src={g} alt={`Foto ${i + 1}`} loading="lazy" decoding="async" width={700} height={525} /></div>))}</div>
+            <div className={`st-gal${im.galeria?.length ? " st-gal-livre" : ""}`}>{galeria.map((g, i) => (<div key={g} className={`st-gi st-gi${i + 1}`} data-an="zoom" style={{ ["--i" as string]: i }}><img className="st-foto" src={g} alt={`Foto ${i + 1}`} loading="lazy" decoding="async" width={700} height={525} /></div>))}</div>
           </div>
         </section>
       )}

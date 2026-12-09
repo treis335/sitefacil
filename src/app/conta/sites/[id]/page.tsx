@@ -9,6 +9,7 @@ import { utilizador } from "@/lib/auth";
 import { carregarConta, estadoSite, dataLonga, dataCurta, eur, METODO, ESTADO_PEDIDO } from "@/lib/conta";
 import { getTipo, ESTILOS } from "@/lib/negocios";
 import { limparTextos } from "@/lib/textos";
+import { limparImagens } from "@/lib/imagens";
 import { RENOVACAO, siteUrl } from "@/lib/config";
 
 export default async function SiteDetalhe({ params }: { params: { id: string } }) {
@@ -20,7 +21,8 @@ export default async function SiteDetalhe({ params }: { params: { id: string } }
   if (!s) notFound();
   const e = estadoSite(s.renovaEm, s.estado);
   const { data: tx } = await u.sb.from("sites").select("textos").eq("id", s.id).maybeSingle();
-  const d = { ...s.dados, textos: limparTextos(tx?.textos) };
+  const { data: im } = await u.sb.from("sites").select("imagens").eq("id", s.id).maybeSingle();
+  const d = { ...s.dados, textos: limparTextos(tx?.textos), imagens: limparImagens(im?.imagens, s.id) };
   const minhasCompras = compras.filter((c: any) => c.site_id === s.id);
   const meusPedidos = pedidos.filter((p: any) => p.site_id === s.id);
   const h = headers();

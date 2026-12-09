@@ -5,6 +5,7 @@ import EditorSite from "@/components/EditorSite";
 import { utilizador } from "@/lib/auth";
 import { carregarConta } from "@/lib/conta";
 import { limparTextos } from "@/lib/textos";
+import { limparImagens } from "@/lib/imagens";
 import { siteUrl } from "@/lib/config";
 
 export const metadata = { title: "Editar os textos do site" };
@@ -18,6 +19,8 @@ export default async function EditarTextos({ params }: { params: { id: string } 
   if (!s) notFound();
   // Lido à parte: se a coluna ainda não existir, o resto da conta continua a funcionar.
   const { data, error } = await u.sb.from("sites").select("textos").eq("id", s.id).maybeSingle();
+  // As imagens vêm à parte: se a coluna ainda não existir, os textos e os dados continuam a funcionar.
+  const { data: im, error: erroIm } = await u.sb.from("sites").select("imagens").eq("id", s.id).maybeSingle();
   const h = headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const rel = siteUrl(s.slug);
@@ -30,7 +33,7 @@ export default async function EditarTextos({ params }: { params: { id: string } 
       <p className="nota">Clique num título ou texto e escreva por cima. Só o texto muda; o estilo e o tamanho ficam como estão. As alterações só aparecem no site depois de carregar em Guardar.</p>
       {error
         ? <p className="nota">A edição de textos ainda não está ativa. Volte a tentar daqui a pouco.</p>
-        : <EditorSite siteId={s.id} dados={s.dados} inicial={limparTextos(data?.textos)} endereco={endereco} />}
+        : <EditorSite siteId={s.id} dados={s.dados} inicial={limparTextos(data?.textos)} imagens={limparImagens(im?.imagens, s.id)} imagensAtivas={!erroIm} endereco={endereco} />}
     </>
   );
 }
