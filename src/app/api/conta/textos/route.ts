@@ -23,7 +23,13 @@ export async function POST(req: Request) {
   catch (e) {
     const m = (e as Error).message;
     console.error(`[textos] site ${siteId}:`, m);
-    return NextResponse.json({ erro: m === "COLUNA_EM_FALTA" ? "A edição de textos ainda não está ativa. Tente mais tarde." : "Não foi possível guardar. Tente outra vez." }, { status: 500 });
+    // Códigos curtos para sabermos a causa sem abrir os registos do servidor.
+    const motivo = m === "COLUNA_EM_FALTA" ? "A edição de textos ainda não está ativa (falta correr o SQL dos textos)."
+      : /SUPABASE_SERVICE_KEY/.test(m) ? "Não foi possível guardar. [falta a variável SUPABASE_SERVICE_KEY na Vercel]"
+      : m === "NENHUMA_LINHA_ALTERADA" ? "Não foi possível guardar. [a base de dados recusou a escrita: confirme que SUPABASE_SERVICE_KEY é a chave secreta]"
+      : m === "NAO_CONFERE" ? "Não foi possível guardar. [o que ficou gravado não confere]"
+      : `Não foi possível guardar. [${m.slice(0, 120)}]`;
+    return NextResponse.json({ erro: motivo }, { status: 500 });
   }
   revalidatePath(`/s/${s.slug}`);
   revalidatePath("/s/[slug]", "page"); // reforço: renova todas as páginas de clientes na próxima visita
