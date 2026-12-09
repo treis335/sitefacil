@@ -2,6 +2,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Site, SiteData } from "./types";
 import { limparTextos } from "./textos";
+import type { DadosEditaveis } from "./dadosSite";
 
 const sb = () => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, { auth: { persistSession: false } });
 // Chave secreta (só no servidor): usada pelo painel de administração.
@@ -73,12 +74,17 @@ export const db = {
     return data ? paraSite(data) : null;
   },
   // Textos personalizados (só servidor; a rota confirma antes que o site é da pessoa com sessão).
-  async atualizarTextos(siteId: string, textos: Record<string, string>) {
-    const { data, error } = await sbAdmin().from("sites").update({ textos }).eq("id", siteId).select("id, textos");
+  async atualizarSiteCliente(siteId: string, patch: { textos: Record<string, string> } & Partial<DadosEditaveis>) {
+    const { data, error } = await sbAdmin().from("sites").update(patch).eq("id", siteId).select("id, textos, nome, servicos, estilo");
     if (error) throw new Error(/textos/i.test(error.message) ? "COLUNA_EM_FALTA" : error.message);
     // Sem erro mas sem linha alterada = não gravou (ex.: chave sem permissão). Não pode dizer "guardado".
     if (!data || data.length !== 1) throw new Error("NENHUMA_LINHA_ALTERADA");
-    if (JSON.stringify(limparTextos(data[0].textos)) !== JSON.stringify(textos)) throw new Error("NAO_CONFERE");
+    const r = data[0];
+    const igual = JSON.stringify(limparTextos(r.textos)) === JSON.stringify(patch.textos)
+      && (patch.nome === undefined || r.nome === patch.nome)
+      && (patch.servicos === undefined || JSON.stringify(r.servicos) === JSON.stringify(patch.servicos))
+      && (patch.estilo === undefined || r.estilo === patch.estilo);
+    if (!igual) throw new Error("NAO_CONFERE");
   },
   async atualizar(slug: string, patch: Record<string, unknown>) {
     await gravar((p) => sbAdmin().from("sites").update(p).eq("slug", slug).select().single(), patch);

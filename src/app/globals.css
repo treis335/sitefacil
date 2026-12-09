@@ -985,3 +985,10 @@ img.st-foto { display: block; object-fit: cover; width: 100%; height: 100%; }
   .ed-barra .linha { flex-wrap: nowrap; gap: 6px; width: 100%; }
   .ed-barra .btn { flex: 1; min-height: 38px; padding: 6px 8px; font-size: 14px; white-space: nowrap; }
 }
+.ed-painel { background: #fff; border: 1px solid var(--giz); border-radius: 14px; margin: 0 0 14px; }
+.ed-painel > summary { cursor: pointer; padding: 14px 18px; font-weight: 700; list-style: none; display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: baseline; }
+.ed-painel > summary::-webkit-details-marker { display: none; }
+.ed-painel > summary::after { content: "Abrir"; margin-left: auto; font-size: 14px; color: var(--suave); font-weight: 600; }
+.ed-painel[open] > summary::after { content: "Fechar"; }
+.ed-painel > summary small { font-weight: 400; color: var(--suave); }
+.ed-painel .form { padding: 4px 18px 18px; }
