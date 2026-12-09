@@ -45,13 +45,13 @@ export const db = {
     if (error) throw new Error(error.message);
   },
   // Contas: liga o site ao email da conta (só servidor). Lança erro se falhar (a rota de compra regista-o e avisa o cliente).
-  async registarDono(siteId: string, emailConta: string) {
-    const { error } = await sbAdmin().from("sites_donos").insert({ site_id: siteId, email_conta: emailConta.toLowerCase() });
+  async registarDono(siteId: string, emailConta: string, donoId?: string) {
+    const { error } = await sbAdmin().from("sites_donos").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), ...(donoId ? { dono_id: donoId } : {}) });
     if (error) throw new Error("sites_donos: " + error.message);
   },
   // Histórico: regista o pagamento (só servidor). Por agora é o pagamento de teste.
-  async registarCompra(siteId: string, emailConta: string, descricao: string, valorCent: number, metodo = "teste") {
-    const { error } = await sbAdmin().from("compras").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), descricao, valor_cent: valorCent, metodo });
+  async registarCompra(siteId: string, emailConta: string, descricao: string, valorCent: number, metodo = "teste", donoId?: string) {
+    const { error } = await sbAdmin().from("compras").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), descricao, valor_cent: valorCent, metodo, ...(donoId ? { dono_id: donoId } : {}) });
     if (error) throw new Error("compras: " + error.message);
   },
   // Parceiros: vendas feitas com o código (só nome, cidade e data; sem contactos do cliente).

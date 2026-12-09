@@ -70,3 +70,9 @@ export function origemValida(req: Request) {
 }
 
 export const emailValido = (e: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e) && e.length <= 254;
+
+// Para onde voltar depois de entrar (ex.: continuar a compra). Só aceita caminhos internos conhecidos.
+export function proximoSeguro(n: string | null | undefined): string | null {
+  if (!n) return null;
+  return /^\/(comprar\/[a-z0-9-]+(\?[a-z0-9=&%_-]*)?|conta(\/[a-z0-9\/-]*)?)$/i.test(n) ? n : null;
+}

@@ -2,19 +2,22 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getTipo, getEstilo } from "@/lib/negocios";
 import { TERMOS_VERSAO, PRECO } from "@/lib/config";
-import { emailValido } from "@/lib/auth";
+import { utilizador, origemValida } from "@/lib/auth";
 
 const slugify = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 
 // TESTE: cria e publica o site logo. Com Stripe, isto passa a correr no webhook de pagamento.
 export async function POST(req: Request) {
+  if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
+  // A compra fica sempre ligada à conta com sessão iniciada (não ao email escrito num campo).
+  const u = await utilizador();
+  if (!u) return NextResponse.json({ erro: "Entre na sua conta para finalizar a compra.", precisaLogin: true }, { status: 401 });
   const b = await req.json();
   if (!getTipo(b.tipo) || !b.nome?.trim() || !b.cidade?.trim() || !b.telefone?.trim()) {
     return NextResponse.json({ erro: "Preencha nome, cidade e telefone." }, { status: 400 });
   }
-  const emailConta = String(b.emailConta ?? b.email ?? "").trim().toLowerCase();
-  if (!emailValido(emailConta)) return NextResponse.json({ erro: "Escreva o seu email, para aceder à sua conta." }, { status: 400 });
+  const emailConta = u.email.toLowerCase();
   if (b.aceito !== true) return NextResponse.json({ erro: "É necessário aceitar os Termos e a Política de Privacidade." }, { status: 400 });
   let slug = slugify(b.nome) || "site";
   if (await db.siteBySlug(slug)) slug += "-" + Math.random().toString(36).slice(2, 6);
@@ -42,9 +45,9 @@ export async function POST(req: Request) {
       contaOk = false;
       console.error(`[conta] SUPABASE_SERVICE_KEY em falta: o site ${site.slug} não ficou ligado à conta ${emailConta}.`);
     } else {
-      try { await db.registarDono(site.id, emailConta); }
+      try { await db.registarDono(site.id, emailConta, u.id); }
       catch (e) { contaOk = false; console.error(`[conta] site ${site.slug} (${site.id}) sem dono (${emailConta}):`, (e as Error).message); }
-      try { await db.registarCompra(site.id, emailConta, `Site ${site.nome} (1.º ano de alojamento incluído)`, PRECO * 100); }
+      try { await db.registarCompra(site.id, emailConta, `Site ${site.nome} (1.º ano de alojamento incluído)`, PRECO * 100, "teste", u.id); }
       catch (e) { console.error(`[conta] compra do site ${site.slug} (${site.id}) por registar (${emailConta}):`, (e as Error).message); }
     }
     return NextResponse.json({ slug: site.slug, contaOk });

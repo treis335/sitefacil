@@ -19,7 +19,9 @@ import DispositivoToggle from "./DispositivoToggle";
 export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "" }: { tipoId: string; estiloInicial?: string; emailInicial?: string }) {
   const tipo = getTipo(tipoId)!;
   const [passo, setPasso] = useState<"form" | "ver">("form");
-  const [f, setF] = useState({ nome: "", cidade: "", telefone: "", emailConta: emailInicial, email: "", morada: "", horario: "", instagram: "", facebook: "", tiktok: "", servicos: tipo.servicos.join("\n") });
+  const logado = !!emailInicial;
+  const [semSessao, setSemSessao] = useState(false);
+  const [f, setF] = useState({ nome: "", cidade: "", telefone: "", email: "", morada: "", horario: "", instagram: "", facebook: "", tiktok: "", servicos: tipo.servicos.join("\n") });
   const estilo = estiloInicial; // o estilo já foi escolhido na página do modelo; não se muda aqui
   const [erro, setErro] = useState("");
   const [aCriar, setACriar] = useState(false);
@@ -32,9 +34,9 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   // Guarda o rascunho neste separador, para não perder o que já preencheu.
   const chave = `sf_rascunho_${tipoId}`;
   useEffect(() => {
-    try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => ({ ...a, ...d.f, emailConta: d.f.emailConta || a.emailConta })); } } catch {}
+    try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => { const { emailConta: _x, ...resto } = d.f; void _x; return { ...a, ...resto }; }); if (d.passo === "ver") setPasso("ver"); } } catch {}
   }, [chave]);
-  useEffect(() => { try { sessionStorage.setItem(chave, JSON.stringify({ f })); } catch {} }, [chave, f]);
+  useEffect(() => { try { sessionStorage.setItem(chave, JSON.stringify({ f, passo })); } catch {} }, [chave, f, passo]);
   const absoluto = (u: string) => (u.startsWith("/") ? window.location.origin + u : u);
   async function copiar(u: string) {
     try { await navigator.clipboard.writeText(absoluto(u)); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch {}
@@ -48,6 +50,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     try {
       const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...dados, ref: lerRef(), aceito: true }) });
       const d = await r.json();
+      if (r.status === 401) setSemSessao(true);
       if (!r.ok) throw new Error(d.erro);
       setContaOk(d.contaOk !== false);
       setFeito(siteUrl(d.slug));
@@ -76,12 +79,17 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
           <label className="check-linha"><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} /><span>Li e aceito os <Link href="/termos" target="_blank">Termos e Condições</Link> e a <Link href="/privacidade" target="_blank">Política de Privacidade</Link>.</span></label>
           <label className="check-linha"><input type="checkbox" checked={imediato} onChange={(e) => setImediato(e.target.checked)} /><span>Peço que o site seja publicado de imediato e reconheço que, depois de o serviço estar totalmente executado, perco o direito de livre resolução (nos termos da lei).</span></label>
         </div>
+        <div className="wrap estreito consent-box">
+          {logado && !semSessao
+            ? <p className="nota">Está a comprar com a conta <b>{emailInicial}</b>. O site fica nessa conta.</p>
+            : (<div className="entrar-compra"><p><b>Para finalizar, entre na sua conta.</b> É rápido (Google ou código por email) e os dados que preencheu ficam guardados.</p><Link className="btn" href={`/entrar?next=${encodeURIComponent(`/comprar/${tipo.id}?estilo=${estilo}`)}`}>Entrar para comprar</Link></div>)}
+        </div>
         <div className="barra-compra">
           <div className="wrap barra-in">
-            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : !aceito || !imediato ? "Aceite as condições para continuar" : `1.º ano incluído, depois ${RENOVACAO} €/ano`}</span></div>
+            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : `1.º ano incluído, depois ${RENOVACAO} €/ano`}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-              <button className="btn" onClick={comprar} disabled={aCriar || !aceito || !imediato}>{aCriar ? "A criar o site…" : "Comprar"}</button>
+              <button className="btn" onClick={comprar} disabled={aCriar || !aceito || !imediato || !logado || semSessao}>{aCriar ? "A criar o site…" : "Comprar"}</button>
             </div>
           </div>
         </div>
@@ -98,7 +106,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
               </div>
               <p className="nota">{feito}</p>
               {contaOk
-                ? <p className="nota">Para ver o estado do site e pedir alterações, entre na sua conta em <a href="/entrar">/entrar</a> com o email <b>{f.emailConta}</b>.</p>
+                ? <p className="nota">O site já está na sua conta. <a href="/conta">Ver a minha conta</a>, onde vê o estado, a renovação e pode pedir alterações.</p>
                 : <p className="erro" role="alert">O site foi criado, mas não ficou ligado à sua conta. Guarde este endereço e fale connosco para o associarmos.</p>}
             </div>
           </div>
@@ -117,8 +125,6 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
             <label>Cidade<input required value={f.cidade} onChange={set("cidade")} /></label>
             <label>Telefone<input required type="tel" autoComplete="tel" value={f.telefone} onChange={set("telefone")} /></label>
           </div>
-          <label>O seu email <small>(para aceder à sua conta e receber avisos; não aparece no site)</small><input required type="email" autoComplete="email" value={f.emailConta} onChange={set("emailConta")} /></label>
-          {emailInicial && <p className="nota">{f.emailConta.trim().toLowerCase() === emailInicial.toLowerCase() ? `Sessão iniciada como ${emailInicial}. O site fica na sua conta.` : `Este site vai ficar na conta deste email. Para o ver na conta com que está agora, use ${emailInicial}.`}</p>}
           <label>Email do negócio <small>(opcional, aparece no site)</small><input type="email" value={f.email} onChange={set("email")} /></label>
           <label>Morada <small>(opcional)</small><input value={f.morada} onChange={set("morada")} /></label>
           <label>Horário <small>(opcional)</small><input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
