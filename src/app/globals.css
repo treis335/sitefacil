@@ -1035,3 +1035,12 @@ img.st-foto { display: block; object-fit: cover; width: 100%; height: 100%; }
 .ed-foto-x { position: absolute; top: 8px; right: 8px; z-index: 7; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(6,11,22,.85); color: #fff; font-size: 19px; line-height: 1; cursor: pointer; }
 .st-gi-novo { background: color-mix(in srgb, var(--cor) 8%, #fff); border: 2px dashed var(--cor); }
 .st-gi-novo .ed-foto-cobrir { border: 0; }
+
+/* Cor do site */
+.cor-sel { display: grid; gap: 10px; padding: 4px 0; }
+.cor-linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cor-bola { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0; }
+.cor-bola.ativa { box-shadow: 0 0 0 3px #111827; }
+.cor-bola:focus-visible, .cor-outra input:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.cor-outra { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; }
+.cor-outra input { width: 44px; height: 36px; padding: 0; border: 1px solid #cbd5e1; border-radius: 8px; background: none; cursor: pointer; }

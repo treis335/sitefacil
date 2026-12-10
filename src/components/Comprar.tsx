@@ -1,4 +1,6 @@
 "use client";
+import SeletorCor from "./SeletorCor";
+import { CHAVE_COR } from "@/lib/cor";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getTipo } from "@/lib/negocios";
@@ -172,7 +174,8 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
           <p><b>Pode alterar os textos e as fotos.</b> Clique num título ou texto e escreva por cima, ou clique numa foto para a trocar pela sua. As suas fotos ficam guardadas neste navegador até finalizar a compra. Na vista Telemóvel vê o resultado; para editar, use a vista Computador.</p>
           {erroIm && <p className="erro" role="alert" style={{ flexBasis: "100%" }}>{erroIm}</p>}
           <label className="check-linha" style={{ flexBasis: "100%" }}><input type="checkbox" checked={!im.semExemplos} onChange={(e) => setIm((a) => { const n = { ...a }; if (e.target.checked) delete n.semExemplos; else n.semExemplos = true; return n; })} /><span>Mostrar as fotos de exemplo do modelo. Desligue quando tiver as suas, para o site só mostrar imagens do seu negócio.</span></label>
-          {Object.keys(textos).length > 0 && <button type="button" className="btn btn-sec btn-sm" onClick={() => { setTextos({}); setVersao((v) => v + 1); }}>Repor os textos originais</button>}
+          <div style={{ flexBasis: "100%" }}><b>Cor do site</b><SeletorCor textos={textos} original={tipo.cor} onChange={(h) => setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; })} /></div>
+          {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); }}>Repor os textos originais</button>}
         </div>
         <DispositivoToggle src={`/embed/${tipo.id}?estilo=${estilo}&d=${encodeURIComponent(JSON.stringify(dados))}`}>
           <div className="moldura"><div className="moldura-in">

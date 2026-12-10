@@ -1,4 +1,5 @@
 // Template ÚNICO de todos os sites. Cor, textos, ilustração e passos vêm do tipo de negócio.
+import { CHAVE_COR, corSegura, corValida } from "@/lib/cor";
 import type { SiteData } from "@/lib/types";
 import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA } from "@/lib/negocios";
 import { fotosDe } from "@/lib/fotos";
@@ -52,7 +53,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   ];
 
   return (
-    <div className={`site${real ? " site-real" : ""}`} data-estilo={getEstilo(data.estilo)} style={{ ["--base" as string]: tipo.cor }}>
+    <div className={`site${real ? " site-real" : ""}`} data-estilo={getEstilo(data.estilo)} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor }}>
       {(!mini || animar) && !thumb && <Animacoes />}
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
 

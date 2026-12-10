@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import SiteView from "./SiteView";
+import SeletorCor from "./SeletorCor";
+import { CHAVE_COR } from "@/lib/cor";
 import { EditorProvider } from "./Txt";
-import { ESTILOS } from "@/lib/negocios";
+import { ESTILOS, NEGOCIOS } from "@/lib/negocios";
 import type { DadosEditaveis } from "@/lib/dadosSite";
 import { MAX_GALERIA, aplicarRemocao, aplicarTroca, itensGaleria, listaGaleria, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
 import { fotosDe } from "@/lib/fotos";
@@ -14,6 +16,8 @@ const campos = (d: SiteData): DadosEditaveis => ({ nome: d.nome, cidade: d.cidad
 const linhas = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
 // Editor de um site já comprado: dados do negócio num painel e textos clicando no próprio site. Tudo se guarda junto.
+const COR_BASE: Record<string, string> = Object.fromEntries(NEGOCIOS.map((n) => [n.id, n.cor]));
+
 export default function EditorSite({ siteId, dados, inicial, imagens, imagensAtivas, endereco }: { siteId: string; dados: SiteData; inicial: Record<string, string>; imagens: Imagens; imagensAtivas: boolean; endereco: string }) {
   const [textos, setTextos] = useState(inicial);
   const [guardado, setGuardado] = useState(inicial);
@@ -108,7 +112,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       <div className="ed-barra">
         <p className="ed-barra-txt">{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? "Tem alterações por guardar." : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
         <div className="linha">
-          {Object.keys(textos).length > 0 && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar} onClick={() => { setTextos({}); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
+          {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>
           <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
         </div>
@@ -134,6 +138,11 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
           <label>Estilo do site<select value={c.estilo} onChange={set("estilo")}>{ESTILOS.map((e) => <option key={e.id} value={e.id}>{e.nome}: {e.desc}</option>)}</select></label>
           <p className="nota">Se já alterou o título do topo (ou outro texto), ele não muda sozinho quando muda o nome ou a cidade: edite-o no site, mais abaixo.</p>
         </div>
+      </details>
+
+      <details className="ed-painel">
+        <summary>Cor do site <small>a cor dos botões, destaques e ícones</small></summary>
+        <SeletorCor textos={textos} original={COR_BASE[dados.tipo] ?? "#0e7490"} onChange={(h) => { setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; }); }} />
       </details>
 
       <details className="ed-painel">
