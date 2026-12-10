@@ -1,0 +1,86 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Ico from "./Icones";
+import { fundoDe, inicialDe, primeiroNome } from "@/lib/avatar";
+
+type Eu = { nome: string; email: string; papel: string };
+const CHAVE = "sf_u";
+const temSessao = () => document.cookie.split("; ").some((c) => /^sb-[^=]*-auth-token/.test(c));
+const marcar = (on: boolean) => document.documentElement.classList.toggle("sf-in", on);
+export const esquecerSessaoLocal = () => { try { localStorage.removeItem(CHAVE); } catch {} marcar(false); };
+
+// Substitui o botão "Entrar" por um avatar com menu quando a pessoa tem sessão iniciada.
+export default function TopoConta() {
+  const [eu, setEu] = useState<Eu | null>(null);
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  const rota = usePathname();
+
+  useEffect(() => {
+    if (!temSessao()) { esquecerSessaoLocal(); setEu(null); return; }
+    marcar(true);
+    let cache: (Eu & { t: number }) | null = null;
+    try { cache = JSON.parse(localStorage.getItem(CHAVE) ?? "null"); } catch {}
+    if (cache) setEu(cache);
+    if (cache && Date.now() - cache.t < 120_000) return;
+    fetch("/api/auth/eu", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+      if (d.logado) { const v = { nome: d.nome ?? "", email: d.email, papel: d.papel }; setEu(v); try { localStorage.setItem(CHAVE, JSON.stringify({ ...v, t: Date.now() })); } catch {} }
+      else { esquecerSessaoLocal(); setEu(null); }
+    }).catch(() => {});
+  }, [rota]);
+
+  useEffect(() => { setAberto(false); }, [rota]);
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e: PointerEvent) => { if (!caixa.current?.contains(e.target as Node)) setAberto(false); };
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { setAberto(false); botao.current?.focus(); } };
+    document.addEventListener("pointerdown", fora);
+    document.addEventListener("keydown", tecla);
+    return () => { document.removeEventListener("pointerdown", fora); document.removeEventListener("keydown", tecla); };
+  }, [aberto]);
+
+  const sair = useCallback(async () => {
+    await fetch("/api/auth/sair", { method: "POST" }).catch(() => {});
+    esquecerSessaoLocal();
+    window.location.href = "/";
+  }, []);
+
+  if (!eu) return (<><Link href="/entrar" className="topo-entrar">Entrar</Link><span className="topo-av-ph" aria-hidden /></>);
+
+  const inicial = inicialDe(eu.nome, eu.email);
+  const fundo = fundoDe(eu.email);
+  const nome = eu.nome || primeiroNome("", eu.email);
+  return (
+    <div className="av-caixa" ref={caixa}>
+      <button ref={botao} type="button" className="av-btn" aria-haspopup="menu" aria-expanded={aberto} aria-label={`Menu da conta de ${nome}`} onClick={() => setAberto((a) => !a)}>
+        <span className="av" style={{ background: fundo }}>{inicial}</span>
+        <svg className="av-seta" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {aberto && (
+        <div className="av-menu" role="menu" aria-label="Conta">
+          <div className="av-cab">
+            <span className="av av-g" style={{ background: fundo }}>{inicial}</span>
+            <div><strong>{nome}</strong><span>{eu.email}</span>{eu.papel !== "cliente" && <em>{eu.papel === "admin" ? "Administração" : "Parceiro"}</em>}</div>
+          </div>
+          <div className="av-lista">
+            <Link role="menuitem" href="/conta"><Ico n="casa" size={19} />Resumo</Link>
+            <Link role="menuitem" href="/conta/sites"><Ico n="globo" size={19} />Os meus sites</Link>
+            <Link role="menuitem" href="/conta/compras"><Ico n="recibo" size={19} />Compras</Link>
+            <Link role="menuitem" href="/conta/pedidos"><Ico n="chat" size={19} />Pedidos de alteração</Link>
+            <Link role="menuitem" href="/conta/dados"><Ico n="utilizador" size={19} />Dados da conta</Link>
+          </div>
+          {(eu.papel === "parceiro" || eu.papel === "admin") && (
+            <div className="av-lista av-sep">
+              {eu.papel === "parceiro" && <Link role="menuitem" href="/parceiro"><Ico n="estrela" size={19} />Área de parceiro</Link>}
+              {eu.papel === "admin" && <Link role="menuitem" href="/admin"><Ico n="escudo" size={19} />Administração</Link>}
+            </div>
+          )}
+          <div className="av-lista av-sep"><button role="menuitem" type="button" onClick={sair}><Ico n="sair" size={19} />Terminar sessão</button></div>
+        </div>
+      )}
+    </div>
+  );
+}

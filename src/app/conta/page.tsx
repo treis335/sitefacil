@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import SiteCard from "@/components/SiteCard";
+import Ico from "@/components/Icones";
+import { primeiroNome } from "@/lib/avatar";
 import { utilizador } from "@/lib/auth";
 import { carregarConta, estadoSite, dataLonga, dataCurta, eur, ESTADO_PEDIDO } from "@/lib/conta";
 
@@ -16,24 +18,44 @@ export default async function Resumo() {
   const atencao = estados.filter((x) => x.e.atencao);
   const nomeSite = (id: string) => sites.find((s) => s.id === id)?.dados.nome ?? "Site";
   const atividade = [
-    ...compras.map((c: any) => ({ quando: c.criado_em, titulo: c.descricao, detalhe: `${eur(c.valor_cent)}${c.metodo === "teste" ? " · pagamento de teste" : ""}` })),
-    ...pedidos.map((p: any) => ({ quando: p.criado_em, titulo: `Pedido de alteração: ${nomeSite(p.site_id)}`, detalhe: ESTADO_PEDIDO[p.estado] ?? p.estado })),
+    ...compras.map((c: any) => ({ ic: "recibo", quando: c.criado_em, titulo: c.descricao, detalhe: `${eur(c.valor_cent)}${c.metodo === "teste" ? " · pagamento de teste" : ""}` })),
+    ...pedidos.map((p: any) => ({ ic: "chat", quando: p.criado_em, titulo: `Pedido de alteração: ${nomeSite(p.site_id)}`, detalhe: ESTADO_PEDIDO[p.estado] ?? p.estado })),
   ].sort((a, b) => +new Date(b.quando) - +new Date(a.quando)).slice(0, 6);
 
   if (erroSites) return <div className="pcard"><p>A área de cliente está a ser preparada. Volte a tentar daqui a pouco.</p></div>;
 
+  const primeiro = primeiroNome(u.nome, u.email);
+  const mensagem = sites.length === 0 ? "Escolha um modelo e tenha o seu negócio online em poucos minutos."
+    : atencao.length > 0 ? `${atencao.length === 1 ? "Há 1 site que precisa" : `Há ${atencao.length} sites que precisam`} da sua atenção.`
+    : online === 1 ? "O seu site está online e a funcionar." : `Os seus ${online} sites estão online e a funcionar.`;
+  const boas = (
+    <section className="pboas">
+      <span className="pboas-brilho" aria-hidden />
+      <div><p className="pboas-eyebrow">A minha conta</p><h1>Olá, {primeiro}</h1><p>{mensagem}</p></div>
+      <div className="linha">
+        {sites.length > 0 && <Link href="/conta/pedidos" className="btn"><Ico n="lapis" size={18} />Pedir uma alteração</Link>}
+        <Link href="/modelos" className={sites.length > 0 ? "btn btn-vidro" : "btn"}><Ico n="mais" size={18} />{sites.length > 0 ? "Criar outro site" : "Ver modelos"}</Link>
+      </div>
+    </section>
+  );
+
   if (sites.length === 0) {
     return (
+      <>
+      {boas}
       <div className="pcard pvazio">
+        <span className="pvazio-ic"><Ico n="globo" size={30} /></span>
         <h2>Ainda não tem sites nesta conta</h2>
         <p className="nota">Se acabou de comprar, confirme que entrou com o mesmo email da compra. Se ainda não tem site, escolha um modelo e tem o seu negócio online em poucos minutos.</p>
         <Link href="/modelos" className="btn">Ver modelos</Link>
       </div>
+      </>
     );
   }
 
   return (
     <>
+      {boas}
       {atencao.map(({ s, e }) => (
         <div key={s.id} className={`palerta ${e.tom}`}>
           <div><b>{s.dados.nome}</b>{" "}{e.suspenso ? "está suspenso." : e.expirado ? `expirou a ${dataLonga(s.renovaEm)}.` : `renova a ${dataLonga(s.renovaEm)}, daqui a ${e.dias} ${e.dias === 1 ? "dia" : "dias"}.`}</div>
@@ -41,17 +63,17 @@ export default async function Resumo() {
         </div>
       ))}
       <div className="pstats">
-        <div className="pstat"><b>{online}</b><span>{online === 1 ? "site online" : "sites online"}</span></div>
-        <div className="pstat"><b>{proxima ? dataCurta(proxima.s.renovaEm) : "-"}</b><span>próxima renovação</span></div>
-        <div className="pstat"><b>{abertos}</b><span>{abertos === 1 ? "pedido em curso" : "pedidos em curso"}</span></div>
-        <div className="pstat"><b>{compras.length}</b><span>{compras.length === 1 ? "compra" : "compras"}</span></div>
+        <div className="pstat"><span className="pstat-ic"><Ico n="globo" size={20} /></span><b>{online}</b><span>{online === 1 ? "site online" : "sites online"}</span></div>
+        <div className="pstat"><span className="pstat-ic"><Ico n="relogio" size={20} /></span><b>{proxima ? dataCurta(proxima.s.renovaEm) : "-"}</b><span>próxima renovação</span></div>
+        <div className="pstat"><span className="pstat-ic"><Ico n="chat" size={20} /></span><b>{abertos}</b><span>{abertos === 1 ? "pedido em curso" : "pedidos em curso"}</span></div>
+        <div className="pstat"><span className="pstat-ic"><Ico n="recibo" size={20} /></span><b>{compras.length}</b><span>{compras.length === 1 ? "compra" : "compras"}</span></div>
       </div>
       <div className="pseccao"><h2>Os meus sites</h2><Link href="/conta/sites">Ver todos</Link></div>
       <div className="pgrid">{sites.slice(0, 3).map((s) => (<SiteCard key={s.id} s={s} />))}</div>
       {atividade.length > 0 && (
         <>
           <div className="pseccao"><h2>Atividade recente</h2><Link href="/conta/compras">Histórico de compras</Link></div>
-          <ul className="ptimeline">{atividade.map((a, i) => (<li key={i}><span className="ponto" /><div><b>{a.titulo}</b><em>{a.detalhe} · {dataCurta(a.quando)}</em></div></li>))}</ul>
+          <ul className="ptimeline">{atividade.map((a, i) => (<li key={i}><span className="ponto"><Ico n={a.ic} size={16} /></span><div><b>{a.titulo}</b><em>{a.detalhe} · {dataCurta(a.quando)}</em></div></li>))}</ul>
         </>
       )}
     </>

@@ -21,9 +21,10 @@ export const metadata = { title: MARCA, description: "O site do teu negócio onl
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt">
+    <html lang="pt" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: 'try{if(/(^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.classList.add("sf-in")}catch(e){}' }} />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
       </head>
       <body><Consentimento />{children}</body>

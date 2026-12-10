@@ -42,6 +42,7 @@ export function sbSessao() {
 }
 
 export const utilizador = cache(async function utilizador() {
+  cookies(); // depende sempre do pedido: nunca é calculado nem guardado na compilação
   if (!authConfigurado()) return null;
   const sb = sbSessao();
   const { data } = await sb.auth.getUser();

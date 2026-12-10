@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { utilizador } from "@/lib/auth";
 
 // Direito de acesso (RGPD): descarrega tudo o que a conta tem guardado, em JSON.
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const u = await utilizador();
   if (!u) return NextResponse.json({ erro: "Inicie sessão." }, { status: 401 });
