@@ -4,7 +4,8 @@ import { CHAVE_COR } from "@/lib/cor";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getTipo } from "@/lib/negocios";
-import { PRECO, RENOVACAO, siteUrl } from "@/lib/config";
+import { PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL, siteUrl } from "@/lib/config";
+import { slugify, estadoLocal, MENSAGENS_ENDERECO, type EstadoEndereco } from "@/lib/subdominio";
 
 const lerRef = () => {
   try {
@@ -38,6 +39,9 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const [contaOk, setContaOk] = useState(true);
   const [copiado, setCopiado] = useState(false);
   const [aceito, setAceito] = useState(false);
+  const [endereco, setEndereco] = useState("");
+  const [enderecoEditado, setEnderecoEditado] = useState(false);
+  const [estEnd, setEstEnd] = useState<EstadoEndereco | "a ver" | "erro" | null>(null);
   const [imediato, setImediato] = useState(false);
   const [textos, setTextos] = useState<Record<string, string>>({});
   const [versao, setVersao] = useState(0);
@@ -136,13 +140,34 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const base = { tipo: tipo.id, estilo, ...f, descricao: tipo.demo.descricao, textos, servicos: f.servicos.split("\n").map((s) => s.trim()).filter(Boolean) };
   const dados = { ...base, imagens: im }; // para ver; ao comprar só vão os dados (as fotos seguem à parte)
 
+  useEffect(() => { if (!enderecoEditado) setEndereco(slugify(f.nome)); }, [f.nome, enderecoEditado]);
+  useEffect(() => {
+    const e = slugify(endereco);
+    if (!e) { setEstEnd(null); return; }
+    const local = estadoLocal(e);
+    if (local) { setEstEnd(local); return; }
+    setEstEnd("a ver");
+    let vivo = true;
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/endereco?e=${encodeURIComponent(e)}`);
+        const d = await r.json();
+        if (vivo) setEstEnd(r.ok ? d.estado : "erro");
+      } catch { if (vivo) setEstEnd("erro"); }
+    }, 400);
+    return () => { vivo = false; clearTimeout(t); };
+  }, [endereco]);
+  const enderecoFinal = slugify(endereco);
+  const urlEndereco = ROOT_DOMAIN ? `${enderecoFinal || "o-seu-nome"}.${ROOT_DOMAIN}` : `${SITE_URL.replace(/^https?:\/\//, "")}/s/${enderecoFinal || "o-seu-nome"}`;
+  const enderecoOk = estEnd === "livre" || estEnd === "erro"; // se a verificação falhar, o servidor decide no fim
+
   async function comprar() {
     setErro(""); setACriar(true);
     try {
-      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, ref: lerRef(), aceito: true }) });
+      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, endereco: enderecoFinal, ref: lerRef(), aceito: true }) });
       const d = await r.json();
       if (r.status === 401) setSemSessao(true);
-      if (!r.ok) throw new Error(d.erro);
+      if (!r.ok) { if (d.campo === "endereco") setPasso("form"); throw new Error(d.erro); }
       setContaOk(d.contaOk !== false);
       const temFotos = !!(im.logo || im.hero || im.sobre || im.galeria || im.semExemplos);
       if (temFotos) {
@@ -231,6 +256,10 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       <main className="wrap estreito form-wrap">
         <form className="form form-card" onSubmit={(e) => { e.preventDefault(); setPasso("ver"); }}>
           <label>Nome do negócio<input required autoComplete="organization" value={f.nome} onChange={set("nome")} /></label>
+          <label>Endereço do seu site <small>(fica fixo depois de comprar)</small>
+            <input required value={endereco} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="end-info" onBlur={() => setEndereco((v) => slugify(v))} onChange={(e) => { setEnderecoEditado(true); setEndereco(e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ _]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-").replace(/^-+/, "").slice(0, 40)); }} />
+            <small id="end-info" className={estEnd === "livre" ? "ok" : estEnd && estEnd !== "a ver" && estEnd !== "erro" ? "erro" : ""} aria-live="polite">{urlEndereco}{estEnd === "a ver" ? " · a verificar…" : estEnd === "erro" ? " · não foi possível verificar agora" : estEnd ? ` · ${MENSAGENS_ENDERECO[estEnd]}` : ""}</small>
+          </label>
           <div className="duplo">
             <label>Cidade<input required value={f.cidade} onChange={set("cidade")} /></label>
             <label>Telefone<input required type="tel" autoComplete="tel" value={f.telefone} onChange={set("telefone")} /></label>
@@ -246,7 +275,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
           <label>Os seus serviços <small>(um por linha)</small><textarea rows={6} value={f.servicos} onChange={set("servicos")} /></label>
           <div className="linha">
             <Link className="btn btn-sec" href={`/modelo/${tipo.id}?estilo=${estilo}`}>Voltar</Link>
-            <button className="btn btn-grande">Ver o meu site</button>
+            <button className="btn btn-grande" disabled={!enderecoOk}>Ver o meu site</button>
           </div>
         </form>
       </main>

@@ -5,10 +5,7 @@ import { getTipo, getEstilo } from "@/lib/negocios";
 import { TERMOS_VERSAO, PRECO } from "@/lib/config";
 import { utilizador, origemValida } from "@/lib/auth";
 import { limparTextos } from "@/lib/textos";
-import { RESERVADOS } from "@/lib/subdominio";
-
-const slugify = (t: string) =>
-  t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+import { RESERVADOS, slugify, estadoLocal, MENSAGENS_ENDERECO } from "@/lib/subdominio";
 
 // TESTE: cria e publica o site logo. Com Stripe, isto passa a correr no webhook de pagamento.
 export async function POST(req: Request) {
@@ -22,8 +19,18 @@ export async function POST(req: Request) {
   }
   const emailConta = u.email.toLowerCase();
   if (b.aceito !== true) return NextResponse.json({ erro: "É necessário aceitar os Termos e a Política de Privacidade." }, { status: 400 });
-  let slug = slugify(b.nome) || "site";
-  if (RESERVADOS.has(slug) || (await db.siteBySlug(slug))) slug += "-" + Math.random().toString(36).slice(2, 6);
+  // Endereço escolhido pelo cliente (validado aqui outra vez); sem ele, sai do nome do negócio.
+  let slug: string;
+  const pedido = typeof b.endereco === "string" ? slugify(b.endereco) : "";
+  if (pedido) {
+    const e = estadoLocal(pedido);
+    if (e) return NextResponse.json({ erro: MENSAGENS_ENDERECO[e], campo: "endereco" }, { status: 400 });
+    if (await db.siteBySlug(pedido)) return NextResponse.json({ erro: MENSAGENS_ENDERECO.ocupado, campo: "endereco" }, { status: 409 });
+    slug = pedido;
+  } else {
+    slug = slugify(b.nome) || "site";
+    if (RESERVADOS.has(slug) || (await db.siteBySlug(slug))) slug += "-" + Math.random().toString(36).slice(2, 6);
+  }
   try {
     const site = await db.createSite(slug, {
       tipo: b.tipo,
@@ -57,6 +64,7 @@ export async function POST(req: Request) {
     revalidatePath(`/s/${site.slug}`);
     return NextResponse.json({ slug: site.slug, id: site.id, contaOk });
   } catch (e) {
+    if (pedido && /duplicate|unique|23505/i.test((e as Error).message)) return NextResponse.json({ erro: MENSAGENS_ENDERECO.ocupado, campo: "endereco" }, { status: 409 });
     return NextResponse.json({ erro: "Erro ao guardar o site: " + (e as Error).message }, { status: 500 });
   }
 }
