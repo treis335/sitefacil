@@ -4,7 +4,8 @@ const http = require("http");
 const { execFileSync } = require("child_process");
 const PG = process.env.PG_URL || "postgresql://postgres@127.0.0.1:54322/sf_teste";
 const USER = { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", email: "teste@sitefacil.local", app_metadata: { provider: "email", providers: ["email"] }, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
-const SESSION = () => ({ access_token: "teste", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: "teste", user: USER });
+const { TOKEN } = require("./cookie.js");
+const SESSION = () => ({ access_token: TOKEN, token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: "teste", user: USER });
 const ficheiros = new Map();
 
 const lit = (v) => (v === null || v === undefined ? "null" : "'" + String(v).replace(/'/g, "''") + "'");
@@ -42,6 +43,8 @@ function responder(res, status, body, extra = {}) { res.writeHead(status, { "Con
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x"); const p = url.pathname; const buf = await corpo(req);
+  if (process.env.LOG) console.log(`${Date.now()} ${req.method} ${p}${url.search.slice(0, 90)}`);
+  if (process.env.ATRASO_MS) await new Promise((r) => setTimeout(r, Number(process.env.ATRASO_MS))); // imita a distância até ao Supabase
   try {
     if (req.method === "OPTIONS") return responder(res, 204);
     if (p === "/auth/v1/settings") return responder(res, 200, { external: { google: false, email: true } });

@@ -11,7 +11,8 @@ export async function GET(req: Request) {
     const sb = sbSessao();
     const { data, error } = await sb.auth.exchangeCodeForSession(code);
     if (!error && data.user) {
-      const { data: p } = await sb.from("perfis").select("papel").eq("id", data.user.id).maybeSingle();
+      // Liga ao utilizador os sites comprados com este email antes de ter conta (uma vez, ao entrar) e lê o papel, em paralelo.
+      const [{ data: p }] = await Promise.all([sb.from("perfis").select("papel").eq("id", data.user.id).maybeSingle(), sb.rpc("reivindicar_sites")]);
       const proximo = proximoSeguro(cookies().get("sf_next")?.value);
       const res = NextResponse.redirect(new URL(proximo ?? destinoPorPapel((p?.papel ?? "cliente") as Papel), origem));
       res.cookies.delete("sf_next");

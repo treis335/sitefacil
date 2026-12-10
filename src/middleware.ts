@@ -34,7 +34,7 @@ export async function middleware(req: NextRequest) {
         },
       },
     });
-    await sb.auth.getUser();
+    await sb.auth.getSession(); // só renova o token quando expira; quem autoriza é o utilizador() nas páginas
     res.headers.set("Cache-Control", "private, no-store");
     return res;
   }

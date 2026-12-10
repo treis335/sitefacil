@@ -11,6 +11,6 @@ export async function POST(req: Request) {
   const sb = sbSessao();
   const { data, error } = await sb.auth.verifyOtp({ email, token: codigo, type: "email" });
   if (error || !data.user) return NextResponse.json({ erro: "O código está errado ou expirou. Peça um novo." }, { status: 401 });
-  const { data: p } = await sb.from("perfis").select("papel").eq("id", data.user.id).maybeSingle();
+  const [{ data: p }] = await Promise.all([sb.from("perfis").select("papel").eq("id", data.user.id).maybeSingle(), sb.rpc("reivindicar_sites")]);
   return NextResponse.json({ destino: destinoPorPapel((p?.papel ?? "cliente") as Papel) });
 }

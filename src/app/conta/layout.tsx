@@ -16,7 +16,6 @@ export const dynamic = "force-dynamic";
 export default async function ContaLayout({ children }: { children: React.ReactNode }) {
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  await u.sb.rpc("reivindicar_sites");
   return (
     <>
       <Topo escuro />

@@ -8,7 +8,7 @@ import { carregarConta, dataCurta, ESTADO_PEDIDO } from "@/lib/conta";
 export default async function Pedidos() {
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  const { sites, pedidos } = await carregarConta(u.sb);
+  const { sites, pedidos } = await carregarConta(u.sb, { compras: false });
   const nome = (id: string) => sites.find((s) => s.id === id);
   return (
     <>

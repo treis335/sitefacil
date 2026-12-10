@@ -41,14 +41,23 @@ export function sbSessao() {
   });
 }
 
+// Só lê o identificador (sub) do token para saber que perfil pedir; quem autoriza é sempre o getUser().
+function idDoToken(t?: string): string | null {
+  try { const j = JSON.parse(Buffer.from(t!.split(".")[1], "base64url").toString()); return typeof j.sub === "string" ? j.sub : null; } catch { return null; }
+}
+
 export const utilizador = cache(async function utilizador() {
   cookies(); // depende sempre do pedido: nunca é calculado nem guardado na compilação
   if (!authConfigurado()) return null;
   const sb = sbSessao();
-  const { data } = await sb.auth.getUser();
+  // 1) Sem rede: ler o cookie da sessão. Sem sessão, não há mais nada a fazer.
+  const { data: s } = await sb.auth.getSession();
+  const id = idDoToken(s.session?.access_token);
+  if (!id) return null;
+  // 2) Em paralelo: confirmar a sessão no Supabase (é isto que autoriza) e ler o perfil (a base de dados só o devolve ao próprio).
+  const [{ data }, { data: p }] = await Promise.all([sb.auth.getUser(), sb.from("perfis").select("papel, nome, codigo_ref").eq("id", id).maybeSingle()]);
   const u = data.user;
-  if (!u) return null;
-  const { data: p } = await sb.from("perfis").select("papel, nome, codigo_ref").eq("id", u.id).maybeSingle();
+  if (!u || u.id !== id) return null;
   return {
     sb,
     id: u.id,

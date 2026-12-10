@@ -10,7 +10,9 @@ import { carregarConta, estadoSite, dataLonga, dataCurta, eur, ESTADO_PEDIDO } f
 export default async function Resumo() {
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  const { sites, compras, pedidos, erroSites } = await carregarConta(u.sb);
+  let dados = await carregarConta(u.sb);
+  if (dados.sites.length === 0 && !dados.erroSites) { await u.sb.rpc("reivindicar_sites"); dados = await carregarConta(u.sb); } // contas já abertas antes de a ligação ser feita ao entrar
+  const { sites, compras, pedidos, erroSites } = dados;
   const estados = sites.map((s) => ({ s, e: estadoSite(s.renovaEm, s.estado) }));
   const online = estados.filter((x) => !x.e.suspenso && !x.e.expirado).length;
   const proxima = estados.filter((x) => !x.e.suspenso).sort((a, b) => +new Date(a.s.renovaEm) - +new Date(b.s.renovaEm))[0];

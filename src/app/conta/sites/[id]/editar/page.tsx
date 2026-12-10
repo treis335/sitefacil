@@ -14,7 +14,7 @@ export default async function EditarTextos({ params }: { params: { id: string } 
   const u = await utilizador();
   if (!u) redirect("/entrar");
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
-  const { sites } = await carregarConta(u.sb);
+  const { sites } = await carregarConta(u.sb, { compras: false, pedidos: false });
   const s = sites.find((x) => x.id === params.id);
   if (!s) notFound();
   // Lido à parte: se a coluna ainda não existir, o resto da conta continua a funcionar.

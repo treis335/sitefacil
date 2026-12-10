@@ -7,7 +7,7 @@ import { carregarConta, dataCurta, eur, METODO, TIPO_COMPRA, ESTADO_COMPRA } fro
 export default async function Compras() {
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  const { sites, compras } = await carregarConta(u.sb);
+  const { sites, compras } = await carregarConta(u.sb, { pedidos: false });
   const temTeste = compras.some((c: any) => c.metodo === "teste");
   return (
     <>

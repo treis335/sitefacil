@@ -59,6 +59,14 @@ O SiteFácil pode ser instalado no telemóvel ou no computador e abre diretament
 - **Atualizar:** ao mudar o `sw.js`, subir a constante `VERSAO` (apaga as caches antigas).
 - **Testar:** `npm run build && npm start`, abrir no Chrome, DevTools > Application > Manifest / Service Workers; no Android, menu > Instalar app.
 
+## Velocidade da área da conta
+Cada pedido à base de dados custa um "salto" até ao Supabase (e a Vercel tem de estar na mesma região, ver abaixo). Regras para não voltar a ficar lento:
+- **Nada em série sem necessidade:** a sessão é lida do cookie (sem rede), e a confirmação da sessão (`getUser`) e o perfil vão **em paralelo** (`src/lib/auth.ts`). O middleware só renova o token (`getSession`), não confirma de novo.
+- **Ligar sites comprados antes de haver conta** (`reivindicar_sites`) faz-se **uma vez, ao entrar** (`/auth/callback` e `/api/auth/verificar`), não em cada página.
+- **Cada página pede só o que mostra** (`carregarConta(sb, { compras: false, pedidos: false })`).
+- **Região:** em Vercel > Settings > Functions, a região das funções deve ser a mais próxima da região do projeto Supabase (Supabase > Project Settings > General). Se estiverem em continentes diferentes, cada chamada ganha ~100 ms.
+- **Medir:** ambiente local com latência simulada: `LOG=1 ATRASO_MS=80 node scripts/teste-local/mock-supabase.js` mostra no log todas as chamadas feitas por cada página.
+
 ## Conta de teste LOCAL (só para desenvolvimento) — REMOVER antes do lançamento
 Serve para ver o painel da conta, o editor e as compras por dentro, **sem tocar no Supabase real**. Não existe nenhuma conta de teste no Supabase de produção nem na Vercel, e nada disto é usado em produção.
 - **O que é:** uma base de dados Postgres local (`/tmp/sitefacil-pg`) com as migrações e uma conta `teste@sitefacil.local` (2 sites, 2 compras, 1 pedido), mais um servidor que imita o Supabase em `http://localhost:54321` e devolve sempre essa sessão.
