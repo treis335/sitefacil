@@ -51,6 +51,14 @@ Local: `npm install && npm run dev` (com `.env.local` igual ao `.env.example`).
 SQL a correr no Supabase, por ordem: tudo em `supabase/migrations/`.
 
 
+## App instalável (PWA)
+O SiteFácil pode ser instalado no telemóvel ou no computador e abre diretamente na conta.
+- **Ficheiros:** `src/app/manifest.ts` (nome, cores, ícones, atalhos), `public/icons/` (192, 512, maskable e Apple), `public/sw.js` (service worker), `src/components/RegistarSW.tsx` e `src/components/InstalarApp.tsx` (cartão "Instalar" na conta; no iPhone explica os dois toques).
+- **O que o service worker guarda:** só ficheiros estáticos (código com hash, ícones, fotos de exemplo, fontes). **Nunca** guarda páginas, conta, API, administração, compra nem sites de clientes. Sem rede, mostra uma página "Sem ligação" própria.
+- **Só no SiteFácil:** não é registado nos sites dos clientes (`/s/…`, subdomínios, `/embed`) e só corre em produção.
+- **Atualizar:** ao mudar o `sw.js`, subir a constante `VERSAO` (apaga as caches antigas).
+- **Testar:** `npm run build && npm start`, abrir no Chrome, DevTools > Application > Manifest / Service Workers; no Android, menu > Instalar app.
+
 ## Conta de teste LOCAL (só para desenvolvimento) — REMOVER antes do lançamento
 Serve para ver o painel da conta, o editor e as compras por dentro, **sem tocar no Supabase real**. Não existe nenhuma conta de teste no Supabase de produção nem na Vercel, e nada disto é usado em produção.
 - **O que é:** uma base de dados Postgres local (`/tmp/sitefacil-pg`) com as migrações e uma conta `teste@sitefacil.local` (2 sites, 2 compras, 1 pedido), mais um servidor que imita o Supabase em `http://localhost:54321` e devolve sempre essa sessão.

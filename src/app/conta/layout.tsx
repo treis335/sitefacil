@@ -4,6 +4,7 @@ import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import ContaNav from "@/components/ContaNav";
 import SairBotao from "@/components/SairBotao";
+import InstalarApp from "@/components/InstalarApp";
 import Ico from "@/components/Icones";
 import { utilizador } from "@/lib/auth";
 import { fundoDe, inicialDe, primeiroNome } from "@/lib/avatar";
@@ -33,7 +34,7 @@ export default async function ContaLayout({ children }: { children: React.ReactN
               <SairBotao completo />
             </div>
           </aside>
-          <div className="pconteudo">{children}</div>
+          <div className="pconteudo"><InstalarApp />{children}</div>
         </div>
       </main>
       <Rodape />

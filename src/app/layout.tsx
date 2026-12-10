@@ -1,5 +1,7 @@
 import "./globals.css";
 import Consentimento from "@/components/Consentimento";
+import RegistarSW from "@/components/RegistarSW";
+import type { Viewport } from "next";
 import "@fontsource/public-sans/latin-400.css";
 import "@fontsource/public-sans/latin-500.css";
 import "@fontsource/public-sans/latin-600.css";
@@ -17,17 +19,24 @@ import "@fontsource/archivo/latin-600.css";
 import "@fontsource/archivo/latin-800.css";
 import { MARCA } from "@/lib/config";
 
-export const metadata = { title: MARCA, description: "O site do teu negócio online em minutos." };
+export const metadata = {
+  title: MARCA,
+  description: "O site do teu negócio online em minutos.",
+  applicationName: MARCA,
+  appleWebApp: { capable: true, title: MARCA, statusBarStyle: "default" as const },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  formatDetection: { telephone: false },
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0F2A43" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt" suppressHydrationWarning>
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <script dangerouslySetInnerHTML={{ __html: 'try{if(/(^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.classList.add("sf-in")}catch(e){}' }} />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
       </head>
-      <body><Consentimento />{children}</body>
+      <body><Consentimento /><RegistarSW />{children}</body>
     </html>
   );
 }

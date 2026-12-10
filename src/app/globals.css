@@ -1192,3 +1192,14 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .barra-compra .estilos-sel::-webkit-scrollbar { display: none; }
 .barra-compra .estilos-sel a { flex: none; white-space: nowrap; }
 @media (max-width: 719px) { .barra-compra .estilos-sel { justify-content: flex-start; } }
+
+/* Cartão "Instalar a app" */
+.pinstalar { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center; background: #0f2a43; color: #fff; border-radius: 20px; padding: 16px 18px; margin-bottom: 18px; }
+.pinstalar-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #ffc21a; }
+.pinstalar-txt { display: grid; gap: 2px; font-size: 14px; color: #c9d6e6; }
+.pinstalar-txt b { color: #fff; font-size: 16px; }
+.pinstalar-ios { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.pinstalar-acoes { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
+.pinstalar .btn-sec { background: transparent; border-color: rgba(255,255,255,.3); color: #fff; }
+.pinstalar .btn-sec:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.6); }
+@media (min-width: 720px) { .pinstalar { grid-template-columns: auto 1fr auto; } .pinstalar-acoes { grid-column: auto; } }
