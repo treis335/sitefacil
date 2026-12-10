@@ -31,6 +31,15 @@ const P: Record<string, React.ReactNode> = {
   limpezas: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />,
 };
 
+Object.assign(P, {
+  barbearia: <><rect x="8" y="3" width="8" height="18" rx="4" /><path d="M8 8l8 4M8 13l8 4" /></>,
+  estetica: <path d="M12 3c2.6 3 2.6 6.6 0 10-2.6-3.4-2.6-7 0-10zM12 13c3-3 6.4-3.6 9-2-1.4 3-5 4.4-9 2zM12 13c-3-3-6.4-3.6-9-2 1.4 3 5 4.4 9 2zM12 13v8" />,
+  personal: <path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12" />,
+  imobiliaria: <><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M16 7l3 3" /></>,
+  fotografia: <><rect x="3" y="7" width="18" height="13" rx="2" /><circle cx="12" cy="13.5" r="3.5" /><path d="M8 7l1.5-3h5L16 7" /></>,
+  pastelaria: <><path d="M5 10h12v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" /><path d="M17 11h1.5a2 2 0 0 1 0 4H17M9 3c0 2 2 2 2 4M13 3c0 2 2 2 2 4" /></>,
+});
+
 export default function Ico({ n, size = 22 }: { n: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

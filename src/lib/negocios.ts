@@ -143,3 +143,77 @@ Object.assign(CHAMADA, {
   jardinagem: "Quer cuidar do seu jardim?",
   limpezas: "Precisa de ajuda com a limpeza?",
 });
+
+// Modelos novos (setores inspirados nas categorias dos sites de modelos mais usados, com textos e desenhos originais).
+NEGOCIOS.push(
+  { id: "barbearia", nome: "Barbearia", cor: "#4338ca", titulo: (n, c) => `${n}: cortes e barba em ${c}`,
+    servicos: ["Corte de cabelo", "Barba e toalha quente", "Corte e barba", "Corte infantil", "Marcação por WhatsApp"],
+    demo: { nome: "Barbearia Rocha", cidade: "Coimbra", telefone: "917 890 123", morada: "Rua do Comércio 18", horario: "Ter-Sáb 10h-20h", descricao: "Cortes clássicos e atuais, barba e cuidado do rosto. Marque a sua hora e saia a sentir-se bem." } },
+  { id: "estetica", nome: "Estética e bem-estar", cor: "#be185d", titulo: (n, c) => `${n}: cuidado e bem-estar em ${c}`,
+    servicos: ["Limpeza de pele", "Manicure e pedicure", "Massagem de relaxamento", "Depilação", "Marcação de tratamentos"],
+    demo: { nome: "Espaço Pétala", cidade: "Viseu", telefone: "918 901 234", morada: "Avenida das Artes 9", horario: "Seg-Sáb 10h-19h", descricao: "Tratamentos de rosto e corpo, unhas e relaxamento, num espaço calmo e acolhedor." } },
+  { id: "personal", nome: "Personal trainer", cor: "#6d28d9", titulo: (n, c) => `${n}: treino à sua medida em ${c}`,
+    servicos: ["Treino personalizado", "Treino em pequenos grupos", "Avaliação inicial", "Plano de treino", "Treino ao ar livre"],
+    demo: { nome: "Treino com Rita", cidade: "Leiria", telefone: "919 012 345", morada: "Rua do Desporto 5", horario: "Seg-Sex 7h-21h", descricao: "Treino personalizado, presencial ou ao ar livre, adaptado aos seus objetivos e ao seu ritmo." } },
+  { id: "imobiliaria", nome: "Imobiliária", cor: "#0f766e", titulo: (n, c) => `${n}: imóveis e aconselhamento em ${c}`,
+    servicos: ["Compra e venda", "Arrendamento", "Avaliação de imóveis", "Acompanhamento do processo", "Visitas marcadas"],
+    demo: { nome: "Casa e Mar Imóveis", cidade: "Faro", telefone: "910 123 456", morada: "Rua do Porto 31", horario: "Seg-Sex 9h-18h", descricao: "Ajudamos a comprar, vender e arrendar casas, com acompanhamento em cada passo." } },
+  { id: "fotografia", nome: "Fotografia", cor: "#1e293b", titulo: (n, c) => `${n}: fotografia que guarda momentos em ${c}`,
+    servicos: ["Retratos e família", "Casamentos e eventos", "Fotografia de produto", "Sessões em estúdio", "Entrega digital"],
+    demo: { nome: "Estúdio Lente", cidade: "Aveiro", telefone: "911 234 567", morada: "Rua da Luz 12", horario: "Seg-Sáb 10h-19h", descricao: "Fotografia de retratos, famílias, eventos e produtos, com olhar atento e luz natural." } },
+  { id: "pastelaria", nome: "Pastelaria e café", cor: "#a16207", titulo: (n, c) => `${n}: pastelaria e café em ${c}`,
+    servicos: ["Bolos e tartes", "Pão e folhados", "Café e pequeno-almoço", "Encomendas de festas", "Take-away"],
+    demo: { nome: "Pastelaria Doce Canto", cidade: "Braga", telefone: "912 345 000", morada: "Praça Velha 3", horario: "Todos os dias 7h-20h", descricao: "Pão, bolos e café servidos todos os dias, com receitas caseiras e o sabor de sempre." } },
+);
+Object.assign(VANTAGENS, {
+  barbearia: [["Marcação por mensagem", "Escolha o dia e a hora por telefone ou WhatsApp."], ["Atenção ao detalhe", "Ouvimos o que quer e acertamos no corte."], ["Ambiente descontraído", "Um espaço para estar à vontade."]],
+  estetica: [["Espaço calmo", "Um ambiente pensado para relaxar."], ["Tratamentos explicados", "Dizemos em que consiste cada tratamento."], ["Marcação fácil", "Telefone ou WhatsApp, quando lhe der jeito."]],
+  personal: [["Treino à sua medida", "Sessões adaptadas ao seu ponto de partida."], ["Acompanhamento próximo", "Atenção à sua técnica e ao seu ritmo."], ["Horários combinados", "Escolhemos o que melhor encaixa na sua semana."]],
+  imobiliaria: [["Conversa franca", "Explicamos cada passo do processo."], ["Visitas combinadas", "Marcamos à sua disponibilidade."], ["Acompanhamento", "Apoio da primeira conversa à escritura."]],
+  fotografia: [["Sessões à sua medida", "Combinamos o estilo e o local consigo."], ["Olhar atento", "Atenção à luz e aos pequenos momentos."], ["Entrega digital", "Fotografias entregues em formato digital."]],
+  pastelaria: [["Receitas caseiras", "Doces e salgados feitos com cuidado."], ["Encomendas para festas", "Ligue e combinamos o que precisa."], ["Um café, sem pressas", "Venha sozinho, em família ou com amigos."]],
+});
+Object.assign(PASSOS, {
+  barbearia: [["Marque a sua hora", "Por telefone ou WhatsApp."], ["Diga-nos o que imagina", "Aconselhamos o corte que mais lhe fica bem."], ["Saia a gostar do que vê", "Corte e barba com acabamento cuidado."]],
+  estetica: [["Escolha o tratamento", "Veja o que oferecemos e tire dúvidas."], ["Marque o horário", "Por telefone ou WhatsApp."], ["Relaxe", "Tratamento num ambiente calmo."]],
+  personal: [["Conversa inicial", "Percebemos os seus objetivos e a sua rotina."], ["Plano de treino", "Montamos um plano claro e realista."], ["Treinamos juntos", "Sessões marcadas ao seu ritmo."]],
+  imobiliaria: [["Fale connosco", "Conte-nos o que procura ou quer vender."], ["Visitas e avaliação", "Mostramos opções ou avaliamos o seu imóvel."], ["Acompanhamento até ao fim", "Apoio em cada passo do processo."]],
+  fotografia: [["Conte-nos a ideia", "Estilo, local e data."], ["Sessão fotográfica", "Um momento descontraído e sem pressas."], ["Receba as fotografias", "Seleção final entregue em formato digital."]],
+  pastelaria: [["Escolha o que quer", "Bolos, pão, folhados e café."], ["Passe cá ou encomende", "Por telefone ou WhatsApp."], ["Saboreie", "Feito com cuidado, todos os dias."]],
+});
+Object.assign(CHAMADA, {
+  barbearia: "Está na hora de um novo corte?",
+  estetica: "Quer tirar um momento para si?",
+  personal: "Pronto para começar a treinar?",
+  imobiliaria: "Procura casa ou quer vender a sua?",
+  fotografia: "Vamos guardar o seu momento?",
+  pastelaria: "Venha provar. Encomende para a sua festa.",
+});
+
+// Organização dos modelos (como nas galerias de sites de modelos): por setor, novos e mais usados.
+export const GRUPOS: { id: string; nome: string; tipos: string[] }[] = [
+  { id: "obras", nome: "Obras e reparações", tipos: ["construcao", "pintor", "canalizador", "eletricista", "jardinagem"] },
+  { id: "beleza", nome: "Beleza e bem-estar", tipos: ["cabeleireiro", "barbearia", "estetica", "personal"] },
+  { id: "comida", nome: "Comida e café", tipos: ["restaurante", "pastelaria"] },
+  { id: "servicos", nome: "Serviços e profissionais", tipos: ["mecanico", "lavandaria", "limpezas", "imobiliaria", "fotografia"] },
+];
+export const NOVOS = ["barbearia", "estetica", "personal", "imobiliaria", "fotografia", "pastelaria"];
+export const MAIS_USADOS = ["mecanico", "cabeleireiro", "restaurante", "construcao", "limpezas"];
+export const BOM_PARA: Record<string, string> = {
+  lavandaria: "Lavandarias, engomadorias, limpeza a seco",
+  construcao: "Empreiteiros, remodelações, obras",
+  mecanico: "Oficinas, mecânicos, pneus",
+  pintor: "Pintores, acabamentos, pinturas",
+  cabeleireiro: "Cabeleireiros, salões, coloração",
+  canalizador: "Canalizadores, desentupimentos",
+  eletricista: "Eletricistas, instalações, iluminação",
+  restaurante: "Restaurantes, tascas, take-away",
+  jardinagem: "Jardineiros, manutenção de espaços verdes",
+  limpezas: "Empresas de limpeza, casas e escritórios",
+  barbearia: "Barbearias, barbeiros, cuidado masculino",
+  estetica: "Centros de estética, unhas, massagens",
+  personal: "Personal trainers, treino em grupo",
+  imobiliaria: "Agentes e imobiliárias, arrendamento",
+  fotografia: "Fotógrafos, estúdios, eventos",
+  pastelaria: "Pastelarias, cafés, padarias",
+};

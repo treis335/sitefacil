@@ -14,7 +14,7 @@ export default function GaleriaFiltro({ titulo, sub, tipos, inicial, children }:
         </div>
       </PageHero>
       <section className="sec mod-corpo"><div className="wrap"><div className="cartoes galeria">{children}</div></div></section>
-      {tipos.some((t) => t.id === ativo) && <style>{`.galeria .cart-neg:not([data-tipo="${ativo}"]){display:none}`}</style>}
+      {tipos.some((t) => t.id === ativo) && <style>{`.galeria .cart-neg:not([data-grupos~="${ativo}"]){display:none}`}</style>}
     </>
   );
 }

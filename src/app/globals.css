@@ -1179,3 +1179,16 @@ html.sf-in .topo-av-ph { display: inline-block; }
 /* O menu nunca é mais alto que o ecrã: rola por dentro (útil com o telemóvel deitado) */
 .av-menu { max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 979px) { .av-menu { max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); } }
+/* Galeria de modelos: etiquetas, "bom para" e "novo" */
+.cart-img { position: relative; }
+.cart-novo { position: absolute; top: 12px; left: 12px; background: var(--sinal); color: var(--tinta); font: 700 12px "Public Sans", sans-serif; font-style: normal; padding: 4px 10px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.cart-tag { font-style: normal; font-weight: 600; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--papel); color: var(--suave); border: 1px solid var(--giz); margin-left: 6px; vertical-align: 2px; }
+.cart-info small { color: var(--suave); font-size: 13.5px; line-height: 1.35; }
+.cart-info { gap: 2px; }
+.f-tipo-todos span { background: var(--tinta); color: #fff; font: 700 22px "Bricolage Grotesque", sans-serif; }
+
+/* Barra de compra: com seis estilos, os botões ficam numa só linha que desliza */
+.barra-compra .estilos-sel { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; justify-self: stretch; }
+.barra-compra .estilos-sel::-webkit-scrollbar { display: none; }
+.barra-compra .estilos-sel a { flex: none; white-space: nowrap; }
+@media (max-width: 719px) { .barra-compra .estilos-sel { justify-content: flex-start; } }

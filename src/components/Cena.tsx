@@ -1,5 +1,7 @@
 // Ilustrações vetoriais por tipo de negócio (desenhadas em código: sem direitos de autor, leves e nítidas).
 // Usam a cor do site via currentColor / var(--cor).
+import { CENAS_EXTRA } from "./CenaExtra";
+
 const C = {
   lavandaria: (
     <g>
@@ -125,7 +127,7 @@ export default function Cena({ tipo, className }: { tipo: string; className?: st
   return (
     <svg className={className} viewBox="0 0 420 340" role="img" aria-label={`Ilustração: ${tipo}`} preserveAspectRatio="xMidYMid meet">
       <circle cx="210" cy="170" r="150" fill="#fff" opacity=".08" />
-      {C[tipo as keyof typeof C] ?? C.construcao}
+      {C[tipo as keyof typeof C] ?? CENAS_EXTRA[tipo] ?? C.construcao}
     </svg>
   );
 }

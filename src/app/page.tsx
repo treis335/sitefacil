@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { NEGOCIOS, ESTILOS, nEstilosTxt } from "@/lib/negocios";
+import { NEGOCIOS, ESTILOS, nEstilosTxt, getTipo } from "@/lib/negocios";
+
+const PRINCIPAIS = ["mecanico", "cabeleireiro", "restaurante", "construcao", "lavandaria", "pintor", "barbearia", "estetica", "limpezas"];
 import { PRECO, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
@@ -57,7 +59,8 @@ export default function Home() {
             <div className="f-escolha">
               <div><h2>Comece agora: qual é o seu negócio?</h2><p>Abra o exemplo do seu setor e veja como ficaria o seu site.</p></div>
               <div className="f-tipos">
-                {NEGOCIOS.map((n) => (<Link key={n.id} href={`/modelo/${n.id}`} className="f-tipo"><span><Ico n={n.id} size={22} /></span>{n.nome}</Link>))}
+                {PRINCIPAIS.map((id) => getTipo(id)!).map((n) => (<Link key={n.id} href={`/modelo/${n.id}`} className="f-tipo"><span><Ico n={n.id} size={22} /></span>{n.nome}</Link>))}
+                <Link href="/modelos" className="f-tipo f-tipo-todos"><span>+</span>Ver todos ({NEGOCIOS.length})</Link>
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NEGOCIOS, ESTILOS, nEstilosTxt } from "@/lib/negocios";
+import { NEGOCIOS, ESTILOS, GRUPOS, NOVOS, MAIS_USADOS, BOM_PARA, nEstilosTxt } from "@/lib/negocios";
 import { MARCA } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
@@ -8,19 +8,31 @@ import GaleriaFiltro from "@/components/GaleriaFiltro";
 
 export const metadata = { title: `Modelos de sites | ${MARCA}`, description: "Veja os modelos de sites para oficinas, restaurantes, cabeleireiros, obras e mais." };
 
-export default function Modelos({ searchParams }: { searchParams: { tipo?: string } }) {
-  const inicial = NEGOCIOS.some((n) => n.id === searchParams.tipo) ? searchParams.tipo! : "todos";
+const FILTROS = [{ id: "novos", nome: "Novos" }, { id: "usados", nome: "Mais usados" }, ...GRUPOS.map((g) => ({ id: g.id, nome: g.nome }))];
+
+export default function Modelos({ searchParams }: { searchParams: { tipo?: string; g?: string } }) {
+  const grupoDe = (tipo: string) => GRUPOS.find((g) => g.tipos.includes(tipo))?.id;
+  const inicial = FILTROS.some((f) => f.id === searchParams.g) ? searchParams.g! : (searchParams.tipo && grupoDe(searchParams.tipo)) || "todos";
   return (
     <>
       <Topo escuro />
       <main>
-        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub={`Abra um exemplo completo e escolha entre ${nEstilosTxt} estilos.`} tipos={NEGOCIOS.map((n) => ({ id: n.id, nome: n.nome }))} inicial={inicial}>
+        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub={`${NEGOCIOS.length} modelos, cada um com ${nEstilosTxt} estilos. Abra um exemplo completo e veja-o antes de comprar.`} tipos={FILTROS} inicial={inicial}>
           {NEGOCIOS.map((n, i) => {
-            const e = ESTILOS[i % ESTILOS.length].id;
+            const e = ESTILOS[i % ESTILOS.length];
+            const novo = NOVOS.includes(n.id);
+            const grupos = [grupoDe(n.id), novo ? "novos" : "", MAIS_USADOS.includes(n.id) ? "usados" : ""].filter(Boolean).join(" ");
             return (
-              <Link key={n.id} href={`/modelo/${n.id}?estilo=${e}`} className="cart-neg" data-tipo={n.id}>
-                <Miniatura tipoId={n.id} estilo={e} />
-                <div className="cart-info"><strong>{n.nome}</strong><span>Ver exemplo completo</span></div>
+              <Link key={n.id} href={`/modelo/${n.id}?estilo=${e.id}`} className="cart-neg" data-grupos={grupos}>
+                <div className="cart-img">
+                  <Miniatura tipoId={n.id} estilo={e.id} />
+                  {novo && <i className="cart-novo">Novo</i>}
+                </div>
+                <div className="cart-info">
+                  <strong>{n.nome} <em className="cart-tag">{e.nome}</em></strong>
+                  <small>Bom para: {BOM_PARA[n.id] ?? n.nome}</small>
+                  <span>Ver exemplo completo</span>
+                </div>
               </Link>
             );
           })}

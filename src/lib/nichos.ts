@@ -44,4 +44,31 @@ export const NICHOS: Nicho[] = [
     faq: [["Posso indicar os tipos de limpeza que faço?", "Sim. A lista de serviços é editável e adapta-se ao que oferece."]] },
 ];
 
+NICHOS.push(
+  { slug: "barbearias", tipo: "barbearia", plural: "barbearias", estilo: "pop",
+    intro: "Um site próprio apresenta os seus serviços, o horário e a forma de marcar a hora, num estilo à altura da sua barbearia.",
+    pontos: [["Serviços e preços de forma clara", "Corte, barba e combinados apresentados com simplicidade."], ["Marcação por WhatsApp", "Um toque para pedir a hora."], ["A sua imagem", "Um estilo com personalidade, para quem gosta de cuidar do visual."]],
+    faq: [["O site mostra o horário de funcionamento?", "Sim. Indica o horário e aparece no site, junto da morada e do contacto."]] },
+  { slug: "esteticas", tipo: "estetica", plural: "centros de estética", estilo: "elegante",
+    intro: "Um espaço de bem-estar merece uma imagem calma e cuidada. O site junta tratamentos, horário e marcação num só endereço.",
+    pontos: [["Tratamentos apresentados", "Rosto, corpo, unhas e relaxamento, com descrições simples."], ["Marcação fácil", "Telefone e WhatsApp sempre à vista."], ["Um ambiente que se vê", "Cores e estilo que transmitem calma."]],
+    faq: [["Posso adaptar a lista de tratamentos?", "Sim. A lista de serviços é editável e adapta-se ao que oferece."]] },
+  { slug: "personal-trainers", tipo: "personal", plural: "personal trainers", estilo: "ousado",
+    intro: "Quem procura um treinador quer perceber o seu estilo e como marcar uma primeira conversa. O site reúne tudo isso.",
+    pontos: [["O seu tipo de treino", "Individual, em grupo ou ao ar livre, apresentado com clareza."], ["Contacto direto", "Ligar ou enviar WhatsApp para começar a conversa."], ["Redes sociais ligadas", "O seu Instagram e outras redes junto do site."]],
+    faq: [["Posso indicar onde treino?", "Sim. Indica a morada e a zona de atuação, e pode descrever se treina ao ar livre ou em ginásio."]] },
+  { slug: "imobiliarias", tipo: "imobiliaria", plural: "agentes imobiliários", estilo: "minimal",
+    intro: "Para quem quer comprar, vender ou arrendar, um site próprio apresenta quem é e como o contactar, com uma imagem limpa e profissional.",
+    pontos: [["Os seus serviços", "Compra, venda, arrendamento e avaliação."], ["Contacto rápido", "Telefone e WhatsApp à vista."], ["Imagem de confiança", "Um estilo limpo e organizado."]],
+    faq: [["O site mostra uma lista de imóveis?", "O modelo apresenta o seu negócio e os serviços. Se quiser acrescentar imóveis, diga-nos e tratamos disso."]] },
+  { slug: "fotografos", tipo: "fotografia", plural: "fotógrafos", estilo: "vidro",
+    intro: "A fotografia vê-se. O site junta os seus serviços e uma galeria, num estilo que valoriza as imagens.",
+    pontos: [["Os seus serviços", "Retratos, eventos, produto e estúdio."], ["Galeria", "Um espaço para mostrar o seu trabalho."], ["Contacto simples", "Quem gosta do que vê pode falar consigo logo."]],
+    faq: [["Posso usar as minhas fotografias?", "Sim. Pode substituir as fotografias de exemplo pelas suas, na área da sua conta."]] },
+  { slug: "pastelarias", tipo: "pastelaria", plural: "pastelarias e cafés", estilo: "moderno",
+    intro: "Doces, pão e café ficam melhor à vista. O site mostra o que serve, o horário e como fazer encomendas.",
+    pontos: [["O que serve", "Bolos, pão, folhados e café apresentados com simplicidade."], ["Encomendas", "Telefone e WhatsApp para festas e take-away."], ["Horário e morada", "Para quem quer passar por lá."]],
+    faq: [["Posso indicar encomendas para festas?", "Sim. Pode incluir esse serviço na lista e indicar como encomendar."]] },
+);
+
 export const getNicho = (slug: string) => NICHOS.find((n) => n.slug === slug);
