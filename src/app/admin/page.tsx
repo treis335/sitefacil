@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/config";
 import Link from "next/link";
 import { adminConfigurado, ehAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
@@ -49,7 +50,7 @@ export default async function Admin({ searchParams }: { searchParams: { q?: stri
                 <td><strong>{s.nome}</strong><br /><small>{s.slug}</small></td>
                 <td>{getTipo(s.tipo)?.nome ?? s.tipo}</td><td>{s.cidade}</td><td>{s.estado}</td>
                 <td>{new Date(s.criadoEm).toLocaleDateString("pt-PT")}</td>
-                <td><Link href={`/admin/${s.slug}`}>Editar</Link> <a href={`/s/${s.slug}`} target="_blank" rel="noreferrer">Ver</a></td>
+                <td><Link href={`/admin/${s.slug}`}>Editar</Link> <a href={siteUrl(s.slug)} target="_blank" rel="noreferrer">Ver</a></td>
               </tr>
             ))}
           </tbody>

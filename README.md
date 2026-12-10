@@ -13,6 +13,14 @@ Loja simples: o cliente escolhe o tipo de negócio, vê o template, preenche os 
    - `NEXT_PUBLIC_ROOT_DOMAIN` = (só quando houver domínio com wildcard; senão deixar vazio)
 3. Redeploy.
 
+### Subdomínio por cliente (`nome.omeudominio.pt`)
+Já está tudo no código; só fica desligado até haver domínio. Quando tiver:
+1. Comprar o domínio (por exemplo `omeudominio.pt`).
+2. Vercel → Project → Settings → Domains: adicionar `omeudominio.pt` e `*.omeudominio.pt`, e apontar os nameservers do domínio para a Vercel (ou delegar só a validação do certificado, como a Vercel indicar).
+3. Vercel → Environment Variables: `NEXT_PUBLIC_ROOT_DOMAIN` = `omeudominio.pt` (sem https nem www) e `NEXT_PUBLIC_SITE_URL` = `https://omeudominio.pt`. Fazer Redeploy.
+4. Testar: abrir `https://nome-de-um-site.omeudominio.pt`. Os sites antigos passam a abrir também aí; `/s/nome` continua a funcionar.
+Nomes reservados (www, app, admin, api, etc. em `src/lib/subdominio.ts`) nunca são de clientes. Nota: o plano Hobby da Vercel é para uso não comercial; confirmar os termos antes de cobrar clientes.
+
 Local: `npm install && npm run dev` (com `.env.local` igual ao `.env.example`).
 
 ## Onde mexer

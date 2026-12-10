@@ -5,6 +5,7 @@ import { getTipo, getEstilo } from "@/lib/negocios";
 import { TERMOS_VERSAO, PRECO } from "@/lib/config";
 import { utilizador, origemValida } from "@/lib/auth";
 import { limparTextos } from "@/lib/textos";
+import { RESERVADOS } from "@/lib/subdominio";
 
 const slugify = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
   const emailConta = u.email.toLowerCase();
   if (b.aceito !== true) return NextResponse.json({ erro: "É necessário aceitar os Termos e a Política de Privacidade." }, { status: 400 });
   let slug = slugify(b.nome) || "site";
-  if (await db.siteBySlug(slug)) slug += "-" + Math.random().toString(36).slice(2, 6);
+  if (RESERVADOS.has(slug) || (await db.siteBySlug(slug))) slug += "-" + Math.random().toString(36).slice(2, 6);
   try {
     const site = await db.createSite(slug, {
       tipo: b.tipo,

@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/config";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ehAdmin } from "@/lib/admin";
@@ -14,7 +15,7 @@ export default async function Editar({ params, searchParams }: { params: { slug:
   if (!s) notFound();
   return (
     <main className="wrap estreito admin">
-      <p><Link href="/admin">Voltar à lista</Link> | <a href={`/s/${s.slug}`} target="_blank" rel="noreferrer">Ver o site</a></p>
+      <p><Link href="/admin">Voltar à lista</Link> | <a href={siteUrl(s.slug)} target="_blank" rel="noreferrer">Ver o site</a></p>
       <h1>{s.nome}</h1>
       {searchParams.ok && <p className="admin-ok">Guardado. O site já está atualizado.</p>}
       {searchParams.erro && <p className="erro">Preencha nome, cidade e telefone.</p>}

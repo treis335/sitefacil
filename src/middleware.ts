@@ -1,21 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { RESERVADOS, subdominioValido } from "@/lib/subdominio";
 
 const ZONAS_CONTA = ["/conta", "/parceiro", "/entrar"];
 
 // 1) nome.teudominio.com  ->  /s/nome   (um só projeto serve todos os sites)
 // 2) Nas páginas de conta, renova a sessão (os cookies só podem ser escritos aqui).
 export async function middleware(req: NextRequest) {
-  const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN;
+  const root = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "").toLowerCase();
   if (root) {
-    const host = (req.headers.get("host") ?? "").split(":")[0];
+    const host = (req.headers.get("host") ?? "").split(":")[0].toLowerCase();
     if (host !== root && host.endsWith("." + root)) {
       const sub = host.slice(0, -(root.length + 1));
-      if (sub !== "www" && sub !== "app") {
+      // Só um nível (nome.dominio.pt) e nunca os nomes reservados: esses abrem o SiteFácil normal.
+      if (subdominioValido(sub)) {
         const url = req.nextUrl.clone();
         url.pathname = `/s/${sub}${req.nextUrl.pathname === "/" ? "" : req.nextUrl.pathname}`;
         return NextResponse.rewrite(url);
       }
+      if (!RESERVADOS.has(sub)) return new NextResponse("Site não encontrado", { status: 404 });
     }
   }
   const p = req.nextUrl.pathname;
