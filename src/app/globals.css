@@ -1044,3 +1044,41 @@ img.st-foto { display: block; object-fit: cover; width: 100%; height: 100%; }
 .cor-bola:focus-visible, .cor-outra input:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .cor-outra { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; }
 .cor-outra input { width: 44px; height: 36px; padding: 0; border: 1px solid #cbd5e1; border-radius: 8px; background: none; cursor: pointer; }
+
+/* ===== Polimento da interface (formulários, cabeçalhos, botões) ===== */
+.form { gap: 20px; }
+.form label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; font-weight: 600; font-size: 15px; }
+.form label > input, .form label > textarea, .form label > select { flex: 1 1 100%; }
+.form label > input ~ small, .form label > textarea ~ small, .form label > select ~ small { flex: 1 1 100%; font-weight: 400; }
+.form label small { font-size: 13px; }
+input, textarea, select { border: 1.5px solid #c9d3de; border-radius: 12px; transition: border-color .15s, box-shadow .15s; }
+input:hover, textarea:hover, select:hover { border-color: #9fb0c2; }
+input:focus, textarea:focus, select:focus { border-color: var(--tinta); box-shadow: 0 0 0 4px rgba(255, 194, 26, .45); outline: none; }
+input[type="checkbox"] { box-shadow: none; }
+#end-info { overflow-wrap: anywhere; line-height: 1.4; color: var(--suave); }
+#end-info.ok { color: #0b6b43; }
+#end-info.erro { color: var(--erro); }
+
+.mais { border: 1.5px solid var(--giz); border-radius: 14px; background: #fafbfc; }
+.mais > summary { cursor: pointer; list-style: none; padding: 14px 16px; font-weight: 600; font-size: 15px; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; position: relative; padding-right: 44px; min-height: 48px; }
+.mais > summary::-webkit-details-marker { display: none; }
+.mais > summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+.mais[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+.mais > summary small { font-weight: 400; color: var(--suave); font-size: 13px; }
+.mais-in { display: grid; gap: 18px; padding: 4px 16px 18px; }
+.mais-in .redes-campos { gap: 18px; }
+
+.ph { padding: 104px 0 52px; }
+.btn { box-shadow: 0 1px 0 rgba(15, 42, 67, .08); }
+.btn:hover { box-shadow: 0 6px 18px rgba(255, 194, 26, .35); }
+.btn-sec:hover { box-shadow: none; }
+.btn:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .btn, input, textarea, select, .mais > summary::after { transition: none; } }
+@media (max-width: 480px) { .form-card { padding: 20px; border-radius: 20px; } }
+
+/* Caixas de seleção dentro de formulários: ficam ao lado do texto */
+.form label.check-linha, .check-linha { flex-wrap: nowrap; align-items: flex-start; }
+.form label.check-linha > input[type="checkbox"], .check-linha > input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+/* Quatro passos: 2 colunas em ecrãs médios e 4 em largos (em vez de 3 + 1 solto) */
+@media (min-width: 720px) { .f-passos.f-passos-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1040px) { .f-passos.f-passos-4 { grid-template-columns: repeat(4, 1fr); } }

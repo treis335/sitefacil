@@ -39,6 +39,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const [contaOk, setContaOk] = useState(true);
   const [copiado, setCopiado] = useState(false);
   const [aceito, setAceito] = useState(false);
+  const [maisAberto, setMaisAberto] = useState(false);
   const [endereco, setEndereco] = useState("");
   const [enderecoEditado, setEnderecoEditado] = useState(false);
   const [estEnd, setEstEnd] = useState<EstadoEndereco | "a ver" | "erro" | null>(null);
@@ -157,6 +158,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     }, 400);
     return () => { vivo = false; clearTimeout(t); };
   }, [endereco]);
+  const temMais = !!(f.email || f.morada || f.horario || f.instagram || f.facebook || f.tiktok);
   const enderecoFinal = slugify(endereco);
   const urlEndereco = ROOT_DOMAIN ? `${enderecoFinal || "o-seu-nome"}.${ROOT_DOMAIN}` : `${SITE_URL.replace(/^https?:\/\//, "")}/s/${enderecoFinal || "o-seu-nome"}`;
   const enderecoOk = estEnd === "livre" || estEnd === "erro"; // se a verificação falhar, o servidor decide no fim
@@ -264,15 +266,20 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
             <label>Cidade<input required value={f.cidade} onChange={set("cidade")} /></label>
             <label>Telefone<input required type="tel" autoComplete="tel" value={f.telefone} onChange={set("telefone")} /></label>
           </div>
-          <label>Email do negócio <small>(opcional, aparece no site)</small><input type="email" value={f.email} onChange={set("email")} /></label>
-          <label>Morada <small>(opcional)</small><input value={f.morada} onChange={set("morada")} /></label>
-          <label>Horário <small>(opcional)</small><input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
-          <fieldset className="redes-campos"><legend>Redes sociais <small>(opcional)</small></legend>
-            <label>Instagram<input placeholder="@onegocio" value={f.instagram} onChange={set("instagram")} /></label>
-            <label>Facebook<input placeholder="facebook.com/onegocio" value={f.facebook} onChange={set("facebook")} /></label>
-            <label>TikTok<input placeholder="@onegocio" value={f.tiktok} onChange={set("tiktok")} /></label>
-          </fieldset>
           <label>Os seus serviços <small>(um por linha)</small><textarea rows={6} value={f.servicos} onChange={set("servicos")} /></label>
+          <details className="mais" open={maisAberto || temMais} onToggle={(e) => setMaisAberto(e.currentTarget.open)}>
+            <summary>Mais detalhes <small>email, morada, horário e redes sociais (opcional)</small></summary>
+            <div className="mais-in">
+            <label>Email do negócio <small>(opcional, aparece no site)</small><input type="email" value={f.email} onChange={set("email")} /></label>
+            <label>Morada <small>(opcional)</small><input value={f.morada} onChange={set("morada")} /></label>
+            <label>Horário <small>(opcional)</small><input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
+            <fieldset className="redes-campos"><legend>Redes sociais <small>(opcional)</small></legend>
+              <label>Instagram<input placeholder="@onegocio" value={f.instagram} onChange={set("instagram")} /></label>
+              <label>Facebook<input placeholder="facebook.com/onegocio" value={f.facebook} onChange={set("facebook")} /></label>
+              <label>TikTok<input placeholder="@onegocio" value={f.tiktok} onChange={set("tiktok")} /></label>
+            </fieldset>
+            </div>
+          </details>
           <div className="linha">
             <Link className="btn btn-sec" href={`/modelo/${tipo.id}?estilo=${estilo}`}>Voltar</Link>
             <button className="btn btn-grande" disabled={!enderecoOk}>Ver o meu site</button>
