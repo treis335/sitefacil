@@ -49,3 +49,11 @@ Local: `npm install && npm run dev` (com `.env.local` igual ao `.env.example`).
 | `NEXT_PUBLIC_ROOT_DOMAIN` | Domínio com wildcard para subdomínios (opcional) |
 
 SQL a correr no Supabase, por ordem: tudo em `supabase/migrations/`.
+
+
+## Conta de teste LOCAL (só para desenvolvimento) — REMOVER antes do lançamento
+Serve para ver o painel da conta, o editor e as compras por dentro, **sem tocar no Supabase real**. Não existe nenhuma conta de teste no Supabase de produção nem na Vercel, e nada disto é usado em produção.
+- **O que é:** uma base de dados Postgres local (`/tmp/sitefacil-pg`) com as migrações e uma conta `teste@sitefacil.local` (2 sites, 2 compras, 1 pedido), mais um servidor que imita o Supabase em `http://localhost:54321` e devolve sempre essa sessão.
+- **Como usar:** `bash scripts/teste-local/arrancar.sh` e depois `SUPABASE_URL=http://localhost:54321 SUPABASE_KEY=teste SUPABASE_SERVICE_KEY=teste npm run dev`. Para entrar no browser, criar o cookie que `node scripts/teste-local/cookie.js` imprime (nos testes automáticos usa-se `cookie.js` diretamente).
+- **Como remover tudo:** apagar a pasta `scripts/teste-local/` e esta secção do README. Mais nada depende dela (não há código da app, variáveis na Vercel nem tabelas no Supabase ligadas a isto). Opcional: `rm -rf /tmp/sitefacil-pg`.
+- **Aviso:** os ficheiros `00-stubs.sql` e `99-seed.sql` nunca devem ser corridos no Supabase real.
