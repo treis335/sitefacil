@@ -65,6 +65,7 @@ export default function TopoConta() {
             <span className="av av-g" style={{ background: fundo }}>{inicial}</span>
             <div><strong>{nome}</strong><span>{eu.email}</span>{eu.papel !== "cliente" && <em>{eu.papel === "admin" ? "Administração" : "Parceiro"}</em>}</div>
           </div>
+          <p className="av-grupo">A minha conta</p>
           <div className="av-lista">
             <Link role="menuitem" href="/conta"><Ico n="casa" size={19} />Resumo</Link>
             <Link role="menuitem" href="/conta/sites"><Ico n="globo" size={19} />Os meus sites</Link>
@@ -72,10 +73,16 @@ export default function TopoConta() {
             <Link role="menuitem" href="/conta/pedidos"><Ico n="chat" size={19} />Pedidos de alteração</Link>
             <Link role="menuitem" href="/conta/dados"><Ico n="utilizador" size={19} />Dados da conta</Link>
           </div>
-          {(eu.papel === "parceiro" || eu.papel === "admin") && (
-            <div className="av-lista av-sep">
-              {eu.papel === "parceiro" && <Link role="menuitem" href="/parceiro"><Ico n="estrela" size={19} />Área de parceiro</Link>}
-              {eu.papel === "admin" && <Link role="menuitem" href="/admin"><Ico n="escudo" size={19} />Administração</Link>}
+          {eu.papel === "parceiro" && (
+            <div className="av-lista av-sep"><Link role="menuitem" href="/parceiro"><Ico n="estrela" size={19} />Área de parceiro</Link></div>
+          )}
+          {eu.papel === "admin" && (
+            <div className="av-adm">
+              <p className="av-grupo">Administração <em>ADMIN</em></p>
+              <div className="av-lista">
+                <Link role="menuitem" href="/admin"><Ico n="escudo" size={19} />Painel de administração</Link>
+                <Link role="menuitem" href="/admin/pedidos"><Ico n="chat" size={19} />Pedidos de clientes</Link>
+              </div>
             </div>
           )}
           <div className="av-lista av-sep"><button role="menuitem" type="button" onClick={sair}><Ico n="sair" size={19} />Terminar sessão</button></div>

@@ -26,7 +26,7 @@ export default async function Pedidos({ searchParams }: { searchParams: { estado
         {lista.map((p) => (
           <article key={p.id} className="pcard">
             <div className="psite-topo">
-              <div><h3>{p.site ? <Link href={`/admin/sites/${p.site.slug}`}>{p.site.nome}</Link> : "Site apagado"}</h3><p className="nota">{p.email || "sem dono associado"} · {dataCurta(p.criado_em)}</p></div>
+              <div><h3>{p.site ? <Link href={`/admin/sites/${p.site.slug}`}>{p.site.nome}</Link> : "Site apagado"}</h3><p className="nota">{p.donoId ? <Link href={`/admin/clientes/${p.donoId}`}>{p.email}</Link> : (p.email || "sem dono associado")} · {dataCurta(p.criado_em)}</p></div>
               <span className={`conta-badge ${p.estado === "feito" ? "bom" : p.estado === "em_curso" ? "aviso" : ""}`}>{ESTADO_PEDIDO[p.estado] ?? p.estado}</span>
             </div>
             <blockquote className="pcitar">{p.texto}</blockquote>

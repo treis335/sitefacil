@@ -26,7 +26,7 @@ export default async function Compras() {
               <tr key={c.id}>
                 <td>{String(c.numero).padStart(5, "0")}</td>
                 <td><strong>{c.descricao}</strong><br /><small>{TIPO_COMPRA[c.tipo] ?? c.tipo}{c.site ? <> · <Link href={`/admin/sites/${c.site.slug}`}>{c.site.nome}</Link></> : ""}</small></td>
-                <td>{c.email_conta}</td><td>{METODO[c.metodo] ?? c.metodo}</td><td>{eur(c.valor_cent)}</td>
+                <td>{c.dono_id ? <Link href={`/admin/clientes/${c.dono_id}`}>{c.email_conta}</Link> : c.email_conta}</td><td>{METODO[c.metodo] ?? c.metodo}</td><td>{eur(c.valor_cent)}</td>
                 <td><span className={`conta-badge ${c.estado === "pago" ? "bom" : c.estado === "pendente" ? "aviso" : "mau"}`}>{ESTADO_COMPRA[c.estado] ?? c.estado}</span></td>
                 <td>{dataCurta(c.criado_em)}</td>
               </tr>

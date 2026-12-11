@@ -49,7 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
   let novos = 0;
   try { novos = (await contarPedidos()).novo; } catch {}
-  const itens: ItemNav[] = [["/admin", "Resumo", "casa"], ["/admin/pedidos", "Pedidos", "chat", novos], ["/admin/sites", "Sites", "globo"], ["/admin/compras", "Compras", "recibo"], ["/admin/contas", "Contas", "utilizador"]];
+  const itens: ItemNav[] = [["/admin", "Resumo", "casa"], ["/admin/pedidos", "Pedidos", "chat", novos], ["/admin/clientes", "Clientes", "utilizador"], ["/admin/sites", "Sites", "globo"], ["/admin/compras", "Compras", "recibo"], ["/admin/registo", "Registo", "escudo"]];
   return (
     <>
       <Topo escuro />
@@ -64,7 +64,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </div>
             <ContaNav itens={itens} raiz="/admin" rotulo="Administração" />
             <div className="plateral-fim">
-              {a.via === "conta" && <Link href="/conta" className="plink"><Ico n="utilizador" size={18} />A minha conta</Link>}
+              {a.via === "conta" && <Link href="/conta" className="plink"><Ico n="utilizador" size={18} />Ir para a minha conta de cliente</Link>}
               <form action={sair}><button className="btn btn-sec btn-sm btn-bloco">Terminar sessão</button></form>
             </div>
           </aside>

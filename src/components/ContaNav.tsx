@@ -10,7 +10,7 @@ const CONTA: readonly ItemNav[] = [["/conta", "Resumo", "casa"], ["/conta/sites"
 export default function ContaNav({ itens = CONTA, raiz = "/conta", rotulo = "Área do cliente" }: { itens?: readonly ItemNav[]; raiz?: string; rotulo?: string }) {
   const p = usePathname();
   return (
-    <nav className="pnav" aria-label={rotulo}>
+    <nav className="pnav" aria-label={rotulo} style={{ ["--n" as string]: itens.length }}>
       {itens.map(([href, nome, ic, n]) => {
         const ativo = href === raiz ? p === href : p === href || p.startsWith(href + "/");
         return (

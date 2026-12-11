@@ -9,7 +9,7 @@ import { getTipo } from "@/lib/negocios";
 export default async function Sites({ searchParams }: { searchParams: { q?: string } }) {
   await exigirAdmin();
   let sites: Awaited<ReturnType<typeof db.listar>> = [];
-  let donos = new Map<string, { email: string; renovaEm: string }>();
+  let donos = new Map<string, { email: string; renovaEm: string; donoId: string | null }>();
   let falha = "";
   try { [sites, donos] = await Promise.all([db.listar(searchParams.q), donosPorSite().catch(() => donos)]); } catch (e) { falha = (e as Error).message; }
   return (
@@ -27,7 +27,7 @@ export default async function Sites({ searchParams }: { searchParams: { q?: stri
               return (
                 <tr key={s.id}>
                   <td><strong>{s.nome}</strong><br /><small>{getTipo(s.tipo)?.nome ?? s.tipo} · {s.cidade} · {s.slug}</small></td>
-                  <td>{d ? d.email : <small>sem dono</small>}</td>
+                  <td>{d ? (d.donoId ? <Link href={`/admin/clientes/${d.donoId}`}>{d.email}</Link> : d.email) : <small>sem dono</small>}</td>
                   <td>{e ? <span className={`conta-badge ${e.tom}`}>{e.rotulo}</span> : s.estado}</td>
                   <td>{d ? dataCurta(d.renovaEm) : "-"}</td>
                   <td><Link href={`/admin/sites/${s.slug}`}>Editar</Link> <a href={siteUrl(s.slug)} target="_blank" rel="noreferrer">Ver</a></td>
