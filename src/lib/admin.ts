@@ -5,14 +5,16 @@ import { redirect } from "next/navigation";
 import { utilizador } from "./auth";
 
 const pw = () => process.env.ADMIN_PASSWORD ?? "";
-export const adminConfigurado = () => pw().length >= 8 && !!process.env.SUPABASE_SERVICE_KEY;
+// O admin precisa da chave de serviço. A palavra-passe é opcional (alternativa à conta de administrador).
+export const adminConfigurado = () => !!process.env.SUPABASE_SERVICE_KEY;
+export const senhaAtiva = () => pw().length >= 8;
 const h = (v: string) => createHmac("sha256", "sitefacil-admin-v1").update(v).digest();
 const igual = (a: Buffer, b: Buffer) => a.length === b.length && timingSafeEqual(a, b);
 
 export const passwordCerta = (p: string) => igual(h(p), h(pw()));
 export const tokenAdmin = () => h("sessao:" + pw()).toString("hex");
 export const ehAdmin = () => {
-  if (!adminConfigurado()) return false;
+  if (!adminConfigurado() || !senhaAtiva()) return false;
   return igual(Buffer.from(cookies().get("sf_admin")?.value ?? ""), Buffer.from(tokenAdmin()));
 };
 

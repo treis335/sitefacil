@@ -3,13 +3,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sbSessao, authConfigurado } from "@/lib/auth";
-import { adminConfigurado, exigirAdmin, passwordCerta, tokenAdmin } from "@/lib/admin";
+import { adminConfigurado, exigirAdmin, passwordCerta, senhaAtiva, tokenAdmin } from "@/lib/admin";
 import { definirPapel, renovarSite, responderPedido as gravarResposta } from "@/lib/dbAdmin";
 import { db } from "@/lib/db";
 import { getEstilo } from "@/lib/negocios";
 
 export async function entrar(fd: FormData) {
-  if (!adminConfigurado()) redirect("/admin");
+  if (!adminConfigurado() || !senhaAtiva()) redirect("/admin");
   if (!passwordCerta(String(fd.get("password") ?? ""))) {
     await new Promise((r) => setTimeout(r, 1000)); // trava tentativas rápidas
     redirect("/admin?erro=1");

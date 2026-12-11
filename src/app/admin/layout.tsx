@@ -3,7 +3,8 @@ import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import ContaNav, { type ItemNav } from "@/components/ContaNav";
 import Ico from "@/components/Icones";
-import { adminAtual, adminConfigurado } from "@/lib/admin";
+import { adminAtual, adminConfigurado, senhaAtiva } from "@/lib/admin";
+import { utilizador } from "@/lib/auth";
 import { contarPedidos } from "@/lib/dbAdmin";
 import { entrar, sair } from "./acoes";
 
@@ -15,23 +16,37 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return (
       <main className="wrap estreito admin">
         <h1>Administração</h1>
-        <p>Para ativar, junte estas variáveis na Vercel (Settings, Environment Variables) e faça Redeploy:</p>
-        <ul><li><code>ADMIN_PASSWORD</code>: palavra-passe com 8 ou mais caracteres</li><li><code>SUPABASE_SERVICE_KEY</code>: chave secreta (service role) do Supabase</li></ul>
+        <p>Para ativar, junte esta variável na Vercel (Settings, Environment Variables) e faça Redeploy:</p>
+        <ul><li><code>SUPABASE_SERVICE_KEY</code>: chave secreta (service role) do Supabase</li></ul>
+        <p className="nota">Opcional: <code>ADMIN_PASSWORD</code> (8 ou mais caracteres) permite entrar também com uma palavra-passe.</p>
       </main>
     );
   const a = await adminAtual();
-  if (!a)
+  if (!a) {
+    const u = await utilizador();
     return (
       <main className="wrap estreito admin">
         <h1>Administração</h1>
-        <p><Link className="btn" href="/entrar?next=/admin">Entrar com a minha conta</Link></p>
-        <p className="nota">Ou use a palavra-passe de administração:</p>
-        <form action={entrar} className="form">
-          <label>Palavra-passe<input name="password" type="password" required autoComplete="current-password" /></label>
-          <button className="btn btn-sec">Entrar</button>
-        </form>
+        {u ? (
+          <>
+            <p>Sessão iniciada como <b>{u.email}</b>, mas esta conta ainda não tem acesso de administração.</p>
+            <p><Link className="btn btn-sec" href="/conta">Ir para a minha conta</Link></p>
+          </>
+        ) : (
+          <p><Link className="btn" href="/entrar?next=/admin">Entrar com a minha conta</Link></p>
+        )}
+        {senhaAtiva() && (
+          <>
+            <p className="nota">Ou use a palavra-passe de administração:</p>
+            <form action={entrar} className="form">
+              <label>Palavra-passe<input name="password" type="password" required autoComplete="current-password" /></label>
+              <button className="btn btn-sec">Entrar</button>
+            </form>
+          </>
+        )}
       </main>
     );
+  }
   let novos = 0;
   try { novos = (await contarPedidos()).novo; } catch {}
   const itens: ItemNav[] = [["/admin", "Resumo", "casa"], ["/admin/pedidos", "Pedidos", "chat", novos], ["/admin/sites", "Sites", "globo"], ["/admin/compras", "Compras", "recibo"], ["/admin/contas", "Contas", "utilizador"]];
