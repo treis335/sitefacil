@@ -53,12 +53,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <>
       <Topo escuro />
-      <main className="painel">
-        <div className="wrap pgrade">
+      <main className="painel painel-admin">
+        <div className="wrap">
+        <div className="admin-faixa" role="note"><Ico n="escudo" size={18} /><b>Modo administração</b><span>Vê os dados de todos os clientes. Tenha cuidado ao alterar.</span></div>
+        <div className="pgrade">
           <aside className="plateral">
             <div className="pperfil">
-              <span className="av av-g" style={{ background: "linear-gradient(135deg,#0b1f3a,#16386b)" }}><Ico n="escudo" size={24} /></span>
-              <div><strong>Administração</strong><span>{a.via === "conta" ? a.email : "Palavra-passe"}</span></div>
+              <span className="av av-g" style={{ background: "linear-gradient(135deg,#7c3aed,#3b0f8c)" }}><Ico n="escudo" size={24} /></span>
+              <div><strong>Administração</strong><span>{a.via === "conta" ? a.email : "Palavra-passe"}</span><em className="adm-tag">ADMIN</em></div>
             </div>
             <ContaNav itens={itens} raiz="/admin" rotulo="Administração" />
             <div className="plateral-fim">
@@ -67,6 +69,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </div>
           </aside>
           <div className="pconteudo">{children}</div>
+        </div>
         </div>
       </main>
       <Rodape />

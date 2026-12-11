@@ -1218,3 +1218,30 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .painel .chips-filtro a:hover { border-color: var(--tinta); }
 .painel .chips-filtro a.on { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 .pcitar { margin: 0; padding: 12px 14px; border-left: 4px solid var(--sinal); background: var(--papel); border-radius: 0 12px 12px 0; white-space: pre-wrap; word-break: break-word; }
+
+
+/* ===== Administração: identidade própria (violeta + faixa), para nunca se confundir com a conta de cliente ===== */
+.painel-admin { background: linear-gradient(#e9e4fa, #f3f1fb 340px); }
+.admin-faixa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 11px 16px; margin-bottom: 18px; border-radius: 14px; background: repeating-linear-gradient(135deg, #2b1670 0 14px, #331a82 14px 28px); color: #fff; font-size: 14px; }
+.admin-faixa b { letter-spacing: .08em; text-transform: uppercase; font-size: 12.5px; color: #fcd34d; }
+.admin-faixa span { color: #d6cdf6; }
+.admin-faixa svg { color: #fcd34d; flex: none; }
+.adm-tag { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #2b1670; background: #fcd34d; padding: 2px 9px; border-radius: 999px; justify-self: start; margin-top: 5px; }
+.painel-admin .pperfil { background: linear-gradient(135deg, #1e1050, #34197f); border-color: transparent; color: #fff; }
+.painel-admin .pperfil span:not(.av) { color: #c9bff0; }
+.painel-admin .pnav { border-color: #d9d0f5; }
+.painel-admin .pnav a.on, .painel-admin .pnav a.on:hover { background: #2e1a73; color: #fff; }
+.painel-admin .pnav a.on svg { color: #fcd34d; }
+.painel-admin .pnav a:hover { background: #f1edfc; }
+.painel-admin .pboas { background: linear-gradient(135deg, #1e1050, #5b21b6); box-shadow: 0 20px 50px rgba(62,24,138,.28); }
+.painel-admin .pboas-brilho { background: #a78bfa; opacity: .4; }
+.painel-admin .pboas-eyebrow { color: #fcd34d; }
+.painel-admin .pboas p:not(.pboas-eyebrow) { color: #d6cdf6; }
+.painel-admin .pstat-ic { background: #2e1a73; color: #fcd34d; }
+.painel-admin .pseccao h2 { display: flex; align-items: center; gap: 10px; }
+.painel-admin .pseccao h2::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: #7c3aed; }
+.painel-admin .pcard { border-color: #e1daf7; }
+.painel-admin .plink { border-color: #d9d0f5; }
+.painel-admin .chips-filtro a.on { background: #2e1a73; border-color: #2e1a73; }
+.painel-admin .btn:not(.btn-sec):not(.btn-vidro) { background: #fcd34d; color: #2b1670; }
+@media (max-width: 979px) { .painel-admin .pnav { border-color: #cdbff2; box-shadow: 0 16px 44px rgba(46,26,115,.3); } }
