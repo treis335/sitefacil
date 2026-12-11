@@ -1203,3 +1203,18 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .pinstalar .btn-sec { background: transparent; border-color: rgba(255,255,255,.3); color: #fff; }
 .pinstalar .btn-sec:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.6); }
 @media (min-width: 720px) { .pinstalar { grid-template-columns: auto 1fr auto; } .pinstalar-acoes { grid-column: auto; } }
+
+
+/* ===== Administração ===== */
+.pnav-ic { position: relative; display: inline-grid; place-items: center; }
+.pbadge { position: absolute; top: -7px; right: -11px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #d13b3b; color: #fff; font: 700 11px/18px "Public Sans", sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.pnav a.on .pbadge { box-shadow: 0 0 0 2px var(--tinta); }
+.pcitar { margin: 0; padding: 12px 14px; border-left: 4px solid var(--sinal); background: var(--papel); border-radius: 0 12px 12px 0; white-space: pre-wrap; word-break: break-word; }
+.pstat b small { font-size: .55em; color: var(--suave); font-weight: 600; }
+.admin-corpo { display: grid; gap: 6px; }
+@media (min-width: 980px) { .pnav a { position: relative; } .pnav-ic { margin-right: 0; } }
+.painel .chips-filtro { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.painel .chips-filtro a { padding: 9px 16px; border: 1.5px solid var(--giz); border-radius: 999px; background: #fff; font: 600 15px "Public Sans", sans-serif; text-decoration: none; color: inherit; transition: background .15s, border-color .15s; }
+.painel .chips-filtro a:hover { border-color: var(--tinta); }
+.painel .chips-filtro a.on { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.pcitar { margin: 0; padding: 12px 14px; border-left: 4px solid var(--sinal); background: var(--papel); border-radius: 0 12px 12px 0; white-space: pre-wrap; word-break: break-word; }

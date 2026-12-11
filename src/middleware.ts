@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { RESERVADOS, subdominioValido } from "@/lib/subdominio";
 
-const ZONAS_CONTA = ["/conta", "/parceiro", "/entrar"];
+const ZONAS_CONTA = ["/conta", "/parceiro", "/entrar", "/admin"];
 
 // 1) nome.teudominio.com  ->  /s/nome   (um só projeto serve todos os sites)
 // 2) Nas páginas de conta, renova a sessão (os cookies só podem ser escritos aqui).

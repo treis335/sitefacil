@@ -22,3 +22,8 @@ Compras feitas antes das contas não têm dono: ligar com
 Textos editáveis: correr também `migrations/20261211000000_textos.sql` (acrescenta a coluna `textos` aos sites). Sem ela, a edição de textos fica desativada mas o resto funciona.
 
 Fotos e logótipo: correr também `migrations/20261212000000_imagens.sql` (coluna `imagens` e armazenamento público `sites`). Sem ela, o painel de fotos fica desativado mas o resto funciona.
+
+## Administração (/admin)
+- Entra-se com uma conta de administrador (menu da conta > Administração) ou, como alternativa, com a palavra-passe ADMIN_PASSWORD.
+- Tornar uma conta administradora (SQL Editor): `update public.perfis set papel = 'admin' where id = (select id from auth.users where email = 'o-teu-email@exemplo.pt');`
+- Sem a variável SUPABASE_SERVICE_KEY o admin não abre.

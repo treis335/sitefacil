@@ -1,6 +1,8 @@
 // Autenticação simples do administrador: palavra-passe em ADMIN_PASSWORD + cookie assinado.
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "crypto";
+import { redirect } from "next/navigation";
+import { utilizador } from "./auth";
 
 const pw = () => process.env.ADMIN_PASSWORD ?? "";
 export const adminConfigurado = () => pw().length >= 8 && !!process.env.SUPABASE_SERVICE_KEY;
@@ -13,3 +15,17 @@ export const ehAdmin = () => {
   if (!adminConfigurado()) return false;
   return igual(Buffer.from(cookies().get("sf_admin")?.value ?? ""), Buffer.from(tokenAdmin()));
 };
+
+// Quem pode administrar: a palavra-passe do admin OU uma conta com papel "admin" (atribuído por SQL). Sem a chave de serviço, ninguém.
+export async function adminAtual(): Promise<{ via: "senha" | "conta"; id?: string; email?: string } | null> {
+  if (!adminConfigurado()) return null;
+  const u = await utilizador();
+  if (u?.papel === "admin") return { via: "conta", id: u.id, email: u.email };
+  if (ehAdmin()) return { via: "senha" };
+  return null;
+}
+export async function exigirAdmin() {
+  const a = await adminAtual();
+  if (!a) redirect("/admin");
+  return a;
+}

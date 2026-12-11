@@ -1,24 +1,43 @@
 import { siteUrl } from "@/lib/config";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ehAdmin } from "@/lib/admin";
+import { exigirAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { ESTILOS } from "@/lib/negocios";
-import { guardar } from "../acoes";
+import { donosPorSite } from "@/lib/dbAdmin";
+import { estadoSite, dataLonga } from "@/lib/conta";
+import { RENOVACAO } from "@/lib/config";
+import { guardar, renovar } from "../../acoes";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Editar site", robots: { index: false, follow: false } };
 
-export default async function Editar({ params, searchParams }: { params: { slug: string }; searchParams: { ok?: string; erro?: string } }) {
-  if (!ehAdmin()) redirect("/admin");
+export default async function Editar({ params, searchParams }: { params: { slug: string }; searchParams: { ok?: string; erro?: string; renovado?: string } }) {
+  await exigirAdmin();
   const s = await db.siteAdmin(params.slug);
   if (!s) notFound();
+  const dono = (await donosPorSite().catch(() => new Map())).get(s.id) as { email: string; renovaEm: string } | undefined;
+  const e = dono ? estadoSite(dono.renovaEm, s.estado) : null;
   return (
-    <main className="wrap estreito admin">
-      <p><Link href="/admin">Voltar à lista</Link> | <a href={siteUrl(s.slug)} target="_blank" rel="noreferrer">Ver o site</a></p>
+    <div className="admin-corpo">
+      <p><Link href="/admin/sites">← Sites</Link> | <a href={siteUrl(s.slug)} target="_blank" rel="noreferrer">Ver o site</a></p>
       <h1>{s.nome}</h1>
       {searchParams.ok && <p className="admin-ok">Guardado. O site já está atualizado.</p>}
-      {searchParams.erro && <p className="erro">Preencha nome, cidade e telefone.</p>}
+      {searchParams.renovado && <p className="admin-ok">Renovado por mais 12 meses e compra registada.</p>}
+      {searchParams.erro && <p className="erro">{searchParams.erro === "1" ? "Preencha nome, cidade e telefone." : searchParams.erro}</p>}
+      <section className="pcard" style={{ marginBottom: 18 }}>
+        <h3>Conta e renovação</h3>
+        {dono && e ? (
+          <>
+            <p className="nota">Dono: <b>{dono.email}</b> · <span className={`conta-badge ${e.tom}`}>{e.rotulo}</span> · alojamento até <b>{dataLonga(dono.renovaEm)}</b></p>
+            <form action={renovar} className="linha">
+              <input type="hidden" name="siteId" value={s.id} /><input type="hidden" name="slug" value={s.slug} />
+              <label>Pagamento recebido por<select name="metodo" defaultValue="mbway"><option value="mbway">MB WAY</option><option value="multibanco">Multibanco</option><option value="cartao">Cartão</option></select></label>
+              <button className="btn btn-sm">Registar renovação ({RENOVACAO} €, +12 meses)</button>
+            </form>
+          </>
+        ) : <p className="nota">Este site não tem dono associado (comprado antes das contas). Associe-o no Supabase, na tabela sites_donos.</p>}
+      </section>
       <form action={guardar} className="form">
         <input type="hidden" name="slug" value={s.slug} />
         <label>Nome<input name="nome" required defaultValue={s.nome} /></label>
@@ -43,6 +62,6 @@ export default async function Editar({ params, searchParams }: { params: { slug:
         {s.ref && <p className="nota">Parceiro que recomendou: {s.ref}</p>}
         <button className="btn btn-grande">Guardar alterações</button>
       </form>
-    </main>
+    </div>
   );
 }
