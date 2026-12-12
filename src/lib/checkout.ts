@@ -49,7 +49,7 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     locale: "pt",
     customer_email: u.email,
     client_reference_id: st.id,
-    line_items: [{ quantity: 1, price_data: { currency: String(k.moeda ?? "EUR").toLowerCase(), unit_amount: k.valor_cent, product_data: { name: String(k.descricao).slice(0, 250) } } }],
+    line_items: [{ quantity: 1, price_data: { currency: String(k.moeda ?? "EUR").toLowerCase(), unit_amount: k.valor_cent, product_data: { name: String(k.descricao).slice(0, 250), tax_code: process.env.STRIPE_TAX_CODE || "txcd_10000000" } } }],
     metadata: { site_id: st.id, compra_id: k.id, tipo: k.tipo, user_id: u.id },
     payment_intent_data: { metadata: { site_id: st.id, compra_id: k.id, tipo: k.tipo } },
     success_url: `${origem}/comprar/sucesso?s={CHECKOUT_SESSION_ID}`,
