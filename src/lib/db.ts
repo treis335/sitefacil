@@ -39,23 +39,34 @@ export const db = {
     const { data } = await sb().from("sites").select("*").eq("slug", slug).maybeSingle();
     return data ? paraSite(data) : null;
   },
-  async createSite(slug: string, d: SiteData): Promise<Site> {
-    const data = await gravar((p) => sb().from("sites").insert(p).select().single(), { slug, ...d });
+  // Criar sites é coisa do servidor (chave de serviço). Um site novo nasce "pendente" (invisível) até o pagamento ser confirmado.
+  async createSite(slug: string, d: SiteData, estado: "pendente" | "publicado" = "pendente"): Promise<Site> {
+    const data = await gravar((p) => sbAdmin().from("sites").insert(p).select().single(), { slug, estado, ...d });
     return paraSite(data);
+  },
+  // Endereço ocupado por QUALQUER site (também os pendentes, que o público não vê). Só servidor.
+  async slugOcupado(slug: string): Promise<{ id: string; estado: string; donoId: string | null } | null> {
+    const { data, error } = await sbAdmin().from("sites").select("id, estado, sites_donos(dono_id)").eq("slug", slug).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) return null;
+    const d: any = (data as any).sites_donos;
+    return { id: (data as any).id, estado: (data as any).estado, donoId: (Array.isArray(d) ? d[0] : d)?.dono_id ?? null };
   },
   async addParceiro(p: { nome: string; email: string; telefone: string; canal: string }) {
     const { error } = await sb().from("parceiros_interesse").insert(p);
     if (error) throw new Error(error.message);
   },
   // Contas: liga o site ao email da conta (só servidor). Lança erro se falhar (a rota de compra regista-o e avisa o cliente).
-  async registarDono(siteId: string, emailConta: string, donoId?: string) {
-    const { error } = await sbAdmin().from("sites_donos").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), ...(donoId ? { dono_id: donoId } : {}) });
+  async registarDono(siteId: string, emailConta: string, donoId?: string, renovaEm?: string) {
+    const { error } = await sbAdmin().from("sites_donos").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), ...(donoId ? { dono_id: donoId } : {}), ...(renovaEm ? { renova_em: renovaEm } : {}) });
     if (error) throw new Error("sites_donos: " + error.message);
   },
   // Histórico: regista o pagamento (só servidor). Por agora é o pagamento de teste.
-  async registarCompra(siteId: string, emailConta: string, descricao: string, valorCent: number, metodo = "teste", donoId?: string) {
-    const { error } = await sbAdmin().from("compras").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), descricao, valor_cent: valorCent, metodo, ...(donoId ? { dono_id: donoId } : {}) });
-    if (error) throw new Error("compras: " + error.message);
+  // Devolve o id da compra. estado "pendente" = à espera do Stripe; "pago" só no pagamento de teste (PAGAMENTO_SIMULADO).
+  async registarCompra(siteId: string, emailConta: string, descricao: string, valorCent: number, metodo = "teste", donoId?: string, extra: { estado?: "pendente" | "pago"; tipo?: "site" | "renovacao" } = {}): Promise<string> {
+    const { data, error } = await sbAdmin().from("compras").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), descricao, valor_cent: valorCent, metodo, estado: extra.estado ?? "pago", tipo: extra.tipo ?? "site", ...(donoId ? { dono_id: donoId } : {}) }).select("id").single();
+    if (error || !data) throw new Error("compras: " + (error?.message ?? "sem resposta"));
+    return (data as any).id as string;
   },
   // Parceiros: vendas feitas com o código (só nome, cidade e data; sem contactos do cliente).
   async vendasPorRef(ref: string): Promise<{ nome: string; cidade: string; criadoEm: string }[]> {

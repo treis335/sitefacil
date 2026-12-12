@@ -11,9 +11,10 @@ const ficheiros = new Map();
 const lit = (v) => (v === null || v === undefined ? "null" : "'" + String(v).replace(/'/g, "''") + "'");
 const id = (n) => { if (!/^[a-z_][a-z0-9_]*$/i.test(n)) throw new Error("nome inválido: " + n); return `"${n}"`; };
 function sql(q) { return execFileSync("psql", [PG, "-At", "-q", "-v", "ON_ERROR_STOP=1", "-c", q], { encoding: "utf8" }).trim(); }
-const json = (q) => JSON.parse(sql(`select coalesce(json_agg(t), '[]'::json) from (${q}) t`) || "[]");
+// Instruções que escrevem (insert/update/delete ... returning) têm de ir num WITH; as de leitura vão numa subconsulta.
+const json = (q) => JSON.parse(sql(/^\s*(insert|update|delete)/i.test(q) ? `with t as (${q}) select coalesce(json_agg(t), '[]'::json) from t` : `select coalesce(json_agg(t), '[]'::json) from (${q}) t`) || "[]");
 
-const RELACOES = { sites_donos: { sites: ["site_id", "id"] }, compras: { sites: ["site_id", "id"] } };
+const RELACOES = { sites: { sites_donos: ["id", "site_id"] }, sites_donos: { sites: ["site_id", "id"] }, compras: { sites: ["site_id", "id"] } };
 function partirSelect(s) { const r = []; let d = 0, a = ""; for (const c of s) { if (c === "(") d++; if (c === ")") d--; if (c === "," && d === 0) { r.push(a.trim()); a = ""; } else a += c; } if (a.trim()) r.push(a.trim()); return r; }
 function colunas(tabela, s) {
   return partirSelect(s || "*").map((c) => {
@@ -56,7 +57,12 @@ http.createServer(async (req, res) => {
     if (p.startsWith("/storage/v1/object/public/")) { const f = ficheiros.get(p); if (!f) return responder(res, 404, { error: "nao existe" }); res.writeHead(200, { "Content-Type": f.tipo }); return res.end(f.dados); }
     if (p.startsWith("/storage/v1/object/") && (req.method === "POST" || req.method === "PUT")) { ficheiros.set(p.replace("/object/", "/object/public/"), { tipo: req.headers["content-type"]?.startsWith("multipart") ? "image/jpeg" : req.headers["content-type"] || "image/jpeg", dados: buf }); return responder(res, 200, { Key: p.replace("/storage/v1/object/", "") }); }
     if (p.startsWith("/storage/v1/object") && req.method === "DELETE") return responder(res, 200, []);
-    const rpc = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(p); if (rpc) return responder(res, 200, Number(sql(`select public.${id(rpc[1])}()`) || 0));
+    const rpc = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(p); if (rpc) {
+      const args = JSON.parse(buf.toString() || "{}"); const ks = Object.keys(args);
+      if (!ks.length) return responder(res, 200, Number(sql(`select public.${id(rpc[1])}()`) || 0));
+      try { const r = sql(`select to_json(public.${id(rpc[1])}(${ks.map((k) => `${id(k)} => ${typeof args[k] === "number" ? args[k] : lit(args[k])}`).join(", ")}))`); return responder(res, 200, JSON.parse(r)); }
+      catch (e) { return responder(res, 400, { message: String(e.stderr || e.message) }); }
+    }
     const m = /^\/rest\/v1\/([a-z_]+)$/.exec(p); if (!m) return responder(res, 404, { message: "rota desconhecida: " + p });
     const t = m[1]; const prefer = req.headers.prefer || ""; const objeto = /object\+json/.test(req.headers.accept || "");
     let linhas;
@@ -65,7 +71,7 @@ http.createServer(async (req, res) => {
       linhas = json(`select ${colunas(t, url.searchParams.get("select"))} from public.${id(t)} t ${filtros(url.searchParams)} ${ordem(url.searchParams.get("order"))} ${lim ? "limit " + Number(lim) : ""}`);
     } else if (req.method === "POST") {
       const arr = [].concat(JSON.parse(buf.toString() || "{}"));
-      linhas = arr.flatMap((o) => json(`insert into public.${id(t)} select * from json_populate_record(null::public.${id(t)}, ${lit(JSON.stringify(o))}) returning *`));
+      linhas = arr.flatMap((o) => { const ks = Object.keys(o); return json(`insert into public.${id(t)} (${ks.map(id).join(", ")}) select ${ks.map((k) => "r." + id(k)).join(", ")} from json_populate_record(null::public.${id(t)}, ${lit(JSON.stringify(o))}) r returning *`); });
     } else if (req.method === "PATCH") {
       const o = JSON.parse(buf.toString() || "{}"); const ks = Object.keys(o);
       linhas = json(`update public.${id(t)} t set ${ks.map((k) => `${id(k)} = r.${id(k)}`).join(", ")} from json_populate_record(null::public.${id(t)}, ${lit(JSON.stringify(o))}) r ${filtros(url.searchParams)} returning t.*`);

@@ -73,3 +73,28 @@ Serve para ver o painel da conta, o editor e as compras por dentro, **sem tocar 
 - **Como usar:** `bash scripts/teste-local/arrancar.sh` e depois `SUPABASE_URL=http://localhost:54321 SUPABASE_KEY=teste SUPABASE_SERVICE_KEY=teste npm run dev`. Para entrar no browser, criar o cookie que `node scripts/teste-local/cookie.js` imprime (nos testes automáticos usa-se `cookie.js` diretamente).
 - **Como remover tudo:** apagar a pasta `scripts/teste-local/` e esta secção do README. Mais nada depende dela (não há código da app, variáveis na Vercel nem tabelas no Supabase ligadas a isto). Opcional: `rm -rf /tmp/sitefacil-pg`.
 - **Aviso:** os ficheiros `00-stubs.sql` e `99-seed.sql` nunca devem ser corridos no Supabase real.
+
+## Pagamentos (Stripe, modo de teste primeiro)
+
+Pagamentos únicos (sem subscrições) através do Stripe Checkout alojado. O site só fica público quando o **webhook** confirma o pagamento; o regresso do browser nunca publica nada.
+
+**Variáveis na Vercel** (depois de as pôr, fazer Redeploy):
+
+| Variável | Para quê |
+|---|---|
+| `STRIPE_SECRET_KEY` | `sk_test_...` (teste) ou `sk_live_...` |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_...` do endpoint de webhook |
+| `CRON_SECRET` | texto aleatório longo; protege a limpeza diária de rascunhos |
+| `PAGAMENTO_SIMULADO=1` | opcional, **só staging**: sem Stripe, o site fica logo online (pagamento de teste antigo) |
+
+Sem `STRIPE_SECRET_KEY` (e sem `PAGAMENTO_SIMULADO`) a compra mostra "Pagamentos em preparação".
+
+**Stripe Dashboard:** ativar os métodos em *Settings > Payment methods* (cartão, MB WAY, Multibanco, PayPal; o Checkout mostra só o que estiver ativo). Criar um endpoint de webhook em `https://O-SEU-SITE/api/stripe/webhook` com os eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` e `charge.refunded`.
+
+**Base de dados:** correr `supabase/migrations/20261214000000_stripe.sql` no SQL Editor (pode correr-se mais de uma vez). Remove a criação pública de sites, só deixa o público ver sites `publicado` e cria a função `cumprir_compra` (idempotente, só a chave de serviço a pode chamar).
+
+**Como funciona:** `POST /api/sites` cria o site `pendente` + compra `pendente` (valor vem de `config.ts`) → fotos enviadas → `POST /api/stripe/checkout` cria a sessão → webhook → `cumprir_compra` publica o site e fixa `renova_em = agora + 12 meses`. Renovar: `POST /api/stripe/renovar` (`renova_em = max(agora, renova_em) + 12 meses`). Rascunhos pendentes há mais de 48 h, sem pagamento em curso, são apagados (com as fotos) por `/api/cron/limpar` (diário, `vercel.json`).
+
+**Testar com o Stripe CLI:** `stripe listen --forward-to localhost:3000/api/stripe/webhook` (copiar o `whsec_` que mostra para `STRIPE_WEBHOOK_SECRET`). Cartão de teste `4242 4242 4242 4242`, qualquer data futura e CVC. Para MB WAY/Multibanco/PayPal usar os dados de teste da documentação do Stripe.
+
+**Testes locais (sem Stripe real):** `scripts/teste-local/mock-stripe.js` imita o mínimo da API (porta 54323; usar `STRIPE_API_BASE=http://localhost:54323` e uma `STRIPE_SECRET_KEY` qualquer `sk_test_...`). `STRIPE_API_BASE` só existe para isto; não definir em produção. Faz parte do ambiente de teste local e sai com ele (ver secção "REMOVER antes do lançamento").
