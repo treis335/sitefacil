@@ -20,6 +20,13 @@ const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
   return r === "tiktok" ? `https://www.tiktok.com/@${h}` : `https://www.${r}.com/${h}`;
 };
 
+// Miniaturas ("t") ficam dentro de outro link (o cartão do modelo): HTML não admite <a> dentro de <a>, por isso aí os links são só desenho.
+// Definido fora do SiteView de propósito: dentro, cada render criava um componente novo e o editor perdia o foco a cada tecla.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function A({ t, href, target, rel, children, ...r }: any) {
+  return t ? <span {...r}>{children}</span> : <a href={href} target={target} rel={rel} {...r}>{children}</a>;
+}
+
 export default function SiteView({ data, preview, demo, mini, animar, thumb, editavel }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean; editavel?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const tel = data.telefone.replace(/\D/g, "");
@@ -59,9 +66,9 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       <header className="st-topo">
         <div className="st-w st-topo-in">
-          <a href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}>{im.logo ? <img src={im.logo} alt="" width={38} height={38} decoding="async" /> : inicial}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></a>
-          <nav className="st-nav"><a href={L("#servicos")}>{T("nav.servicos", "Serviços")}</a><a href={L("#como")}>{T("nav.como", "Como trabalhamos")}</a><a href={L("#sobre")}>{T("nav.sobre", "Sobre")}</a>{(galeria || ed) && !mini && <a href={L("#galeria")}>{T("nav.galeria", "Galeria")}</a>}<a href={L("#contacto")}>{T("nav.contacto", "Contacto")}</a></nav>
-          <a className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</a>
+          <A t={thumb} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}>{im.logo ? <img src={im.logo} alt="" width={38} height={38} decoding="async" /> : inicial}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
+          <nav className="st-nav"><A t={thumb} href={L("#servicos")}>{T("nav.servicos", "Serviços")}</A><A t={thumb} href={L("#como")}>{T("nav.como", "Como trabalhamos")}</A><A t={thumb} href={L("#sobre")}>{T("nav.sobre", "Sobre")}</A>{(galeria || ed) && !mini && <A t={thumb} href={L("#galeria")}>{T("nav.galeria", "Galeria")}</A>}<A t={thumb} href={L("#contacto")}>{T("nav.contacto", "Contacto")}</A></nav>
+          <A t={thumb} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
         </div>
       </header>
 
@@ -76,8 +83,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
             <h1>{T("hero.titulo", tipo.titulo(data.nome, data.cidade))}</h1>
             <p>{T("hero.sub", data.descricao)}</p>
             <div className="st-botoes">
-              <a className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("hero.ligar", "Ligar agora")}</a>
-              <a className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("hero.wa", "WhatsApp")}</a>
+              <A t={thumb} className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("hero.ligar", "Ligar agora")}</A>
+              <A t={thumb} className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("hero.wa", "WhatsApp")}</A>
             </div>
             {data.horario && <p className="st-hora"><Ico n="relogio" size={18} />{data.horario}</p>}
           </div>
@@ -156,8 +163,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <h2>{T("cta.titulo", CHAMADA[tipo.id] ?? "Fale connosco.")}</h2>
           <p>{T("cta.sub", "Ligue ou envie mensagem. Respondemos o mais depressa possível.")}</p>
           <div className="st-botoes">
-            <a className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("cta.ligar", "Ligar agora")}</a>
-            <a className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cta.wa", "WhatsApp")}</a>
+            <A t={thumb} className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("cta.ligar", "Ligar agora")}</A>
+            <A t={thumb} className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cta.wa", "WhatsApp")}</A>
           </div>
         </div>
       </section>
@@ -168,18 +175,18 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("cont.titulo", "Contacto")}</h2>
           <div className="st-contacto">
             <div className="st-lista" data-an="left">
-              <a className="st-linha" href={L(`tel:${tel}`)}><span className="st-ic"><Ico n="telefone" size={20} /></span>{data.telefone}</a>
-              {data.email && <a className="st-linha" href={L(`mailto:${data.email}`)}><span className="st-ic"><Ico n="email" size={20} /></span>{data.email}</a>}
+              <A t={thumb} className="st-linha" href={L(`tel:${tel}`)}><span className="st-ic"><Ico n="telefone" size={20} /></span>{data.telefone}</A>
+              {data.email && <A t={thumb} className="st-linha" href={L(`mailto:${data.email}`)}><span className="st-ic"><Ico n="email" size={20} /></span>{data.email}</A>}
               {data.morada && <p className="st-linha"><span className="st-ic"><Ico n="pin" size={20} /></span>{data.morada}, {data.cidade}</p>}
               {data.horario && <p className="st-linha"><span className="st-ic"><Ico n="relogio" size={20} /></span>{data.horario}</p>}
             </div>
             <div className="st-lista" data-an="right">
               <div className="st-botoes">
-                <a className="st-btn" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cont.wa", "Falar no WhatsApp")}</a>
-                {mapa && <a className="st-btn st-btn-escuro" href={L(mapa)} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />{T("cont.mapa", "Ver no mapa")}</a>}
+                <A t={thumb} className="st-btn" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cont.wa", "Falar no WhatsApp")}</A>
+                {mapa && <A t={thumb} className="st-btn st-btn-escuro" href={L(mapa)} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />{T("cont.mapa", "Ver no mapa")}</A>}
               </div>
               {redes.length > 0 && (
-                <div className="st-redes"><span>{T("cont.redes", "Siga-nos")}</span>{redes.map(([r, u]) => (<a key={r} href={u} target="_blank" rel="noreferrer" aria-label={r}><Ico n={r} size={22} /></a>))}</div>
+                <div className="st-redes"><span>{T("cont.redes", "Siga-nos")}</span>{redes.map(([r, u]) => (<A t={thumb} key={r} href={u} target="_blank" rel="noreferrer" aria-label={r}><Ico n={r} size={22} /></A>))}</div>
               )}
             </div>
           </div>
@@ -197,8 +204,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       {real && (
         <div className="st-acoes">
-          <a href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />Ligar</a>
-          <a href={L(wa)}><Ico n="whatsapp" size={20} />WhatsApp</a>
+          <A t={thumb} href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />Ligar</A>
+          <A t={thumb} href={L(wa)}><Ico n="whatsapp" size={20} />WhatsApp</A>
         </div>
       )}
     </div>
