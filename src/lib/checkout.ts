@@ -6,7 +6,9 @@ import { stripe } from "./stripe";
 
 // Categoria curta do erro para mostrar ao cliente e ajudar a perceber de que lado falhou (sem detalhes internos nem chaves).
 export function codigoErro(e: unknown): string {
-  const x = e as { type?: string; code?: string; message?: string };
+  const x = e as { type?: string; code?: string; message?: string; param?: string };
+  // Pedidos recusados pelo Stripe: a mensagem diz que parâmetro falhou (não leva chaves). Outros tipos só mostram a categoria.
+  if (x?.type === "StripeInvalidRequestError") return `stripe:${x.code ?? "pedido_invalido"}${x.param ? ` [${x.param}]` : ""}: ${String(x.message ?? "").replace(/\s+/g, " ").slice(0, 160)}`;
   if (x?.type && String(x.type).startsWith("Stripe")) return `stripe:${x.code ?? x.type}`.slice(0, 60);
   if (/^bd:/.test(x?.message ?? "")) return "bd";
   return "interno";
