@@ -191,7 +191,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         setFase("A abrir o pagamento…");
         const p = await fetch("/api/stripe/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId: d.id }) });
         const pd = await p.json().catch(() => ({}));
-        if (!p.ok || !pd.url) throw new Error(pd.erro || "Não foi possível abrir o pagamento. Tente outra vez.");
+        if (!p.ok || !pd.url) throw new Error((pd.erro || "Não foi possível abrir o pagamento. Tente outra vez.") + (pd.codigo ? ` (código: ${pd.codigo})` : ""));
         window.location.assign(pd.url); // o rascunho fica guardado: se cancelar, volta aqui com tudo preenchido
         return;
       }

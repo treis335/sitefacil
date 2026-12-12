@@ -10,7 +10,7 @@ export default function BotaoPagar({ siteId, modo, rotulo, pequeno = true, secun
     try {
       const r = await fetch(modo === "pagar" ? "/api/stripe/checkout" : "/api/stripe/renovar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.url) throw new Error(d.erro || "Não foi possível abrir o pagamento. Tente outra vez.");
+      if (!r.ok || !d.url) throw new Error((d.erro || "Não foi possível abrir o pagamento. Tente outra vez.") + (d.codigo ? ` (código: ${d.codigo})` : ""));
       window.location.assign(d.url);
     } catch (e) { setErro((e as Error).message); setA(false); }
   }

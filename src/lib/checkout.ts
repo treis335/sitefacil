@@ -4,12 +4,20 @@ import type Stripe from "stripe";
 import { sbAdmin } from "./db";
 import { stripe } from "./stripe";
 
+// Categoria curta do erro para mostrar ao cliente e ajudar a perceber de que lado falhou (sem detalhes internos nem chaves).
+export function codigoErro(e: unknown): string {
+  const x = e as { type?: string; code?: string; message?: string };
+  if (x?.type && String(x.type).startsWith("Stripe")) return `stripe:${x.code ?? x.type}`.slice(0, 60);
+  if (/^bd:/.test(x?.message ?? "")) return "bd";
+  return "interno";
+}
+
 export class ErroPagamento extends Error { constructor(m: string, public estado = 400) { super(m); } }
 
 export async function sessaoParaCompra(compraId: string, u: { id: string; email: string }, origem: string): Promise<{ url: string }> {
   const sb = sbAdmin();
   const { data: c, error } = await sb.from("compras").select("id, site_id, dono_id, tipo, estado, descricao, valor_cent, moeda, stripe_session_id, expira_em").eq("id", compraId).maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error("bd: " + error.message);
   // O dono é sempre a pessoa da sessão.
   if (!c || (c as any).dono_id !== u.id) throw new ErroPagamento("Compra não encontrada nesta conta.", 404);
   const k = c as any;

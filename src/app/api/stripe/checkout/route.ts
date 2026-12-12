@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { utilizador, origemValida, origemDoPedido } from "@/lib/auth";
 import { sbAdmin } from "@/lib/db";
 import { stripeAtivo } from "@/lib/stripe";
-import { sessaoParaCompra, ErroPagamento } from "@/lib/checkout";
+import { sessaoParaCompra, ErroPagamento, codigoErro } from "@/lib/checkout";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,6 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof ErroPagamento) return NextResponse.json({ erro: e.message }, { status: e.estado });
     console.error(`[stripe] checkout do site ${siteId}:`, (e as Error).message);
-    return NextResponse.json({ erro: "Não foi possível abrir o pagamento. Tente outra vez." }, { status: 500 });
+    return NextResponse.json({ erro: "Não foi possível abrir o pagamento. Tente outra vez.", codigo: codigoErro(e) }, { status: 500 });
   }
 }
