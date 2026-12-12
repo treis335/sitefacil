@@ -68,7 +68,7 @@ export async function responderPedido(id: string, resposta: string, estado: stri
 }
 
 export async function listarCompras() {
-  const { data, error } = await sbAdmin().from("compras").select("id, numero, dono_id, descricao, tipo, valor_cent, estado, metodo, email_conta, criado_em, sites(nome, slug)").order("criado_em", { ascending: false }).limit(500);
+  const { data, error } = await sbAdmin().from("compras").select("id, numero, dono_id, descricao, tipo, valor_cent, estado, metodo, email_conta, referencia, criado_em, sites(nome, slug)").order("criado_em", { ascending: false }).limit(500);
   if (error) throw new Error(error.message);
   return ((data ?? []) as any[]).map((c) => ({ ...c, site: Array.isArray(c.sites) ? c.sites[0] : c.sites }));
 }

@@ -45,7 +45,7 @@ export async function guardar(fd: FormData) {
     morada: t(fd, "morada"), horario: t(fd, "horario"), descricao: t(fd, "descricao"),
     servicos: t(fd, "servicos").split("\n").map((x) => x.trim()).filter(Boolean),
     instagram: t(fd, "instagram"), facebook: t(fd, "facebook"), tiktok: t(fd, "tiktok"),
-    estilo: getEstilo(t(fd, "estilo")), estado: t(fd, "estado") === "suspenso" ? "suspenso" : "publicado",
+    estilo: getEstilo(t(fd, "estilo")), estado: t(fd, "estado") === "suspenso" ? "suspenso" : t(fd, "estado") === "pendente" ? "pendente" : "publicado",
   };
   const dif = diferencas(valoresEditaveis(atual), { ...novo, servicos: novo.servicos.join("\n") } as Record<string, string>);
   if (!dif.length) erro("Não há alterações para guardar.");

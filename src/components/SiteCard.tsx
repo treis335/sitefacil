@@ -2,6 +2,8 @@ import Link from "next/link";
 import SiteView from "./SiteView";
 import MiniLazy from "./MiniLazy";
 import Ico from "./Icones";
+import BotaoPagar from "./BotaoPagar";
+import { PRECO } from "@/lib/config";
 import { getTipo } from "@/lib/negocios";
 import { estadoSite, dataLonga, type SiteConta } from "@/lib/conta";
 
@@ -9,6 +11,20 @@ import { estadoSite, dataLonga, type SiteConta } from "@/lib/conta";
 export default function SiteCard({ s }: { s: SiteConta }) {
   const e = estadoSite(s.renovaEm, s.estado);
   const resta = Math.max(0, Math.min(1, e.dias / 365));
+  if (e.pendente) {
+    // Ainda por pagar: o cartão não leva a lado nenhum, só ao pagamento.
+    return (
+      <div className="psite pcard">
+        <MiniLazy><div className="mini-in"><SiteView data={s.dados} demo mini thumb /></div></MiniLazy>
+        <div className="psite-info">
+          <div className="psite-topo"><h3>{s.dados.nome}</h3><span className={`conta-badge ${e.tom}`}><i className="pdot" />{e.rotulo}</span></div>
+          <p className="nota">{getTipo(s.dados.tipo)?.nome ?? s.dados.tipo} · {s.dados.cidade}</p>
+          <p className="psite-data">O site só fica online depois de pago. Já guardámos os seus dados e fotos.</p>
+          <BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${PRECO} €`} pequeno={false} />
+        </div>
+      </div>
+    );
+  }
   return (
     <Link href={`/conta/sites/${s.id}`} className="psite pcard">
       <MiniLazy><div className="mini-in"><SiteView data={s.dados} demo mini thumb /></div></MiniLazy>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirAdmin } from "@/lib/admin";
 import { clienteDetalhe } from "@/lib/dbAdmin";
-import { dataCurta, dataLonga, eur, estadoSite, METODO, ESTADO_COMPRA, ESTADO_PEDIDO } from "@/lib/conta";
+import { dataCurta, dataLonga, eur, estadoSite, metodoDe, ESTADO_COMPRA, ESTADO_PEDIDO } from "@/lib/conta";
 import { getTipo } from "@/lib/negocios";
 import { fundoDe, inicialDe } from "@/lib/avatar";
 import FormConfirmado from "@/components/FormConfirmado";
@@ -43,7 +43,7 @@ export default async function Cliente({ params, searchParams }: { params: { id: 
 
       <div className="pseccao"><h2>Compras</h2></div>
       <div className="pcard">{c.compras.length === 0 ? <p className="nota">Sem compras.</p> : (
-        <ul className="conta-pedidos">{c.compras.map((x: any) => (<li key={x.id}><b>{x.descricao}</b><em>{eur(x.valor_cent)} · {METODO[x.metodo] ?? x.metodo} · {ESTADO_COMPRA[x.estado] ?? x.estado} · {dataCurta(x.criado_em)}</em></li>))}</ul>
+        <ul className="conta-pedidos">{c.compras.map((x: any) => (<li key={x.id}><b>{x.descricao}</b><em>{eur(x.valor_cent)} · {metodoDe(x)} · {ESTADO_COMPRA[x.estado] ?? x.estado} · {dataCurta(x.criado_em)}</em></li>))}</ul>
       )}</div>
 
       <div className="pseccao"><h2>Pedidos de alteração</h2><Link href="/admin/pedidos">Responder nos pedidos</Link></div>

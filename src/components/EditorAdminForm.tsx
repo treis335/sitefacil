@@ -61,7 +61,7 @@ export default function EditorAdminForm({ action, slug, versao, inicial }: { act
         <label>TikTok<input name="tiktok" defaultValue={inicial.tiktok} /></label>
         <div className="duplo">
           <label>Estilo<select name="estilo" defaultValue={inicial.estilo}>{ESTILOS.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}</select></label>
-          <label>Estado<select name="estado" defaultValue={inicial.estado}><option value="publicado">Publicado</option><option value="suspenso">Suspenso (offline)</option></select></label>
+          <label>Estado<select name="estado" defaultValue={inicial.estado}>{inicial.estado === "pendente" && <option value="pendente">À espera de pagamento (offline)</option>}<option value="publicado">Publicado</option><option value="suspenso">Suspenso (offline)</option></select></label>
         </div>
       </fieldset>
       {aviso && <p className="erro" role="alert">{aviso}</p>}

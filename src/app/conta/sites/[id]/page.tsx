@@ -6,13 +6,14 @@ import SiteView from "@/components/SiteView";
 import PedidoForm from "@/components/PedidoForm";
 import CopiarLink from "@/components/CopiarLink";
 import { utilizador } from "@/lib/auth";
-import { carregarConta, estadoSite, dataLonga, dataCurta, eur, METODO, ESTADO_PEDIDO } from "@/lib/conta";
+import { carregarConta, estadoSite, dataLonga, dataCurta, eur, metodoDe, ESTADO_PEDIDO } from "@/lib/conta";
 import { getTipo, ESTILOS } from "@/lib/negocios";
 import { limparTextos } from "@/lib/textos";
 import { limparImagens } from "@/lib/imagens";
-import { RENOVACAO, siteUrl } from "@/lib/config";
+import BotaoPagar from "@/components/BotaoPagar";
+import { RENOVACAO, PRECO, siteUrl } from "@/lib/config";
 
-export default async function SiteDetalhe({ params }: { params: { id: string } }) {
+export default async function SiteDetalhe({ params, searchParams }: { params: { id: string }; searchParams: { pagamento?: string } }) {
   const u = await utilizador();
   if (!u) redirect("/entrar");
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
@@ -37,17 +38,25 @@ export default async function SiteDetalhe({ params }: { params: { id: string } }
       <div className="pdet">
         <div className="pdet-prev">
           <div className="mini mini-grande" aria-hidden><div className="mini-in"><SiteView data={d} demo mini /></div></div>
-          <div className="linha"><a className="btn btn-sm" href={endereco}>Abrir o site</a><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Editar os textos</Link><CopiarLink caminho={endereco} /></div>
+          {e.pendente
+            ? <div className="linha"><BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${PRECO} €`} pequeno={false} /><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Editar os textos</Link></div>
+            : <div className="linha"><a className="btn btn-sm" href={endereco}>Abrir o site</a><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Editar os textos</Link><CopiarLink caminho={endereco} /></div>}
         </div>
         <div className="pdet-info">
           <div className="psite-topo"><h2>{d.nome}</h2><span className={`conta-badge ${e.tom}`}>{e.rotulo}</span></div>
           <p className="nota">{getTipo(d.tipo)?.nome ?? d.tipo} · {d.cidade} · estilo {ESTILOS.find((x) => x.id === d.estilo)?.nome ?? "Moderno"}</p>
           <dl className="conta-dados">
-            <div><dt>Endereço</dt><dd><a href={endereco}>{endereco}</a></dd></div>
-            <div><dt>{e.expirado ? "Expirou em" : "Alojamento pago até"}</dt><dd>{dataLonga(s.renovaEm)}</dd></div>
+            <div><dt>Endereço</dt><dd>{e.pendente ? <>{endereco} <small>(fica online depois do pagamento)</small></> : <a href={endereco}>{endereco}</a>}</dd></div>
+            {!e.pendente && <div><dt>{e.expirado ? "Expirou em" : "Alojamento pago até"}</dt><dd>{dataLonga(s.renovaEm)}</dd></div>}
             <div><dt>Comprado em</dt><dd>{dataLonga(s.comprado)}</dd></div>
           </dl>
-          <p className="nota">Renovação: {RENOVACAO} €/ano a partir do 2.º ano. O pagamento por cartão ou MB WAY chega em breve. Avisamos por email antes de expirar.</p>
+          {searchParams.pagamento === "cancelado" && <p className="nota" role="status">O pagamento foi cancelado. Não foi cobrado nada.</p>}
+          {e.pendente
+            ? <p className="nota">Este site ainda não está pago, por isso ainda não está online. Pode pagar quando quiser; os seus dados ficam guardados durante 48 horas.</p>
+            : <>
+                <p className="nota">Renovação: {RENOVACAO} € por 12 meses, num pagamento único (não é uma subscrição). Se não renovar, o site deixa de estar online.</p>
+                <div className="linha"><BotaoPagar siteId={s.id} modo="renovar" rotulo={`Renovar (${RENOVACAO} €)`} secundario={!e.brevemente && !e.expirado} /></div>
+              </>}
         </div>
       </div>
 
@@ -76,7 +85,7 @@ export default async function SiteDetalhe({ params }: { params: { id: string } }
           <h3 style={{ marginTop: 22 }}>Compras deste site</h3>
           {minhasCompras.length === 0 ? <p className="nota">Sem compras registadas.</p> : (
             <ul className="conta-pedidos">
-              {minhasCompras.map((c: any) => (<li key={c.id}><span>{c.descricao}</span><em>{eur(c.valor_cent)} · {METODO[c.metodo] ?? c.metodo} · {dataCurta(c.criado_em)}</em></li>))}
+              {minhasCompras.map((c: any) => (<li key={c.id}><span>{c.descricao}</span><em>{eur(c.valor_cent)} · {metodoDe(c)} · {dataCurta(c.criado_em)}</em></li>))}
             </ul>
           )}
         </section>

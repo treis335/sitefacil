@@ -7,7 +7,7 @@ export const eur = (c: number) => new Intl.NumberFormat("pt-PT", { style: "curre
 export const dataLonga = (d: string) => new Date(d).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
 export const dataCurta = (d: string) => new Date(d).toLocaleDateString("pt-PT", { day: "numeric", month: "short", year: "numeric" });
 
-export const METODO: Record<string, string> = { teste: "Pagamento de teste", cartao: "Cartão", mbway: "MB WAY", multibanco: "Multibanco" };
+export const METODO: Record<string, string> = { teste: "Pagamento de teste", cartao: "Cartão", mbway: "MB WAY", multibanco: "Multibanco", paypal: "PayPal" };
 export const TIPO_COMPRA: Record<string, string> = { site: "Site novo", renovacao: "Renovação", dominio: "Domínio" };
 export const ESTADO_COMPRA: Record<string, string> = { pago: "Pago", pendente: "Pendente", falhado: "Falhado", reembolsado: "Reembolsado" };
 export const ESTADO_PEDIDO: Record<string, string> = { novo: "Recebido", em_curso: "Em curso", feito: "Feito" };
@@ -16,10 +16,11 @@ export function estadoSite(renovaEm: string, estado: string) {
   const dias = Math.ceil((new Date(renovaEm).getTime() - Date.now()) / 86400000);
   const expirado = dias < 0;
   const brevemente = !expirado && dias <= 30;
-  const suspenso = estado !== "publicado";
-  const tom: "bom" | "aviso" | "mau" = suspenso || expirado ? "mau" : brevemente ? "aviso" : "bom";
-  const rotulo = suspenso ? "Suspenso" : expirado ? "Expirado" : brevemente ? `Renova em ${dias} ${dias === 1 ? "dia" : "dias"}` : "Online";
-  return { dias, expirado, brevemente, suspenso, tom, rotulo, atencao: suspenso || expirado || brevemente };
+  const pendente = estado === "pendente"; // criado mas ainda não pago
+  const suspenso = estado !== "publicado" && !pendente;
+  const tom: "bom" | "aviso" | "mau" = pendente ? "aviso" : suspenso || expirado ? "mau" : brevemente ? "aviso" : "bom";
+  const rotulo = pendente ? "À espera de pagamento" : suspenso ? "Suspenso" : expirado ? "Expirado" : brevemente ? `Renova em ${dias} ${dias === 1 ? "dia" : "dias"}` : "Online";
+  return { dias: pendente ? 0 : dias, expirado: pendente ? false : expirado, brevemente: pendente ? false : brevemente, suspenso, pendente, tom, rotulo, atencao: pendente || suspenso || expirado || brevemente };
 }
 
 export interface SiteConta { id: string; slug: string; estado: string; renovaEm: string; comprado: string; dados: SiteData }
@@ -46,3 +47,6 @@ export async function carregarConta(sb: SupabaseClient, o: { compras?: boolean; 
     erroSites: !!d.error,
   };
 }
+
+// Compras por pagar ainda não têm método: mostra o estado em vez de um método que ninguém usou.
+export const metodoDe = (c: { metodo: string; estado: string }) => (c.estado === "pendente" ? "À espera de pagamento" : c.estado === "falhado" ? "Pagamento falhado" : METODO[c.metodo] ?? c.metodo);

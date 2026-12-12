@@ -3,7 +3,7 @@ import Link from "next/link";
 import Ico from "@/components/Icones";
 import { exigirAdmin } from "@/lib/admin";
 import { resumoAdmin } from "@/lib/dbAdmin";
-import { dataCurta, eur, estadoSite, METODO } from "@/lib/conta";
+import { dataCurta, eur, estadoSite, metodoDe } from "@/lib/conta";
 
 export default async function Resumo() {
   await exigirAdmin();
@@ -36,7 +36,7 @@ export default async function Resumo() {
       )}
       <div className="pseccao"><h2>Últimas compras</h2><Link href="/admin/compras">Ver todas</Link></div>
       <div className="pcard">{r.ultimasCompras.length === 0 ? <p className="nota">Ainda não há compras.</p> : (
-        <ul className="conta-pedidos">{r.ultimasCompras.map((c: any) => (<li key={c.numero}><b>{c.descricao}</b><span>{c.email_conta}</span><em>{eur(c.valor_cent)} · {METODO[c.metodo] ?? c.metodo} · {dataCurta(c.criado_em)}</em></li>))}</ul>
+        <ul className="conta-pedidos">{r.ultimasCompras.map((c: any) => (<li key={c.numero}><b>{c.descricao}</b><span>{c.email_conta}</span><em>{eur(c.valor_cent)} · {metodoDe(c)} · {dataCurta(c.criado_em)}</em></li>))}</ul>
       )}</div>
     </>
   );

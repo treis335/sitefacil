@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { utilizador } from "@/lib/auth";
-import { carregarConta, dataCurta, eur, METODO, TIPO_COMPRA, ESTADO_COMPRA } from "@/lib/conta";
+import { carregarConta, dataCurta, eur, metodoDe, TIPO_COMPRA, ESTADO_COMPRA } from "@/lib/conta";
 
 export default async function Compras() {
   const u = await utilizador();
@@ -23,7 +23,7 @@ export default async function Compras() {
               <div key={c.id} className="ptab-linha">
                 <span className="ptab-data">{dataCurta(c.criado_em)}<small>N.º {String(c.numero).padStart(5, "0")}</small></span>
                 <span><b>{c.descricao}</b><small>{TIPO_COMPRA[c.tipo] ?? c.tipo}{site ? <> · <Link href={`/conta/sites/${site.id}`}>{site.dados.nome}</Link></> : ""}</small></span>
-                <span>{METODO[c.metodo] ?? c.metodo}</span>
+                <span>{metodoDe(c)}</span>
                 <span className="ptab-valor">{eur(c.valor_cent)}</span>
                 <span><i className={`conta-badge ${c.estado === "pago" ? "bom" : c.estado === "pendente" ? "aviso" : "mau"}`}>{ESTADO_COMPRA[c.estado] ?? c.estado}</i></span>
               </div>

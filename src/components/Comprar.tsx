@@ -25,7 +25,7 @@ import { fotosDe } from "@/lib/fotos";
 import { redimensionar } from "@/lib/redimensionar";
 import { guardarRascunho, lerRascunho } from "@/lib/rascunhoImagens";
 
-export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "" }: { tipoId: string; estiloInicial?: string; emailInicial?: string }) {
+export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "", pagamento = "stripe", modoTeste = false }: { tipoId: string; estiloInicial?: string; emailInicial?: string; pagamento?: "stripe" | "simulado" | "preparacao"; modoTeste?: boolean }) {
   const tipo = getTipo(tipoId)!;
   const nEx = fotosDe(tipo.id)?.galeria.length ?? 0; // fotos de série da galeria (ficam até serem trocadas ou removidas)
   const [passo, setPasso] = useState<"form" | "ver">("form");
@@ -54,6 +54,9 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const [erroIm, setErroIm] = useState("");
   const [fase, setFase] = useState("");
   const [fotosFalhou, setFotosFalhou] = useState(false);
+  const [cancelado, setCancelado] = useState(false);
+  useEffect(() => { try { if (new URLSearchParams(window.location.search).get("pagamento") === "cancelado") setCancelado(true); } catch {} }, []);
+  const [prep, setPrep] = useState(pagamento === "preparacao");
 
   // Guarda o rascunho neste separador, para não perder o que já preencheu.
   const chave = `sf_rascunho_${tipoId}`;
@@ -169,22 +172,41 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, endereco: enderecoFinal, ref: lerRef(), aceito: true }) });
       const d = await r.json();
       if (r.status === 401) setSemSessao(true);
+      if (r.status === 503 && d.emPreparacao) setPrep(true);
       if (!r.ok) { if (d.campo === "endereco") setPasso("form"); throw new Error(d.erro); }
       setContaOk(d.contaOk !== false);
       const temFotos = !!(im.logo || im.hero || im.sobre || im.galeria || im.semExemplos);
       if (temFotos) {
+        // As fotos vão para o rascunho ANTES do pagamento: se não seguirem, não avançamos (senão o site ficava sem elas).
         setFase("A enviar as fotos…");
-        try { if (d.contaOk === false || !d.id) throw new Error("sem conta"); await enviarFotos(d.id); } catch { setFotosFalhou(true); }
+        try { if (!d.id) throw new Error("sem site"); await enviarFotos(d.id); }
+        catch { setFase(""); throw new Error("Não conseguimos enviar as suas fotos, por isso não avançámos para o pagamento (não foi cobrado nada). Tente outra vez."); }
         setFase("");
       }
-      guardarRascunho(chave, null);
-      setFeito(siteUrl(d.slug));
-      try { sessionStorage.removeItem(chave); } catch {}
+      if (d.simulado) { // só em staging: sem Stripe, o site fica logo online
+        guardarRascunho(chave, null);
+        setFeito(siteUrl(d.slug));
+        try { sessionStorage.removeItem(chave); } catch {}
+      } else {
+        setFase("A abrir o pagamento…");
+        const p = await fetch("/api/stripe/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId: d.id }) });
+        const pd = await p.json().catch(() => ({}));
+        if (!p.ok || !pd.url) throw new Error(pd.erro || "Não foi possível abrir o pagamento. Tente outra vez.");
+        window.location.assign(pd.url); // o rascunho fica guardado: se cancelar, volta aqui com tudo preenchido
+        return;
+      }
     } catch (e) {
       setErro((e as Error).message || "Não foi possível criar o site. Tente outra vez.");
     }
     setACriar(false);
   }
+
+  // Se a pessoa voltar atrás desde o Stripe, o botão não pode ficar preso.
+  useEffect(() => {
+    const voltar = (e: PageTransitionEvent) => { if (e.persisted) { setACriar(false); setFase(""); } };
+    window.addEventListener("pageshow", voltar);
+    return () => window.removeEventListener("pageshow", voltar);
+  }, []);
 
   const progresso = (
     <div className="progresso" aria-label={`Passo ${passo === "form" ? 1 : 2} de 2`}>
@@ -196,7 +218,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     return (
       <>
         <Topo escuro />
-        <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por ano.</p></PageHero>
+        <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por 12 meses, em pagamento único.</p>{modoTeste && <p className="aviso-preco" role="status"><b>Modo de teste:</b> nenhum pagamento é real. Use o cartão 4242 4242 4242 4242.</p>}</PageHero>
         <div className="wrap estreito ed-dica">
           <p><b>Pode alterar os textos e as fotos.</b> Clique num título ou texto e escreva por cima, ou clique numa foto para a trocar pela sua. As suas fotos ficam guardadas neste navegador até finalizar a compra. Na vista Telemóvel vê o resultado; para editar, use a vista Computador.</p>
           {erroIm && <p className="erro" role="alert" style={{ flexBasis: "100%" }}>{erroIm}</p>}
@@ -222,10 +244,10 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         </div>
         <div className="barra-compra">
           <div className="wrap barra-in">
-            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : `1.º ano incluído, depois ${RENOVACAO} €/ano`}</span></div>
+            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : pagamento === "simulado" ? `1.º ano incluído, depois ${RENOVACAO} €/ano` : `Pagamento seguro no Stripe · 1.º ano incluído, depois ${RENOVACAO} €`}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-              <button className="btn" onClick={comprar} disabled={aCriar || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A criar o site…") : "Comprar"}</button>
+              <button className="btn" onClick={comprar} disabled={aCriar || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : pagamento === "simulado" ? "Comprar (teste)" : `Pagar ${PRECO} €`}</button>
             </div>
           </div>
         </div>

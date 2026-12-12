@@ -14,8 +14,8 @@ export default async function Resumo() {
   if (dados.sites.length === 0 && !dados.erroSites) { await u.sb.rpc("reivindicar_sites"); dados = await carregarConta(u.sb); } // contas já abertas antes de a ligação ser feita ao entrar
   const { sites, compras, pedidos, erroSites } = dados;
   const estados = sites.map((s) => ({ s, e: estadoSite(s.renovaEm, s.estado) }));
-  const online = estados.filter((x) => !x.e.suspenso && !x.e.expirado).length;
-  const proxima = estados.filter((x) => !x.e.suspenso).sort((a, b) => +new Date(a.s.renovaEm) - +new Date(b.s.renovaEm))[0];
+  const online = estados.filter((x) => !x.e.suspenso && !x.e.expirado && !x.e.pendente).length;
+  const proxima = estados.filter((x) => !x.e.suspenso && !x.e.pendente).sort((a, b) => +new Date(a.s.renovaEm) - +new Date(b.s.renovaEm))[0];
   const abertos = pedidos.filter((p: any) => p.estado !== "feito").length;
   const atencao = estados.filter((x) => x.e.atencao);
   const nomeSite = (id: string) => sites.find((s) => s.id === id)?.dados.nome ?? "Site";
@@ -60,7 +60,7 @@ export default async function Resumo() {
       {boas}
       {atencao.map(({ s, e }) => (
         <div key={s.id} className={`palerta ${e.tom}`}>
-          <div><b>{s.dados.nome}</b>{" "}{e.suspenso ? "está suspenso." : e.expirado ? `expirou a ${dataLonga(s.renovaEm)}.` : `renova a ${dataLonga(s.renovaEm)}, daqui a ${e.dias} ${e.dias === 1 ? "dia" : "dias"}.`}</div>
+          <div><b>{s.dados.nome}</b>{" "}{e.pendente ? "está à espera de pagamento. Só fica online depois de pago." : e.suspenso ? "está suspenso." : e.expirado ? `expirou a ${dataLonga(s.renovaEm)}.` : `renova a ${dataLonga(s.renovaEm)}, daqui a ${e.dias} ${e.dias === 1 ? "dia" : "dias"}.`}</div>
           <Link href={`/conta/sites/${s.id}`} className="btn btn-sm btn-sec">Ver</Link>
         </div>
       ))}
