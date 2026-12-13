@@ -196,8 +196,9 @@ export const GRUPOS: { id: string; nome: string; tipos: string[] }[] = [
   { id: "beleza", nome: "Beleza e bem-estar", tipos: ["cabeleireiro", "barbearia", "estetica", "personal"] },
   { id: "comida", nome: "Comida e café", tipos: ["restaurante", "pastelaria"] },
   { id: "servicos", nome: "Serviços e profissionais", tipos: ["mecanico", "lavandaria", "limpezas", "imobiliaria", "fotografia"] },
+  { id: "vendas", nome: "Vendas e consultoria", tipos: ["vendas-diretas"] },
 ];
-export const NOVOS = ["barbearia", "estetica", "personal", "imobiliaria", "fotografia", "pastelaria"];
+export const NOVOS = ["barbearia", "estetica", "personal", "imobiliaria", "fotografia", "pastelaria", "vendas-diretas"];
 export const MAIS_USADOS = ["mecanico", "cabeleireiro", "restaurante", "construcao", "limpezas"];
 export const BOM_PARA: Record<string, string> = {
   lavandaria: "Lavandarias, engomadorias, limpeza a seco",
@@ -216,4 +217,40 @@ export const BOM_PARA: Record<string, string> = {
   imobiliaria: "Agentes e imobiliárias, arrendamento",
   fotografia: "Fotógrafos, estúdios, eventos",
   pastelaria: "Pastelarias, cafés, padarias",
+  "vendas-diretas": "Consultores independentes, revendedores, venda direta e catálogos de produtos",
 };
+
+
+// Vendas diretas: consultores e revendedores independentes de várias marcas.
+NEGOCIOS.push({
+  id: "vendas-diretas",
+  nome: "Vendas diretas",
+  cor: "#7c3aed",
+  titulo: (n, c) => `${n}: descubra os produtos ideais para si`,
+  servicos: ["Beleza e cuidados pessoais", "Nutrição e bem-estar", "Perfumes e fragrâncias", "Casa e lifestyle", "Novidades e campanhas"],
+  demo: {
+    nome: "As Escolhas da Ana",
+    cidade: "Lisboa",
+    telefone: "912 345 678",
+    morada: "",
+    horario: "Atendimento por mensagem",
+    descricao: "Olá! Sou consultora independente e ajudo a descobrir produtos para o seu dia a dia. Explore as sugestões e fale comigo para conhecer novidades, disponibilidade e fazer a sua encomenda."
+  }
+});
+Object.assign(VANTAGENS, {
+  "vendas-diretas": [
+    ["Aconselhamento personalizado", "Ajudo a encontrar os produtos mais adequados às suas preferências."],
+    ["Contacto direto", "Tire dúvidas e faça o seu pedido diretamente comigo."],
+    ["Novidades e campanhas", "Fique a par das novidades, lançamentos e campanhas em vigor."]
+  ]
+});
+Object.assign(PASSOS, {
+  "vendas-diretas": [
+    ["Explore as sugestões", "Conheça algumas categorias e produtos que recomendo."],
+    ["Peça informações", "Envie uma mensagem para confirmar detalhes e disponibilidade."],
+    ["Faça a sua encomenda", "Combinamos consigo os próximos passos e a entrega."]
+  ]
+});
+Object.assign(CHAMADA, {
+  "vendas-diretas": "À procura de algo especial? Vamos encontrar juntos."
+});
