@@ -53,7 +53,7 @@ function configuracao() {
   const modo = modoConfigurado === "production" ? "production" : "sandbox";
   const baseUrlEsperada = modo === "sandbox"
     ? "https://api.sandbox.openprovider.nl/v1beta"
-    : "https://api.openprovider.eu/v1";
+    : "https://api.openprovider.eu/v1beta";
   const baseUrl = (process.env.OPENPROVIDER_API_URL ?? baseUrlEsperada).replace(/\/$/, "");
 
   let urlConfigurada: URL;
