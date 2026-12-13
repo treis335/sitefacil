@@ -17,8 +17,9 @@ const foraDoAr = cache(async (id: string) => {
   catch (e) { console.error("[site] não foi possível ver a renovação de", id, (e as Error).message); return false; } // em caso de erro, não tirar do ar por engano
 });
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const s = await obter(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const s = await obter(slug);
   if (!s || s.estado !== "publicado") return { title: "Site não encontrado", robots: { index: false } };
   if (await foraDoAr(s.id)) return { title: "Site indisponível", robots: { index: false } };
   const tipo = getTipo(s.tipo)?.nome ?? "";
@@ -28,8 +29,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return { title: titulo, description: descricao, alternates: canonica, openGraph: { title: titulo, description: descricao, type: "website", locale: "pt_PT" } };
 }
 
-export default async function SitePage({ params }: { params: { slug: string } }) {
-  const s = await obter(params.slug);
+export default async function SitePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const s = await obter(slug);
   if (!s || s.estado !== "publicado") notFound();
   if (await foraDoAr(s.id)) {
     return (
