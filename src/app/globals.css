@@ -2291,3 +2291,76 @@ html.sf-in .topo-av-ph { display: inline-block; }
 /* Foco visível coerente com fundos claros e escuros. */
 .site a:focus-visible,
 .site summary:focus-visible { outline:3px solid var(--cor); outline-offset:4px; }
+
+
+/* =========================================================
+   DIREÇÕES FOTOGRÁFICAS — cada linguagem tem uma composição própria.
+   A imagem do negócio não é apenas um fundo repetido entre estilos.
+   ========================================================= */
+
+/* NATURAL: fotografia orgânica em arco, ao lado do conteúdo. */
+.site[data-estilo="natureza"].st-com-foto .st-hero-in {
+  grid-template-columns: minmax(0, .92fr) minmax(280px, 1.08fr) !important;
+  min-height: 640px;
+}
+.site[data-estilo="natureza"].st-com-foto .st-foto.st-kb { display: none; }
+.site[data-estilo="natureza"].st-com-foto .st-hero-arte {
+  display: block; aspect-ratio: 1 / 1.08; max-width: 520px;
+  padding: 0; overflow: hidden; border-radius: 48% 48% 22px 22px;
+  background-image: var(--hero-foto), linear-gradient(145deg,#315b45,#1d3e30);
+  background-size: cover; background-position: center; box-shadow: 0 28px 70px rgba(27,62,43,.22);
+  animation: none;
+}
+.site[data-estilo="natureza"].st-com-foto .st-hero-arte svg { display: none; }
+
+/* INDUSTRIAL: imagem de impacto em moldura geométrica e recorte diagonal. */
+.site[data-estilo="industrial"].st-com-foto .st-hero-in {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr) !important;
+  min-height: 640px;
+}
+.site[data-estilo="industrial"].st-com-foto .st-foto.st-kb { display: none; }
+.site[data-estilo="industrial"].st-com-foto .st-hero-arte {
+  display: block; aspect-ratio: 1.08 / 1; max-width: 560px; padding: 0;
+  overflow: hidden; border: 0; border-radius: 4px;
+  background-image: var(--hero-foto), linear-gradient(135deg,#343d40,#171d20);
+  background-size: cover; background-position: center;
+  box-shadow: 16px 16px 0 color-mix(in srgb,var(--cor) 78%,#171d20);
+  clip-path: polygon(8% 0,100% 0,100% 88%,90% 100%,0 100%,0 12%);
+  animation: none;
+}
+.site[data-estilo="industrial"].st-com-foto .st-hero-arte svg { display: none; }
+
+/* LUXO: fotografia vertical, moldura fina e composição silenciosa. */
+.site[data-estilo="luxo"].st-com-foto .st-hero-in {
+  grid-template-columns: minmax(0, .9fr) minmax(280px, 1.1fr) !important;
+  min-height: 680px; gap: clamp(32px,6vw,88px);
+}
+.site[data-estilo="luxo"].st-com-foto .st-foto.st-kb { display: none; }
+.site[data-estilo="luxo"].st-com-foto .st-hero-arte {
+  display: block; aspect-ratio: 4 / 5; max-width: 470px; padding: 9px;
+  border: 1px solid #80643b; border-radius: 0;
+  background-image: var(--hero-foto), linear-gradient(135deg,#30291e,#10100f);
+  background-origin: content-box; background-size: cover; background-position: center;
+  box-shadow: none; animation: none; filter: none;
+}
+.site[data-estilo="luxo"].st-com-foto .st-hero-arte svg { display: none; }
+
+/* Tablet e telemóvel: preservar o recorte sem esmagar a fotografia nem o texto. */
+@media (max-width: 899px) {
+  .site[data-estilo="natureza"].st-com-foto .st-hero-in,
+  .site[data-estilo="industrial"].st-com-foto .st-hero-in,
+  .site[data-estilo="luxo"].st-com-foto .st-hero-in {
+    grid-template-columns: minmax(0,1fr) !important;
+    min-height: 0; padding-block: 54px 84px;
+  }
+  .site[data-estilo="natureza"].st-com-foto .st-hero-arte,
+  .site[data-estilo="industrial"].st-com-foto .st-hero-arte,
+  .site[data-estilo="luxo"].st-com-foto .st-hero-arte {
+    width: min(100%,520px); margin-inline: auto; aspect-ratio: 16 / 10;
+  }
+  .site[data-estilo="luxo"].st-com-foto .st-hero-arte { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 719px) {
+  .site[data-estilo="natureza"].st-com-foto .st-hero-arte { aspect-ratio: 4 / 3; border-radius: 34% 34% 16px 16px; }
+  .site[data-estilo="industrial"].st-com-foto .st-hero-arte { box-shadow: 8px 8px 0 color-mix(in srgb,var(--cor) 78%,#171d20); }
+}
