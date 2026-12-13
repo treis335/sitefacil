@@ -68,7 +68,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
             <h3>Domínio próprio</h3>
             <p className="nota">Consulte aqui os domínios associados a este site.</p>
           </div>
-          <Link className="btn btn-sm btn-sec" href={`/conta/dominios?nome=${encodeURIComponent(d.nome)}`}>Pesquisar domínio</Link>
+          <Link className="btn btn-sm btn-sec" href={`/conta/dominios?siteId=${encodeURIComponent(s.id)}`}>Pesquisar domínio</Link>
         </div>
         {s.dominios.length === 0 ? (
           <div className="dominio-site-vazio">
