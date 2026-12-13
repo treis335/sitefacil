@@ -2227,3 +2227,12 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-hero.st-foto-falhou .st-hero-in { grid-template-columns: minmax(0,1fr) !important; }
   .site .st-hero.st-foto-falhou .st-hero-arte { display: grid !important; max-width: 420px; margin: 0 auto; }
 }
+
+
+/* Pequenos acertos de contraste nas novas linguagens visuais. */
+.site[data-estilo="editorial"] .st-hero .st-hora { color: #625e56; }
+.site[data-estilo="editorial"] .st-info b { color: #625e56; }
+.site[data-estilo="natureza"] .st-info b { color: #53665a; }
+.site[data-estilo="industrial"] .st-info b { color: #465158; }
+.site[data-estilo="luxo"] .st-info b { color: #c5a66b; }
+.site[data-estilo="luxo"] .st-eyebrow { color: #c5a66b; }
