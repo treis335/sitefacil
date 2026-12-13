@@ -2858,6 +2858,16 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site .st-sec-contacto { order:9; }
 .site .st-rodape { order:10; }
 
+/* MODERNO: percurso comercial direto, com benefícios e serviços no topo. */
+.site[data-estilo="moderno"] .st-sec-vantagens { order:2; }
+.site[data-estilo="moderno"] .st-sec-servicos { order:3; }
+.site[data-estilo="moderno"] .st-sec-como { order:4; }
+.site[data-estilo="moderno"] .st-sec-sobre { order:5; }
+.site[data-estilo="moderno"] .st-sec-galeria { order:6; }
+.site[data-estilo="moderno"] .st-sec-faq { order:7; }
+.site[data-estilo="moderno"] .st-sec-cta { order:8; }
+.site[data-estilo="moderno"] .st-sec-contacto { order:9; }
+
 /* ELEGANTE: começa pela história da marca e prova visual antes do catálogo. */
 .site[data-estilo="elegante"] .st-sec-sobre { order:2; }
 .site[data-estilo="elegante"] .st-sec-servicos { order:3; }
