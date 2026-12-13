@@ -3896,3 +3896,58 @@ html.sf-in .topo-av-ph { display: inline-block; }
     flex-basis: 100%;
   }
 }
+
+/* Contraste tipográfico consistente em todos os dez modelos. */
+.site .st-sec .st-eyebrow {
+  color: var(--txt) !important;
+  opacity: 1;
+}
+.site .st-card,
+.site .st-servico,
+.site .st-passos li,
+.site .st-faq {
+  color: var(--txt);
+}
+.site .st-card p,
+.site .st-servico p,
+.site .st-passos p,
+.site .st-faq p,
+.site .st-texto {
+  color: var(--mut) !important;
+  opacity: 1 !important;
+}
+.site .st-chip {
+  color: var(--txt);
+  opacity: 1;
+}
+.site .st-num,
+.site .st-info b {
+  color: var(--mut);
+  opacity: 1;
+}
+.site .st-passo-n {
+  background: var(--txt);
+  color: var(--bg);
+  opacity: 1;
+}
+.site .st-hero p,
+.site .st-hero .st-hora,
+.site .st-cta p {
+  opacity: 1;
+}
+.site .st-cta p {
+  color: inherit;
+  opacity: 1;
+}
+.site .st-rodape,
+.site .st-rodape p,
+.site .st-rodape a {
+  opacity: 1;
+}
+.site .st-nav a {
+  color: var(--mut);
+}
+.site .st-nav a:hover,
+.site .st-nav a:focus-visible {
+  color: var(--txt);
+}
