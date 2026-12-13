@@ -132,6 +132,13 @@ for (const id of framedHeroStyles) {
   }
 }
 
+if (!siteView.includes('className="st-nav-mobile"') || !siteView.includes('aria-label="Navegação rápida"')) {
+  throw new Error("A navegação rápida mobile não está presente ou não tem nome acessível.");
+}
+if (!css.includes(".site .st-nav-mobile") || !css.includes("overscroll-behavior-x:contain") || !css.includes(".st-nav-mobile a:focus-visible")) {
+  throw new Error("A navegação mobile não tem scroll horizontal controlado ou foco visível.");
+}
+
 if (!modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
   throw new Error("A página de modelos perdeu a pesquisa/filtros ou o comparador de estilos.");
 }
