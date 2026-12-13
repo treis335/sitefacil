@@ -42,7 +42,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const fx = im.semExemplos ? null : f;
   const heroUrl = im.hero ?? fx?.hero;
   const heroM = im.hero ?? fx?.heroM;
-  const heroEmMoldura = ["elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"].includes(estilo);
+  const heroEmMoldura = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"].includes(estilo);
   // Galeria: as fotos de série mantêm-se; trocar ou remover uma só mexe nessa.
   const itens = itensGaleria(im, f?.galeria);
   const galeria = itens.length ? itens : null;
