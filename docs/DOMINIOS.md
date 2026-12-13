@@ -73,6 +73,9 @@ A associação usa a API de domínios do projeto Vercel. A verificação DNS con
 
 O adaptador também consulta `GET /v6/domains/{domain}/config` através de `consultarConfiguracaoDns()`. A resposta disponibiliza os valores IPv4/CNAME recomendados para aquele domínio e o indicador `misconfigured`. O SiteFácil deve usar esses valores devolvidos pela Vercel, nunca assumir um IP ou CNAME fixo.
 
+A Vercel trata o domínio principal e o host `www` como associações distintas. Por isso, `garantirDominiosDoSite()` associa ambos ao projeto, enquanto `consultarConfiguracoesDnsDoSite()` obtém separadamente os registos recomendados para cada host. `verificarDominiosDoSite()` volta a validar ambos depois da configuração DNS. O domínio guardado na conta continua a ser o domínio principal; `www` é uma variante técnica gerida pelo SiteFácil.
+
+
 Esta consulta é apenas de diagnóstico: não cria, substitui ou elimina registos DNS. Antes de ativar alterações DNS automáticas, o fluxo terá de:
 - Confirmar que a zona DNS é gerida pelo SiteFácil/Openprovider.
 - Ler e preservar registos existentes, incluindo MX, SPF, DKIM, DMARC e verificações de terceiros.
