@@ -209,7 +209,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   }, []);
 
   const progresso = (
-    <div className="progresso" aria-label={`Passo ${passo === "form" ? 1 : 2} de 2`}>
+    <div className="progresso" role="img" aria-label={`Passo ${passo === "form" ? 1 : 2} de 2`}>
       <span className="on" /><span className={passo === "ver" ? "on" : ""} />
     </div>
   );

@@ -59,7 +59,8 @@ export const db = {
     return { id: (data as any).id, estado: (data as any).estado, donoId: (Array.isArray(d) ? d[0] : d)?.dono_id ?? null };
   },
   async addParceiro(p: { nome: string; email: string; telefone: string; canal: string }) {
-    const { error } = await sb().from("parceiros_interesse").insert(p);
+    // Com a chave de serviço, a base de dados pode recusar candidaturas feitas diretamente por terceiros.
+    const { error } = await (process.env.SUPABASE_SERVICE_KEY ? sbAdmin() : sb()).from("parceiros_interesse").insert(p);
     if (error) throw new Error(error.message);
   },
   // Contas: liga o site ao email da conta (só servidor). Lança erro se falhar (a rota de compra regista-o e avisa o cliente).
