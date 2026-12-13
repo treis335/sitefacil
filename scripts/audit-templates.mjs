@@ -322,7 +322,7 @@ if (failedPresentationChecks.length) {
 
 
 const heroCompositionStyles = ["moderno", "elegante", "ousado", "vidro", "minimal", "pop", "editorial", "natureza", "industrial", "luxo"];
-const framedHeroStyles = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"];
+const expandedFramedHeroStyles = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"];
 if (!siteView.includes('className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}')) {
   throw new Error("O hero não recebe uma classe de composição específica por estilo.");
 }
@@ -338,7 +338,7 @@ if (!siteView.includes('"moderno", "elegante", "vidro", "minimal", "pop", "edito
 if (!css.includes(".st-hero-arte-foto .st-hero-picture") || !css.includes(".st-hero-arte-foto .st-hero-image")) {
   throw new Error("As fotografias dos heróis em moldura não preenchem o enquadramento.");
 }
-for (const id of framedHeroStyles) {
+for (const id of expandedFramedHeroStyles) {
   if (!css.includes(`.site[data-estilo="${id}"] .st-hero-arte-foto`)) {
     throw new Error(`O estilo ${id} não tem enquadramento fotográfico próprio.`);
   }
