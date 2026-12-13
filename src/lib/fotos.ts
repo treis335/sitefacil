@@ -39,7 +39,7 @@ const IDS: Record<string, { hero: string; sobre: string; galeria: [string, strin
   canalizador: {
     hero: "16509869",
     sobre: "6419128",
-    galeria: ["29226620", "16047354", "6419128", "16509869"],
+    galeria: ["29226620", "16047354", "32588548", "39885416"],
   },
   eletricista: {
     hero: "17842834",
@@ -99,7 +99,7 @@ const IDS: Record<string, { hero: string; sobre: string; galeria: [string, strin
   "vendas-diretas": {
     hero: "1596462502278-27bfdc403348",
     sobre: "1547887538-e3a2f32cb1cc",
-    galeria: ["1608248543803-ba4f8c70ae0b", "1598440947619-2c35fc9aa908", "1529139574466-a303027c1d8b", "1596462502278-27bfdc403348"],
+    galeria: ["1608248543803-ba4f8c70ae0b", "1598440947619-2c35fc9aa908", "1529139574466-a303027c1d8b", "8102130"],
   },
 
 };
