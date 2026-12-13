@@ -7,6 +7,8 @@ type Resultado = {
   disponivel: boolean;
   preco?: number;
   moeda?: string;
+  precoRenovacao?: number;
+  moedaRenovacao?: string;
 };
 
 function prepararNome(valor: string): { nome: string; erro?: string } {
@@ -133,11 +135,16 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
                 </span>
               </div>
               <div className="dom-preco">
-                {apresentarPreco(resultado.preco, resultado.moeda)}
+                <span>Registo: {apresentarPreco(resultado.preco, resultado.moeda)}</span>
+                {resultado.disponivel && (
+                  <span>
+                    Renovação anual: {apresentarPreco(resultado.precoRenovacao, resultado.moedaRenovacao || resultado.moeda)}
+                  </span>
+                )}
               </div>
             </div>
           ))}
-          <p className="nota">A pesquisa não reserva o domínio. Quando a compra estiver disponível, poderá concluir tudo nesta conta e ligaremos o domínio ao seu site.</p>
+          <p className="nota">Os valores de registo e renovação são consultados ao fornecedor. A pesquisa não reserva o domínio; o preço final será confirmado antes da compra.</p>
         </div>
       )}
     </section>
