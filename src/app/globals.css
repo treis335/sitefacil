@@ -3086,3 +3086,166 @@ html.sf-in .topo-av-ph { display: inline-block; }
     min-width: 0;
   }
 }
+
+
+/* Mobile navigation refinement: one navigation row only.
+   The desktop nav was also being rendered as a second horizontal row on phones,
+   duplicating the dedicated compact navigation below the brand bar. */
+@media (max-width: 719px) {
+  .site .st-topo {
+    position: relative;
+    z-index: 30;
+    overflow: visible;
+  }
+  .site .st-topo-in {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 62px;
+    height: auto;
+    gap: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .site .st-nav {
+    display: none !important;
+  }
+  .site .st-marca {
+    display: inline-flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+  }
+  .site .st-logo {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+  }
+  .site .st-nome {
+    min-width: 0;
+    max-width: 100%;
+    font-size: clamp(15px, 4vw, 18px);
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .site .st-topo-in > .st-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 9px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: none;
+  }
+  .site .st-nav-mobile {
+    min-height: 44px;
+    gap: 0;
+    padding: 0 12px;
+    border-top: 1px solid color-mix(in srgb, var(--brd) 78%, transparent);
+    background: var(--topo);
+  }
+  .site .st-nav-mobile a {
+    position: relative;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--txt);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .005em;
+  }
+  .site .st-nav-mobile a + a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 15px;
+    width: 1px;
+    height: 14px;
+    background: var(--brd);
+  }
+  .site .st-nav-mobile a:active {
+    color: var(--cor);
+  }
+  .site .st-hero-in {
+    min-height: 0;
+    gap: 24px;
+    padding-top: clamp(34px, 8vw, 52px);
+    padding-bottom: 82px;
+  }
+  .site .st-hero h1 {
+    max-width: 12ch;
+    font-size: clamp(35px, 9.5vw, 48px);
+    line-height: 1.04;
+    letter-spacing: -.045em;
+  }
+  .site .st-hero-txt > p {
+    margin-top: 14px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .site .st-chip {
+    padding: 7px 11px;
+    font-size: 11px;
+  }
+  .site .st-botoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .site .st-botoes .st-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 9px;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+  .site .st-hero-arte {
+    max-width: none;
+  }
+  .site .st-hero .st-hero-arte.st-hero-arte-foto {
+    aspect-ratio: 16 / 11;
+  }
+  .site .st-sec {
+    padding-block: 54px;
+  }
+  .site .st-sec h2 {
+    margin-bottom: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .site .st-topo-in {
+    gap: 8px;
+  }
+  .site .st-logo {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+  .site .st-topo-in > .st-btn {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .site .st-nav-mobile {
+    padding-inline: 6px;
+  }
+  .site .st-nav-mobile a {
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+  .site .st-botoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
