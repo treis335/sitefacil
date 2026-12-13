@@ -2787,3 +2787,42 @@ html.sf-in .topo-av-ph { display: inline-block; }
 @media(max-width:360px) { .galeria .cart-neg .mini-in { zoom:.27!important; } }
 @media(min-width:1000px) { .galeria .cart-neg .mini-in { zoom:.35!important; } }
 @media(prefers-reduced-motion:reduce) { .galeria .cart-neg { transition:none; } }
+
+
+/* Comparador dos dez estilos por atividade */
+.modelos-estilos { background:#080f1c; color:#fff; }
+.modelos-estilos-intro { max-width:760px; margin-bottom:28px; }
+.modelos-kicker { display:inline-block; margin-bottom:10px; color:#ffd166; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.modelos-estilos-intro h2 { margin:0 0 12px; font:700 clamp(30px,4vw,44px)/1.08 "Bricolage Grotesque",sans-serif; letter-spacing:-.03em; }
+.modelos-estilos-intro p { max-width:680px; margin:0; color:#c0ccda; font-size:16px; line-height:1.65; }
+.modelos-tipos { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 14px; scrollbar-width:thin; }
+.modelos-tipos button { flex:none; min-height:42px; padding:9px 15px; border:1px solid rgba(255,255,255,.2); border-radius:999px; background:#111d2e; color:#e7edf5; font:600 14px "Public Sans",sans-serif; cursor:pointer; }
+.modelos-tipos button:hover { border-color:#ffd166; }
+.modelos-tipos button.on { background:#ffd166; border-color:#ffd166; color:#172235; }
+.modelos-tipos button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.modelos-estilos-cab { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 16px; color:#d5dfeb; font-size:14px; }
+.modelos-estilos-cab strong { color:#fff; font-size:20px; }
+.modelos-estilos-cab > span { color:#b5c3d3; white-space:nowrap; }
+.modelos-estilos-grelha { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:18px; }
+.modelos-estilo-card { display:flex; flex-direction:column; min-width:0; background:#111d2e; border-color:rgba(255,255,255,.13); }
+.modelos-estilo-card .mini { height:190px; background:#fff; }
+.modelos-estilo-card .mini-in { width:1000px!important; zoom:.29!important; }
+.modelos-estilo-card > div { gap:5px; padding:15px 17px 17px; }
+.modelos-estilo-card strong { color:#fff; font-size:19px; }
+.modelos-estilo-card span { min-height:22px; color:#c0ccda; font-size:13px; }
+.modelos-estilo-card b { display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:11px; border-top:1px solid rgba(255,255,255,.12); color:#ffd166; font-size:13px; }
+.modelos-estilo-card b i { font-size:19px; font-style:normal; }
+.modelos-estilo-card:focus-visible { outline:3px solid #ffd166; outline-offset:4px; }
+@media(max-width:600px) {
+ .modelos-estilos-grelha { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+ .modelos-estilo-card .mini { height:135px; }
+ .modelos-estilo-card .mini-in { zoom:.20!important; }
+ .modelos-estilo-card > div { padding:12px; }
+ .modelos-estilo-card strong { font-size:16px; }
+ .modelos-estilo-card span { font-size:12px; }
+}
+@media(max-width:380px) {
+ .modelos-estilos-grelha { grid-template-columns:minmax(0,1fr); }
+ .modelos-estilo-card .mini { height:180px; }
+ .modelos-estilo-card .mini-in { zoom:.27!important; }
+}
