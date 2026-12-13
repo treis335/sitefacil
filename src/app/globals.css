@@ -1300,3 +1300,218 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .painel .linha:has(input[name="q"]) { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .painel .linha input[name="q"] { flex: 1 1 240px; width: auto; min-width: 0; }
 .painel .linha select { width: auto; flex: 0 1 220px; }
+
+
+/* =========================================================
+   SITEFACIL — DESIGN SYSTEM V2
+   Direção visual: mais editorial, mais personalidade por setor,
+   melhor hierarquia e acabamento consistente em mobile.
+   ========================================================= */
+.site {
+  --st-space: clamp(68px, 8vw, 108px);
+  --st-radius: 26px;
+  --st-shadow: 0 24px 70px rgba(18, 30, 48, .10);
+  --st-line: color-mix(in srgb, var(--cor) 16%, var(--brd));
+  font-size: 16px;
+  text-rendering: optimizeLegibility;
+}
+.site .st-w { max-width: 1180px; padding-inline: clamp(20px, 4vw, 34px); }
+.site .st-topo { border-bottom-color: color-mix(in srgb, var(--brd) 72%, transparent); }
+.site .st-topo-in { min-height: 76px; }
+.site .st-logo { width: 42px; height: 42px; border-radius: 14px; box-shadow: 0 8px 20px color-mix(in srgb, var(--cor) 24%, transparent); }
+.site .st-nome { font-size: 19px; letter-spacing: -.035em; }
+.site .st-nav { gap: clamp(16px, 2.4vw, 30px); }
+.site .st-nav a { font-size: 14px; letter-spacing: .01em; transition: color .2s ease; }
+.site .st-btn { min-height: 50px; padding: 14px 23px; border-radius: 14px; box-shadow: 0 10px 24px color-mix(in srgb, var(--cor) 22%, transparent); transition: transform .22s ease, box-shadow .22s ease, filter .22s ease; }
+.site .st-btn:hover { transform: translateY(-3px); box-shadow: 0 16px 30px color-mix(in srgb, var(--cor) 28%, transparent); }
+.site .st-hero-in { min-height: 550px; padding-top: clamp(64px, 8vw, 104px); padding-bottom: clamp(112px, 13vw, 160px); gap: clamp(28px, 5vw, 72px); }
+.site .st-hero h1 { font-size: clamp(42px, 6vw, 76px); line-height: .99; letter-spacing: -.055em; max-width: 12ch; text-wrap: balance; }
+.site .st-hero p { font-size: clamp(17px, 1.7vw, 20px); line-height: 1.65; max-width: 48ch; }
+.site .st-chip { padding: 8px 14px; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.site .st-hero-arte { max-width: 500px; }
+.site .st-hero-arte svg { filter: drop-shadow(0 26px 32px rgba(0,0,0,.14)); }
+.site .st-vant { gap: 18px; margin-top: -52px; }
+.site .st-card { padding: 28px; border-radius: var(--st-radius); box-shadow: var(--st-shadow); }
+.site .st-card h3 { font-size: 18px; letter-spacing: -.025em; }
+.site .st-ic { width: 50px; height: 50px; border-radius: 16px; }
+.site .st-sec { padding-block: var(--st-space); }
+.site .st-eyebrow { font-size: 11px; letter-spacing: .18em; margin-bottom: 14px; }
+.site .st-sec h2 { font-size: clamp(32px, 4.5vw, 52px); letter-spacing: -.05em; line-height: 1.02; max-width: 18ch; text-wrap: balance; margin-bottom: 38px; }
+.site .st-serv { gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.site .st-servico { min-height: 112px; padding: 23px; border-radius: 20px; border-color: var(--st-line); }
+.site .st-servico strong { font-size: 17px; letter-spacing: -.02em; }
+.site .st-servico p { max-width: 38ch; line-height: 1.55; }
+.site .st-num { font-size: 11px; letter-spacing: .12em; }
+.site .st-passos { gap: 18px; }
+.site .st-passos li { padding: 30px; border-radius: 22px; }
+.site .st-passo-n { width: 44px; height: 44px; font-size: 16px; }
+.site .st-passos h3 { font-size: 19px; letter-spacing: -.03em; }
+.site .st-passos p { line-height: 1.65; }
+.site .st-sobre { gap: clamp(36px, 7vw, 90px); }
+.site .st-ilus { border-radius: 30px; box-shadow: var(--st-shadow); }
+.site .st-texto { font-size: 17px; line-height: 1.8; max-width: 55ch; }
+.site .st-info { gap: 17px; }
+.site .st-info li { align-items: center; }
+.site .st-info b { font-size: 10px; letter-spacing: .15em; }
+.site .st-gal { gap: 14px; grid-auto-rows: 190px; }
+.site .st-gi { border-radius: 20px; }
+.site .st-cta { padding: clamp(42px, 7vw, 76px) 28px; border-radius: 30px; box-shadow: var(--st-shadow); }
+.site .st-cta h2 { font-size: clamp(32px, 4.6vw, 54px); letter-spacing: -.05em; }
+.site .st-cta p { max-width: 54ch; line-height: 1.65; }
+.site .st-contacto { gap: 38px; }
+.site .st-lista { gap: 17px; }
+.site .st-linha { font-size: 16px; }
+.site .st-redes a { width: 48px; height: 48px; }
+.site .st-rodape { padding-block: 36px; }
+.site .st-rodape .st-w { gap: 12px 24px; align-items: center; }
+.site .st-aviso-marca { flex-basis: 100%; opacity: .8; }
+.site .st-faq { padding-block: 21px; }
+.site .st-faq summary { font-size: 17px; letter-spacing: -.015em; }
+.site .st-acoes a { min-height: 52px; border-radius: 16px; }
+.site .st-com-foto .st-hero-in { min-height: 590px; padding-block: 110px 150px; }
+.site .st-com-foto .st-hero-txt { max-width: 760px; }
+.site .st-com-foto .st-hero .st-foto::after { background: linear-gradient(90deg, rgba(7,12,20,.82), rgba(7,12,20,.35) 70%, rgba(7,12,20,.12)); }
+
+@media (min-width: 720px) {
+  .site .st-vant { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site .st-passos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site .st-card { min-height: 190px; }
+}
+@media (min-width: 900px) {
+  .site .st-hero-in { grid-template-columns: 1.05fr .95fr; }
+  .site .st-sobre { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 719px) {
+  .site .st-topo-in { min-height: 64px; height: 64px; }
+  .site .st-topo-in > .st-btn { padding: 9px 13px; font-size: 13px; }
+  .site .st-hero-in { min-height: 0; padding: 62px 0 112px; }
+  .site .st-hero h1 { font-size: clamp(40px, 12vw, 58px); max-width: 11ch; }
+  .site .st-hero p { font-size: 16px; }
+  .site .st-hero-arte { max-width: 330px; }
+  .site .st-vant { margin-top: -38px; gap: 11px; }
+  .site .st-card { padding: 20px; }
+  .site .st-card h3 { margin-top: 12px; }
+  .site .st-sec { padding-block: 66px; }
+  .site .st-sec h2 { margin-bottom: 26px; }
+  .site .st-serv { grid-template-columns: 1fr; }
+  .site .st-servico { min-height: 0; padding: 18px; }
+  .site .st-passos { gap: 13px; }
+  .site .st-passos li { padding: 23px; }
+  .site .st-sobre { gap: 28px; }
+  .site .st-ilus { border-radius: 23px; }
+  .site .st-gal { grid-auto-rows: 135px; gap: 9px; }
+  .site .st-cta-w { padding-inline: 16px; }
+  .site .st-cta { padding: 42px 22px; border-radius: 24px; }
+  .site .st-cta .st-botoes { justify-content: center; }
+  .site .st-contacto { gap: 28px; }
+  .site .st-rodape .st-w { display: grid; }
+  .site .st-com-foto .st-hero-in { min-height: 470px; padding-block: 74px 116px; }
+}
+
+/* Personalidade por setor: a mesma base de qualidade, com direções visuais próprias. */
+
+/* Lavandaria — fresco, luminoso e organizado. */
+.site[data-tipo="lavandaria"] { --alt1:#effaff; --alt2:#f7fcff; --st-radius:24px; }
+.site[data-tipo="lavandaria"] .st-hero { background: linear-gradient(135deg,#087e9a,#075b75 72%,#073e59); }
+.site[data-tipo="lavandaria"] .st-card:nth-child(2) { background:#e9f8fc; }
+.site[data-tipo="lavandaria"] .st-servico { background:linear-gradient(145deg,#fff,#f2fbfd); }
+.site[data-tipo="lavandaria"] .st-ilus { background:linear-gradient(145deg,#bcecf4,#e8fbff); }
+
+/* Construção — robusto, arquitetónico e direto. */
+.site[data-tipo="construcao"], .site[data-tipo="pintor"] { --st-radius:12px; }
+.site[data-tipo="construcao"] .st-hero { background:linear-gradient(120deg,#171b20 0%,#343b42 62%,#8a4c18 150%); }
+.site[data-tipo="construcao"] .st-chip { border-radius:5px; }
+.site[data-tipo="construcao"] .st-card, .site[data-tipo="construcao"] .st-servico { border-radius:12px; }
+.site[data-tipo="construcao"] .st-passo-n { border-radius:8px; }
+.site[data-tipo="construcao"] .st-cta { border-radius:14px; }
+.site[data-tipo="pintor"] .st-hero { background:linear-gradient(125deg,#294b20,#527b32 62%,#a3b87a); }
+.site[data-tipo="pintor"] .st-ilus { background:linear-gradient(145deg,#dce9cf,#f5f8ee); }
+
+/* Mecânica — oficina premium, contraste carvão e vermelho. */
+.site[data-tipo="mecanico"] { --st-radius:14px; }
+.site[data-tipo="mecanico"] .st-hero { background:radial-gradient(ellipse at 82% 10%,rgba(220,38,38,.36),transparent 40%),linear-gradient(125deg,#11151b,#272d35 72%,#11151b); }
+.site[data-tipo="mecanico"] .st-chip { border-radius:6px; }
+.site[data-tipo="mecanico"] .st-servico { border-left:4px solid var(--cor); border-radius:10px 18px 18px 10px; }
+.site[data-tipo="mecanico"] .st-num { color:var(--cor); opacity:.65; }
+.site[data-tipo="mecanico"] .st-cta { background:linear-gradient(120deg,#171b22,#303740); border:1px solid rgba(255,255,255,.1); }
+
+/* Cabeleireiro e estética — editorial, suave e sofisticado. */
+.site[data-tipo="cabeleireiro"], .site[data-tipo="estetica"] { --st-radius:8px; --tf:"Fraunces",Georgia,serif; }
+.site[data-tipo="cabeleireiro"] .st-hero, .site[data-tipo="estetica"] .st-hero { color:#33252b; background:linear-gradient(135deg,#f9eaf0,#fdf7f3 60%,#f2dce6); }
+.site[data-tipo="cabeleireiro"] .st-hero p, .site[data-tipo="estetica"] .st-hero p { color:#69515c; }
+.site[data-tipo="cabeleireiro"] .st-chip, .site[data-tipo="estetica"] .st-chip { background:rgba(255,255,255,.7); border-color:rgba(120,65,90,.16); color:#75425a; }
+.site[data-tipo="cabeleireiro"] .st-btn-claro, .site[data-tipo="estetica"] .st-btn-claro { color:#fff; background:var(--cor); border-color:var(--cor); }
+.site[data-tipo="cabeleireiro"] .st-btn-vazio, .site[data-tipo="estetica"] .st-btn-vazio { color:#75425a; border-color:#b9879d; }
+.site[data-tipo="cabeleireiro"] .st-onda, .site[data-tipo="estetica"] .st-onda { display:none; }
+.site[data-tipo="cabeleireiro"] .st-ilus, .site[data-tipo="estetica"] .st-ilus { border-radius:48% 48% 12px 12px; }
+
+/* Canalização e eletricidade — confiança técnica e legibilidade. */
+.site[data-tipo="canalizador"] .st-hero { background:linear-gradient(130deg,#102f66,#1d4ed8 68%,#4c83dc); }
+.site[data-tipo="canalizador"] .st-servico { border-left:4px solid #3b82f6; }
+.site[data-tipo="eletricista"] .st-hero { background:linear-gradient(130deg,#282313,#6f4a08 65%,#a16207); }
+.site[data-tipo="eletricista"] .st-chip { background:rgba(255,255,255,.12); }
+.site[data-tipo="eletricista"] .st-servico { background:linear-gradient(135deg,#fff,#fffaf0); }
+
+/* Restaurante e pastelaria — fotografia, calor e linguagem editorial. */
+.site[data-tipo="restaurante"], .site[data-tipo="pastelaria"] { --tf:"Fraunces",Georgia,serif; --st-radius:12px; }
+.site[data-tipo="restaurante"] .st-hero { background:linear-gradient(135deg,#542516,#9a431d 65%,#c06a30); }
+.site[data-tipo="restaurante"] .st-hero h1, .site[data-tipo="pastelaria"] .st-hero h1 { letter-spacing:-.045em; }
+.site[data-tipo="restaurante"] .st-card { border-top:3px solid #c66a35; }
+.site[data-tipo="restaurante"] .st-cta { background:linear-gradient(130deg,#4c2117,#8b3c21); }
+.site[data-tipo="pastelaria"] .st-hero { color:#43291e; background:linear-gradient(135deg,#f5e1c7,#fff5e8 65%,#eac39b); }
+.site[data-tipo="pastelaria"] .st-hero p { color:#70513e; }
+.site[data-tipo="pastelaria"] .st-chip { background:rgba(255,255,255,.65); color:#70472d; border-color:rgba(112,71,45,.18); }
+.site[data-tipo="pastelaria"] .st-btn-claro { background:#8b4a2b; color:#fff; border-color:#8b4a2b; }
+.site[data-tipo="pastelaria"] .st-btn-vazio { color:#70472d; border-color:#a87554; }
+.site[data-tipo="pastelaria"] .st-onda { display:none; }
+
+/* Jardinagem e limpezas — natural, leve e sereno. */
+.site[data-tipo="jardinagem"] { --alt1:#f0f7ed; --alt2:#f8fbf5; }
+.site[data-tipo="jardinagem"] .st-hero { background:linear-gradient(135deg,#164b32,#26734a 65%,#78a96c); }
+.site[data-tipo="jardinagem"] .st-card { border-radius:30px 12px 30px 12px; }
+.site[data-tipo="jardinagem"] .st-ilus { border-radius:44% 44% 18px 18px; background:linear-gradient(145deg,#c8e5c4,#eef7e8); }
+.site[data-tipo="limpezas"] { --alt1:#effaf8; --alt2:#f7fcfb; }
+.site[data-tipo="limpezas"] .st-hero { background:linear-gradient(135deg,#075e59,#0d9488 65%,#64c8b7); }
+.site[data-tipo="limpezas"] .st-servico { background:linear-gradient(145deg,#fff,#f1fbf9); }
+
+/* Barbearia — clássico contemporâneo, carvão e cobre. */
+.site[data-tipo="barbearia"] { --st-radius:10px; --tf:"Fraunces",Georgia,serif; }
+.site[data-tipo="barbearia"] .st-hero { background:linear-gradient(125deg,#15191d,#2b3034 60%,#7a452b); }
+.site[data-tipo="barbearia"] .st-chip { border-radius:5px; letter-spacing:.14em; }
+.site[data-tipo="barbearia"] .st-servico { border-radius:8px; border-bottom:2px solid #b7794b; }
+.site[data-tipo="barbearia"] .st-cta { background:linear-gradient(120deg,#171b1e,#493022); }
+
+/* Personal trainer — desportivo, dinâmico e de alto contraste. */
+.site[data-tipo="personal"] { --st-radius:14px; }
+.site[data-tipo="personal"] .st-hero { background:linear-gradient(120deg,#17102d,#39216d 58%,#6d28d9); }
+.site[data-tipo="personal"] .st-hero h1 { text-transform:uppercase; font-style:italic; letter-spacing:-.065em; }
+.site[data-tipo="personal"] .st-passo-n { border-radius:10px; transform:skew(-6deg); }
+.site[data-tipo="personal"] .st-cta { background:linear-gradient(120deg,#251447,#5b21b6); }
+
+/* Imobiliária — confiança, espaço e sofisticação. */
+.site[data-tipo="imobiliaria"] { --tf:"Fraunces",Georgia,serif; --st-radius:6px; }
+.site[data-tipo="imobiliaria"] .st-hero { background:linear-gradient(125deg,#172e3b,#315768 65%,#8b9b8e); }
+.site[data-tipo="imobiliaria"] .st-cta { border-radius:6px; }
+
+/* Fotografia — galeria em primeiro plano e acabamento de portefólio. */
+.site[data-tipo="fotografia"] { --st-radius:4px; --tf:"Fraunces",Georgia,serif; }
+.site[data-tipo="fotografia"] .st-hero { background:linear-gradient(125deg,#111,#343434 70%,#57514b); }
+.site[data-tipo="fotografia"] .st-gi { border-radius:4px; }
+.site[data-tipo="fotografia"] .st-gal { gap:8px; }
+
+/* Vendas diretas — boutique pessoal, calorosa e centrada na pessoa. */
+.site[data-tipo="vendas-diretas"] { --alt1:#fff5f6; --alt2:#fffafb; --st-radius:18px; --tf:"Fraunces",Georgia,serif; }
+.site[data-tipo="vendas-diretas"] .st-hero { color:#3e2933; background:linear-gradient(135deg,#f8e4eb,#fff8f5 62%,#efd3df); }
+.site[data-tipo="vendas-diretas"] .st-hero p { color:#725866; }
+.site[data-tipo="vendas-diretas"] .st-chip { background:rgba(255,255,255,.7); border-color:rgba(119,65,91,.18); color:#784b62; }
+.site[data-tipo="vendas-diretas"] .st-btn-claro { background:#8e526e; border-color:#8e526e; color:#fff; }
+.site[data-tipo="vendas-diretas"] .st-btn-vazio { color:#784b62; border-color:#b98da2; }
+.site[data-tipo="vendas-diretas"] .st-onda { display:none; }
+.site[data-tipo="vendas-diretas"] .st-card { background:#fff; border:1px solid #f0dce5; box-shadow:0 16px 44px rgba(111,63,86,.08); }
+.site[data-tipo="vendas-diretas"] .st-ic { background:#f8e9ef; color:#8e526e; border-radius:50%; }
+.site[data-tipo="vendas-diretas"] .st-cta { background:linear-gradient(135deg,#77445f,#a66a85); }
+.site[data-tipo="vendas-diretas"] .st-aviso-marca { color:rgba(255,255,255,.72); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site *, .site *::before, .site *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
