@@ -7,7 +7,7 @@ type OpenproviderEnvelope<T> = {
   data?: T;
 };
 
-type TokenData = { token?: string; expires_at?: string };
+type TokenData = { token?: string; expires_at?: string | number };
 type ResultadoCheck = {
   domain?: string;
   status?: string;
@@ -19,6 +19,25 @@ type ResultadoCheck = {
 };
 
 let tokenCache: { token: string; expiraEm: number; cacheKey: string } | null = null;
+
+const MARGEM_EXPIRACAO_TOKEN_MS = 2 * 60 * 1000;
+const CACHE_TOKEN_SEM_EXPIRACAO_MS = 15 * 60 * 1000;
+
+function dataExpiracaoToken(valor: string | number | undefined, agora = Date.now()) {
+  if (typeof valor === "number" && Number.isFinite(valor)) {
+    const timestamp = valor < 10_000_000_000 ? valor * 1000 : valor;
+    return timestamp;
+  }
+
+  if (typeof valor === "string" && valor.trim()) {
+    const timestamp = Date.parse(valor);
+    if (Number.isFinite(timestamp)) return timestamp;
+  }
+
+  // Algumas respostas não incluem expires_at. Sem um prazo documentado,
+  // usamos uma cache curta em vez de assumir uma validade longa.
+  return agora + CACHE_TOKEN_SEM_EXPIRACAO_MS;
+}
 
 function configuracao() {
   const username = process.env.OPENPROVIDER_USERNAME;
@@ -84,7 +103,7 @@ async function pedido<T>(url: string, init: RequestInit): Promise<OpenproviderEn
 }
 
 async function token(baseUrl: string, username: string, password: string, ip: string, cacheKey: string) {
-  if (tokenCache && tokenCache.cacheKey === cacheKey && tokenCache.expiraEm > Date.now() + 60_000) {
+  if (tokenCache && tokenCache.cacheKey === cacheKey && tokenCache.expiraEm > Date.now() + MARGEM_EXPIRACAO_TOKEN_MS) {
     return tokenCache.token;
   }
 
@@ -95,8 +114,12 @@ async function token(baseUrl: string, username: string, password: string, ip: st
   const valor = resposta.data?.token;
   if (!valor) throw new Error("O fornecedor não devolveu um token de acesso.");
 
-  // O token documentado tem validade limitada. Renovamos antecipadamente e sem persistir credenciais.
-  tokenCache = { token: valor, cacheKey, expiraEm: Date.now() + 40 * 60 * 60 * 1000 };
+  const expiraEm = dataExpiracaoToken(resposta.data?.expires_at);
+  tokenCache = {
+    token: valor,
+    cacheKey,
+    expiraEm: Math.max(Date.now(), expiraEm - MARGEM_EXPIRACAO_TOKEN_MS),
+  };
   return valor;
 }
 
