@@ -72,6 +72,42 @@ export default function Home() {
           <div className="wrap f-show-cta"><Link href="/modelos" className="btn btn-sec btn-grande">Ver todos os modelos</Link></div>
         </section>
 
+        <section className="f-sec f-conf-sec" aria-labelledby="f-conf-title">
+          <div className="wrap">
+            <Revelar>
+              <span className="f-eyebrow">Decida com confiança</span>
+              <h2 id="f-conf-title" className="f-h2">Veja o que vai receber antes de comprar</h2>
+              <p className="f-sub">Não tem de decidir às cegas. Explore exemplos reais, confirme como ficam no telemóvel e saiba o preço desde o início.</p>
+            </Revelar>
+            <div className="f-conf-grid">
+              <Revelar>
+                <article className="f-conf-card">
+                  <span className="f-conf-icon"><Ico n="escudo" size={23} /></span>
+                  <h3>Explore exemplos completos</h3>
+                  <p>Veja modelos preparados para diferentes atividades e escolha o estilo que representa o seu negócio.</p>
+                  <Link href="/modelos" className="f-conf-link">Explorar modelos <span aria-hidden>→</span></Link>
+                </article>
+              </Revelar>
+              <Revelar atraso={90}>
+                <article className="f-conf-card">
+                  <span className="f-conf-icon"><Ico n="globo" size={23} /></span>
+                  <h3>Confirme no telemóvel</h3>
+                  <p>Os exemplos permitem perceber como a informação, as fotografias e os contactos aparecem em ecrãs diferentes.</p>
+                  <Link href="/modelo/mecanico?estilo=moderno" className="f-conf-link">Ver uma demonstração <span aria-hidden>→</span></Link>
+                </article>
+              </Revelar>
+              <Revelar atraso={180}>
+                <article className="f-conf-card">
+                  <span className="f-conf-icon"><Ico n="recibo" size={23} /></span>
+                  <h3>Saiba o preço antecipadamente</h3>
+                  <p>{PRECO} € com o primeiro ano incluído. A renovação, a partir do segundo ano, custa {RENOVACAO} € por ano.</p>
+                  <Link href="#preco" className="f-conf-link">Ver o que está incluído <span aria-hidden>→</span></Link>
+                </article>
+              </Revelar>
+            </div>
+          </div>
+        </section>
+
         <section className="f-sec f-alt">
           <div className="wrap">
             <Revelar><h2 className="f-h2">Tudo o que os seus clientes procuram, num só endereço</h2><p className="f-sub">Uma página clara, feita para ser vista no telemóvel.</p></Revelar>
@@ -104,7 +140,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="f-sec">
+        <section id="preco" className="f-sec">
           <div className="wrap">
             <Revelar>
               <div className="f-preco">
@@ -126,7 +162,7 @@ export default function Home() {
         <section className="f-sec f-alt">
           <div className="wrap estreito">
             <Revelar><h2 className="f-h2">Perguntas frequentes</h2></Revelar>
-            {perguntas.map(([q, a]) => (<details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>))}
+            {perguntas.map(([q, a], i) => (<details key={q} className="faq" open={i < 2}><summary>{q}</summary><p>{a}</p></details>))}
           </div>
         </section>
 
