@@ -82,7 +82,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
           <div className="dominio-site-lista">
             {s.dominios.map((dominio) => {
               const estado = dominio.estado;
-              const rotulo = estado === "ativo" ? "Ativo" : estado === "registado" ? "Registado" : estado === "a_configurar" ? "A configurar" : estado === "renovacao_pendente" ? "Renovação pendente" : estado === "expirado" ? "Expirado" : estado === "falhado" ? "Requer atenção" : "Em processamento";
+              const rotulo = estado === "ativo" ? "Ativo" : estado === "validacao_pendente" ? "Validação do titular pendente" : estado === "registado" ? "Registado" : estado === "a_configurar" ? "A configurar" : estado === "renovacao_pendente" ? "Renovação pendente" : estado === "expirado" ? "Expirado" : estado === "falhado" ? "Requer atenção" : estado === "a_registar" ? "A registar" : "Em processamento";
               const tom = estado === "ativo" ? "bom" : estado === "expirado" || estado === "falhado" ? "mau" : "aviso";
               return (
                 <div className="dominio-site-item" key={dominio.id}>
