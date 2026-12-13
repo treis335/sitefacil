@@ -25,13 +25,28 @@ function configuracao() {
   const password = process.env.OPENPROVIDER_PASSWORD;
   if (!username || !password) return null;
 
-  const modo = process.env.OPENPROVIDER_MODE === "sandbox" ? "sandbox" : "production";
+  const modoConfigurado = process.env.OPENPROVIDER_MODE;
+  if (modoConfigurado && modoConfigurado !== "sandbox" && modoConfigurado !== "production") {
+    throw new Error("OPENPROVIDER_MODE deve ser sandbox ou production.");
+  }
+
+  // Nunca usar produção por omissão: só é ativada com configuração explícita.
+  const modo = modoConfigurado === "production" ? "production" : "sandbox";
   const baseUrl = (process.env.OPENPROVIDER_API_URL
     ?? (modo === "sandbox"
       ? "https://api.sandbox.openprovider.nl/v1beta"
       : "https://api.openprovider.eu/v1")).replace(/\/$/, "");
 
-  return { username, password, baseUrl };
+  if (!baseUrl.startsWith("https://")) {
+    throw new Error("A API Openprovider tem de utilizar HTTPS.");
+  }
+
+  const ip = process.env.OPENPROVIDER_API_IP ?? "0.0.0.0";
+  const cacheKey = createHash("sha256")
+    .update([baseUrl, username, password, ip].join("\0"))
+    .digest("hex");
+
+  return { username, password, baseUrl, ip, cacheKey };
 }
 
 async function pedido<T>(url: string, init: RequestInit): Promise<OpenproviderEnvelope<T>> {
