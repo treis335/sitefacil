@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { revalidatePath } from "next/cache";
 import { utilizador, origemValida } from "@/lib/auth";
 import { db, sbAdmin } from "@/lib/db";
