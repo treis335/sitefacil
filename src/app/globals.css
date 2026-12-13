@@ -2674,9 +2674,9 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site .st-hero .st-hero-arte-foto .st-hero-picture{position:absolute;inset:0;overflow:hidden}
 .site .st-hero .st-hero-arte-foto .st-hero-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;animation:none!important;transform:none!important}
 .site[data-estilo="elegante"] .st-hero-arte-foto{--hero-photo-radius:220px 220px 18px 18px;--hero-photo-shadow:0 24px 55px rgba(71,53,35,.18)}
-.site[data-estilo="vidro"] .st-hero-arte-foto{--hero-photo-radius:28px;--hero-photo-shadow:0 24px 70px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.28)!important}
+.site[data-estilo="vidro"] .st-hero-arte-foto{--hero-photo-radius:28px;--hero-photo-shadow:0 24px 70px rgba(0,0,0,.22)}
 .site[data-estilo="minimal"] .st-hero-arte-foto{--hero-photo-radius:10px;--hero-photo-shadow:none}
-.site[data-estilo="pop"] .st-hero-arte-foto{--hero-photo-radius:20px;--hero-photo-shadow:8px 8px 0 #111;border:3px solid #111!important}
+.site[data-estilo="pop"] .st-hero-arte-foto{--hero-photo-radius:20px;--hero-photo-shadow:0 18px 42px rgba(0,0,0,.18)}
 .site .st-vant .st-card,.site .st-vant .st-card h3{color:#202a35!important;opacity:1!important;text-shadow:none!important}
 .site .st-vant .st-card p{color:#4b5563!important;opacity:1!important}
 .site[data-estilo="vidro"] .st-vant .st-card,.site[data-estilo="vidro"] .st-vant .st-card h3,.site[data-estilo="vidro"] .st-vant .st-card p{color:#202a35!important}
@@ -2684,3 +2684,65 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site[data-estilo="luxo"] .st-vant .st-card h3{color:#f4efe5!important}
 .site[data-estilo="luxo"] .st-vant .st-card p{color:#d0c6b7!important}
 @media(max-width:719px){.site .st-hero .st-hero-arte.st-hero-arte-foto{width:100%;max-width:none;aspect-ratio:16/10;margin:0}}
+
+
+/* QA final: fotografia do topo sem molduras/contornos que tremem,
+   e texto das vantagens com contraste forçado em todos os estilos. */
+.site .st-hero .st-hero-arte.st-hero-arte-foto {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: var(--hero-photo-shadow, 0 18px 42px rgba(0,0,0,.16)) !important;
+  background: transparent !important;
+  transform: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+.site .st-hero .st-hero-arte-foto::before,
+.site .st-hero .st-hero-arte-foto::after,
+.site .st-hero .st-hero-arte-foto .st-hero-picture::before,
+.site .st-hero .st-hero-arte-foto .st-hero-picture::after {
+  content: none !important;
+  display: none !important;
+}
+.site .st-hero .st-hero-arte-foto .st-hero-image {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  object-fit: cover !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  border: 0 !important;
+  outline: 0 !important;
+  transform: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+.site .st-vant .st-card h3 {
+  color: #202a35 !important;
+  -webkit-text-fill-color: #202a35 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  text-shadow: none !important;
+}
+.site .st-vant .st-card p {
+  color: #4b5563 !important;
+  -webkit-text-fill-color: #4b5563 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.site[data-estilo="luxo"] .st-vant .st-card h3 {
+  color: #f4efe5 !important;
+  -webkit-text-fill-color: #f4efe5 !important;
+}
+.site[data-estilo="luxo"] .st-vant .st-card p {
+  color: #d0c6b7 !important;
+  -webkit-text-fill-color: #d0c6b7 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .st-hero .st-hero-arte.st-hero-arte-foto,
+  .site .st-hero .st-hero-arte-foto .st-hero-image {
+    animation: none !important;
+    transition: none !important;
+  }
+}
