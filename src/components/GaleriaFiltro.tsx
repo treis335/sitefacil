@@ -10,7 +10,7 @@ export default function GaleriaFiltro({ titulo, sub, tipos, inicial, children }:
   const cartoes = useMemo(() => Children.toArray(children).filter((child) => {
     if (!isValidElement(child)) return false;
     const props = child.props as { "data-grupos"?: string; "data-busca"?: string };
-    const grupos = (props["data-grupos"] ?? "").split(/\\s+/);
+    const grupos = (props["data-grupos"] ?? "").split(/\s+/);
     const correspondeGrupo = ativo === "todos" || grupos.includes(ativo);
     const correspondeTexto = (props["data-busca"] ?? "").toLocaleLowerCase("pt-PT").includes(pesquisa.trim().toLocaleLowerCase("pt-PT"));
     return correspondeGrupo && correspondeTexto;
