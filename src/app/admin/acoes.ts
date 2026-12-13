@@ -23,7 +23,7 @@ export async function entrar(fd: FormData) {
 export async function sair() {
   const cookieStore = await cookies();
   cookieStore.delete("sf_admin");
-  if (authConfigurado()) await sbSessao().auth.signOut().catch(() => {});
+  if (authConfigurado()) await (await sbSessao()).auth.signOut().catch(() => {});
   redirect("/admin");
 }
 
