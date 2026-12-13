@@ -167,12 +167,25 @@ const pesosTipograficos = [
 const pesosEmFalta = pesosTipograficos.filter((font) => !layout.includes(font));
 if (pesosEmFalta.length) throw new Error(`Pesos tipográficos em falta: ${pesosEmFalta.join(", ")}`);
 
+const blocksForSelector = (selector) => {
+  const blocks = [];
+  let cursor = 0;
+  while ((cursor = css.indexOf(selector, cursor)) !== -1) {
+    const open = css.indexOf("{", cursor);
+    const close = css.indexOf("}", open);
+    if (open === -1 || close === -1) break;
+    blocks.push(css.slice(open + 1, close));
+    cursor = close + 1;
+  }
+  return blocks;
+};
 const contrastTokens = (style) => {
-  const baseBlocks = [...css.matchAll(/\\.site\\s*\\{([^}]*)\\}/g)].map((match) => match[1]);
-  const styleBlocks = [...css.matchAll(new RegExp(`\\\\.site\\\\[data-estilo="${style}"\\\\]\\\\s*\\\\{([^}]*)\\\\}`, "g"))].map((match) => match[1]);
   const tokens = {};
-  for (const block of [...baseBlocks, ...styleBlocks]) {
-    for (const match of block.matchAll(/--(bg|txt|mut|alt1|alt2|card)\\s*:\\s*(#[0-9a-f]{3,8})\\s*;/gi)) tokens[`--${match[1]}`] = match[2];
+  const blocks = [...blocksForSelector(".site {"), ...blocksForSelector(`.site[data-estilo="${style}"] {`)];
+  for (const block of blocks) {
+    for (const match of block.matchAll(/--(bg|txt|mut|alt1|alt2|card)\s*:\s*(#[0-9a-f]{3,8})\s*;/gi)) {
+      tokens[`--${match[1]}`] = match[2];
+    }
   }
   return tokens;
 };
@@ -189,9 +202,10 @@ const contraste = (foreground, background) => {
 };
 const falhasContraste = styleIds.flatMap((id) => {
   const tokens = contrastTokens(id);
+  if (!tokens["--bg"] || !tokens["--txt"] || !tokens["--mut"]) return [`${id}: faltam tokens de cor para verificar contraste`];
   const surfaces = ["--bg", "--alt1", "--alt2", "--card"].filter((key) => tokens[key]);
   return surfaces.flatMap((surface) => ["--txt", "--mut"].filter((textToken) =>
-    tokens[textToken] && contraste(tokens[textToken], tokens[surface]) < 4.5
+    contraste(tokens[textToken], tokens[surface]) < 4.5
   ).map((textToken) => `${id}: ${textToken} sobre ${surface}`));
 });
 if (falhasContraste.length) throw new Error(`Contraste inferior a WCAG AA: ${falhasContraste.join(", ")}`);
