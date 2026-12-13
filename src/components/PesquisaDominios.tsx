@@ -41,6 +41,21 @@ function prepararNome(valor: string): { nome: string; erro?: string } {
   return { nome };
 }
 
+function apresentarPreco(preco?: number, moeda?: string) {
+  if (typeof preco !== "number" || !Number.isFinite(preco) || preco < 0) {
+    return "Preço a confirmar";
+  }
+
+  try {
+    return new Intl.NumberFormat("pt-PT", {
+      style: "currency",
+      currency: moeda || "EUR",
+    }).format(preco);
+  } catch {
+    return "Preço a confirmar";
+  }
+}
+
 export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: string }) {
   const [nome, setNome] = useState(() => prepararNome(nomeInicial).nome);
   const [resultados, setResultados] = useState<Resultado[]>([]);
@@ -118,9 +133,7 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
                 </span>
               </div>
               <div className="dom-preco">
-                {typeof resultado.preco === "number"
-                  ? new Intl.NumberFormat("pt-PT", { style: "currency", currency: resultado.moeda || "EUR" }).format(resultado.preco)
-                  : "Preço a confirmar"}
+                {apresentarPreco(resultado.preco, resultado.moeda)}
               </div>
             </div>
           ))}
