@@ -25,7 +25,7 @@ export type HostPlaneadoDns = {
 
 export type PlanoDnsVercel = {
   dominio: string;
-  zona: "ativa" | "inativa" | "inexistente";
+  zona: "ativa" | "inativa" | "inexistente" | "nao_confirmada";
   pronto: boolean;
   hosts: [HostPlaneadoDns, HostPlaneadoDns];
 };
@@ -148,8 +148,15 @@ export function planearDnsVercel(
     throw new Error("Domínio inválido para planeamento DNS.");
   }
 
-  if (!zona || zona.name.toLowerCase() !== nome || zona.is_deleted === true || !(zona.active === true || zona.active === 1)) {
-    const estado = !zona || zona.is_deleted === true ? "inexistente" : "inativa";
+  const estadoZona = !zona || zona.name.trim().toLowerCase().replace(/\.$/, "") !== nome || zona.is_deleted === true
+    ? "inexistente"
+    : zona.active === false || zona.active === 0
+      ? "inativa"
+      : zona.active === true || zona.active === 1
+        ? "ativa"
+        : "nao_confirmada";
+
+  if (estadoZona !== "ativa") {
     const hostIndisponivel = (hostname: "@" | "www"): HostPlaneadoDns => ({
       hostname,
       verificacaoVercel: "desconhecido",
@@ -158,14 +165,16 @@ export function planearDnsVercel(
         tipo: hostname === "@" ? "A" : "CNAME",
         valor: "",
         estado: "zona_indisponivel",
-        motivo: "A zona DNS não existe ou não está ativa no Openprovider.",
+        motivo: estadoZona === "nao_confirmada"
+          ? "O Openprovider não confirmou explicitamente que a zona está ativa."
+          : "A zona DNS não existe ou está inativa no Openprovider.",
       }],
       pronto: false,
     });
 
     return {
       dominio: nome,
-      zona: estado,
+      zona: estadoZona,
       pronto: false,
       hosts: [hostIndisponivel("@"), hostIndisponivel("www")],
     };
