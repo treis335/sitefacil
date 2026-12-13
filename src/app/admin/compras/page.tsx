@@ -7,11 +7,12 @@ import { dataCurta, eur, metodoDe, TIPO_COMPRA, ESTADO_COMPRA } from "@/lib/cont
 
 const FILTROS: [string, string][] = [["", "Todas"], ["pago", "Pagas"], ["pendente", "Pendentes"], ["falhado", "Falhadas"], ["reembolsado", "Reembolsadas"]];
 
-export default async function Compras({ searchParams }: { searchParams: { estado?: string } }) {
+export default async function Compras({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
   await exigirAdmin();
+  const params = await searchParams;
   let lista: any[] = []; let falha = "";
   try { lista = await listarCompras(); } catch (e) { falha = (e as Error).message; }
-  const filtro = FILTROS.some(([k]) => k && k === searchParams.estado) ? searchParams.estado! : "";
+  const filtro = FILTROS.some(([k]) => k && k === params.estado) ? params.estado! : "";
   const todas = lista;
   const reais = lista.filter((c) => c.estado === "pago" && c.metodo !== "teste");
   const total = reais.reduce((t, c) => t + c.valor_cent, 0);
