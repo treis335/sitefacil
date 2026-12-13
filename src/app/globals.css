@@ -2236,3 +2236,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site[data-estilo="industrial"] .st-info b { color: #465158; }
 .site[data-estilo="luxo"] .st-info b { color: #c5a66b; }
 .site[data-estilo="luxo"] .st-eyebrow { color: #c5a66b; }
+
+.site .st-logo { position: relative; }
+.site .st-logo-fallback { grid-area: 1 / 1; }
+.site .st-logo-img img { grid-area: 1 / 1; position: relative; z-index: 1; }
