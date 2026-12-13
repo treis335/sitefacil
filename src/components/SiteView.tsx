@@ -41,6 +41,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const im = data.imagens ?? {};
   const fx = im.semExemplos ? null : f;
   const heroUrl = im.hero ?? fx?.hero;
+  const heroEmMoldura = ["elegante", "vidro", "minimal", "pop"].includes(estilo);
   const heroM = im.hero ?? fx?.heroM;
   // Galeria: as fotos de série mantêm-se; trocar ou remover uma só mexe nessa.
   const itens = itensGaleria(im, f?.galeria);
@@ -77,7 +78,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       </header>
 
       <section id="topo" className={`st-hero${heroUrl ? " st-com-foto" : ""}`}>
-        {heroUrl && <div className="st-foto st-kb" aria-hidden="true"><picture className="st-hero-picture"><source media="(max-width: 719px)" srcSet={heroM} /><HeroPhoto src={heroUrl} /></picture></div>}
+        {heroUrl && !heroEmMoldura && <div className="st-foto st-kb" aria-hidden="true"><picture className="st-hero-picture"><source media="(max-width: 719px)" srcSet={heroM} /><HeroPhoto src={heroUrl} /></picture></div>}
         {ed && <FotoSlot slot="hero" rotulo={im.hero ? "Mudar a foto do topo" : "Juntar a foto do topo"} modo="pilula" tem={!!im.hero} remover />}
         {fx?.video && !im.hero && !mini && <video className="st-video" src={fx.video} poster={fx.hero} autoPlay muted loop playsInline preload="metadata" />}
         <span className="st-blob st-b1" /><span className="st-blob st-b2" />
@@ -92,7 +93,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
             </div>
             {data.horario && <p className="st-hora"><Ico n="relogio" size={18} />{data.horario}</p>}
           </div>
-          <div className="st-hero-arte"><Cena tipo={tipo.id} /></div>
+          <div className={`st-hero-arte${heroEmMoldura && heroUrl ? " st-hero-arte-foto" : ""}`}>{heroEmMoldura && heroUrl ? <picture className="st-hero-picture"><source media="(max-width: 719px)" srcSet={heroM} /><HeroPhoto src={heroUrl} /></picture> : <Cena tipo={tipo.id} />}</div>
         </div>
         <svg className="st-onda" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden><path d="M0 40c240 60 480 60 720 20s480-40 720 10V80H0z" fill="#fff" /></svg>
       </section>
