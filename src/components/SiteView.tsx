@@ -69,7 +69,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       <header className="st-topo">
         <div className="st-w st-topo-in">
-          <A t={thumb} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}>{im.logo ? <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" /> : inicial}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
+          <A t={thumb} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}><span className="st-logo-fallback">{inicial}</span>{im.logo && <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" />}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
           <nav className="st-nav"><A t={thumb} href={L("#servicos")}>{T("nav.servicos", vendasDiretas ? "Produtos" : "Serviços")}</A><A t={thumb} href={L("#como")}>{T("nav.como", vendasDiretas ? "Como encomendar" : "Como trabalhamos")}</A><A t={thumb} href={L("#sobre")}>{T("nav.sobre", "Sobre")}</A>{(galeria || ed) && !mini && <A t={thumb} href={L("#galeria")}>{T("nav.galeria", "Galeria")}</A>}<A t={thumb} href={L("#contacto")}>{T("nav.contacto", "Contacto")}</A></nav>
           <A t={thumb} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
         </div>
