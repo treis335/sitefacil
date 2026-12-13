@@ -3570,3 +3570,20 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .modelos-estilo-card strong { font-size: 17px; }
   .modelos-estilo-card span { min-height: 0; font-size: 12px; }
 }
+
+
+@media (max-width: 719px) {
+  /* O Pop volta ao seu contraste original depois de separar a fotografia do texto. */
+  .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt,
+  .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt h1,
+  .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt > p {
+    color: #111 !important;
+    -webkit-text-fill-color: #111 !important;
+    text-shadow: none !important;
+  }
+  .site[data-estilo="pop"] .st-hero.st-com-foto .st-chip {
+    color: #111 !important;
+    background: #fff !important;
+    border: 2px solid #111 !important;
+  }
+}
