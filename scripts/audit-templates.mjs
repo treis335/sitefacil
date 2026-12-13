@@ -8,10 +8,15 @@ const safeImage = readFileSync("src/components/SafeImage.tsx", "utf8");
 
 const start = negocios.indexOf("export const NEGOCIOS");
 const end = negocios.indexOf("export const getTipo", start);
-const push = negocios.indexOf("NEGOCIOS.push", end);
-const extraEnd = negocios.indexOf("Object.assign(VANTAGENS", push);
-const businessSource = negocios.slice(start, end) + (push >= 0 ? negocios.slice(push, extraEnd) : "");
-const businessIds = [...businessSource.matchAll(/id:\s*"([^"]+)"/g)].map((match) => match[1]);
+const businessBlocks = [negocios.slice(start, end)];
+for (let cursor = end; (cursor = negocios.indexOf("NEGOCIOS.push(", cursor)) !== -1;) {
+  const close = negocios.indexOf("\\n);", cursor);
+  if (close === -1) throw new Error("Bloco NEGOCIOS.push sem fecho.");
+  businessBlocks.push(negocios.slice(cursor, close));
+  cursor = close + 3;
+}
+const businessSource = businessBlocks.join("\\n");
+const businessIds = [...new Set([...businessSource.matchAll(/id:\\s*"([^"]+)"/g)].map((match) => match[1]))];
 
 const stylesStart = negocios.indexOf("export const ESTILOS");
 const stylesEnd = negocios.indexOf("] as const", stylesStart);
