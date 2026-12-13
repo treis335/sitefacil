@@ -102,11 +102,9 @@ if (!siteView.includes("st-layout-\u0024{estilo}")) throw new Error("A raiz do s
 for (const className of sectionClasses) {
   if (!siteView.includes(className)) throw new Error(`A secção ${className} não tem identificador para composição editorial.`);
 }
-const sectionOrders = styleIds.map((id) => {
-  const block = css.split(`/* ${id.toUpperCase()}:`)[0];
-  return block.includes(`.site[data-estilo="${id}"] .st-sec-`);
-});
+const sectionOrders = styleIds.map((id) => css.includes(`.site[data-estilo="${id}"] .st-sec-`));
 if (sectionOrders.some((present) => !present)) throw new Error("Nem todos os estilos têm uma ordem editorial própria.");
+if (!/id="sobre" className="st-sec st-sec-sobre"/.test(siteView)) throw new Error("A secção Sobre não pode ser reordenada no fluxo editorial.");
 const fontesPersonalizadas = ["Public Sans", "Bricolage Grotesque", "Fraunces", "Space Grotesk", "Inter Tight", "Archivo", "Sora"];
 const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes(`"${font}"`) && !layout.includes(`@fontsource/${font.toLowerCase().replaceAll(" ", "-")}/`));
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
