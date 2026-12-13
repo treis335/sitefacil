@@ -378,3 +378,23 @@ const orderMatches = [...siteView.matchAll(/^\s{4}(moderno|elegante|ousado|vidro
 if (orderMatches.length !== 10 || new Set(orderMatches.map((match) => match[2])).size !== 10) {
   throw new Error("Os dez estilos não têm sequências de secções distintas.");
 }
+
+const contrastFinishChecks = [
+  [".site .st-sec .st-eyebrow", "color: var(--txt) !important"],
+  [".site .st-card p", "color: var(--mut) !important"],
+  [".site .st-servico p", "opacity: 1 !important"],
+  [".site .st-passos p", "color: var(--mut) !important"],
+  [".site .st-faq p", "opacity: 1 !important"],
+  [".site .st-chip", "color: var(--txt)"],
+  [".site .st-passo-n", "color: var(--txt)"],
+  [".site .st-cta p", "opacity: 1"],
+];
+const missingContrastFinishes = contrastFinishChecks.filter(([selector, declaration]) => {
+  const start = css.lastIndexOf(selector);
+  if (start < 0) return true;
+  const end = css.indexOf("}", start);
+  return end < 0 || !css.slice(start, end).includes(declaration);
+});
+if (missingContrastFinishes.length) {
+  throw new Error(`Acabamento de contraste tipográfico em falta: ${missingContrastFinishes.map(([selector]) => selector).join(", ")}`);
+}
