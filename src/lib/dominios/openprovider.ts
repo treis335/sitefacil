@@ -8,14 +8,13 @@ type OpenproviderEnvelope<T> = {
 
 type TokenData = { token?: string; expires_at?: string };
 type ResultadoCheck = {
-  domain?: { name?: string; extension?: string };
-  name?: string;
-  extension?: string;
+  domain?: string;
   status?: string;
   reason?: string;
-  price?: { price?: number; currency?: string };
-  create_price?: { price?: number; currency?: string };
-  price_info?: { price?: number; currency?: string };
+  price?: {
+    reseller?: { price?: number; currency?: string };
+    product?: { price?: number; currency?: string };
+  };
 };
 
 let tokenCache: { token: string; expiraEm: number; baseUrl: string } | null = null;
