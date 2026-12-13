@@ -9,7 +9,7 @@ export default function EstilosPorAtividade({ tipos, estilos }: { tipos: Tipo[];
  const tipo = tipos.find((item) => item.id === tipoAtivo) ?? tipos[0];
  if (!tipo) return null;
  return <section className="sec l-escuro modelos-estilos"><div className="wrap">
-  <div className="modelos-estilos-intro"><span className="modelos-kicker">Personalize a escolha</span><h2>10 estilos. O seu negócio.</h2><p>Escolha uma atividade e compare os dez visuais com o mesmo tipo de conteúdo. Assim consegue avaliar o design que melhor representa a sua marca.</p></div>
+  <div className="modelos-estilos-intro"><span className="modelos-kicker">Personalize a escolha</span><h2>{estilos.length} estilos. O seu negócio.</h2><p>Escolha uma atividade e compare os dez visuais com o mesmo tipo de conteúdo. Assim consegue avaliar o design que melhor representa a sua marca.</p></div>
   <div className="modelos-tipos" role="group" aria-label="Escolher atividade para comparar estilos">{tipos.map((item) => <button key={item.id} type="button" className={item.id === tipoAtivo ? "on" : ""} aria-pressed={item.id === tipoAtivo} onClick={() => setTipoAtivo(item.id)}>{item.nome}</button>)}</div>
   <div className="modelos-estilos-cab"><div><strong>{tipo.nome}</strong><span> — escolha o estilo de que mais gosta</span></div><span>{estilos.length} opções</span></div>
   <div className="l-estilos modelos-estilos-grelha">{estilos.map((estilo) => <Link key={estilo.id} href={`/modelo/${tipo.id}?estilo=${estilo.id}`} className="l-estilo modelos-estilo-card"><Miniatura tipoId={tipo.id} estilo={estilo.id} /><div><strong>{estilo.nome}</strong><span>{estilo.desc}</span><b>Ver demonstração <i aria-hidden="true">→</i></b></div></Link>)}</div>
