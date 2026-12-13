@@ -5,11 +5,10 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import SiteView from "@/components/SiteView";
 import { db } from "@/lib/db";
-import { DIAS_TOLERANCIA, MARCA, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
+import { DIAS_TOLERANCIA, MARCA, PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
 import { NEGOCIOS, ESTILOS, nEstilosTxt, getTipo } from "@/lib/negocios";
 
 const PRINCIPAIS = ["mecanico", "cabeleireiro", "restaurante", "construcao", "lavandaria", "pintor", "barbearia", "estetica", "limpezas"];
-import { PRECO, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import Revelar from "@/components/Revelar";
@@ -45,7 +44,7 @@ const dominioDoPedido = cache(async () => {
     .split(",")[0]
     .trim()
     .toLowerCase();
-  const host = raw.replace(/:\\d+$/, "").replace(/\\.$/, "");
+    const host = raw.replace(/:\d+$/, "").replace(/\.$/, "");
   if (!host) return null;
 
   let hostAplicacao = "";
@@ -55,15 +54,16 @@ const dominioDoPedido = cache(async () => {
     // Uma configuração inválida não deve impedir o reconhecimento do domínio raiz.
   }
 
-  const raiz = ROOT_DOMAIN.trim().toLowerCase().replace(/^\\.|\\.$/g, "");
+    const raiz = ROOT_DOMAIN.trim().toLowerCase().replace(/^\.+|\.+$/g, "");
   if (
     host === hostAplicacao ||
+    host === `www.${hostAplicacao}` ||
     host.endsWith(".vercel.app") ||
     (raiz && (host === raiz || host.endsWith(`.${raiz}`)))
   ) return null;
 
   const dominio = host.startsWith("www.") ? host.slice(4) : host;
-  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.(?:pt|com)$/.test(dominio)
+    return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:pt|com)$/.test(dominio)
     ? dominio
     : null;
 });
