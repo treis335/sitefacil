@@ -204,7 +204,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       </header>
 
       <section id="topo" className={`st-hero${heroUrl ? " st-com-foto" : ""}`}>
-        {heroUrl && !heroEmMoldura && <div className="st-foto st-kb" aria-hidden="true"><HeroPhoto src={heroUrl} /></div>}
+        {heroUrl && !heroEmMoldura && <div className="st-foto st-kb" aria-hidden="true"><HeroPhoto src={heroUrl} mobileSrc={heroM} /></div>}
         {ed && <FotoSlot slot="hero" rotulo={im.hero ? "Mudar a foto do topo" : "Juntar a foto do topo"} modo="pilula" tem={!!im.hero} remover />}
         {fx?.video && !im.hero && !mini && <video className="st-video" src={fx.video} poster={fx.hero} autoPlay muted loop playsInline preload="metadata" />}
         <span className="st-blob st-b1" /><span className="st-blob st-b2" />
@@ -219,7 +219,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
             </div>
             {data.horario && <p className="st-hora"><Ico n="relogio" size={18} />{data.horario}</p>}
           </div>
-          <div className={`st-hero-arte${heroEmMoldura && heroUrl ? " st-hero-arte-foto" : ""}`}>{heroEmMoldura && heroUrl ? <HeroPhoto src={heroUrl} /> : <Cena tipo={tipo.id} />}</div>
+          <div className={`st-hero-arte${heroEmMoldura && heroUrl ? " st-hero-arte-foto" : ""}`}>{heroEmMoldura && heroUrl ? <HeroPhoto src={heroUrl} mobileSrc={heroM} /> : <Cena tipo={tipo.id} />}</div>
         </div>
         <svg className="st-onda" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden><path d="M0 40c240 60 480 60 720 20s480-40 720 10V80H0z" fill="#fff" /></svg>
       </section>
