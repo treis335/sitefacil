@@ -166,6 +166,36 @@ const pesosTipograficos = [
 ];
 const pesosEmFalta = pesosTipograficos.filter((font) => !layout.includes(font));
 if (pesosEmFalta.length) throw new Error(`Pesos tipográficos em falta: ${pesosEmFalta.join(", ")}`);
+
+const contrastTokens = (style) => {
+  const baseBlocks = [...css.matchAll(/\\.site\\s*\\{([^}]*)\\}/g)].map((match) => match[1]);
+  const styleBlocks = [...css.matchAll(new RegExp(`\\\\.site\\\\[data-estilo="${style}"\\\\]\\\\s*\\\\{([^}]*)\\\\}`, "g"))].map((match) => match[1]);
+  const tokens = {};
+  for (const block of [...baseBlocks, ...styleBlocks]) {
+    for (const match of block.matchAll(/--(bg|txt|mut|alt1|alt2|card)\\s*:\\s*(#[0-9a-f]{3,8})\\s*;/gi)) tokens[`--${match[1]}`] = match[2];
+  }
+  return tokens;
+};
+const luminance = (hex) => {
+  let value = hex.slice(1);
+  if (value.length === 3) value = value.split("").map((part) => part + part).join("");
+  const channels = [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16) / 255)
+    .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+};
+const contraste = (foreground, background) => {
+  const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+};
+const falhasContraste = styleIds.flatMap((id) => {
+  const tokens = contrastTokens(id);
+  const surfaces = ["--bg", "--alt1", "--alt2", "--card"].filter((key) => tokens[key]);
+  return surfaces.flatMap((surface) => ["--txt", "--mut"].filter((textToken) =>
+    tokens[textToken] && contraste(tokens[textToken], tokens[surface]) < 4.5
+  ).map((textToken) => `${id}: ${textToken} sobre ${surface}`));
+});
+if (falhasContraste.length) throw new Error(`Contraste inferior a WCAG AA: ${falhasContraste.join(", ")}`);
+
 const fontesPersonalizadas = ["Public Sans", "Bricolage Grotesque", "Fraunces", "Space Grotesk", "Inter Tight", "Archivo", "Sora"];
 const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes(`"${font}"`) && !layout.includes(`@fontsource/${font.toLowerCase().replaceAll(" ", "-")}/`));
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
