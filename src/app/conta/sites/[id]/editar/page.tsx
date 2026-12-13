@@ -22,7 +22,7 @@ export default async function EditarTextos({ params }: { params: Promise<{ id: s
   const { data, error } = await u.sb.from("sites").select("textos").eq("id", s.id).maybeSingle();
   // As imagens vêm à parte: se a coluna ainda não existir, os textos e os dados continuam a funcionar.
   const { data: im, error: erroIm } = await u.sb.from("sites").select("imagens").eq("id", s.id).maybeSingle();
-  const h = headers();
+  const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const rel = siteUrl(s.slug);
   const endereco = rel.startsWith("http") || !host ? rel : `${h.get("x-forwarded-proto") ?? "https"}://${host}${rel}`;
