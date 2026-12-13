@@ -27,7 +27,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
   const d = { ...s.dados, textos: limparTextos(tx?.textos), imagens: limparImagens(im?.imagens, s.id) };
   const minhasCompras = compras.filter((c: any) => c.site_id === s.id);
   const meusPedidos = pedidos.filter((p: any) => p.site_id === s.id);
-  const h = headers();
+  const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const rel = siteUrl(s.slug);
   const endereco = rel.startsWith("http") || !host ? rel : `${h.get("x-forwarded-proto") ?? "https"}://${host}${rel}`;
