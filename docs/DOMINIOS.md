@@ -75,6 +75,28 @@ O preço pode mudar por câmbio, promoções, categoria premium e tabela do reve
 
 Requer sessão autenticada e origem válida. Recebe `{ "nome": "minhaempresa" }` e consulta a disponibilidade de `.pt` e `.com`. Tem rate limit partilhado no Postgres. Se as credenciais ainda não existirem, devolve estado de preparação sem inventar disponibilidade.
 
+## Dados do titular: armazenamento temporário e cifrado
+
+Para criar o contacto do titular no Openprovider, o SiteFácil terá de recolher dados de identificação e contacto. Esses dados não devem ficar na tabela `dominios`, não devem ser incluídos em metadata do Stripe e nunca devem ser enviados para o browser depois de submetidos.
+
+A migração `supabase/migrations/20261218000000_dados_titular_dominio_temporarios.sql` cria uma tabela isolada:
+- Guarda apenas o payload cifrado e a referência ao domínio.
+- Tem validade inicial de 24 horas.
+- RLS ativo, sem policy de acesso para utilizadores, e permissões revogadas a `anon` e `authenticated`.
+- Só o servidor com `service_role` pode ler ou escrever.
+
+O módulo `src/lib/dominios/dadosTitular.ts` prepara cifragem autenticada AES-256-GCM, com IV aleatório por registo. A chave é exclusiva do servidor e deve ser configurada como `DOMINIOS_DADOS_TITULAR_KEY`. Gerar uma chave com:
+
+`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+
+Guardar o resultado diretamente nas variáveis de ambiente da Vercel e no ambiente local seguro. Nunca enviar a chave por chat, nunca usar prefixo `NEXT_PUBLIC_`, e manter cópia segura para recuperação dos dados cifrados existentes.
+
+**Estado desta preparação:** o esquema e o módulo de cifragem estão preparados, mas ainda não existe formulário de recolha, escrita/leitura da tabela, criação de contacto ou chamada a partir do Stripe. Também falta ligar a eliminação automática de registos expirados e a eliminação imediata após a criação confirmada do contacto no fornecedor. Não recolher dados reais até essas etapas estarem concluídas e testadas.
+
+A informação mínima prevista inclui nome do titular/representante, eventual nome da empresa, identificador fiscal quando exigido, email, telefone e morada. O SiteFácil não pretende recolher nem guardar cópias de documentos de identificação; pedidos documentais do registry devem ser tratados pelo canal seguro do fornecedor.
+
+A migração depende da tabela `dominios` criada na migração inicial e deve ser executada manualmente no Supabase, depois das migrações anteriores. Não é executada pela aplicação.
+
 ## Integração Vercel (preparada, ainda não ativada)
 
 O adaptador `src/lib/dominios/vercel.ts` prepara a associação de domínios ao projeto de alojamento sem expor credenciais ao browser.
