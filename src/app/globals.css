@@ -2869,3 +2869,47 @@ html.sf-in .topo-av-ph { display: inline-block; }
 @media (max-width:719px) {
   .site[data-estilo="elegante"] .st-ilus { aspect-ratio:4 / 3; border-radius:140px 140px 16px 16px; }
 }
+
+
+/* Navegação compacta para telemóvel: mantém as secções acessíveis sem obrigar
+   a regressar ao topo nem a depender apenas dos botões de contacto fixos. */
+.site .st-nav-mobile { display:none; }
+@media (max-width:719px) {
+  .site .st-topo { overflow:visible; }
+  .site .st-nav-mobile {
+    display:flex;
+    align-items:center;
+    gap:22px;
+    min-height:42px;
+    padding:0 clamp(20px,4vw,34px);
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+    border-top:1px solid var(--brd);
+    background:var(--topo);
+    -webkit-overflow-scrolling:touch;
+  }
+  .site .st-nav-mobile::-webkit-scrollbar { display:none; }
+  .site .st-nav-mobile a {
+    flex:0 0 auto;
+    min-height:42px;
+    display:inline-flex;
+    align-items:center;
+    color:var(--mut);
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.01em;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .site .st-nav-mobile a:active { color:var(--cor); }
+}
+@media (min-width:720px) {
+  .site .st-nav-mobile { display:none; }
+}
+.site .st-nav a:focus-visible,
+.site .st-nav-mobile a:focus-visible {
+  outline:2px solid var(--cor);
+  outline-offset:4px;
+  border-radius:4px;
+}
