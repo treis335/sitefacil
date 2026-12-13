@@ -101,6 +101,9 @@ if (!css.includes("@media (max-width: 640px)") || !css.includes(".site[data-esti
 if (!css.includes(".st-hero.st-foto-falhou .st-hero-arte svg { display:block !important; }")) {
   throw new Error("O hero não recupera a ilustração quando a fotografia falha.");
 }
+if (!heroPhoto.includes('fetchPriority="high"') || !layout.includes('href="https://images.pexels.com"')) {
+  throw new Error("Falta prioridade de carregamento do hero ou preconnect às fotografias Pexels.");
+}
 if (!heroPhoto.includes('media="(max-width: 719px)"') || !siteView.includes("mobileSrc={heroM}")) {
   throw new Error("O hero não usa uma fonte de imagem otimizada para telemóvel.");
 }
