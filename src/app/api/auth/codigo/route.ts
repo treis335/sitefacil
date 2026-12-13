@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { sbSessao, authConfigurado, origemValida, emailValido } from "@/lib/auth";
 import { SITE_URL } from "@/lib/config";
 
