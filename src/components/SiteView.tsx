@@ -65,7 +65,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   ];
 
   return (
-    <div className={`site${real ? " site-real" : ""}`} data-estilo={estilo} data-tipo={tipo.id} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
+    <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-estilo={estilo} data-tipo={tipo.id} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
 
@@ -98,14 +98,14 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         <svg className="st-onda" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden><path d="M0 40c240 60 480 60 720 20s480-40 720 10V80H0z" fill="#fff" /></svg>
       </section>
 
-      <section className={`st-w st-vant st-vant-${estilo}`}>
+      <section className={`st-w st-vant st-sec-vantagens st-vant-${estilo}`}>
         {(VANTAGENS[tipo.id] ?? []).map(([t, d], i) => (
           <div key={t} className="st-card" data-an="up" style={{ ["--i" as string]: i }}><span className="st-ic"><Ico n="visto" /></span><h3>{T(`vant.${i}.t`, t)}</h3><p>{T(`vant.${i}.d`, d)}</p></div>
         ))}
       </section>
 
       {!thumb && (<>
-      <section id="servicos" className="st-sec">
+      <section id="servicos" className="st-sec st-sec-servicos">
         <div className="st-w">
           <span className="st-eyebrow" data-an="up">{T("serv.eyebrow", vendasDiretas ? "Descubra" : "O que fazemos")}</span>
           <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("serv.titulo", vendasDiretas ? "O que pode encontrar" : "Os nossos serviços")}</h2>
@@ -117,7 +117,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </section>
 
-      <section id="como" className="st-sec st-alt">
+      <section id="como" className="st-sec st-alt st-sec-como">
         <div className="st-w">
           <span className="st-eyebrow" data-an="up">{T("como.eyebrow", vendasDiretas ? "É muito simples" : "Simples e transparente")}</span>
           <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("como.titulo", vendasDiretas ? "Como fazer a sua encomenda" : "Como trabalhamos")}</h2>
@@ -128,7 +128,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       </section>
 
       <section id="sobre" className="st-sec">
-        <div className={`st-w st-sobre st-sobre-${estilo}`}>
+        <div className={`st-w st-sobre st-sec-sobre st-sobre-${estilo}`}>
           <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{!thumb && (im.sobre ? <SafeImage className="st-foto" src={im.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : fx && semProprias ? <SafeImage className="st-foto" src={fx.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : null)}{ed && <FotoSlot slot="sobre" rotulo={im.sobre ? "Mudar esta foto" : "Juntar uma foto"} modo="cobrir" tem={!!im.sobre} remover />}</div>
           <div data-an="right">
             <span className="st-eyebrow">{T("sobre.eyebrow", vendasDiretas ? "A sua consultora" : "Quem somos")}</span>
@@ -144,7 +144,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       </section>
 
       {(galeria || ed) && !mini && (
-        <section id="galeria" className="st-sec st-alt">
+        <section id="galeria" className="st-sec st-alt st-sec-galeria">
           <div className="st-w">
             <span className="st-eyebrow" data-an="up">{T("gal.eyebrow", "O nosso trabalho")}</span>
             <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("gal.titulo", "Galeria")}</h2>
@@ -154,7 +154,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       )}
 
       {perguntas.length > 0 && (
-        <section id="perguntas" className="st-sec st-alt">
+        <section id="perguntas" className="st-sec st-alt st-sec-faq">
           <div className="st-w st-faq-w">
             <h2 data-an="up">{T("faq.titulo", "Perguntas frequentes")}</h2>
             {perguntas.map(([id, q, a], i) => (<details key={id} open={ed || undefined} className="st-faq" data-an="up" style={{ ["--i" as string]: i }}><summary>{T(`faq.${id}.q`, q)}</summary><p>{T(`faq.${id}.a`, a)}</p></details>))}
@@ -162,7 +162,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </section>
       )}
 
-      <section className="st-w st-cta-w">
+      <section className="st-w st-cta-w st-sec-cta">
         <div className="st-cta" data-an="zoom">
           <span className="st-blob st-b2" />
           <h2>{T("cta.titulo", CHAMADA[tipo.id] ?? "Fale connosco.")}</h2>
@@ -174,7 +174,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </section>
 
-      <section id="contacto" className="st-sec">
+      <section id="contacto" className="st-sec st-sec-contacto">
         <div className="st-w">
           <span className="st-eyebrow" data-an="up">{T("cont.eyebrow", vendasDiretas ? "Fale comigo" : "Fale connosco")}</span>
           <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("cont.titulo", vendasDiretas ? "Peça informações ou catálogo" : "Contacto")}</h2>
