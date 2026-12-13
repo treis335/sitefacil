@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     const site = await db.createSite(slug, {
       tipo: b.tipo,
       ...dados,
-      descricao: typeof b.descricao === "string" ? b.descricao.replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, 1000) : "",
+      descricao: typeof b.descricao === "string" ? b.descricao.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 1000) : "",
       estilo: getEstilo(dados.estilo),
       textos: limparTextos(b.textos),
       termos: `${TERMOS_VERSAO} ${new Date().toISOString()}`,
