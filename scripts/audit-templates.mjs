@@ -202,6 +202,7 @@ const luminance = (hex) => {
     .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 };
+const isHex = (value) => /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value ?? "");
 const contraste = (foreground, background) => {
   const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return (light + 0.05) / (dark + 0.05);
@@ -209,7 +210,6 @@ const contraste = (foreground, background) => {
 const falhasContraste = styleIds.flatMap((id) => {
   const tokens = contrastTokens(id);
   if (!tokens["--bg"] || !tokens["--txt"] || !tokens["--mut"]) return [`${id}: faltam tokens de cor para verificar contraste`];
-  const isHex = (value) => /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value ?? "");
   const surfaces = ["--bg", "--alt1", "--alt2", "--card"].filter((key) => isHex(tokens[key]));
   return surfaces.flatMap((surface) => ["--txt", "--mut"].filter((textToken) =>
     contraste(tokens[textToken], tokens[surface]) < 4.5
