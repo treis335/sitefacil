@@ -43,6 +43,22 @@ const brokenGalleryDefinitions = businessIds.filter((id) => {
   return !gallery || (gallery[1].match(/"/g) ?? []).length !== 8;
 });
 
+
+const sectionData = (name) => {
+  const start = negocios.indexOf(`export const ${name}`);
+  const end = negocios.indexOf("\\n};", start);
+  const initial = start >= 0 && end >= 0 ? negocios.slice(start, end) : "";
+  const assigned = [...negocios.matchAll(new RegExp(`Object\\\\.assign\\\\(${name}, \\\\{([\\\\s\\\\S]*?)\\\\}\\\\);`, "g"))].map((match) => match[1]).join("\\n");
+  return `${initial}\\n${assigned}`;
+};
+const vantagensSource = sectionData("VANTAGENS");
+const passosSource = sectionData("PASSOS");
+const missingBusinessContent = businessIds.filter((id) => {
+  const key = new RegExp(`(?:^|\\\\n)\\\\s{2}(?:"${id}"|${id}):\\\\s*\\\\[`);
+  return !key.test(vantagensSource) || !key.test(passosSource);
+});
+if (missingBusinessContent.length) throw new Error(`Atividades sem vantagens ou passos próprios: ${missingBusinessContent.join(", ")}`);
+
 if (!businessIds.length) throw new Error("Não foram encontrados tipos de negócio para auditar.");
 if (missingImages.length) throw new Error(`Tipos sem fotografias configuradas: ${missingImages.join(", ")}`);
 if (missingContrast.length) throw new Error(`Estilos sem tokens de contraste: ${missingContrast.join(", ")}`);
