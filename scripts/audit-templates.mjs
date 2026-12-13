@@ -1,0 +1,84 @@
+import { readFileSync } from "node:fs";
+
+const negocios = readFileSync("src/lib/negocios.ts", "utf8");
+const fotos = readFileSync("src/lib/fotos.ts", "utf8");
+const css = readFileSync("src/app/globals.css", "utf8");
+const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
+const safeImage = readFileSync("src/components/SafeImage.tsx", "utf8");
+
+const start = negocios.indexOf("export const NEGOCIOS");
+const end = negocios.indexOf("export const getTipo", start);
+const businessBlocks = [negocios.slice(start, end)];
+for (let cursor = end; (cursor = negocios.indexOf("NEGOCIOS.push(", cursor)) !== -1;) {
+  const closeCall = negocios.indexOf("\n);", cursor);
+  const closeObject = negocios.indexOf("\n});", cursor);
+  const close = closeCall === -1 ? closeObject : closeObject === -1 ? closeCall : Math.min(closeCall, closeObject);
+  if (close === -1) throw new Error("Bloco NEGOCIOS.push sem fecho.");
+  businessBlocks.push(negocios.slice(cursor, close));
+  cursor = close + 3;
+}
+const businessSource = businessBlocks.join("\n");
+const businessIds = [...new Set([...businessSource.matchAll(/id:\s*"([^"]+)"/g)].map((match) => match[1]))];
+
+const stylesStart = negocios.indexOf("export const ESTILOS");
+const stylesEnd = negocios.indexOf("] as const", stylesStart);
+const styleIds = [...negocios.slice(stylesStart, stylesEnd).matchAll(/id:\s*"([^"]+)"/g)].map((match) => match[1]);
+
+const imagesStart = fotos.indexOf("const IDS");
+const imagesEnd = fotos.indexOf("\n};", imagesStart);
+const imageSource = fotos.slice(imagesStart, imagesEnd);
+const imageIds = [...imageSource.matchAll(/^\s{2}(?:"([^"]+)"|([a-z0-9_-]+)):\s*\{/gm)].map((match) => match[1] ?? match[2]);
+
+const missingImages = businessIds.filter((id) => !imageIds.includes(id));
+const missingContrast = styleIds.filter((id) => !css.includes(`.site[data-estilo="${id}"] { --hero-ink:`));
+const brokenGalleryDefinitions = businessIds.filter((id) => {
+  const match = imageSource.match(new RegExp(`(?:^|\\n)\\s{2}(?:"${id}"|${id}):\\s*\\{([\\s\\S]*?)\\n  \\},?`));
+  if (!match) return true;
+  const gallery = match[1].match(/galeria:\s*\[([^\]]+)\]/);
+  return !gallery || (gallery[1].match(/"/g) ?? []).length !== 8;
+});
+
+if (!businessIds.length) throw new Error("Não foram encontrados tipos de negócio para auditar.");
+if (missingImages.length) throw new Error(`Tipos sem fotografias configuradas: ${missingImages.join(", ")}`);
+if (missingContrast.length) throw new Error(`Estilos sem tokens de contraste: ${missingContrast.join(", ")}`);
+if (brokenGalleryDefinitions.length) throw new Error(`Galerias incompletas: ${brokenGalleryDefinitions.join(", ")}`);
+if (!safeImage.includes("FALLBACK_IMAGE") || !safeImage.includes("dataset.fallback")) {
+  throw new Error("As imagens de galeria e sobre não têm fallback visual quando falham.");
+}
+const missingPhotoTreatments = styleIds.filter((id) => !css.includes(`.site[data-estilo="${id}"]`));
+if (missingPhotoTreatments.length) throw new Error(`Estilos sem regras visuais próprias: ${missingPhotoTreatments.join(", ")}`);
+
+if (!siteView.includes("st-serv-${estilo}") || !siteView.includes("st-passos-${estilo}") || !siteView.includes("st-vant-${estilo}")) {
+  throw new Error("As secções não recebem os modificadores de composição do estilo selecionado.");
+}
+const missingLayouts = styleIds.filter((id) =>
+  !css.includes(`.site[data-estilo="${id}"] .st-serv`) ||
+  !css.includes(`.site[data-estilo="${id}"] .st-passos`)
+);
+if (missingLayouts.length) throw new Error(`Estilos sem composição própria de serviços/etapas: ${missingLayouts.join(", ")}`);
+if (!css.includes("@media (max-width: 640px)") || !css.includes(".site[data-estilo] .st-passos { grid-template-columns:minmax(0,1fr);")) {
+  throw new Error("As composições não têm regras de adaptação para telemóvel.");
+}
+if (!css.includes(".st-hero.st-foto-falhou .st-hero-arte svg { display:block !important; }")) {
+  throw new Error("O hero não recupera a ilustração quando a fotografia falha.");
+}
+if (!siteView.includes("--hero-foto") || !siteView.includes("--hero-foto-m")) {
+  throw new Error("As imagens desktop/mobile do hero não estão ligadas aos estilos que usam background-image.");
+}
+
+const framedHeroStyles = ["elegante", "vidro", "minimal", "pop"];
+if (!siteView.includes('heroEmMoldura && heroUrl ? <HeroPhoto src={heroUrl} />')) {
+  throw new Error("Os estilos com fotografia em moldura não renderizam diretamente a imagem do hero.");
+}
+if (!css.includes(".site .st-hero .st-hero-arte-foto .st-hero-image") ||
+    !css.includes("border: 0 !important;") ||
+    !css.includes("-webkit-text-fill-color: #202a35 !important;")) {
+  throw new Error("Falta garantir a apresentação da fotografia e o contraste dos cartões.");
+}
+for (const id of framedHeroStyles) {
+  if (!css.includes(`.site[data-estilo="${id}"] .st-hero-arte-foto`)) {
+    throw new Error(`O estilo ${id} não tem tratamento para a fotografia em moldura.`);
+  }
+}
+
+console.log(`Auditoria estática aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos e galerias de 4 imagens configuradas.`);
