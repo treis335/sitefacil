@@ -46,10 +46,42 @@ export async function POST(req: Request) {
   }
 
   try {
-    const resultados = await fornecedorDominios.verificarDisponibilidade(
-      [...TLD_PERMITIDOS].map((tld) => `${nome}.${tld}`),
+    const dominiosDiretos = [...TLD_PERMITIDOS].map((tld) => `${nome}.${tld}`);
+    const diretos = new Set(dominiosDiretos);
+    let sugeridos: string[] = [];
+
+    try {
+      sugeridos = await fornecedorDominios.sugerirDominios(nome);
+    } catch (erroSugestoes) {
+      // As sugestões são complementares. Se o serviço falhar, a pesquisa exata continua.
+      console.warn(
+        "[dominios] sugestões indisponíveis:",
+        erroSugestoes instanceof Error ? erroSugestoes.message : "erro desconhecido",
+      );
+    }
+
+    const candidatos = [...new Set([...dominiosDiretos, ...sugeridos])]
+      .filter((dominio) => {
+        const partes = dominio.split(".");
+        return (
+          partes.length === 2 &&
+          TLD_PERMITIDOS.has(partes[1]) &&
+          partes[0].length >= 2 &&
+          partes[0].length <= 63 &&
+          /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(partes[0])
+        );
+      })
+      .slice(0, 6);
+
+    const resultados = await fornecedorDominios.verificarDisponibilidade(candidatos);
+    const apresentados = resultados.map((resultado) =>
+      diretos.has(resultado.dominio)
+        ? resultado
+        : { ...resultado, sugerido: true },
     );
-    return NextResponse.json({ resultados });
+    apresentados.sort((a, b) => Number(diretos.has(b.dominio)) - Number(diretos.has(a.dominio)));
+
+    return NextResponse.json({ resultados: apresentados });
   } catch (erro) {
     console.error("[dominios] erro na pesquisa:", erro instanceof Error ? erro.message : "erro desconhecido");
     return NextResponse.json({ erro: "Não foi possível pesquisar agora. Tente novamente." }, { status: 502 });

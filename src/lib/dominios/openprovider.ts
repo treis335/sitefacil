@@ -227,7 +227,76 @@ async function consultarPrecoRenovacao(
   };
 }
 
+type ResultadoSugestao = {
+  domain?: string;
+  name?: string;
+  tld?: string;
+};
+
+function normalizarSugestao(item: ResultadoSugestao): string | null {
+  const candidatos = [
+    item.name,
+    item.domain && item.tld ? `${item.domain}.${item.tld}` : undefined,
+    item.domain,
+  ];
+
+  for (const candidato of candidatos) {
+    if (typeof candidato !== "string") continue;
+    const dominio = candidato.trim().toLowerCase().replace(/\.$/, "");
+    const partes = dominio.split(".");
+    if (
+      partes.length === 2 &&
+      ["pt", "com"].includes(partes[1]) &&
+      partes[0].length >= 2 &&
+      partes[0].length <= 63 &&
+      /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(partes[0])
+    ) return dominio;
+  }
+
+  return null;
+}
+
 export class OpenproviderDomains implements FornecedorDominios {
+  async sugerirDominios(nome: string): Promise<string[]> {
+    const config = configuracao();
+    if (!config) throw new Error("A integração de domínios ainda não está configurada.");
+
+    const nomeLimpo = nome.trim().toLowerCase();
+    if (
+      nomeLimpo.length < 2 ||
+      nomeLimpo.length > 63 ||
+      !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(nomeLimpo)
+    ) {
+      throw new Error("Nome inválido para sugerir domínios.");
+    }
+
+    const credencial = await token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey);
+    const resposta = await pedido<{ results?: ResultadoSugestao[] }>(
+      `${config.baseUrl}/domains/suggest-name`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${credencial}` },
+        body: JSON.stringify({
+          language: "por",
+          limit: 4,
+          name: nomeLimpo,
+          provider: "namestudio",
+          sensitive: true,
+          tlds: ["pt", "com"],
+        }),
+      },
+    );
+
+    const unicos = new Set<string>();
+    for (const item of resposta.data?.results ?? []) {
+      const dominio = normalizarSugestao(item);
+      if (dominio) unicos.add(dominio);
+      if (unicos.size >= 4) break;
+    }
+
+    return [...unicos];
+  }
+
   async verificarDisponibilidade(dominios: string[]): Promise<DisponibilidadeDominio[]> {
     const config = configuracao();
     if (!config) throw new Error("A integração de domínios ainda não está configurada.");

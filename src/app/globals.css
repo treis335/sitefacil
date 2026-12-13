@@ -4301,6 +4301,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .dom-livre { color: #16794f; font-size: 13px; font-weight: 700; }
 .dom-ocupado { color: var(--erro); font-size: 13px; font-weight: 700; }
 .dom-premium { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; color: #765000; background: #FFF1C2; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.dom-sugestao { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; color: #315a83; background: #eaf2fa; font-size: 11px; font-weight: 700; vertical-align: middle; }
 .dom-preco { display: grid; justify-items: end; gap: 4px; font-weight: 700; white-space: nowrap; }
 .dom-preco span:last-child { color: var(--suave); font-size: 12px; font-weight: 600; }
 .dom-erro { color: var(--erro); margin: 18px 0 0; }

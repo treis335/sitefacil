@@ -42,6 +42,18 @@ Produção (só ativar explicitamente com `OPENPROVIDER_MODE=production`):
 
 Executar `supabase/migrations/20261216000000_dominios.sql` no SQL Editor do Supabase.
 
+## Sugestões automáticas de nomes
+
+A pesquisa usa o serviço `POST /domains/suggest-name` do Openprovider com:
+- Idioma português (`por`).
+- Extensões limitadas a `.pt` e `.com`.
+- Até quatro sugestões adicionais.
+- Pesquisa sensível ao nome do negócio (`sensitive: true`).
+
+As sugestões não são consideradas disponíveis só por terem sido devolvidas pelo serviço de nomes. O SiteFácil junta-as às duas opções diretas (`nome.pt` e `nome.com`) e consulta novamente a disponibilidade e os preços de todas, incluindo renovação anual quando disponível. A interface identifica as alternativas com a etiqueta `Sugestão`.
+
+Se o serviço de sugestões estiver temporariamente indisponível, a pesquisa continua com as duas opções diretas. Nenhum nome é reservado e nenhuma compra é iniciada.
+
 ## Preço de registo e renovação
 
 A pesquisa `POST /domains/check` devolve o preço de registo quando recebe `with_price: true`. Para o preço de renovação anual, o adaptador consulta `GET /domains/prices` com `operation=renew` e `period=1`, usando sempre o preço `reseller` e a respetiva moeda devolvidos pelo fornecedor.
