@@ -19,7 +19,7 @@ Variáveis exclusivamente do servidor:
 | `OPENPROVIDER_MODE` | `sandbox` ou `production`; por omissão usa `sandbox` |
 | `OPENPROVIDER_USERNAME` | Utilizador API |
 | `OPENPROVIDER_PASSWORD` | Palavra-passe API |
-| `OPENPROVIDER_API_URL` | Opcional; substitui o endereço base |
+| `OPENPROVIDER_API_URL` | Opcional; se definida, tem de corresponder exatamente ao endpoint HTTPS do modo selecionado |
 
 Sandbox (modo predefinido e recomendado durante o desenvolvimento):
 - Base URL: `https://api.sandbox.openprovider.nl/v1beta`
