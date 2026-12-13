@@ -81,6 +81,12 @@ const repeatedPhotography = businessIds.filter((id) => {
 });
 if (repeatedPhotography.length) throw new Error(`Fotografias repetidas ou incompletas nos modelos: ${repeatedPhotography.join(", ")}`);
 
+const allPhotography = [...imageSource.matchAll(/(?:hero|sobre):\\s*"([^"]+)"|galeria:\\s*\\[([^\\]]+)\\]/g)].flatMap((match) =>
+  match[1] ? [match[1]] : [...match[2].matchAll(/"([^"]+)"/g)].map((item) => item[1])
+);
+if (new Set(allPhotography).size !== allPhotography.length) throw new Error("Uma fotografia está a ser reutilizada entre atividades diferentes.");
+
+
 if (!safeImage.includes("FALLBACK_IMAGE") || !safeImage.includes("dataset.fallback")) {
   throw new Error("As imagens de galeria e sobre não têm fallback visual quando falham.");
 }
