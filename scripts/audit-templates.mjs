@@ -108,7 +108,7 @@ const parsedOrders = [...orderBlock[1].matchAll(/^\s{2}([a-z]+): \[([^\]]+)\],?$
 if (parsedOrders.length !== styleIds.length) throw new Error("A ordem editorial não está definida para todos os estilos.");
 const normalizedOrders = parsedOrders.map(([, id, items]) => {
   const keys = [...items.matchAll(/"([a-z]+)"/g)].map(([, key]) => key);
-  if (keys.length !== 8 || new Set(keys).size !== 8) throw new Error(`Ordem editorial inválida no estilo ${id}.`);
+  if (keys.length !== 9 || new Set(keys).size !== 9) throw new Error(`Ordem editorial inválida no estilo ${id}.`);
   return keys.join(",");
 });
 if (new Set(normalizedOrders).size !== styleIds.length) throw new Error("Existem estilos com percursos editoriais repetidos.");
