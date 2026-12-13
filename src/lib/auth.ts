@@ -28,8 +28,8 @@ export function origemDoPedido(req: Request) {
   return `${proto}://${host}`;
 }
 
-export function sbSessao() {
-  const c = cookies();
+export async function sbSessao() {
+  const c = await cookies();
   return createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, {
     cookies: {
       getAll: () => c.getAll(),
@@ -47,9 +47,8 @@ function idDoToken(t?: string): string | null {
 }
 
 export const utilizador = cache(async function utilizador() {
-  cookies(); // depende sempre do pedido: nunca é calculado nem guardado na compilação
   if (!authConfigurado()) return null;
-  const sb = sbSessao();
+  const sb = await sbSessao();
   // 1) Sem rede: ler o cookie da sessão. Sem sessão, não há mais nada a fazer.
   const { data: s } = await sb.auth.getSession();
   const id = idDoToken(s.session?.access_token);
@@ -72,11 +71,17 @@ export const utilizador = cache(async function utilizador() {
 
 export const destinoPorPapel = (p: Papel) => (p === "parceiro" ? "/parceiro" : "/conta");
 
-// Só aceita pedidos feitos a partir do próprio site (proteção contra pedidos de outros sites).
+// Só aceita pedidos com Origin presente e correspondente ao host servido pela aplicação.
 export function origemValida(req: Request) {
   const o = req.headers.get("origin");
-  if (!o) return true;
-  try { return new URL(o).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host")); } catch { return false; }
+  if (!o) return false;
+  try {
+    const origem = new URL(o);
+    const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
+    return origem.protocol === "https:" || origem.protocol === "http:"
+      ? origem.host.toLowerCase() === host
+      : false;
+  } catch { return false; }
 }
 
 export const emailValido = (e: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e) && e.length <= 254;

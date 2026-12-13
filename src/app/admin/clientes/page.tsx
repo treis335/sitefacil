@@ -6,18 +6,19 @@ import { fundoDe, inicialDe } from "@/lib/avatar";
 
 const PAPEL: Record<string, string> = { cliente: "Cliente", parceiro: "Parceiro", admin: "Administrador" };
 
-export default async function Clientes({ searchParams }: { searchParams: { q?: string; papel?: string } }) {
+export default async function Clientes({ searchParams }: { searchParams: Promise<{ q?: string; papel?: string }> }) {
   await exigirAdmin();
+  const params = await searchParams;
   let lista: Awaited<ReturnType<typeof listarClientes>> = []; let falha = "";
   try { lista = await listarClientes(); } catch (e) { falha = (e as Error).message; }
-  const q = (searchParams.q ?? "").trim().toLowerCase();
-  const filtro = ["cliente", "parceiro", "admin"].includes(searchParams.papel ?? "") ? searchParams.papel! : "";
+  const q = (params.q ?? "").trim().toLowerCase();
+  const filtro = ["cliente", "parceiro", "admin"].includes(params.papel ?? "") ? params.papel! : "";
   const vistos = lista.filter((c) => (!q || `${c.nome} ${c.email}`.toLowerCase().includes(q)) && (!filtro || c.papel === filtro));
   return (
     <>
       <div className="pseccao"><h2>Clientes ({vistos.length})</h2></div>
       <form className="linha" style={{ marginBottom: 14 }}>
-        <input name="q" placeholder="Pesquisar por nome ou email…" defaultValue={searchParams.q} />
+        <input name="q" placeholder="Pesquisar por nome ou email…" defaultValue={params.q} />
         <select name="papel" defaultValue={filtro}><option value="">Todos os papéis</option><option value="cliente">Clientes</option><option value="parceiro">Parceiros</option><option value="admin">Administradores</option></select>
         <button className="btn">Filtrar</button>
       </form>

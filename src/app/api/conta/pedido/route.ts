@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { utilizador, origemValida } from "@/lib/auth";
 
 // O cliente pede uma alteração ao seu site. A base de dados só aceita se o site for dele (RLS).
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
+  try {
+    if (!(await permitirPedido(req, "account:request", 5, 3600))) return NextResponse.json({ erro: "Demasiados pedidos. Tente mais tarde." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const u = await utilizador();
   if (!u) return NextResponse.json({ erro: "Inicie sessão." }, { status: 401 });
   const b = await req.json().catch(() => ({}));

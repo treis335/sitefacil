@@ -15,8 +15,9 @@ const ERROS: Record<string, string> = {
   indisponivel: "O acesso à conta ainda não está ativo.",
 };
 
-export default async function Entrar({ searchParams }: { searchParams: { erro?: string; next?: string } }) {
-  const proximo = proximoSeguro(searchParams.next);
+export default async function Entrar({ searchParams }: { searchParams: Promise<{ erro?: string; next?: string }> }) {
+  const params = await searchParams;
+  const proximo = proximoSeguro(params.next);
   const u = await utilizador();
   if (u) redirect(proximo ?? destinoPorPapel(u.papel));
   const google = await googleAtivo();
@@ -25,7 +26,7 @@ export default async function Entrar({ searchParams }: { searchParams: { erro?: 
       <Topo escuro />
       <main>
         <PageHero titulo="Entrar na sua conta" sub={proximo?.startsWith("/comprar") ? "Entre para finalizar a compra. Os dados que preencheu ficam guardados." : "Veja os seus sites, a data de renovação e peça alterações."} />
-        <section className="sec"><div className="wrap estreito form-wrap"><EntrarForm proximo={proximo ?? undefined} google={google} erroInicial={ERROS[searchParams.erro ?? ""]} /></div></section>
+        <section className="sec"><div className="wrap estreito form-wrap"><EntrarForm proximo={proximo ?? undefined} google={google} erroInicial={ERROS[params.erro ?? ""]} /></div></section>
       </main>
       <Rodape />
     </>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { revalidatePath } from "next/cache";
 import { utilizador, origemValida } from "@/lib/auth";
 import { db, sbAdmin } from "@/lib/db";
@@ -9,6 +10,9 @@ import { limparDados, podarServicos } from "@/lib/dadosSite";
 // O cliente grava os textos do seu site. Só funciona se o site for dele: a base de dados só devolve os sites da pessoa com sessão.
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
+  try {
+    if (!(await permitirPedido(req, "account:edit", 30, 3600))) return NextResponse.json({ erro: "Demasiadas alterações. Tente mais tarde." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const u = await utilizador();
   if (!u) return NextResponse.json({ erro: "Inicie sessão." }, { status: 401 });
   const b = await req.json().catch(() => ({}));

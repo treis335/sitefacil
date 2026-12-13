@@ -4,8 +4,9 @@ import Comprar from "@/components/Comprar";
 import { utilizador } from "@/lib/auth";
 import { stripeAtivo, modoTeste, pagamentoSimulado } from "@/lib/stripe";
 
-export default async function ComprarPage({ params, searchParams }: { params: { tipo: string }; searchParams: { estilo?: string } }) {
-  if (!getTipo(params.tipo)) notFound();
+export default async function ComprarPage({ params, searchParams }: { params: Promise<{ tipo: string }>; searchParams: Promise<{ estilo?: string }> }) {
+  const [{ tipo }, query] = await Promise.all([params, searchParams]);
+  if (!getTipo(tipo)) notFound();
   const u = await utilizador(); // com sessão iniciada, o email da conta vem preenchido
-  return <Comprar tipoId={params.tipo} estiloInicial={getEstilo(searchParams.estilo)} emailInicial={u?.email ?? ""} pagamento={stripeAtivo() ? "stripe" : pagamentoSimulado() ? "simulado" : "preparacao"} modoTeste={modoTeste()} />;
+  return <Comprar tipoId={tipo} estiloInicial={getEstilo(query.estilo)} emailInicial={u?.email ?? ""} pagamento={stripeAtivo() ? "stripe" : pagamentoSimulado() ? "simulado" : "preparacao"} modoTeste={modoTeste()} />;
 }

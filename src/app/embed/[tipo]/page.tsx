@@ -22,8 +22,9 @@ function lerDados(raw?: string | string[]) {
 }
 
 // Versão sem barras do site, para mostrar dentro de um telemóvel (iframe).
-export default function Embed({ params, searchParams }: { params: { tipo: string }; searchParams: { estilo?: string; d?: string | string[] } }) {
-  const t = getTipo(params.tipo);
+export default async function Embed({ params, searchParams }: { params: Promise<{ tipo: string }>; searchParams: Promise<{ estilo?: string; d?: string | string[] }> }) {
+  const [{ tipo }, query] = await Promise.all([params, searchParams]);
+  const t = getTipo(tipo);
   if (!t) notFound();
-  return <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "", facebook: "", tiktok: "", estilo: searchParams.estilo, ...t.demo, ...lerDados(searchParams.d) }} demo mini animar />;
+  return <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "", facebook: "", tiktok: "", estilo: query.estilo, ...t.demo, ...lerDados(query.d) }} demo mini animar />;
 }

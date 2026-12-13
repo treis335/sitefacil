@@ -13,12 +13,13 @@ import { limparImagens } from "@/lib/imagens";
 import BotaoPagar from "@/components/BotaoPagar";
 import { RENOVACAO, PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
-export default async function SiteDetalhe({ params, searchParams }: { params: { id: string }; searchParams: { pagamento?: string } }) {
+export default async function SiteDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagamento?: string }> }) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { sites, compras, pedidos } = await carregarConta(u.sb);
-  const s = sites.find((x) => x.id === params.id);
+  const s = sites.find((x) => x.id === id);
   if (!s) notFound();
   const e = estadoSite(s.renovaEm, s.estado);
   const { data: tx } = await u.sb.from("sites").select("textos").eq("id", s.id).maybeSingle();
@@ -26,7 +27,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: { 
   const d = { ...s.dados, textos: limparTextos(tx?.textos), imagens: limparImagens(im?.imagens, s.id) };
   const minhasCompras = compras.filter((c: any) => c.site_id === s.id);
   const meusPedidos = pedidos.filter((p: any) => p.site_id === s.id);
-  const h = headers();
+  const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const rel = siteUrl(s.slug);
   const endereco = rel.startsWith("http") || !host ? rel : `${h.get("x-forwarded-proto") ?? "https"}://${host}${rel}`;
@@ -50,7 +51,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: { 
             {!e.pendente && <div><dt>{e.expirado ? "Expirou em" : "Alojamento pago até"}</dt><dd>{dataLonga(s.renovaEm)}</dd></div>}
             <div><dt>Comprado em</dt><dd>{dataLonga(s.comprado)}</dd></div>
           </dl>
-          {searchParams.pagamento === "cancelado" && <p className="nota" role="status">O pagamento foi cancelado. Não foi cobrado nada.</p>}
+          {query.pagamento === "cancelado" && <p className="nota" role="status">O pagamento foi cancelado. Não foi cobrado nada.</p>}
           {e.pendente
             ? <p className="nota">Este site ainda não está pago, por isso ainda não está online. Pode pagar quando quiser; os seus dados ficam guardados durante 48 horas.</p>
             : <>
@@ -60,7 +61,6 @@ export default async function SiteDetalhe({ params, searchParams }: { params: { 
               </>}
         </div>
       </div>
-
       <div className="pgrid pgrid2">
         <section className="pcard">
           <h3>O que está no site</h3>
@@ -75,7 +75,6 @@ export default async function SiteDetalhe({ params, searchParams }: { params: { 
           <p className="nota">Os textos do site (títulos, subtítulos, descrições) pode editá-los já em <Link href={`/conta/sites/${s.id}/editar`}>Editar os textos</Link>. Para mudar o resto (contactos, fotos, serviços), peça-nos a alteração. Tratamos nós.</p>
           <PedidoForm siteId={s.id} />
         </section>
-
         <section className="pcard">
           <h3>Pedidos de alteração</h3>
           {meusPedidos.length === 0 ? <p className="nota">Ainda não pediu nenhuma alteração a este site.</p> : (

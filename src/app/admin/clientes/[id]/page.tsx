@@ -11,9 +11,10 @@ import { mudarPapel } from "../../acoes";
 
 export const dynamic = "force-dynamic";
 
-export default async function Cliente({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; erro?: string } }) {
+export default async function Cliente({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const adm = await exigirAdmin();
-  const c = await clienteDetalhe(params.id).catch(() => null);
+  const c = await clienteDetalhe(id).catch(() => null);
   if (!c) notFound();
   const pago = c.compras.filter((x: any) => x.estado === "pago" && x.metodo !== "teste").reduce((t: number, x: any) => t + x.valor_cent, 0);
   const proprio = adm.via === "conta" && adm.id === c.id;
@@ -27,8 +28,8 @@ export default async function Cliente({ params, searchParams }: { params: { id: 
           <div><dt>Sites</dt><dd>{c.sites.length}</dd></div><div><dt>Pago</dt><dd>{eur(pago)}</dd></div><div><dt>Pedidos</dt><dd>{c.pedidos.length}</dd></div>
         </dl>
       </section>
-      {searchParams.ok && <p className="admin-ok">Guardado.</p>}
-      {searchParams.erro && <p className="erro">{searchParams.erro}</p>}
+      {query.ok && <p className="admin-ok">Guardado.</p>}
+      {query.erro && <p className="erro">{query.erro}</p>}
 
       <div className="pseccao"><h2>Sites deste cliente</h2></div>
       {c.sites.length === 0 ? <div className="pcard"><p className="nota">Ainda não tem sites.</p></div> : (

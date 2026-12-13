@@ -6,16 +6,17 @@ import { donosPorSite } from "@/lib/dbAdmin";
 import { estadoSite, dataCurta } from "@/lib/conta";
 import { getTipo } from "@/lib/negocios";
 
-export default async function Sites({ searchParams }: { searchParams: { q?: string } }) {
+export default async function Sites({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   await exigirAdmin();
+  const params = await searchParams;
   let sites: Awaited<ReturnType<typeof db.listar>> = [];
   let donos = new Map<string, { email: string; renovaEm: string; donoId: string | null }>();
   let falha = "";
-  try { [sites, donos] = await Promise.all([db.listar(searchParams.q), donosPorSite().catch(() => donos)]); } catch (e) { falha = (e as Error).message; }
+  try { [sites, donos] = await Promise.all([db.listar(params.q), donosPorSite().catch(() => donos)]); } catch (e) { falha = (e as Error).message; }
   return (
     <>
       <div className="pseccao"><h2>Sites ({sites.length})</h2></div>
-      <form className="linha" style={{ marginBottom: 14 }}><input name="q" placeholder="Pesquisar por nome, cidade, email…" defaultValue={searchParams.q} /><button className="btn">Pesquisar</button></form>
+      <form className="linha" style={{ marginBottom: 14 }}><input name="q" placeholder="Pesquisar por nome, cidade, email…" defaultValue={params.q} /><button className="btn">Pesquisar</button></form>
       {falha && <p className="erro">{falha}</p>}
       <div className="tabela-w pcard" style={{ padding: 0 }}>
         <table className="tabela">

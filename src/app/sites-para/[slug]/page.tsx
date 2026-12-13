@@ -13,16 +13,18 @@ import BarraCta from "@/components/BarraCta";
 
 export const generateStaticParams = () => NICHOS.map((n) => ({ slug: n.slug }));
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const n = getNicho(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const n = getNicho(slug);
   if (!n) return {};
   const titulo = `Site para ${n.plural} | ${MARCA}`;
   const descricao = `Crie um site para ${n.plural} em minutos. Veja o modelo antes de comprar: ${PRECO} € com o 1.º ano de alojamento incluído.`;
   return { title: titulo, description: descricao, openGraph: { title: titulo, description: descricao } };
 }
 
-export default function SitesPara({ params }: { params: { slug: string } }) {
-  const n = getNicho(params.slug);
+export default async function SitesPara({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const n = getNicho(slug);
   if (!n) notFound();
   const t = getTipo(n.tipo)!;
   const faq: [string, string][] = [

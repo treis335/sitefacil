@@ -13,9 +13,10 @@ const igual = (a: Buffer, b: Buffer) => a.length === b.length && timingSafeEqual
 
 export const passwordCerta = (p: string) => igual(h(p), h(pw()));
 export const tokenAdmin = () => h("sessao:" + pw()).toString("hex");
-export const ehAdmin = () => {
+export const ehAdmin = async () => {
   if (!adminConfigurado() || !senhaAtiva()) return false;
-  return igual(Buffer.from(cookies().get("sf_admin")?.value ?? ""), Buffer.from(tokenAdmin()));
+  const cookieStore = await cookies();
+  return igual(Buffer.from(cookieStore.get("sf_admin")?.value ?? ""), Buffer.from(tokenAdmin()));
 };
 
 // Quem pode administrar: a palavra-passe do admin OU uma conta com papel "admin" (atribuído por SQL). Sem a chave de serviço, ninguém.
@@ -23,7 +24,7 @@ export async function adminAtual(): Promise<{ via: "senha" | "conta"; id?: strin
   if (!adminConfigurado()) return null;
   const u = await utilizador();
   if (u?.papel === "admin") return { via: "conta", id: u.id, email: u.email };
-  if (ehAdmin()) return { via: "senha" };
+  if (await ehAdmin()) return { via: "senha" };
   return null;
 }
 export async function exigirAdmin() {

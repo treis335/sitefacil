@@ -7,9 +7,10 @@ import { responderPedido } from "../acoes";
 
 const ABAS = [["novo", "Novos"], ["em_curso", "Em curso"], ["feito", "Feitos"], ["todos", "Todos"]] as const;
 
-export default async function Pedidos({ searchParams }: { searchParams: { estado?: string; ok?: string; erro?: string } }) {
+export default async function Pedidos({ searchParams }: { searchParams: Promise<{ estado?: string; ok?: string; erro?: string }> }) {
   await exigirAdmin();
-  const estado = ABAS.some(([k]) => k === searchParams.estado) ? searchParams.estado! : "novo";
+  const params = await searchParams;
+  const estado = ABAS.some(([k]) => k === params.estado) ? params.estado! : "novo";
   let lista: any[] = []; let c: Record<string, number> = {}; let falha = "";
   try { [lista, c] = await Promise.all([listarPedidos(estado), contarPedidos()]); } catch (e) { falha = (e as Error).message; }
   const volta = `/admin/pedidos?estado=${estado}`;
@@ -19,8 +20,8 @@ export default async function Pedidos({ searchParams }: { searchParams: { estado
       <div className="chips-filtro" role="tablist" aria-label="Estado dos pedidos">
         {ABAS.map(([k, n]) => (<Link key={k} href={`/admin/pedidos?estado=${k}`} className={estado === k ? "on" : ""}>{n}{k !== "todos" && c[k] ? ` (${c[k]})` : ""}</Link>))}
       </div>
-      {searchParams.ok && <p className="admin-ok">Guardado. O cliente já vê a resposta na conta dele.</p>}
-      {(searchParams.erro || falha) && <p className="erro">{searchParams.erro ?? falha}</p>}
+      {params.ok && <p className="admin-ok">Guardado. O cliente já vê a resposta na conta dele.</p>}
+      {(params.erro || falha) && <p className="erro">{params.erro ?? falha}</p>}
       {!falha && lista.length === 0 && <div className="pcard"><p className="nota">Nenhum pedido nesta lista.</p></div>}
       <div className="pgrid">
         {lista.map((p) => (

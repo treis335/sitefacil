@@ -15,13 +15,15 @@ export async function entrar(fd: FormData) {
     await new Promise((r) => setTimeout(r, 1000)); // trava tentativas rápidas
     redirect("/admin?erro=1");
   }
-  cookies().set("sf_admin", tokenAdmin(), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7 });
+  const cookieStore = await cookies();
+  cookieStore.set("sf_admin", tokenAdmin(), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7 });
   redirect("/admin");
 }
 
 export async function sair() {
-  cookies().delete("sf_admin");
-  if (authConfigurado()) await sbSessao().auth.signOut().catch(() => {});
+  const cookieStore = await cookies();
+  cookieStore.delete("sf_admin");
+  if (authConfigurado()) await (await sbSessao()).auth.signOut().catch(() => {});
   redirect("/admin");
 }
 

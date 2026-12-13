@@ -6,10 +6,11 @@ import CentrarAtivo from "@/components/CentrarAtivo";
 import SiteView from "@/components/SiteView";
 import DispositivoToggle from "@/components/DispositivoToggle";
 
-export default function Modelo({ params, searchParams }: { params: { tipo: string }; searchParams: { estilo?: string } }) {
-  const t = getTipo(params.tipo);
+export default async function Modelo({ params, searchParams }: { params: Promise<{ tipo: string }>; searchParams: Promise<{ estilo?: string }> }) {
+  const [{ tipo }, query] = await Promise.all([params, searchParams]);
+  const t = getTipo(tipo);
   if (!t) notFound();
-  const estilo = getEstilo(searchParams.estilo);
+  const estilo = getEstilo(query.estilo);
   return (
     <>
       <DispositivoToggle src={`/embed/${t.id}?estilo=${estilo}`}>

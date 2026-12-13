@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { utilizador, origemValida, origemDoPedido } from "@/lib/auth";
 import { sbAdmin } from "@/lib/db";
 import { stripeAtivo } from "@/lib/stripe";
@@ -10,6 +11,9 @@ export const dynamic = "force-dynamic";
 // Renovar 12 meses (pagamento único). Só o dono; o valor vem de config.ts.
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
+  try {
+    if (!(await permitirPedido(req, "stripe:renew", 5, 3600))) return NextResponse.json({ erro: "Demasiadas tentativas de renovação. Aguarde." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const u = await utilizador();
   if (!u) return NextResponse.json({ erro: "Entre na sua conta para renovar.", precisaLogin: true }, { status: 401 });
   if (!stripeAtivo()) return NextResponse.json({ erro: "Pagamentos em preparação. Volte a tentar em breve.", emPreparacao: true }, { status: 503 });
