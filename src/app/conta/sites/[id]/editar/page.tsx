@@ -10,10 +10,11 @@ import { siteUrl } from "@/lib/config";
 
 export const metadata = { title: "Editar os textos do site" };
 
-export default async function EditarTextos({ params }: { params: { id: string } }) {
+export default async function EditarTextos({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { sites } = await carregarConta(u.sb, { compras: false, pedidos: false });
   const s = sites.find((x) => x.id === params.id);
   if (!s) notFound();
