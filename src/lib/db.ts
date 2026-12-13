@@ -39,6 +39,21 @@ export const db = {
     const { data } = await sb().from("sites").select("*").eq("slug", slug).maybeSingle();
     return data ? paraSite(data) : null;
   },
+  // Resolve um domínio próprio apenas quando o registo foi ativado após a configuração DNS/SSL.
+  // A consulta usa service_role porque é uma resolução pública por hostname, não uma leitura do browser.
+  async siteByDomain(domain: string): Promise<Site | null> {
+    const { data, error } = await sbAdmin()
+      .from("dominios")
+      .select("sites(*)")
+      .eq("dominio", domain)
+      .eq("estado", "ativo")
+      .maybeSingle();
+    if (error) throw new Error("dominios: " + error.message);
+    const relacionado = (data as any)?.sites;
+    const site = Array.isArray(relacionado) ? relacionado[0] : relacionado;
+    if (!site || site.estado !== "publicado") return null;
+    return paraSite(site);
+  },
   // Criar sites é coisa do servidor (chave de serviço). Um site novo nasce "pendente" (invisível) até o pagamento ser confirmado.
   async createSite(slug: string, d: SiteData, estado: "pendente" | "publicado" = "pendente"): Promise<Site> {
     const data = await gravar((p) => sbAdmin().from("sites").insert(p).select().single(), { slug, estado, ...d });
