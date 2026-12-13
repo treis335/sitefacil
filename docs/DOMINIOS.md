@@ -48,6 +48,38 @@ Executar `supabase/migrations/20261216000000_dominios.sql` no SQL Editor do Supa
 
 Requer sessão autenticada e origem válida. Recebe `{ "nome": "minhaempresa" }` e consulta a disponibilidade de `.pt` e `.com`. Tem rate limit partilhado no Postgres. Se as credenciais ainda não existirem, devolve estado de preparação sem inventar disponibilidade.
 
+## Integração Vercel (preparada, ainda não ativada)
+
+O adaptador `src/lib/dominios/vercel.ts` prepara a associação de domínios ao projeto de alojamento sem expor credenciais ao browser.
+
+Variáveis exclusivamente do servidor:
+
+| Variável | Descrição |
+| --- | --- |
+| `VERCEL_TOKEN` | Access Token com permissões para gerir os domínios do projeto |
+| `VERCEL_PROJECT_ID` | ID ou nome do projeto Vercel que serve os sites |
+| `VERCEL_TEAM_ID` | Opcional; obrigatório na prática quando o projeto pertence a uma equipa |
+
+O adaptador:
+- Consulta primeiro se o domínio já está associado ao projeto.
+- Adiciona o domínio apenas quando ainda não existe.
+- Em caso de conflito, confirma novamente a associação antes de considerar a operação concluída.
+- Permite pedir nova verificação e voltar a consultar o estado.
+- Limita a operação aos domínios principais `.pt` e `.com`.
+
+A associação usa a API de domínios do projeto Vercel. A verificação DNS continua a depender dos registos recomendados pela Vercel e do fornecedor DNS. Depois da configuração DNS estar correta e verificada, a Vercel trata do certificado SSL automaticamente. O adaptador ainda não altera DNS nem publica alterações no fluxo do cliente.
+
+**Importante:** este módulo ainda não é chamado por compras, cron ou páginas da conta. Mesmo com as variáveis definidas, não inicia qualquer registo, compra, cobrança ou alteração automática por si só.
+
+## Próxima integração necessária
+
+Antes de ligar o fluxo completo, falta implementar e testar:
+1. Registo do domínio e contacto do titular no Openprovider, em sandbox.
+2. Configuração DNS idempotente no fornecedor e validação dos registos requeridos pela Vercel.
+3. Resolução segura do domínio recebido para o site correto na rota pública, sem afetar os subdomínios SiteFácil.
+4. Máquina de estados e tentativas automáticas com registo de erros recuperáveis.
+5. Teste ponta a ponta em sandbox, incluindo HTTPS, antes de qualquer ativação comercial.
+
 ## Ainda não ativado
 
 - Registo, transferência e renovação de domínios.
