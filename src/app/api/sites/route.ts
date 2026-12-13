@@ -15,6 +15,9 @@ import { RESERVADOS, slugify, estadoLocal, MENSAGENS_ENDERECO } from "@/lib/subd
 // Exceção: com PAGAMENTO_SIMULADO=1 (só staging) publica logo, como o antigo pagamento de teste.
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
+  try {
+    if (!(await permitirPedido(req, "sites:create", 5, 3600))) return NextResponse.json({ erro: "Demasiadas tentativas. Aguarde antes de voltar a tentar." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   // A compra fica sempre ligada à conta com sessão iniciada (não ao email escrito num campo).
   const simulado = !stripeAtivo() && pagamentoSimulado();
   if (!stripeAtivo() && !simulado) return NextResponse.json({ erro: "Pagamentos em preparação. Volte a tentar em breve.", emPreparacao: true }, { status: 503 });
