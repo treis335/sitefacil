@@ -140,7 +140,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="f-sec">
+        <section id="preco" className="f-sec">
           <div className="wrap">
             <Revelar>
               <div className="f-preco">
