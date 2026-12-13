@@ -1515,3 +1515,166 @@ html.sf-in .topo-av-ph { display: inline-block; }
 @media (prefers-reduced-motion: reduce) {
   .site *, .site *::before, .site *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* =========================================================
+   SITEFACIL — DIREÇÕES DE ARTE V3
+   Composição e tratamento fotográfico próprios por setor.
+   ========================================================= */
+
+/* Base editorial: nos modelos com fotografia, a imagem passa
+   a fazer parte da composição em vez de ser apenas um fundo. */
+.site.site-com-foto .st-hero-in { grid-template-columns: minmax(0, .92fr) minmax(280px, 1.08fr) !important; }
+.site.site-com-foto .st-foto.st-kb { left: auto; right: 0; width: 54%; height: 100%; }
+.site.site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg, var(--esc) 0%, color-mix(in srgb, var(--esc) 35%, transparent) 34%, rgba(7,12,20,.08) 100%); }
+.site.site-com-foto .st-hero-txt { position: relative; z-index: 2; }
+.site.site-com-foto .st-hero-arte { display: none; }
+.site.site-com-foto .st-onda { display: none; }
+
+/* Fotografia — capa de portefólio, tipografia contida e grelha de imagens. */
+.site[data-tipo="fotografia"].site-com-foto .st-hero { background: #111; }
+.site[data-tipo="fotografia"].site-com-foto .st-hero-in { min-height: 650px; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr) !important; }
+.site[data-tipo="fotografia"].site-com-foto .st-foto.st-kb { width: 62%; opacity: .94; }
+.site[data-tipo="fotografia"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,#111 0%,rgba(17,17,17,.88) 18%,rgba(17,17,17,.18) 72%,rgba(17,17,17,.08)); }
+.site[data-tipo="fotografia"] .st-hero h1 { font-size: clamp(48px,6.6vw,88px); font-weight: 500; }
+.site[data-tipo="fotografia"] .st-hero .st-chip { border: 0; border-bottom: 1px solid rgba(255,255,255,.35); border-radius: 0; padding-inline: 0; }
+.site[data-tipo="fotografia"] .st-sec:has(.st-gal) { background: #111; color: #fff; }
+.site[data-tipo="fotografia"] .st-sec:has(.st-gal) .st-eyebrow { color: #c5a77b; }
+.site[data-tipo="fotografia"] .st-gal { grid-template-columns: 1.25fr .75fr 1fr; grid-auto-rows: 220px; gap: 10px; }
+.site[data-tipo="fotografia"] .st-gi:nth-child(1) { grid-row: span 2; }
+.site[data-tipo="fotografia"] .st-gi:nth-child(3) { grid-column: span 1; }
+.site[data-tipo="fotografia"] .st-gi:nth-child(4) { grid-column: span 2; }
+.site[data-tipo="fotografia"] .st-gi img { filter: saturate(.82); transition: transform .6s, filter .6s; }
+.site[data-tipo="fotografia"] .st-gi:hover img { transform: scale(1.045); filter: saturate(1.08); }
+
+/* Restaurante — fotografia integral, mensagem centrada e atmosfera de sala. */
+.site[data-tipo="restaurante"].site-com-foto .st-hero { background: #24140f; }
+.site[data-tipo="restaurante"].site-com-foto .st-foto.st-kb { width: 100%; opacity: .78; }
+.site[data-tipo="restaurante"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,rgba(28,13,8,.78),rgba(28,13,8,.34)),linear-gradient(0deg,rgba(28,13,8,.55),transparent 65%); }
+.site[data-tipo="restaurante"].site-com-foto .st-hero-in { display: flex; justify-content: center; text-align: center; min-height: 650px; }
+.site[data-tipo="restaurante"] .st-hero-txt { display: flex; flex-direction: column; align-items: center; max-width: 760px; }
+.site[data-tipo="restaurante"] .st-hero h1 { max-width: 13ch; font-size: clamp(48px,7vw,86px); }
+.site[data-tipo="restaurante"] .st-hero p { margin-inline: auto; }
+.site[data-tipo="restaurante"] .st-hero .st-botoes { justify-content: center; }
+.site[data-tipo="restaurante"] .st-card { background: #fffaf4; border: 0; border-radius: 4px; }
+.site[data-tipo="restaurante"] .st-servico { border: 0; border-bottom: 1px solid #ead8c9; border-radius: 0; background: transparent; }
+.site[data-tipo="restaurante"] .st-cta { text-align: center; }
+.site[data-tipo="restaurante"] .st-cta .st-botoes { justify-content: center; }
+
+/* Imobiliária — imagem de imóvel em destaque e layout de revista. */
+.site[data-tipo="imobiliaria"].site-com-foto .st-hero { background: #172e3b; }
+.site[data-tipo="imobiliaria"].site-com-foto .st-hero-in { min-height: 640px; grid-template-columns: .9fr 1.1fr !important; }
+.site[data-tipo="imobiliaria"].site-com-foto .st-foto.st-kb { width: 57%; }
+.site[data-tipo="imobiliaria"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,#172e3b 0%,rgba(23,46,59,.55) 28%,rgba(23,46,59,.04) 100%); }
+.site[data-tipo="imobiliaria"] .st-hero h1 { font-size: clamp(46px,6.5vw,82px); font-weight: 500; }
+.site[data-tipo="imobiliaria"] .st-vant { max-width: 1080px; }
+.site[data-tipo="imobiliaria"] .st-card { border-radius: 4px; box-shadow: none; border: 0; border-left: 1px solid #d6e0df; }
+.site[data-tipo="imobiliaria"] .st-card:first-child { border-left: 0; }
+.site[data-tipo="imobiliaria"] .st-servico { border-radius: 4px; background: #f4f7f6; }
+.site[data-tipo="imobiliaria"] .st-ilus { border-radius: 4px; }
+
+/* Beleza e estética — fotografia suave em moldura, composição assimétrica. */
+.site[data-tipo="cabeleireiro"].site-com-foto .st-hero,
+.site[data-tipo="estetica"].site-com-foto .st-hero { background: #f7e9ed; }
+.site[data-tipo="cabeleireiro"].site-com-foto .st-foto.st-kb,
+.site[data-tipo="estetica"].site-com-foto .st-foto.st-kb { width: 49%; left: auto; right: 3%; top: 8%; height: 84%; border-radius: 48% 48% 8px 8px; overflow: hidden; }
+.site[data-tipo="cabeleireiro"].site-com-foto .st-foto.st-kb::after,
+.site[data-tipo="estetica"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,rgba(75,42,57,.16),transparent 60%); }
+.site[data-tipo="cabeleireiro"].site-com-foto .st-hero-in,
+.site[data-tipo="estetica"].site-com-foto .st-hero-in { min-height: 650px; grid-template-columns: 1fr 1fr !important; }
+.site[data-tipo="cabeleireiro"] .st-hero-txt,
+.site[data-tipo="estetica"] .st-hero-txt { padding-block: 35px; }
+.site[data-tipo="cabeleireiro"] .st-hero h1,
+.site[data-tipo="estetica"] .st-hero h1 { font-size: clamp(48px,6.4vw,82px); font-weight: 500; }
+.site[data-tipo="cabeleireiro"] .st-cta,
+.site[data-tipo="estetica"] .st-cta { background: #f4e3e9; color: #49313c; box-shadow: none; }
+.site[data-tipo="cabeleireiro"] .st-cta p,
+.site[data-tipo="estetica"] .st-cta p { color: #745a66; }
+.site[data-tipo="cabeleireiro"] .st-cta .st-btn-claro,
+.site[data-tipo="estetica"] .st-cta .st-btn-claro { color: #fff; }
+
+/* Barbearia — fachada escura, imagem lateral e detalhes cobre. */
+.site[data-tipo="barbearia"].site-com-foto .st-hero { background: #17191b; }
+.site[data-tipo="barbearia"].site-com-foto .st-foto.st-kb { width: 55%; filter: saturate(.62); }
+.site[data-tipo="barbearia"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,#17191b 0%,rgba(23,25,27,.56) 35%,rgba(23,25,27,.05)); }
+.site[data-tipo="barbearia"].site-com-foto .st-hero-in { min-height: 620px; }
+.site[data-tipo="barbearia"] .st-hero h1 { font-size: clamp(48px,6.4vw,82px); }
+.site[data-tipo="barbearia"] .st-eyebrow { color: #b7794b; }
+.site[data-tipo="barbearia"] .st-card { background: #202326; color: #fff; border-color: #383d40; box-shadow: none; }
+.site[data-tipo="barbearia"] .st-card p { color: #c4c6c7; }
+.site[data-tipo="barbearia"] .st-servico { background: #202326; color: #fff; border-color: #49413b; }
+.site[data-tipo="barbearia"] .st-servico p { color: #c4c6c7; }
+.site[data-tipo="barbearia"] .st-alt { background: #17191b; color: #fff; }
+.site[data-tipo="barbearia"] .st-cta { background: linear-gradient(120deg,#17191b,#493022); }
+
+/* Construção e ofícios — fotografia como prova de trabalho, composição sólida. */
+.site[data-tipo="construcao"].site-com-foto .st-hero { background: #20252a; }
+.site[data-tipo="construcao"].site-com-foto .st-foto.st-kb { width: 56%; filter: saturate(.72); }
+.site[data-tipo="construcao"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,#20252a 0%,rgba(32,37,42,.58) 32%,rgba(32,37,42,.04)); }
+.site[data-tipo="construcao"].site-com-foto .st-hero-in { min-height: 630px; }
+.site[data-tipo="construcao"] .st-hero h1 { text-transform: uppercase; font-size: clamp(42px,5.8vw,72px); letter-spacing: -.06em; }
+.site[data-tipo="construcao"] .st-servico { background: #f6f5f2; border: 0; border-bottom: 3px solid #b45309; border-radius: 4px; }
+.site[data-tipo="construcao"] .st-card { box-shadow: none; border: 1px solid #e5e0d8; }
+.site[data-tipo="construcao"] .st-cta { background: #20252a; border-radius: 4px; }
+
+/* Jardim — composição orgânica com fotografia a ocupar metade do topo. */
+.site[data-tipo="jardinagem"].site-com-foto .st-hero { background: #174b32; }
+.site[data-tipo="jardinagem"].site-com-foto .st-foto.st-kb { width: 58%; border-radius: 46% 0 0 46%; overflow: hidden; }
+.site[data-tipo="jardinagem"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,#174b32 0%,rgba(23,75,50,.35) 40%,rgba(23,75,50,.04)); }
+.site[data-tipo="jardinagem"].site-com-foto .st-hero-in { min-height: 620px; }
+
+/* Pastelaria — ambiente claro, fotografia lateral e formas arredondadas. */
+.site[data-tipo="pastelaria"].site-com-foto .st-hero { background: #f4e5d2; color: #43291e; }
+.site[data-tipo="pastelaria"].site-com-foto .st-foto.st-kb { width: 50%; left: auto; right: 3%; top: 8%; height: 84%; border-radius: 48% 48% 12px 12px; overflow: hidden; }
+.site[data-tipo="pastelaria"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,rgba(80,48,29,.16),transparent 65%); }
+.site[data-tipo="pastelaria"].site-com-foto .st-hero-in { min-height: 640px; grid-template-columns: 1fr 1fr !important; }
+.site[data-tipo="pastelaria"] .st-hero h1 { font-size: clamp(48px,6.2vw,80px); }
+.site[data-tipo="pastelaria"] .st-card { background: #fff8ef; border-color: #ead9c5; }
+
+/* Serviços técnicos e domésticos — layout limpo com contraste funcional. */
+.site[data-tipo="canalizador"].site-com-foto .st-hero,
+.site[data-tipo="eletricista"].site-com-foto .st-hero,
+.site[data-tipo="limpezas"].site-com-foto .st-hero,
+.site[data-tipo="pintor"].site-com-foto .st-hero { background: var(--esc); }
+.site[data-tipo="canalizador"].site-com-foto .st-foto.st-kb,
+.site[data-tipo="eletricista"].site-com-foto .st-foto.st-kb,
+.site[data-tipo="limpezas"].site-com-foto .st-foto.st-kb,
+.site[data-tipo="pintor"].site-com-foto .st-foto.st-kb { width: 52%; }
+.site[data-tipo="canalizador"].site-com-foto .st-foto.st-kb::after,
+.site[data-tipo="eletricista"].site-com-foto .st-foto.st-kb::after,
+.site[data-tipo="limpezas"].site-com-foto .st-foto.st-kb::after,
+.site[data-tipo="pintor"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,var(--esc),color-mix(in srgb,var(--esc) 35%,transparent) 48%,transparent); }
+
+/* Vendas diretas — boutique, foco na pessoa e fotografia delicada. */
+.site[data-tipo="vendas-diretas"].site-com-foto .st-hero { background: #f8e8ee; }
+.site[data-tipo="vendas-diretas"].site-com-foto .st-foto.st-kb { width: 48%; left: auto; right: 3%; top: 8%; height: 84%; border-radius: 46% 46% 12px 12px; overflow: hidden; }
+.site[data-tipo="vendas-diretas"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(90deg,rgba(89,49,68,.18),transparent 65%); }
+.site[data-tipo="vendas-diretas"].site-com-foto .st-hero-in { min-height: 650px; grid-template-columns: 1fr 1fr !important; }
+.site[data-tipo="vendas-diretas"] .st-hero h1 { font-size: clamp(48px,6.3vw,82px); font-weight: 500; }
+.site[data-tipo="vendas-diretas"] .st-cta { border-radius: 12px; }
+
+/* Navegação e grelhas: pequenos ecrãs sem perder hierarquia. */
+@media (max-width: 719px) {
+  .site.site-com-foto .st-hero-in { display: flex; align-items: flex-start; justify-content: flex-end; min-height: 540px; padding-top: 250px; padding-bottom: 90px; }
+  .site.site-com-foto .st-foto.st-kb { left: 0; right: 0; top: 0; width: 100%; height: 100%; border-radius: 0; }
+  .site.site-com-foto .st-foto.st-kb::after { background: linear-gradient(0deg,rgba(8,15,22,.96) 0%,rgba(8,15,22,.55) 52%,rgba(8,15,22,.08) 100%); }
+  .site[data-tipo="cabeleireiro"].site-com-foto .st-hero-in,
+  .site[data-tipo="estetica"].site-com-foto .st-hero-in,
+  .site[data-tipo="pastelaria"].site-com-foto .st-hero-in,
+  .site[data-tipo="vendas-diretas"].site-com-foto .st-hero-in { min-height: 570px; padding-top: 250px; }
+  .site[data-tipo="restaurante"].site-com-foto .st-hero-in { min-height: 620px; align-items: center; justify-content: center; padding-top: 100px; }
+  .site[data-tipo="restaurante"].site-com-foto .st-foto.st-kb::after { background: linear-gradient(0deg,rgba(28,13,8,.84),rgba(28,13,8,.28)); }
+  .site[data-tipo="fotografia"] .st-gal { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; }
+  .site[data-tipo="fotografia"] .st-gi:nth-child(1) { grid-row: span 2; }
+  .site[data-tipo="fotografia"] .st-gi:nth-child(4) { grid-column: span 1; }
+  .site[data-tipo="barbearia"] .st-alt { background: #17191b; }
+  .site[data-tipo="imobiliaria"] .st-card { min-height: 0; }
+  .site[data-tipo="imobiliaria"] .st-vant { grid-template-columns: 1fr; }
+}
+@media (min-width: 720px) and (max-width: 899px) {
+  .site.site-com-foto .st-hero-in { grid-template-columns: 1fr 1fr !important; }
+  .site.site-com-foto .st-hero h1 { font-size: clamp(38px,5.5vw,58px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site.site-com-foto .st-foto.st-kb { animation: none !important; }
+}
