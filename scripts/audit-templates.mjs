@@ -1,0 +1,41 @@
+import { readFileSync } from "node:fs";
+
+const negocios = readFileSync("src/lib/negocios.ts", "utf8");
+const fotos = readFileSync("src/lib/fotos.ts", "utf8");
+const css = readFileSync("src/app/globals.css", "utf8");
+const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
+
+const start = negocios.indexOf("export const NEGOCIOS");
+const end = negocios.indexOf("export const getTipo", start);
+const push = negocios.indexOf("NEGOCIOS.push", end);
+const extraEnd = negocios.indexOf("Object.assign(VANTAGENS", push);
+const businessSource = negocios.slice(start, end) + (push >= 0 ? negocios.slice(push, extraEnd) : "");
+const businessIds = [...businessSource.matchAll(/id:\s*"([^"]+)"/g)].map((match) => match[1]);
+
+const stylesStart = negocios.indexOf("export const ESTILOS");
+const stylesEnd = negocios.indexOf("] as const", stylesStart);
+const styleIds = [...negocios.slice(stylesStart, stylesEnd).matchAll(/id:\s*"([^"]+)"/g)].map((match) => match[1]);
+
+const imagesStart = fotos.indexOf("const IDS");
+const imagesEnd = fotos.indexOf("\n};", imagesStart);
+const imageSource = fotos.slice(imagesStart, imagesEnd);
+const imageIds = [...imageSource.matchAll(/^\s{2}(?:"([^"]+)"|([a-z0-9_-]+)):\s*\{/gm)].map((match) => match[1] ?? match[2]);
+
+const missingImages = businessIds.filter((id) => !imageIds.includes(id));
+const missingContrast = styleIds.filter((id) => !css.includes(`.site[data-estilo="${id}"] { --hero-ink:`));
+const brokenGalleryDefinitions = businessIds.filter((id) => {
+  const match = imageSource.match(new RegExp(`(?:^|\\n)\\s{2}(?:"${id}"|${id}):\\s*\\{([\\s\\S]*?)\\n  \\},?`));
+  if (!match) return true;
+  const gallery = match[1].match(/galeria:\s*\[([^\]]+)\]/);
+  return !gallery || (gallery[1].match(/"/g) ?? []).length !== 8;
+});
+
+if (!businessIds.length) throw new Error("Não foram encontrados tipos de negócio para auditar.");
+if (missingImages.length) throw new Error(`Tipos sem fotografias configuradas: ${missingImages.join(", ")}`);
+if (missingContrast.length) throw new Error(`Estilos sem tokens de contraste: ${missingContrast.join(", ")}`);
+if (brokenGalleryDefinitions.length) throw new Error(`Galerias incompletas: ${brokenGalleryDefinitions.join(", ")}`);
+if (!siteView.includes("--hero-foto") || !siteView.includes("--hero-foto-m")) {
+  throw new Error("As imagens desktop/mobile do hero não estão ligadas aos estilos que usam background-image.");
+}
+
+console.log(`Auditoria estática aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos e galerias de 4 imagens configuradas.`);
