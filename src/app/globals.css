@@ -3831,3 +3831,68 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-hero-arte-foto,
   .site .st-hero-arte-foto .st-hero-image { animation:none !important; transition:none !important; transform:none !important; }
 }
+
+
+/* Acabamento final do comparador em ecrãs estreitos. */
+.modelos-estilos-cab,
+.modelos-estilos-cab > div {
+  min-width: 0;
+}
+.modelos-estilos-cab > div {
+  flex: 1 1 220px;
+}
+.modelos-estilos-cab > div span {
+  white-space: normal;
+}
+.modelos-estilo-card {
+  min-width: 0;
+  height: 100%;
+}
+.modelos-estilo-preview,
+.modelos-estilo-preview .mini {
+  min-width: 0;
+}
+.modelos-estilo-card:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .modelos-estilos-cab {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .modelos-estilos-cab > div {
+    flex-basis: 100%;
+  }
+  .modelos-estilos-cab > span {
+    white-space: normal;
+  }
+  .modelos-tipos {
+    margin-inline: -4px;
+    padding-inline: 4px;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-inline: contain;
+  }
+  .modelos-tipos button {
+    scroll-snap-align: start;
+  }
+  .modelos-estilos-grelha {
+    align-items: stretch;
+  }
+  .modelos-estilo-card > div:last-child {
+    min-width: 0;
+  }
+  .modelos-estilo-card span {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 380px) {
+  .modelos-estilos-intro p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .modelos-estilos-cab > div {
+    flex-basis: 100%;
+  }
+}
