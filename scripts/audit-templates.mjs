@@ -157,6 +157,15 @@ if (!/id="sobre" className="st-sec st-sec-sobre"/.test(siteView)) throw new Erro
 if (!siteView.includes("const navItens = ordemSecoes[estilo].filter") || !siteView.includes("navItens.map((secao)")) {
   throw new Error("A navegação não acompanha a sequência editorial de cada estilo.");
 }
+const pesosTipograficos = [
+  "@fontsource/fraunces/latin-400.css",
+  "@fontsource/fraunces/latin-500.css",
+  "@fontsource/sora/latin-700.css",
+  "@fontsource/inter-tight/latin-700.css",
+  "@fontsource/archivo/latin-700.css",
+];
+const pesosEmFalta = pesosTipograficos.filter((font) => !layout.includes(font));
+if (pesosEmFalta.length) throw new Error(`Pesos tipográficos em falta: ${pesosEmFalta.join(", ")}`);
 const fontesPersonalizadas = ["Public Sans", "Bricolage Grotesque", "Fraunces", "Space Grotesk", "Inter Tight", "Archivo", "Sora"];
 const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes(`"${font}"`) && !layout.includes(`@fontsource/${font.toLowerCase().replaceAll(" ", "-")}/`));
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
