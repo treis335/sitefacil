@@ -168,7 +168,7 @@ A automatização não elimina as validações legais do registo. O SiteFácil d
 - `REQ` significa pedido em processamento/validação, não uma falha. Deve manter o domínio em estado de acompanhamento e mostrar ao cliente a ação concreta que falta (por exemplo, confirmar o email ou concluir a validação segura).
 - `ACT` significa que o domínio está ativo no fornecedor. Isso, por si só, não significa que DNS, encaminhamento Vercel e HTTPS estejam prontos; o SiteFácil só muda o estado interno para `ativo` depois de confirmar todas essas etapas.
 - `FAI` é uma falha do pedido, por exemplo por dados obrigatórios em falta ou validação fora de prazo. O sistema deve guardar a causa devolvida pelo fornecedor e explicar o passo de recuperação possível, sem repetir uma compra/registo automaticamente.
-- O esquema atual ainda não tem um estado explícito para `validacao_pendente`. Antes de ligar o fluxo de compra, deve ser preparada uma migração aditiva e compatível para representar esta etapa; não mapear `REQ` para `falhado` nem para `ativo`. A migração será entregue separadamente para execução manual no Supabase.
+- A migração aditiva `supabase/migrations/20261217000000_dominios_validacao_pendente.sql` acrescenta o estado `validacao_pendente` ao conjunto permitido. Tem de ser executada manualmente no SQL Editor do Supabase antes de qualquer código futuro gravar esse estado. Até lá, o SiteFácil não deve escrever `validacao_pendente` na tabela. Nunca mapear `REQ` para `falhado` nem para `ativo`.
 
 ### Confirmação final antes de comprar
 
