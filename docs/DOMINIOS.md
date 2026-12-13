@@ -71,6 +71,15 @@ A associação usa a API de domínios do projeto Vercel. A verificação DNS con
 
 **Importante:** este módulo ainda não é chamado por compras, cron ou páginas da conta. Mesmo com as variáveis definidas, não inicia qualquer registo, compra, cobrança ou alteração automática por si só.
 
+O adaptador também consulta `GET /v6/domains/{domain}/config` através de `consultarConfiguracaoDns()`. A resposta disponibiliza os valores IPv4/CNAME recomendados para aquele domínio e o indicador `misconfigured`. O SiteFácil deve usar esses valores devolvidos pela Vercel, nunca assumir um IP ou CNAME fixo.
+
+Esta consulta é apenas de diagnóstico: não cria, substitui ou elimina registos DNS. Antes de ativar alterações DNS automáticas, o fluxo terá de:
+- Confirmar que a zona DNS é gerida pelo SiteFácil/Openprovider.
+- Ler e preservar registos existentes, incluindo MX, SPF, DKIM, DMARC e verificações de terceiros.
+- Acrescentar ou atualizar apenas os registos estritamente necessários para o site.
+- Voltar a consultar a Vercel e só avançar quando a configuração estiver válida.
+
+
 ## Próxima integração necessária
 
 Antes de ligar o fluxo completo, falta implementar e testar:
