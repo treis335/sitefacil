@@ -18,21 +18,22 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
     <>
       <Topo escuro />
       <main>
-        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub={`${NEGOCIOS.length} modelos, cada um com ${nEstilosTxt} estilos. Abra um exemplo completo e veja-o antes de comprar.`} tipos={FILTROS} inicial={inicial}>
+        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub={`${NEGOCIOS.length} atividades e ${nEstilosTxt} estilos por atividade. Escolha o seu setor, compare o design e veja a demonstração completa antes de decidir.`} tipos={FILTROS} inicial={inicial}>
           {NEGOCIOS.map((n, i) => {
             const e = ESTILOS[i % ESTILOS.length];
             const novo = NOVOS.includes(n.id);
             const grupos = [grupoDe(n.id), novo ? "novos" : "", MAIS_USADOS.includes(n.id) ? "usados" : ""].filter(Boolean).join(" ");
             return (
-              <Link key={n.id} href={`/modelo/${n.id}?estilo=${e.id}`} className="cart-neg" data-grupos={grupos}>
+              <Link key={n.id} href={`/modelo/${n.id}?estilo=${e.id}`} className="cart-neg" data-grupos={grupos} data-busca={`${n.nome} ${BOM_PARA[n.id] ?? n.nome}`.toLocaleLowerCase("pt-PT")} aria-label={`Ver demonstrações de ${n.nome}. ${nEstilosTxt} estilos disponíveis.`}>
                 <div className="cart-img">
                   <Miniatura tipoId={n.id} estilo={e.id} />
                   {novo && <i className="cart-novo">Novo</i>}
                 </div>
                 <div className="cart-info">
                   <strong>{n.nome} <em className="cart-tag">{e.nome}</em></strong>
-                  <small>Bom para: {BOM_PARA[n.id] ?? n.nome}</small>
-                  <span>Ver exemplo completo</span>
+                  <small className="cart-para">Bom para: {BOM_PARA[n.id] ?? n.nome}</small>
+                  <span className="cart-estilos">{nEstilosTxt} estilos disponíveis</span>
+                  <span className="cart-cta">Ver demonstrações <b aria-hidden="true">→</b></span>
                 </div>
               </Link>
             );
