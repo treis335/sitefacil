@@ -304,3 +304,20 @@ for (const [selector, expected] of mobileNavChecks) {
 if (!siteView.includes('<nav className="st-nav-mobile"')) {
   throw new Error("A navegação compacta dedicada a mobile não está presente.");
 }
+
+
+const modelosPage = await read("src/app/modelos/page.tsx");
+const estilosCompare = await read("src/components/EstilosPorAtividade.tsx");
+const professionalPresentationChecks = [
+  [modelosPage.includes('className="cart-browser-bar"'), "Galeria principal sem moldura de browser."],
+  [modelosPage.includes('className="cart-preview"'), "Galeria principal sem área de pré-visualização."],
+  [estilosCompare.includes('className="modelos-estilo-preview"'), "Comparador de estilos sem moldura de browser."],
+  [css.includes(".site .st-hero.st-com-foto > .st-foto.st-kb"), "Fotografia de hero sem composição mobile dedicada."],
+  [css.includes("object-position: center 45%"), "Enquadramento mobile das fotografias de hero em falta."],
+  [css.includes(".galeria .cart-preview .mini-in"), "Escala dos previews da galeria não definida."],
+  [css.includes(".modelos-estilo-preview .mini-in"), "Escala dos previews do comparador não definida."],
+];
+const failedPresentationChecks = professionalPresentationChecks.filter(([ok]) => !ok).map(([, message]) => message);
+if (failedPresentationChecks.length) {
+  throw new Error(`Apresentação profissional incompleta: ${failedPresentationChecks.join(" ")}`);
+}
