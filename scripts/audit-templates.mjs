@@ -386,7 +386,7 @@ const contrastFinishChecks = [
   [".site .st-passos p", "color: var(--mut) !important"],
   [".site .st-faq p", "opacity: 1 !important"],
   [".site .st-chip", "color: var(--txt)"],
-  [".site .st-passo-n", "color: var(--txt)"],
+  [".site .st-passo-n", "background: var(--txt)"],
   [".site .st-cta p", "opacity: 1"],
 ];
 const missingContrastFinishes = contrastFinishChecks.filter(([selector, declaration]) => {
