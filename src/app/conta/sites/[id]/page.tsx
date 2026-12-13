@@ -13,10 +13,11 @@ import { limparImagens } from "@/lib/imagens";
 import BotaoPagar from "@/components/BotaoPagar";
 import { RENOVACAO, PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
-export default async function SiteDetalhe({ params, searchParams }: { params: { id: string }; searchParams: { pagamento?: string } }) {
+export default async function SiteDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagamento?: string }> }) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { sites, compras, pedidos } = await carregarConta(u.sb);
   const s = sites.find((x) => x.id === params.id);
   if (!s) notFound();
@@ -50,7 +51,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: { 
             {!e.pendente && <div><dt>{e.expirado ? "Expirou em" : "Alojamento pago até"}</dt><dd>{dataLonga(s.renovaEm)}</dd></div>}
             <div><dt>Comprado em</dt><dd>{dataLonga(s.comprado)}</dd></div>
           </dl>
-          {searchParams.pagamento === "cancelado" && <p className="nota" role="status">O pagamento foi cancelado. Não foi cobrado nada.</p>}
+          {query.pagamento === "cancelado" && <p className="nota" role="status">O pagamento foi cancelado. Não foi cobrado nada.</p>}
           {e.pendente
             ? <p className="nota">Este site ainda não está pago, por isso ainda não está online. Pode pagar quando quiser; os seus dados ficam guardados durante 48 horas.</p>
             : <>
