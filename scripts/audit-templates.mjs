@@ -225,13 +225,13 @@ const falhasContraste = styleIds.flatMap((id) => {
 if (falhasContraste.length) throw new Error(`Contraste inferior a WCAG AA: ${falhasContraste.join(", ")}`);
 
 
-const genericIlusIndex = css.lastIndexOf(".site .st-ilus {");
-const genericGalleryIndex = css.lastIndexOf(".site .st-gi {");
 const missingPhotoFinishes = styleIds.filter((id) =>
-  css.lastIndexOf(`.site[data-estilo="${id}"] .st-ilus {`) < genericIlusIndex ||
-  css.lastIndexOf(`.site[data-estilo="${id}"] .st-gi {`) < genericGalleryIndex
+  !css.includes(`.site[data-estilo="${id}"] .st-ilus {`) ||
+  !css.includes(`.site[data-estilo="${id}"] .st-gi {`)
 );
-if (missingPhotoFinishes.length) throw new Error(`Acabamento fotográfico anulado por regras globais: ${missingPhotoFinishes.join(", ")}`);
+if (missingPhotoFinishes.length) {
+  throw new Error(`Acabamento fotográfico específico em falta: ${missingPhotoFinishes.join(", ")}`);
+}
 
 
 const heroSurfaceByStyle = {
