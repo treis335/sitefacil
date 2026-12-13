@@ -82,7 +82,7 @@ export default function Home() {
             <div className="f-conf-grid">
               <Revelar>
                 <article className="f-conf-card">
-                  <span className="f-conf-icon"><Ico n="olho" size={23} /></span>
+                  <span className="f-conf-icon"><Ico n="escudo" size={23} /></span>
                   <h3>Explore exemplos completos</h3>
                   <p>Veja modelos preparados para diferentes atividades e escolha o estilo que representa o seu negócio.</p>
                   <Link href="/modelos" className="f-conf-link">Explorar modelos <span aria-hidden>→</span></Link>
@@ -90,7 +90,7 @@ export default function Home() {
               </Revelar>
               <Revelar atraso={90}>
                 <article className="f-conf-card">
-                  <span className="f-conf-icon"><Ico n="telemovel" size={23} /></span>
+                  <span className="f-conf-icon"><Ico n="globo" size={23} /></span>
                   <h3>Confirme no telemóvel</h3>
                   <p>Os exemplos permitem perceber como a informação, as fotografias e os contactos aparecem em ecrãs diferentes.</p>
                   <Link href="/modelo/mecanico?estilo=moderno" className="f-conf-link">Ver uma demonstração <span aria-hidden>→</span></Link>
@@ -98,7 +98,7 @@ export default function Home() {
               </Revelar>
               <Revelar atraso={180}>
                 <article className="f-conf-card">
-                  <span className="f-conf-icon"><Ico n="preco" size={23} /></span>
+                  <span className="f-conf-icon"><Ico n="recibo" size={23} /></span>
                   <h3>Saiba o preço antecipadamente</h3>
                   <p>{PRECO} € com o primeiro ano incluído. A renovação, a partir do segundo ano, custa {RENOVACAO} € por ano.</p>
                   <Link href="#preco" className="f-conf-link">Ver o que está incluído <span aria-hidden>→</span></Link>
