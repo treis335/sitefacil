@@ -33,6 +33,9 @@ jobs:
       - name: Audit dependency vulnerabilities
         run: npm audit --audit-level=high
 
+      - name: Audit template assets and contrast configuration
+        run: npm run audit:templates
+
       - name: Build application
         run: npm run build
         env:
