@@ -31,14 +31,11 @@ function prepararNome(valor: string): { nome: string; erro?: string } {
 
   const nome = partes.join(".")
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 63);
+    .replace(/[\u0300-\u036f]/g, "");
 
-  if (nome.length < 2) return { nome, erro: "Introduza pelo menos 2 caracteres." };
-  if (nome.length > 63 || nome.startsWith("-") || nome.endsWith("-")) {
-    return { nome: "", erro: "Introduza um nome de domínio válido." };
+  if (nome.length < 2) return { nome: "", erro: "Introduza pelo menos 2 caracteres." };
+  if (nome.length > 63 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(nome)) {
+    return { nome: "", erro: "Use apenas letras, números e hífen. O nome não pode começar ou terminar com hífen." };
   }
 
   return { nome };
