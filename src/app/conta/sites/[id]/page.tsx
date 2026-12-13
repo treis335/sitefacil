@@ -61,6 +61,45 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
               </>}
         </div>
       </div>
+      <section className="pcard dominio-site">
+        <div className="dominio-site-cab">
+          <div>
+            <p className="dom-etiqueta">Endereço do seu negócio</p>
+            <h3>Domínio próprio</h3>
+            <p className="nota">Consulte aqui os domínios associados a este site.</p>
+          </div>
+          <Link className="btn btn-sm btn-sec" href="/conta/dominios">Pesquisar domínio</Link>
+        </div>
+        {s.dominios.length === 0 ? (
+          <div className="dominio-site-vazio">
+            <div className="dominio-site-icone" aria-hidden>www</div>
+            <div>
+              <strong>Este site ainda não tem um domínio próprio.</strong>
+              <p className="nota">Pode continuar a utilizar o endereço SiteFácil. A compra e ligação automática de domínios serão disponibilizadas depois de concluirmos os testes com o fornecedor.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="dominio-site-lista">
+            {s.dominios.map((dominio) => {
+              const estado = dominio.estado;
+              const rotulo = estado === "ativo" ? "Ativo" : estado === "registado" ? "Registado" : estado === "a_configurar" ? "A configurar" : estado === "renovacao_pendente" ? "Renovação pendente" : estado === "expirado" ? "Expirado" : estado === "falhado" ? "Requer atenção" : "Em processamento";
+              const tom = estado === "ativo" ? "bom" : estado === "expirado" || estado === "falhado" ? "mau" : "aviso";
+              return (
+                <div className="dominio-site-item" key={dominio.id}>
+                  <div className="dominio-site-nome">
+                    <strong>{dominio.dominio}</strong>
+                    <span className={`conta-badge ${tom}`}><i className="pdot" />{rotulo}</span>
+                  </div>
+                  <dl className="dominio-site-dados">
+                    {dominio.expiraEm && <div><dt>Válido até</dt><dd>{dataLonga(dominio.expiraEm)}</dd></div>}
+                    <div><dt>Renovação automática</dt><dd>{dominio.renovaAutomaticamente ? "Ativada" : "Desativada"}</dd></div>
+                  </dl>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
       <div className="pgrid pgrid2">
         <section className="pcard">
           <h3>O que está no site</h3>
