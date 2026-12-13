@@ -7,9 +7,10 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function Dominios() {
+export default async function Dominios({ searchParams }: { searchParams: Promise<{ nome?: string }> }) {
   const u = await utilizador();
   if (!u) redirect("/entrar");
+  const { nome = "" } = await searchParams;
 
   return (
     <>
@@ -18,7 +19,7 @@ export default async function Dominios() {
         <h1>Os meus domínios</h1>
         <p>Encontre o endereço ideal para o seu negócio. Tratamos da parte técnica para o ligar ao seu site.</p>
       </header>
-      <PesquisaDominios />
+      <PesquisaDominios nomeInicial={nome} />
       <section className="dom-como">
         <h2>Tratamos de tudo por si</h2>
         <ol>
