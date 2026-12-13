@@ -10,6 +10,9 @@ export const dynamic = "force-dynamic";
 // Pagar um site pendente. Recebe só o id do site; preço e dono vêm do servidor.
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
+  try {
+    if (!(await permitirPedido(req, "stripe:checkout", 10, 3600))) return NextResponse.json({ erro: "Demasiadas tentativas de pagamento. Aguarde." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const u = await utilizador();
   if (!u) return NextResponse.json({ erro: "Entre na sua conta para pagar.", precisaLogin: true }, { status: 401 });
   if (!stripeAtivo()) return NextResponse.json({ erro: "Pagamentos em preparação. Volte a tentar em breve.", emPreparacao: true }, { status: 503 });
