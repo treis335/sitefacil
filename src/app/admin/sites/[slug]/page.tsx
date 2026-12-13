@@ -27,7 +27,7 @@ export default async function Editar({ params, searchParams }: { params: Promise
       {query.ok && <p className="admin-ok">Guardado. O site já está atualizado.</p>}
       {query.semregisto && <p className="erro">Guardado, mas a ação não ficou no registo do administrador. Falta correr o SQL <code>20261213000000_registo_admin.sql</code> no Supabase.</p>}
       {query.renovado && <p className="admin-ok">Renovado por mais 12 meses e compra registada.</p>}
-      {query.erro && <p className="erro">{searchParams.erro}</p>}
+      {query.erro && <p className="erro">{query.erro}</p>}
       <section className="pcard" style={{ marginBottom: 18 }}>
         <h3>Conta e renovação</h3>
         {dono && e ? (
