@@ -1,9 +1,11 @@
-# SiteFácil (nome provisório)
+# SiteFácil
 
-Loja simples: o cliente escolhe o tipo de negócio, vê o template, preenche os dados, "compra" (pagamento de teste) e o site fica online.
+Plataforma self-service para pequenos negócios criarem e publicarem um site profissional sem programar. O cliente escolhe a atividade e o design, preenche os dados, revê a pré-visualização e conclui a compra através do Stripe Checkout.
 
-## Fluxo
-`/` → `/modelo/[tipo]` (template de exemplo) → `/comprar/[tipo]` (formulário + pré-visualização) → pop-up de pagamento de teste → site criado em `/s/[slug]` (ou `slug.dominio.com`).
+## Fluxo atual
+`/` → `/modelos` → `/modelo/[tipo]` → `/comprar/[tipo]` → autenticação → criação de rascunho → Stripe Checkout → webhook confirma o pagamento → site publicado em `/s/[slug]` (ou `slug.dominio.com`, quando o domínio principal e o wildcard estiverem configurados).
+
+O site só é publicado após confirmação do pagamento pelo webhook. A área de cliente permite editar conteúdos, gerir imagens, consultar compras, pedir alterações e renovar o alojamento.
 
 ## Pôr a funcionar (1 vez)
 1. **Supabase:** SQL Editor → colar `supabase/migrations/20261205000000_sites.sql` → Run.
@@ -33,18 +35,18 @@ Local: `npm install && npm run dev` (com `.env.local` igual ao `.env.example`).
 | `src/app/api/sites/route.ts` | Cria o site (com Stripe passa a correr no webhook) |
 | `src/middleware.ts` | `slug.dominio.com` → `/s/slug` |
 
-## Próximos passos
-1. Stripe Checkout + webhook (troca o pop-up de teste)
-2. Remover a política de insert público em `sites` e criar sites só no servidor (chave secreta)
-3. `/admin` com password para ver vendas e corrigir sites
-4. Domínio próprio com wildcard `*.dominio.com` na Vercel
-5. Fotos/logótipo, mais tipos de negócio, email com o link do site
+## Próximas fases
+1. Auditoria funcional e visual completa em desktop, tablet e mobile, com correções contínuas nos modelos e na área de cliente.
+2. Ativar e validar o domínio principal e o wildcard na Vercel, incluindo DNS, SSL e publicação dos subdomínios dos clientes.
+3. Integrar revenda de domínios próprios através de um registrador/API, com pesquisa de disponibilidade, registo em nome do cliente, DNS, renovação e transferência.
+4. Fechar a configuração comercial e legal: identificação da empresa, IVA, faturação, termos, privacidade, suporte e política de renovação.
+5. Executar testes reais de ponta a ponta (registo, compra, webhook, publicação, edição, renovação, reembolso e recuperação de conta) antes do lançamento.
 
 ## Variáveis de ambiente (Vercel)
 | Nome | Para quê |
 |---|---|
 | `SUPABASE_URL`, `SUPABASE_KEY` | Base de dados (chave pública) |
-| `SUPABASE_SERVICE_KEY` | Chave secreta, só para o `/admin` (Supabase > Project Settings > API > service_role) |
+| `SUPABASE_SERVICE_KEY` | Chave secreta de servidor para operações protegidas, criação de sites, pagamentos e administração (nunca expor no browser) |
 | `ADMIN_PASSWORD` | Palavra-passe do `/admin` (8+ caracteres) |
 | `NEXT_PUBLIC_ROOT_DOMAIN` | Domínio com wildcard para subdomínios (opcional) |
 
