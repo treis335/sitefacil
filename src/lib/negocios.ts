@@ -113,6 +113,10 @@ export const ESTILOS = [
   { id: "vidro", nome: "Vidro", desc: "Vidro fosco e brilhos suaves" },
   { id: "minimal", nome: "Minimal", desc: "Limpo, branco e direto" },
   { id: "pop", nome: "Pop", desc: "Cores fortes e muito caráter" },
+  { id: "editorial", nome: "Editorial", desc: "Revista contemporânea e fotografia" },
+  { id: "natureza", nome: "Natural", desc: "Tons orgânicos e ambiente acolhedor" },
+  { id: "industrial", nome: "Industrial", desc: "Contraste forte e linguagem robusta" },
+  { id: "luxo", nome: "Luxo", desc: "Minimalismo premium e detalhes dourados" },
 ] as const;
 const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
 export const N_ESTILOS = ESTILOS.length;
