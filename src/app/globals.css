@@ -2840,3 +2840,32 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-sec-vantagens { margin-top:-34px; }
   .site .st-sec-cta { padding-block:0; }
 }
+
+
+/* Acabamento final das superfícies fotográficas.
+   Estas regras ficam depois dos estilos genéricos para preservar a identidade
+   de cada modelo sem serem anuladas por regras globais posteriores. */
+.site[data-estilo="moderno"] .st-ilus { border-radius:18px; box-shadow:0 22px 48px rgba(15,42,67,.14); }
+.site[data-estilo="moderno"] .st-gi { border-radius:18px; }
+.site[data-estilo="elegante"] .st-ilus { border-radius:220px 220px 20px 20px; aspect-ratio:4 / 4.4; box-shadow:18px 18px 0 #eee6da; }
+.site[data-estilo="elegante"] .st-gi { border-radius:6px; box-shadow:none; }
+.site[data-estilo="ousado"] .st-ilus { border-radius:8px; box-shadow:0 0 60px color-mix(in srgb,var(--cor) 25%,transparent); }
+.site[data-estilo="ousado"] .st-gi { border:1px solid var(--brd); border-radius:8px; }
+.site[data-estilo="vidro"] .st-ilus { border:1px solid rgba(255,255,255,.4); border-radius:28px; box-shadow:0 30px 70px rgba(0,0,0,.4); }
+.site[data-estilo="vidro"] .st-gi { border:1px solid rgba(255,255,255,.4); border-radius:24px; box-shadow:0 18px 48px rgba(0,0,0,.24); }
+.site[data-estilo="minimal"] .st-ilus { border:0; border-radius:4px; box-shadow:none; }
+.site[data-estilo="minimal"] .st-gi { border-radius:4px; box-shadow:none; }
+.site[data-estilo="pop"] .st-ilus { border:2.5px solid #111; border-radius:22px; box-shadow:8px 8px 0 #111; }
+.site[data-estilo="pop"] .st-gi { border:2.5px solid #111; border-radius:14px; box-shadow:4px 4px 0 #111; }
+.site[data-estilo="editorial"] .st-ilus { border-radius:3px; box-shadow:none; }
+.site[data-estilo="editorial"] .st-gi { border-radius:2px; }
+.site[data-estilo="natureza"] .st-ilus { border-radius:42% 42% 24px 24px; box-shadow:0 22px 50px rgba(38,70,48,.16); }
+.site[data-estilo="natureza"] .st-gi { border-radius:20px 20px 20px 6px; }
+.site[data-estilo="industrial"] .st-ilus { border:0; border-radius:4px; box-shadow:10px 10px 0 color-mix(in srgb,var(--cor) 78%,#171d20); }
+.site[data-estilo="industrial"] .st-gi { border-left:4px solid var(--cor); border-radius:4px; }
+.site[data-estilo="luxo"] .st-ilus { border:1px solid #80643b; border-radius:2px; box-shadow:none; }
+.site[data-estilo="luxo"] .st-gi { border:1px solid #514735; border-radius:1px; box-shadow:none; }
+
+@media (max-width:719px) {
+  .site[data-estilo="elegante"] .st-ilus { aspect-ratio:4 / 3; border-radius:140px 140px 16px 16px; }
+}
