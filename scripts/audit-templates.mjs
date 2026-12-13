@@ -226,6 +226,34 @@ const missingPhotoFinishes = styleIds.filter((id) =>
 );
 if (missingPhotoFinishes.length) throw new Error(`Acabamento fotográfico anulado por regras globais: ${missingPhotoFinishes.join(", ")}`);
 
+
+const heroSurfaceByStyle = {
+  moderno: "#081827",
+  elegante: "#fbf8f3",
+  ousado: "#05080d",
+  vidro: "#070914",
+  minimal: "#ffffff",
+  pop: "#fffbf0",
+  editorial: "#f7f3eb",
+  natureza: "#315b45",
+  industrial: "#171d20",
+  luxo: "#10100f",
+};
+const heroContrastTokens = (style) => {
+  const tokens = {};
+  for (const block of blocksForSelector(`.site[data-estilo="${style}"] {`)) {
+    for (const match of block.matchAll(/--(hero-ink|hero-muted)\\s*:\\s*([^;]+);/gi)) tokens[`--${match[1]}`] = match[2].trim();
+  }
+  return tokens;
+};
+const heroContrastFailures = styleIds.flatMap((id) => {
+  const tokens = heroContrastTokens(id);
+  const surface = heroSurfaceByStyle[id];
+  return ["--hero-ink", "--hero-muted"].filter((key) => !isHex(tokens[key]) || contraste(tokens[key], surface) < 4.5)
+    .map((key) => `${id}: ${key} sobre o fundo do hero`);
+});
+if (heroContrastFailures.length) throw new Error(`Contraste insuficiente no hero: ${heroContrastFailures.join(", ")}`);
+
 const fontesPersonalizadas = ["Public Sans", "Bricolage Grotesque", "Fraunces", "Space Grotesk", "Inter Tight", "Archivo", "Sora"];
 const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes(`"${font}"`) && !layout.includes(`@fontsource/${font.toLowerCase().replaceAll(" ", "-")}/`));
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
