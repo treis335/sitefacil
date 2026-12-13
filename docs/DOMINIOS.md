@@ -102,6 +102,44 @@ O alojamento do site continua sujeito à mesma data de renovação e período de
 
 Esta parte não configura DNS, não associa por si só um domínio à Vercel e não altera registos do fornecedor. O estado `ativo` só deve ser atribuído depois de o processo de registo, DNS, verificação e HTTPS estar concluído.
 
+## Requisitos do titular e validações do registo
+
+A automatização não elimina as validações legais do registo. O SiteFácil deve recolher apenas os dados necessários do titular legal, transmiti-los ao Openprovider e guardar na tabela `dominios` apenas os identificadores de contacto do fornecedor. Não guardar NIF, documentos de identificação ou cópias de comprovativos na tabela de domínios.
+
+### Domínios .pt
+
+- O titular tem de ser uma pessoa ou empresa identificada corretamente. O fornecedor exige nome completo conforme documento de identificação; para pessoa singular, número fiscal, e para empresa, número de IVA/NIF empresarial.
+- O país do identificador fiscal tem de corresponder ao país da morada do titular. O registo pode reutilizar um contacto existente quando o identificador fiscal já estiver associado; não criar contactos duplicados nem clonar handles com o mesmo NIF/VAT.
+- São necessários pelo menos dois nameservers ou um grupo de nameservers previamente configurado.
+- Por regras específicas do registry .PT, o Openprovider tem de ser o contacto administrativo e técnico.
+- Os contactos .PT existentes não podem ser alterados via este fluxo. Por isso, os dados do titular têm de ser recolhidos e validados antes de criar o contacto.
+- Num novo contacto, o pedido pode entrar em `REQ`: é iniciado um pedido de validação de identidade e o titular recebe também uma mensagem para verificar o email. A documentação solicitada e a verificação de email têm de ficar concluídas no prazo indicado pelo fornecedor (atualmente 14 dias neste fluxo); só depois da validação pelo Openprovider e pelo registry passa a `ACT`.
+- Não é obrigatório enviar comprovativos logo no início em todos os casos. O registry pode pedi-los posteriormente, com prazos curtos; o cliente deve receber uma notificação clara e concluir a validação pelo canal seguro indicado pelo fornecedor.
+- O prazo normal de registo inicial é de um ano. A referência de renovação do Openprovider para .pt tem um offset de dois dias: o sistema deve usar a data `renewal_date` devolvida pelo fornecedor, não calcular a renovação apenas com base na data de expiração apresentada.
+
+### Domínios .com
+
+- São necessários pelo menos dois nameservers ou um grupo de nameservers.
+- A validação do email do titular aplica-se quando o endereço ainda não está verificado no Openprovider.
+- O fornecedor envia um email inicial. Se não houver confirmação após sete dias, envia um lembrete; após mais sete dias sem confirmação, a validação falha e os domínios associados a esse email podem ser suspensos.
+- A verificação é normalmente feita uma vez por endereço de email no Openprovider, mas pode voltar a ser necessária se o endereço deixar de ser considerado válido.
+
+### Estados e experiência do cliente
+
+- `REQ` significa pedido em processamento/validação, não uma falha. Deve manter o domínio em estado de acompanhamento e mostrar ao cliente a ação concreta que falta (por exemplo, confirmar o email ou concluir a validação segura).
+- `ACT` significa que o domínio está ativo no fornecedor. Isso, por si só, não significa que DNS, encaminhamento Vercel e HTTPS estejam prontos; o SiteFácil só muda o estado interno para `ativo` depois de confirmar todas essas etapas.
+- `FAI` é uma falha do pedido, por exemplo por dados obrigatórios em falta ou validação fora de prazo. O sistema deve guardar a causa devolvida pelo fornecedor e explicar o passo de recuperação possível, sem repetir uma compra/registo automaticamente.
+- O esquema atual ainda não tem um estado explícito para `validacao_pendente`. Antes de ligar o fluxo de compra, deve ser preparada uma migração aditiva e compatível para representar esta etapa; não mapear `REQ` para `falhado` nem para `ativo`. A migração será entregue separadamente para execução manual no Supabase.
+
+### Confirmação final antes de comprar
+
+O nome do domínio não pode ser alterado depois do registo e a eliminação de um domínio registado com sucesso não dá direito a reembolso pelo Openprovider. Antes de enviar o pedido de registo, o cliente deve confirmar explicitamente:
+1. O nome exato e a extensão (.pt ou .com).
+2. A identidade do titular legal e o email onde receberá pedidos de validação.
+3. O período de registo e o preço final, incluindo impostos e eventuais serviços adicionais.
+
+A verificação da disponibilidade e a apresentação de preço não reservam o domínio. A confirmação final deve acontecer imediatamente antes de submeter a ordem ao fornecedor. Renovação automática no SiteFácil continua desligada por defeito e só pode ser ativada com consentimento expresso do cliente.
+
 ## Ainda não ativado
 
 - Registo, transferência e renovação de domínios.
