@@ -12,7 +12,7 @@ export default function HeroPhoto({ src }: { src: string }) {
       decoding="async"
       onError={(event) => {
         event.currentTarget.style.display = "none";
-        const hero = event.currentTarget.closest(".st-hero");
+        const hero = event.currentTarget.closest<HTMLElement>(".st-hero");
         hero?.classList.add("st-foto-falhou");
         hero?.style.setProperty("--hero-foto", "none");
         hero?.style.setProperty("--hero-foto-m", "none");
