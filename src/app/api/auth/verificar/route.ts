@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { sbSessao, authConfigurado, origemValida, emailValido, destinoPorPapel, type Papel } from "@/lib/auth";
 
 export async function POST(req: Request) {
