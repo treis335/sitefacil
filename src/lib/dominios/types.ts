@@ -1,6 +1,7 @@
 export type EstadoDominio =
   | "a_registar"
   | "registado"
+  | "validacao_pendente"
   | "a_configurar"
   | "ativo"
   | "renovacao_pendente"
