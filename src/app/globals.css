@@ -3698,3 +3698,5 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-estilo="pop"] .st-hero-arte-foto { margin:8px 8px 12px 0; width:calc(100% - 12px); }
   .site[data-estilo="vidro"] .st-hero-arte-foto { width:100%; }
 }
+
+.site .st-hero-arte-foto .st-hero-picture { display:block; width:100%; height:100%; }
