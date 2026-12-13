@@ -12,6 +12,7 @@ type ResultadoCheck = {
   domain?: string;
   status?: string;
   reason?: string;
+  is_premium?: boolean;
   price?: {
     reseller?: { price?: number; currency?: string };
     product?: { price?: number; currency?: string };
@@ -186,6 +187,7 @@ function normalizarResultado(item: ResultadoCheck): DisponibilidadeDominio | nul
   return {
     dominio,
     disponivel: status === "free",
+    ...(item.is_premium === true ? { premium: true } : {}),
     ...(typeof preco === "number" ? { preco } : {}),
     ...(typeof moeda === "string" ? { moeda } : {}),
   };
