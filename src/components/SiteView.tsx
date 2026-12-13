@@ -113,8 +113,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </section>
     ),
-    galeria: (
-      {(galeria || ed) && !mini && (
+    galeria: (galeria || ed) && !mini ? (
         <section key="galeria" id="galeria" className="st-sec st-alt st-sec-galeria">
           <div className="st-w">
             <span className="st-eyebrow" data-an="up">{T("gal.eyebrow", "O nosso trabalho")}</span>
@@ -122,18 +121,15 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
             <div className={`st-gal${im.galeria || !galeria ? " st-gal-livre" : ""}`}>{(galeria ?? []).map((it, k) => (<div key={it.url} className={`st-gi st-gi${k + 1}`} data-an="zoom" style={{ ["--i" as string]: k }}><SafeImage className="st-foto" src={it.url} alt={`Foto ${k + 1}`} loading="lazy" decoding="async" width={700} height={525} />{ed && <FotoSlot slot={`g:${it.i}`} rotulo="Mudar esta foto" modo="cobrir" tem remover />}</div>))}{ed && listaGaleria(im, f?.galeria.length ?? 0).length < MAX_GALERIA && <div className="st-gi st-gi-novo"><FotoSlot slot="g:novo" rotulo="Adicionar fotos" modo="cobrir" visivel /></div>}</div>
           </div>
         </section>
-      )}
-    ),
-    faq: (
-      {perguntas.length > 0 && (
+      ) : null,
+    faq: perguntas.length > 0 ? (
         <section key="faq" id="perguntas" className="st-sec st-alt st-sec-faq">
           <div className="st-w st-faq-w">
             <h2 data-an="up">{T("faq.titulo", "Perguntas frequentes")}</h2>
             {perguntas.map(([id, q, a], i) => (<details key={id} open={ed || undefined} className="st-faq" data-an="up" style={{ ["--i" as string]: i }}><summary>{T(`faq.${id}.q`, q)}</summary><p>{T(`faq.${id}.a`, a)}</p></details>))}
           </div>
         </section>
-      )}
-    ),
+      ) : null,
     cta: (
       <section key="cta" className="st-w st-cta-w st-sec-cta">
         <div className="st-cta" data-an="zoom">
