@@ -8,14 +8,19 @@ import "@fontsource/public-sans/latin-600.css";
 import "@fontsource/bricolage-grotesque/latin-600.css";
 import "@fontsource/bricolage-grotesque/latin-700.css";
 import "@fontsource/bricolage-grotesque/latin-800.css";
+import "@fontsource/fraunces/latin-400.css";
+import "@fontsource/fraunces/latin-500.css";
 import "@fontsource/fraunces/latin-600.css";
 import "@fontsource/space-grotesk/latin-600.css";
 import "@fontsource/space-grotesk/latin-700.css";
 import "@fontsource/sora/latin-400.css";
 import "@fontsource/sora/latin-600.css";
+import "@fontsource/sora/latin-700.css";
 import "@fontsource/inter-tight/latin-400.css";
 import "@fontsource/inter-tight/latin-600.css";
+import "@fontsource/inter-tight/latin-700.css";
 import "@fontsource/archivo/latin-600.css";
+import "@fontsource/archivo/latin-700.css";
 import "@fontsource/archivo/latin-800.css";
 import { MARCA } from "@/lib/config";
 
@@ -35,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: 'try{if(/(^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.classList.add("sf-in")}catch(e){}' }} />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
+        <link rel="preconnect" href="https://images.pexels.com" crossOrigin="" />
       </head>
       <body><Consentimento /><RegistarSW />{children}</body>
     </html>

@@ -2105,10 +2105,10 @@ html.sf-in .topo-av-ph { display: inline-block; }
 
 /* NATURAL — verde sálvia, superfícies suaves e sensação humana. */
 .site[data-estilo="natureza"] {
-  --bg: #f4f7f0; --txt: #24352b; --mut: #5e7063;
+  --bg: #f4f7f0; --txt: #24352b; --mut: #56685b;
   --alt1: #eaf0e5; --alt2: #e1eadc; --card: #fff;
   --brd: #d7e2d2; --topo: rgba(244,247,240,.92);
-  --tf: "DM Sans", system-ui, sans-serif; --raio: 24px;
+  --tf: "Sora", system-ui, sans-serif; --raio: 24px;
 }
 .site[data-estilo="natureza"] .st-hero { background: linear-gradient(135deg,#315b45,#1d3e30); }
 .site[data-estilo="natureza"] .st-hero::before { background-image: radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px); background-size: 24px 24px; }
@@ -2189,7 +2189,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site[data-estilo="natureza"] .st-passos h3 { color: #24352b; }
 .site[data-estilo="natureza"] .st-servico p,
 .site[data-estilo="natureza"] .st-card p,
-.site[data-estilo="natureza"] .st-passos p { color: #5e7063; }
+.site[data-estilo="natureza"] .st-passos p { color: #56685b; }
 .site[data-estilo="industrial"] .st-servico strong,
 .site[data-estilo="industrial"] .st-card h3,
 .site[data-estilo="industrial"] .st-passos h3 { color: #171d20; }
@@ -2825,4 +2825,47 @@ html.sf-in .topo-av-ph { display: inline-block; }
  .modelos-estilos-grelha { grid-template-columns:minmax(0,1fr); }
  .modelos-estilo-card .mini { height:180px; }
  .modelos-estilo-card .mini-in { zoom:.27!important; }
+}
+
+
+/* Espaçamento editorial e leitura confortável em ecrãs pequenos. */
+.site .st-sec-servicos,
+.site .st-sec-como,
+.site .st-sec-sobre,
+.site .st-sec-galeria,
+.site .st-sec-faq,
+.site .st-sec-contacto { scroll-margin-top:84px; }
+@media (max-width:719px) {
+  .site .st-sec { padding-block:58px; }
+  .site .st-sec-vantagens { margin-top:-34px; }
+  .site .st-sec-cta { padding-block:0; }
+}
+
+
+/* Acabamento final das superfícies fotográficas.
+   Estas regras ficam depois dos estilos genéricos para preservar a identidade
+   de cada modelo sem serem anuladas por regras globais posteriores. */
+.site[data-estilo="moderno"] .st-ilus { border-radius:18px; box-shadow:0 22px 48px rgba(15,42,67,.14); }
+.site[data-estilo="moderno"] .st-gi { border-radius:18px; }
+.site[data-estilo="elegante"] .st-ilus { border-radius:220px 220px 20px 20px; aspect-ratio:4 / 4.4; box-shadow:18px 18px 0 #eee6da; }
+.site[data-estilo="elegante"] .st-gi { border-radius:6px; box-shadow:none; }
+.site[data-estilo="ousado"] .st-ilus { border-radius:8px; box-shadow:0 0 60px color-mix(in srgb,var(--cor) 25%,transparent); }
+.site[data-estilo="ousado"] .st-gi { border:1px solid var(--brd); border-radius:8px; }
+.site[data-estilo="vidro"] .st-ilus { border:1px solid rgba(255,255,255,.4); border-radius:28px; box-shadow:0 30px 70px rgba(0,0,0,.4); }
+.site[data-estilo="vidro"] .st-gi { border:1px solid rgba(255,255,255,.4); border-radius:24px; box-shadow:0 18px 48px rgba(0,0,0,.24); }
+.site[data-estilo="minimal"] .st-ilus { border:0; border-radius:4px; box-shadow:none; }
+.site[data-estilo="minimal"] .st-gi { border-radius:4px; box-shadow:none; }
+.site[data-estilo="pop"] .st-ilus { border:2.5px solid #111; border-radius:22px; box-shadow:8px 8px 0 #111; }
+.site[data-estilo="pop"] .st-gi { border:2.5px solid #111; border-radius:14px; box-shadow:4px 4px 0 #111; }
+.site[data-estilo="editorial"] .st-ilus { border-radius:3px; box-shadow:none; }
+.site[data-estilo="editorial"] .st-gi { border-radius:2px; }
+.site[data-estilo="natureza"] .st-ilus { border-radius:42% 42% 24px 24px; box-shadow:0 22px 50px rgba(38,70,48,.16); }
+.site[data-estilo="natureza"] .st-gi { border-radius:20px 20px 20px 6px; }
+.site[data-estilo="industrial"] .st-ilus { border:0; border-radius:4px; box-shadow:10px 10px 0 color-mix(in srgb,var(--cor) 78%,#171d20); }
+.site[data-estilo="industrial"] .st-gi { border-left:4px solid var(--cor); border-radius:4px; }
+.site[data-estilo="luxo"] .st-ilus { border:1px solid #80643b; border-radius:2px; box-shadow:none; }
+.site[data-estilo="luxo"] .st-gi { border:1px solid #514735; border-radius:1px; box-shadow:none; }
+
+@media (max-width:719px) {
+  .site[data-estilo="elegante"] .st-ilus { aspect-ratio:4 / 3; border-radius:140px 140px 16px 16px; }
 }
