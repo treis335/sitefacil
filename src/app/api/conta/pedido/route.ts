@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { utilizador, origemValida } from "@/lib/auth";
 
 // O cliente pede uma alteração ao seu site. A base de dados só aceita se o site for dele (RLS).
