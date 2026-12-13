@@ -2532,3 +2532,134 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-estilo="luxo"] .st-hero.st-com-foto .st-foto.st-kb { display:none !important; }
   .site[data-estilo="luxo"] .st-hero.st-com-foto .st-hero-arte { aspect-ratio:4 / 3; }
 }
+
+
+/* =========================================================
+   COMPOSIÇÃO DOS TEMPLATES — cartões e secções com identidade
+   própria para cada uma das 10 direções visuais.
+   ========================================================= */
+
+/* MODERNO — grelha limpa, cartões elevados e ícones em destaque. */
+.site[data-estilo="moderno"] .st-serv { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.site[data-estilo="moderno"] .st-servico { min-height:170px; padding:26px; border:1px solid #e4eaf0; border-radius:18px; background:#fff; box-shadow:0 12px 30px rgba(15,42,67,.07); display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+.site[data-estilo="moderno"] .st-servico .st-num { margin-left:auto; }
+.site[data-estilo="moderno"] .st-servico .st-ic { width:48px; height:48px; border-radius:14px; }
+.site[data-estilo="moderno"] .st-passos { gap:18px; }
+.site[data-estilo="moderno"] .st-passos li { border:1px solid #e2e8f0; border-radius:18px; padding:26px; background:#fff; }
+.site[data-estilo="moderno"] .st-vant .st-card { border-radius:16px; box-shadow:0 14px 36px rgba(15,42,67,.08); }
+
+/* ELEGANTE — composição em duas colunas, linhas finas e tipografia editorial. */
+.site[data-estilo="elegante"] .st-serv { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 34px; border-top:1px solid var(--brd); }
+.site[data-estilo="elegante"] .st-servico { min-height:128px; padding:26px 8px; border:0; border-bottom:1px solid var(--brd); border-radius:0; background:transparent; box-shadow:none; display:grid; grid-template-columns:42px 1fr 30px; gap:16px; align-items:center; }
+.site[data-estilo="elegante"] .st-servico .st-num { grid-column:3; grid-row:1; font-family:Georgia,serif; font-size:22px; color:#9b8064 !important; }
+.site[data-estilo="elegante"] .st-servico .st-ic { grid-column:1; grid-row:1; background:#f0e9df; color:#6d5845; border-radius:50%; }
+.site[data-estilo="elegante"] .st-servico > div { grid-column:2; grid-row:1; }
+.site[data-estilo="elegante"] .st-passos li { border:0; border-top:1px solid var(--brd); border-radius:0; background:transparent; padding:24px 8px; box-shadow:none; }
+.site[data-estilo="elegante"] .st-passo-n { font-family:Georgia,serif; font-size:38px; color:#9b8064; }
+
+/* OUSADO — blocos escuros, numeração grande e acento cromático. */
+.site[data-estilo="ousado"] .st-serv { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.site[data-estilo="ousado"] .st-servico { min-height:150px; padding:24px; background:#111827; color:#fff; border:1px solid #303b4b; border-left:5px solid var(--cor); border-radius:8px; box-shadow:none; }
+.site[data-estilo="ousado"] .st-servico strong { color:#fff !important; }
+.site[data-estilo="ousado"] .st-servico p { color:#cbd5e1 !important; }
+.site[data-estilo="ousado"] .st-servico .st-num { color:#94a3b8 !important; }
+.site[data-estilo="ousado"] .st-passos li { background:#111827; border:1px solid #303b4b; border-radius:8px; box-shadow:none; }
+.site[data-estilo="ousado"] .st-passos h3 { color:#fff !important; }
+.site[data-estilo="ousado"] .st-passos p { color:#cbd5e1 !important; }
+
+/* VIDRO — painéis translúcidos, profundidade e cantos amplos. */
+.site[data-estilo="vidro"] .st-serv { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.site[data-estilo="vidro"] .st-servico { min-height:178px; padding:24px; border:1px solid rgba(255,255,255,.72); border-radius:20px; background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(239,243,250,.8)); box-shadow:0 18px 42px rgba(31,41,55,.09); backdrop-filter:blur(12px); display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+.site[data-estilo="vidro"] .st-servico .st-num { align-self:flex-end; margin-left:auto; }
+.site[data-estilo="vidro"] .st-passos li { border:1px solid rgba(255,255,255,.8); border-radius:22px; background:rgba(255,255,255,.84); box-shadow:0 16px 38px rgba(31,41,55,.08); }
+
+/* MINIMAL — lista funcional, sem decoração desnecessária. */
+.site[data-estilo="minimal"] .st-serv { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 42px; border-top:1px solid #e5e7eb; }
+.site[data-estilo="minimal"] .st-servico { min-height:112px; padding:22px 4px; display:grid; grid-template-columns:34px 1fr; gap:14px; align-items:center; border:0; border-bottom:1px solid #e5e7eb; border-radius:0; background:transparent; box-shadow:none; }
+.site[data-estilo="minimal"] .st-servico .st-num { grid-column:1; grid-row:1; font-size:12px; }
+.site[data-estilo="minimal"] .st-servico .st-ic { display:none; }
+.site[data-estilo="minimal"] .st-servico > div { grid-column:2; grid-row:1; }
+.site[data-estilo="minimal"] .st-passos li { border:0; border-top:2px solid #111827; border-radius:0; padding:22px 0; background:transparent; box-shadow:none; }
+
+/* POP — cartões coloridos, ícones grandes e ritmo visual divertido. */
+.site[data-estilo="pop"] .st-serv { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.site[data-estilo="pop"] .st-servico { min-height:180px; padding:22px; border:2px solid #171717; border-radius:18px; background:#fff; box-shadow:5px 5px 0 #171717; display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+.site[data-estilo="pop"] .st-servico:nth-child(3n+2) { background:#fff0c2; }
+.site[data-estilo="pop"] .st-servico:nth-child(3n) { background:#f9d9e8; }
+.site[data-estilo="pop"] .st-servico .st-ic { width:46px; height:46px; border-radius:14px; background:#171717; color:#fff; }
+.site[data-estilo="pop"] .st-servico strong { color:#171717 !important; }
+.site[data-estilo="pop"] .st-servico p { color:#45413c !important; }
+.site[data-estilo="pop"] .st-passos li { border:2px solid #171717; border-radius:16px; background:#fff; box-shadow:5px 5px 0 #171717; }
+
+/* EDITORIAL — grelha assimétrica e números tratados como elementos gráficos. */
+.site[data-estilo="editorial"] .st-serv { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 48px; }
+.site[data-estilo="editorial"] .st-servico { min-height:150px; padding:24px 0; border:0; border-top:1px solid #cfc8bb; border-radius:0; background:transparent; box-shadow:none; display:grid; grid-template-columns:58px 1fr; gap:18px; align-items:start; }
+.site[data-estilo="editorial"] .st-servico .st-num { grid-column:1; grid-row:1; font-family:Georgia,serif; font-size:34px; color:#9a8061 !important; }
+.site[data-estilo="editorial"] .st-servico .st-ic { display:none; }
+.site[data-estilo="editorial"] .st-servico > div { grid-column:2; grid-row:1; padding-top:5px; }
+.site[data-estilo="editorial"] .st-passos li { border:0; border-top:1px solid #cfc8bb; border-radius:0; padding:26px 0; background:transparent; box-shadow:none; }
+.site[data-estilo="editorial"] .st-passo-n { font-family:Georgia,serif; font-size:42px; color:#9a8061; }
+
+/* NATUREZA — superfícies orgânicas, verdes suaves e cartões acolhedores. */
+.site[data-estilo="natureza"] .st-serv { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.site[data-estilo="natureza"] .st-servico { min-height:176px; padding:24px; border:1px solid #d7e2d2; border-radius:24px 24px 24px 8px; background:#fff; box-shadow:0 12px 30px rgba(38,70,48,.07); display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+.site[data-estilo="natureza"] .st-servico .st-num { align-self:flex-end; margin-left:auto; }
+.site[data-estilo="natureza"] .st-servico .st-ic { width:46px; height:46px; border-radius:50%; }
+.site[data-estilo="natureza"] .st-passos li { border:1px solid #d7e2d2; border-radius:24px 24px 24px 8px; background:#fff; box-shadow:0 10px 28px rgba(38,70,48,.06); }
+
+/* INDUSTRIAL — módulos técnicos, grelha rígida e marcadores fortes. */
+.site[data-estilo="industrial"] .st-serv { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; background:#cbd2d0; border:3px solid #cbd2d0; }
+.site[data-estilo="industrial"] .st-servico { min-height:140px; padding:24px; border:0; border-radius:0; background:#fff; box-shadow:none; display:grid; grid-template-columns:42px 1fr; gap:14px; align-items:center; }
+.site[data-estilo="industrial"] .st-servico .st-num { grid-column:1; grid-row:1; font-family:monospace; font-size:16px; color:#566168 !important; }
+.site[data-estilo="industrial"] .st-servico .st-ic { grid-column:1; grid-row:2; }
+.site[data-estilo="industrial"] .st-servico > div { grid-column:2; grid-row:1 / span 2; }
+.site[data-estilo="industrial"] .st-passos li { border:0; border-radius:0; border-top:4px solid var(--cor); background:#fff; box-shadow:none; }
+
+/* LUXO — cartões escuros com espaço generoso e detalhes dourados. */
+.site[data-estilo="luxo"] .st-serv { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.site[data-estilo="luxo"] .st-servico { min-height:164px; padding:28px; border:1px solid #514735; border-radius:2px; background:linear-gradient(145deg,#211f1a,#171613); box-shadow:none; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+.site[data-estilo="luxo"] .st-servico .st-num { align-self:flex-end; margin-left:auto; color:#c5a66b !important; font-family:Georgia,serif; font-size:20px; }
+.site[data-estilo="luxo"] .st-servico .st-ic { border:1px solid #80643b; background:transparent; color:#c5a66b; border-radius:2px; }
+.site[data-estilo="luxo"] .st-passos li { border:1px solid #514735; border-radius:2px; background:#1b1a17; box-shadow:none; }
+.site[data-estilo="luxo"] .st-passo-n { color:#c5a66b; }
+
+/* Ritmo dos passos e grelhas fluidas em tablets e telemóveis. */
+.site .st-passos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.site .st-passos li { min-width:0; }
+.site .st-servico { min-width:0; }
+.site .st-servico > div { min-width:0; }
+.site .st-servico strong,
+.site .st-servico p,
+.site .st-passos h3,
+.site .st-passos p { overflow-wrap:anywhere; }
+@media (max-width: 980px) {
+  .site[data-estilo="moderno"] .st-serv,
+  .site[data-estilo="vidro"] .st-serv,
+  .site[data-estilo="pop"] .st-serv,
+  .site[data-estilo="natureza"] .st-serv { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .site .st-passos { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+}
+@media (max-width: 640px) {
+  .site .st-serv,
+  .site[data-estilo="moderno"] .st-serv,
+  .site[data-estilo="elegante"] .st-serv,
+  .site[data-estilo="ousado"] .st-serv,
+  .site[data-estilo="vidro"] .st-serv,
+  .site[data-estilo="minimal"] .st-serv,
+  .site[data-estilo="pop"] .st-serv,
+  .site[data-estilo="editorial"] .st-serv,
+  .site[data-estilo="natureza"] .st-serv,
+  .site[data-estilo="industrial"] .st-serv,
+  .site[data-estilo="luxo"] .st-serv { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .site .st-passos,
+  .site[data-estilo] .st-passos { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .site .st-servico { min-height:0; }
+  .site[data-estilo="elegante"] .st-servico { grid-template-columns:36px 1fr 26px; min-height:96px; }
+  .site[data-estilo="minimal"] .st-servico { min-height:76px; }
+  .site[data-estilo="editorial"] .st-servico { min-height:96px; grid-template-columns:48px 1fr; }
+  .site[data-estilo="industrial"] .st-servico { grid-template-columns:36px 1fr; }
+  .site[data-estilo="industrial"] .st-servico .st-ic { grid-column:1; grid-row:2; }
+  .site[data-estilo="industrial"] .st-servico > div { grid-column:2; grid-row:1 / span 2; }
+  .site[data-estilo="luxo"] .st-servico { padding:22px; }
+  .site[data-estilo="ousado"] .st-servico { padding:20px; }
+}
