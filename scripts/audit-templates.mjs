@@ -343,3 +343,26 @@ for (const id of expandedFramedHeroStyles) {
     throw new Error(`O estilo ${id} não tem enquadramento fotográfico próprio.`);
   }
 }
+
+
+const sectionCompositionByStyle = {
+  moderno: [".site[data-estilo=\"moderno\"] .st-vant", ".site[data-estilo=\"moderno\"] .st-gal"],
+  elegante: [".site[data-estilo=\"elegante\"] .st-servico", ".site[data-estilo=\"elegante\"] .st-gal"],
+  ousado: [".site[data-estilo=\"ousado\"] .st-card", ".site[data-estilo=\"ousado\"] .st-gi1"],
+  vidro: [".site[data-estilo=\"vidro\"] .st-gal", ".site[data-estilo=\"vidro\"] .st-serv"],
+  minimal: [".site[data-estilo=\"minimal\"] .st-vant", ".site[data-estilo=\"minimal\"] .st-gal"],
+  pop: [".site[data-estilo=\"pop\"] .st-card", ".site[data-estilo=\"pop\"] .st-gal"],
+  editorial: [".site[data-estilo=\"editorial\"] .st-gal", ".site[data-estilo=\"editorial\"] .st-gi1"],
+  natureza: [".site[data-estilo=\"natureza\"] .st-servico", ".site[data-estilo=\"natureza\"] .st-gi"],
+  industrial: [".site[data-estilo=\"industrial\"] .st-servico", ".site[data-estilo=\"industrial\"] .st-gi"],
+  luxo: [".site[data-estilo=\"luxo\"] .st-gi1", ".site[data-estilo=\"luxo\"] .st-servico"],
+};
+const missingSectionCompositions = Object.entries(sectionCompositionByStyle).flatMap(([style, selectors]) =>
+  selectors.filter((selector) => !css.includes(selector)).map((selector) => `${style}: ${selector}`)
+);
+if (missingSectionCompositions.length) {
+  throw new Error(`Composição própria das secções em falta: ${missingSectionCompositions.join(", ")}`);
+}
+if (!siteView.includes('const ordemSecoes: Record<string, (keyof typeof secoes)[]>')) {
+  throw new Error("A sequência de secções não está definida por estilo.");
+}
