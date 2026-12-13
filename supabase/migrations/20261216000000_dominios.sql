@@ -37,6 +37,7 @@ create policy "clientes veem os seus dominios"
 -- A chave service_role usada exclusivamente no servidor executa as operações.
 revoke insert, update, delete on public.dominios from anon, authenticated;
 grant select on public.dominios to authenticated;
+grant all on public.dominios to service_role;
 
 create or replace function public.dominios_atualizar_data()
 returns trigger language plpgsql as $$
