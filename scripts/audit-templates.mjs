@@ -132,6 +132,13 @@ for (const id of framedHeroStyles) {
   }
 }
 
+if (!siteView.includes('!mini && !thumb && <nav className="st-nav-mobile"') || !siteView.includes('aria-label="Navegação rápida"')) {
+  throw new Error("A navegação rápida mobile não está presente ou não tem nome acessível.");
+}
+if (!css.includes(".site .st-nav-mobile") || !css.includes("overscroll-behavior-x:contain") || !css.includes(".st-nav-mobile a:focus-visible")) {
+  throw new Error("A navegação mobile não tem scroll horizontal controlado ou foco visível.");
+}
+
 if (!modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
   throw new Error("A página de modelos perdeu a pesquisa/filtros ou o comparador de estilos.");
 }
@@ -218,13 +225,13 @@ const falhasContraste = styleIds.flatMap((id) => {
 if (falhasContraste.length) throw new Error(`Contraste inferior a WCAG AA: ${falhasContraste.join(", ")}`);
 
 
-const genericIlusIndex = css.lastIndexOf(".site .st-ilus {");
-const genericGalleryIndex = css.lastIndexOf(".site .st-gi {");
 const missingPhotoFinishes = styleIds.filter((id) =>
-  css.lastIndexOf(`.site[data-estilo="${id}"] .st-ilus {`) < genericIlusIndex ||
-  css.lastIndexOf(`.site[data-estilo="${id}"] .st-gi {`) < genericGalleryIndex
+  !css.includes(`.site[data-estilo="${id}"] .st-ilus {`) ||
+  !css.includes(`.site[data-estilo="${id}"] .st-gi {`)
 );
-if (missingPhotoFinishes.length) throw new Error(`Acabamento fotográfico anulado por regras globais: ${missingPhotoFinishes.join(", ")}`);
+if (missingPhotoFinishes.length) {
+  throw new Error(`Acabamento fotográfico específico em falta: ${missingPhotoFinishes.join(", ")}`);
+}
 
 
 const heroSurfaceByStyle = {
@@ -260,3 +267,114 @@ if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não
 if (css.includes('"DM Sans"')) throw new Error("Foi encontrada uma fonte sem carregamento: DM Sans.");
 
 console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, galerias com 4 imagens, navegação e fontes validadas.`);
+
+
+const responsiveFinishes = [
+  ".site .st-sec h2",
+  ".site .st-gi .st-foto",
+  ".site .st-hero h1",
+  ".site .st-nav-mobile a",
+  "env(safe-area-inset-bottom)",
+  "@media (max-width: 380px)",
+  "overflow-wrap: anywhere",
+];
+const missingResponsiveFinishes = responsiveFinishes.filter((rule) => !css.includes(rule));
+if (missingResponsiveFinishes.length) {
+  throw new Error(`Acabamento responsivo incompleto: ${missingResponsiveFinishes.join(", ")}`);
+}
+if (!css.includes("min-height: 44px") || !css.includes("min-height: 48px")) {
+  throw new Error("Os alvos táteis da navegação e dos botões não respeitam dimensões mínimas.");
+}
+
+
+const mobileNavBlock = css.slice(css.lastIndexOf("/* Mobile navigation refinement"));
+const mobileNavChecks = [
+  [".site .st-nav {", "display: none !important"],
+  [".site .st-nav-mobile {", "min-height: 44px"],
+  [".site .st-topo-in {", "flex-wrap: nowrap"],
+  [".site .st-hero-in {", "padding-bottom: 82px"],
+];
+for (const [selector, expected] of mobileNavChecks) {
+  const start = mobileNavBlock.indexOf(selector);
+  const end = start < 0 ? -1 : mobileNavBlock.indexOf("}", start);
+  if (start < 0 || end < 0 || !mobileNavBlock.slice(start, end).includes(expected)) {
+    throw new Error(`Refinamento mobile em falta: ${selector} / ${expected}`);
+  }
+}
+if (!siteView.includes('<nav className="st-nav-mobile"')) {
+  throw new Error("A navegação compacta dedicada a mobile não está presente.");
+}
+
+
+const professionalPresentationChecks = [
+  [modelosPage.includes('className="cart-browser-bar"'), "Galeria principal sem moldura de browser."],
+  [modelosPage.includes('className="cart-preview"'), "Galeria principal sem área de pré-visualização."],
+  [estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Comparador de estilos sem moldura de browser."],
+  [css.includes(".site .st-hero.st-com-foto > .st-foto.st-kb"), "Fotografia de hero sem composição mobile dedicada."],
+  [css.includes("object-position: center 45%"), "Enquadramento mobile das fotografias de hero em falta."],
+  [css.includes(".galeria .cart-preview .mini-in"), "Escala dos previews da galeria não definida."],
+  [css.includes(".modelos-estilo-preview .mini-in"), "Escala dos previews do comparador não definida."],
+];
+const failedPresentationChecks = professionalPresentationChecks.filter(([ok]) => !ok).map(([, message]) => message);
+if (failedPresentationChecks.length) {
+  throw new Error(`Apresentação profissional incompleta: ${failedPresentationChecks.join(" ")}`);
+}
+
+
+const heroCompositionStyles = ["moderno", "elegante", "ousado", "vidro", "minimal", "pop", "editorial", "natureza", "industrial", "luxo"];
+const expandedFramedHeroStyles = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"];
+if (!siteView.includes('className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}')) {
+  throw new Error("O hero não recebe uma classe de composição específica por estilo.");
+}
+const missingHeroCompositions = heroCompositionStyles.filter((id) =>
+  !css.includes(`.site[data-estilo="${id}"] .st-hero`)
+);
+if (missingHeroCompositions.length) {
+  throw new Error(`Direção de arte do hero em falta: ${missingHeroCompositions.join(", ")}`);
+}
+if (!siteView.includes('"moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"')) {
+  throw new Error("A seleção de fotografia em moldura não cobre os modelos editoriais.");
+}
+if (!css.includes(".st-hero-arte-foto .st-hero-picture") || !css.includes(".st-hero-arte-foto .st-hero-image")) {
+  throw new Error("As fotografias dos heróis em moldura não preenchem o enquadramento.");
+}
+for (const id of expandedFramedHeroStyles) {
+  if (!css.includes(`.site[data-estilo="${id}"] .st-hero-arte-foto`)) {
+    throw new Error(`O estilo ${id} não tem enquadramento fotográfico próprio.`);
+  }
+}
+
+
+const sectionCompositionByStyle = {
+  moderno: [".site[data-estilo=\"moderno\"] .st-vant", ".site[data-estilo=\"moderno\"] .st-gal"],
+  elegante: [".site[data-estilo=\"elegante\"] .st-servico", ".site[data-estilo=\"elegante\"] .st-gal"],
+  ousado: [".site[data-estilo=\"ousado\"] .st-card", ".site[data-estilo=\"ousado\"] .st-gi1"],
+  vidro: [".site[data-estilo=\"vidro\"] .st-gal", ".site[data-estilo=\"vidro\"] .st-serv"],
+  minimal: [".site[data-estilo=\"minimal\"] .st-vant", ".site[data-estilo=\"minimal\"] .st-gal"],
+  pop: [".site[data-estilo=\"pop\"] .st-card", ".site[data-estilo=\"pop\"] .st-gal"],
+  editorial: [".site[data-estilo=\"editorial\"] .st-gal", ".site[data-estilo=\"editorial\"] .st-gi1"],
+  natureza: [".site[data-estilo=\"natureza\"] .st-servico", ".site[data-estilo=\"natureza\"] .st-gi"],
+  industrial: [".site[data-estilo=\"industrial\"] .st-servico", ".site[data-estilo=\"industrial\"] .st-gi"],
+  luxo: [".site[data-estilo=\"luxo\"] .st-gi1", ".site[data-estilo=\"luxo\"] .st-servico"],
+};
+const missingSectionCompositions = Object.entries(sectionCompositionByStyle).flatMap(([style, selectors]) =>
+  selectors.filter((selector) => !css.includes(selector)).map((selector) => `${style}: ${selector}`)
+);
+if (missingSectionCompositions.length) {
+  throw new Error(`Composição própria das secções em falta: ${missingSectionCompositions.join(", ")}`);
+}
+if (!siteView.includes('const ordemSecoes: Record<string, (keyof typeof secoes)[]>')) {
+  throw new Error("A sequência de secções não está definida por estilo.");
+}
+
+
+if (!css.includes(".site .st-hero-arte-foto {") ||
+    !css.includes("background:linear-gradient(145deg,color-mix(in srgb,var(--cor)") ||
+    !css.includes("@media (prefers-reduced-motion:reduce)") ||
+    !css.includes(".site .st-hero-arte-foto .st-hero-picture")) {
+  throw new Error("As molduras fotográficas não têm fallback ou suporte para movimento reduzido.");
+}
+const orderMatches = [...siteView.matchAll(/^\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \[(.*?)\],?$/gm)];
+if (orderMatches.length !== 10 || new Set(orderMatches.map((match) => match[2])).size !== 10) {
+  throw new Error("Os dez estilos não têm sequências de secções distintas.");
+}

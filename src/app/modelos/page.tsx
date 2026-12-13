@@ -27,7 +27,8 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
             return (
               <Link key={n.id} href={`/modelo/${n.id}?estilo=${e.id}`} className="cart-neg" data-grupos={grupos} data-busca={`${n.nome} ${BOM_PARA[n.id] ?? n.nome}`.toLocaleLowerCase("pt-PT")} aria-label={`Ver demonstrações de ${n.nome}. ${nEstilosTxt} estilos disponíveis.`}>
                 <div className="cart-img">
-                  <Miniatura tipoId={n.id} estilo={e.id} />
+                  <div className="cart-browser-bar" aria-hidden="true"><i /><i /><i /><span>Pré-visualização</span></div>
+                  <div className="cart-preview"><Miniatura tipoId={n.id} estilo={e.id} /></div>
                   {novo && <i className="cart-novo">Novo</i>}
                 </div>
                 <div className="cart-info">

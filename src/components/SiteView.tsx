@@ -42,7 +42,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const fx = im.semExemplos ? null : f;
   const heroUrl = im.hero ?? fx?.hero;
   const heroM = im.hero ?? fx?.heroM;
-  const heroEmMoldura = ["elegante", "vidro", "minimal", "pop"].includes(estilo);
+  const heroEmMoldura = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"].includes(estilo);
   // Galeria: as fotos de série mantêm-se; trocar ou remover uma só mexe nessa.
   const itens = itensGaleria(im, f?.galeria);
   const galeria = itens.length ? itens : null;
@@ -206,12 +206,13 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       <header className="st-topo">
         <div className="st-w st-topo-in">
           <A t={thumb} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}><span className="st-logo-fallback">{inicial}</span>{im.logo && <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" />}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
-          <nav className="st-nav">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
+          <nav className="st-nav" aria-label="Navegação principal">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
           <A t={thumb} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
         </div>
+        {!mini && !thumb && <nav className="st-nav-mobile" aria-label="Navegação rápida">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>}
       </header>
 
-      <section id="topo" className={`st-hero${heroUrl ? " st-com-foto" : ""}`}>
+      <section id="topo" className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}>
         {heroUrl && !heroEmMoldura && <div className="st-foto st-kb" aria-hidden="true"><HeroPhoto src={heroUrl} mobileSrc={heroM} /></div>}
         {ed && <FotoSlot slot="hero" rotulo={im.hero ? "Mudar a foto do topo" : "Juntar a foto do topo"} modo="pilula" tem={!!im.hero} remover />}
         {fx?.video && !im.hero && !mini && <video className="st-video" src={fx.video} poster={fx.hero} autoPlay muted loop playsInline preload="metadata" />}
