@@ -61,7 +61,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   ];
 
   return (
-    <div className={`site${real ? " site-real" : ""}`} data-estilo={getEstilo(data.estilo)} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor }}>
+    <div className={`site${real ? " site-real" : ""}`} data-estilo={getEstilo(data.estilo)} data-tipo={tipo.id} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor }}>
       {(!mini || animar) && !thumb && <Animacoes />}
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
 
