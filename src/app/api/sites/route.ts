@@ -23,10 +23,16 @@ export async function POST(req: Request) {
   if (!stripeAtivo() && !simulado) return NextResponse.json({ erro: "Pagamentos em preparação. Volte a tentar em breve.", emPreparacao: true }, { status: 503 });
   const u = await utilizador();
   if (!u) return NextResponse.json({ erro: "Entre na sua conta para finalizar a compra.", precisaLogin: true }, { status: 401 });
-  const b = await req.json();
-  if (!getTipo(b.tipo) || !b.nome?.trim() || !b.cidade?.trim() || !b.telefone?.trim()) {
-    return NextResponse.json({ erro: "Preencha nome, cidade e telefone." }, { status: 400 });
+  if (Number(req.headers.get("content-length") ?? 0) > 100_000) {
+    return NextResponse.json({ erro: "Pedido demasiado grande." }, { status: 413 });
   }
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b !== "object" || Array.isArray(b) || !getTipo(b.tipo)) {
+    return NextResponse.json({ erro: "Dados inválidos." }, { status: 400 });
+  }
+  const validacao = limparDados(b);
+  if ("erro" in validacao) return NextResponse.json({ erro: validacao.erro }, { status: 400 });
+  const dados = validacao.valor;
   const emailConta = u.email.toLowerCase();
   if (b.aceito !== true) return NextResponse.json({ erro: "É necessário aceitar os Termos e a Política de Privacidade." }, { status: 400 });
   // Endereço escolhido pelo cliente (validado aqui outra vez); sem ele, sai do nome do negócio.
@@ -57,21 +63,12 @@ export async function POST(req: Request) {
   try {
     const site = await db.createSite(slug, {
       tipo: b.tipo,
-      nome: String(b.nome).trim(),
-      cidade: String(b.cidade).trim(),
-      telefone: String(b.telefone).trim(),
-      email: String(b.email ?? "").trim(),
-      morada: String(b.morada ?? "").trim(),
-      horario: String(b.horario ?? "").trim(),
-      descricao: String(b.descricao ?? "").trim(),
-      instagram: String(b.instagram ?? "").trim(),
-      facebook: String(b.facebook ?? "").trim(),
-      tiktok: String(b.tiktok ?? "").trim(),
-      estilo: getEstilo(b.estilo),
+      ...dados,
+      descricao: typeof b.descricao === "string" ? b.descricao.replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, 1000) : "",
+      estilo: getEstilo(dados.estilo),
       textos: limparTextos(b.textos),
       termos: `${TERMOS_VERSAO} ${new Date().toISOString()}`,
-      ref: String(b.ref ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30),
-      servicos: ((b.servicos as string[]) ?? []).map((s) => String(s).trim()).filter(Boolean),
+      ref: typeof b.ref === "string" ? b.ref.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) : "",
     }, simulado ? "publicado" : "pendente");
     siteId = site.id;
     // Dono e compra são obrigatórios: se falharem, o rascunho desfaz-se e o cliente é avisado (nunca fica um site sem dono ou sem compra).
