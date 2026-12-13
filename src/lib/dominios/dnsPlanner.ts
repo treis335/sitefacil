@@ -82,10 +82,13 @@ function avaliarHost(
     };
   }
 
-  const atuais = (zona.records ?? []).filter((registo) =>
-    hostnameDoRegisto(registo.name, dominio) === hostname &&
-    TIPOS_WEB.has((registo.type ?? "").toUpperCase()),
-  );
+  const atuais = (zona.records ?? []).filter((registo) => {
+    if (hostnameDoRegisto(registo.name, dominio) !== hostname) return false;
+    const tipo = (registo.type ?? "").toUpperCase();
+    // Um CNAME em www não pode coexistir com TXT, MX, CAA ou qualquer outro tipo.
+    // No domínio raiz, A pode coexistir com MX/TXT/CAA, por isso só avaliamos tipos web.
+    return hostname === "@" ? TIPOS_WEB.has(tipo) : tipo !== "NS" && tipo !== "SOA";
+  });
 
   const conflitantes = atuais.filter((registo) => {
     const tipo = (registo.type ?? "").toUpperCase();
@@ -145,7 +148,7 @@ export function planearDnsVercel(
     throw new Error("Domínio inválido para planeamento DNS.");
   }
 
-  if (!zona || zona.name.toLowerCase() !== nome || zona.is_deleted === true || zona.active === false || zona.active === 0) {
+  if (!zona || zona.name.toLowerCase() !== nome || zona.is_deleted === true || !(zona.active === true || zona.active === 1)) {
     const estado = !zona || zona.is_deleted === true ? "inexistente" : "inativa";
     const hostIndisponivel = (hostname: "@" | "www"): HostPlaneadoDns => ({
       hostname,
