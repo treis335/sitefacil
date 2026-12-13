@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import SiteView from "@/components/SiteView";
 import { db } from "@/lib/db";
+import { redeUrl } from "@/lib/redes";
 import { DIAS_TOLERANCIA, MARCA, PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
 import { NEGOCIOS, ESTILOS, nEstilosTxt, getTipo } from "@/lib/negocios";
 
@@ -119,7 +120,23 @@ export default async function Home() {
       );
     }
 
-    return <SiteView data={site} />;
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: site.nome,
+      description: site.descricao || undefined,
+      telephone: site.telefone,
+      email: site.email || undefined,
+      address: { "@type": "PostalAddress", streetAddress: site.morada || undefined, addressLocality: site.cidade, addressCountry: "PT" },
+      sameAs: (["instagram", "facebook", "tiktok"] as const).map((rede) => redeUrl(rede, site[rede])).filter(Boolean),
+    };
+
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+        <SiteView data={site} />
+      </>
+    );
   }
 
   return (
