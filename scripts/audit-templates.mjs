@@ -8,6 +8,7 @@ const safeImage = readFileSync("src/components/SafeImage.tsx", "utf8");
 const modelosPage = readFileSync("src/app/modelos/page.tsx", "utf8");
 const galeriaFiltro = readFileSync("src/components/GaleriaFiltro.tsx", "utf8");
 const estilosPorAtividade = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
+const layout = readFileSync("src/app/layout.tsx", "utf8");
 
 const start = negocios.indexOf("export const NEGOCIOS");
 const end = negocios.indexOf("export const getTipo", start);
@@ -96,4 +97,9 @@ if (!estilosPorAtividade.includes("estilos.map") || !estilosPorAtividade.include
   throw new Error("O comparador de estilos perdeu acessibilidade, conteúdo dinâmico ou lista de estilos.");
 }
 
-console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, galerias com 4 imagens e navegação de modelos validada.`);
+const fontesPersonalizadas = ["Public Sans", "Bricolage Grotesque", "Fraunces", "Space Grotesk", "Inter Tight", "Archivo", "Sora"];
+const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes(`"${font}"`) && !layout.includes(`@fontsource/${font.toLowerCase().replaceAll(" ", "-")}/`));
+if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
+if (css.includes('"DM Sans"')) throw new Error("Foi encontrada uma fonte sem carregamento: DM Sans.");
+
+console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, galerias com 4 imagens, navegação e fontes validadas.`);
