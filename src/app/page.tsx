@@ -41,7 +41,7 @@ const perguntas: [string, string][] = [
 
 const dominioDoPedido = cache(async () => {
   const h = await headers();
-  const raw = (h.get("x-forwarded-host") ?? h.get("host") ?? "")
+  const raw = (h.get("host") ?? h.get("x-forwarded-host") ?? "")
     .split(",")[0]
     .trim()
     .toLowerCase();
