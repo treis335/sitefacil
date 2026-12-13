@@ -21,12 +21,12 @@ Variáveis exclusivamente do servidor:
 | `OPENPROVIDER_PASSWORD` | Palavra-passe API |
 | `OPENPROVIDER_API_URL` | Opcional; substitui o endereço base |
 
-Sandbox:
+Sandbox (modo predefinido e recomendado durante o desenvolvimento):
 - Base URL: `https://api.sandbox.openprovider.nl/v1beta`
 - Criar uma conta de sandbox separada.
 - Ativar acesso API no contacto da conta.
 
-Produção:
+Produção (só ativar explicitamente com `OPENPROVIDER_MODE=production`):
 - Base URL: `https://api.openprovider.eu/v1`
 - Exige conta reseller ativa, acesso API habilitado e eventuais contratos de registry assinados.
 - A produção só deve ser ativada depois de validar custos, faturação, dados do titular e processo de renovação.
