@@ -411,3 +411,15 @@ const missingGalleryFinishes = galleryFinishChecks.filter(([ok]) => !ok).map(([,
 if (missingGalleryFinishes.length) {
   throw new Error(`Polimento da galeria incompleto: ${missingGalleryFinishes.join(" ")}`);
 }
+
+
+const tabletNavigationChecks = [
+  [css.includes("@media (min-width: 720px) and (max-width: 899px)"), "Falta um breakpoint próprio para navegação em tablets."],
+  [css.includes("@media (min-width: 720px) and (max-width: 899px)") && css.slice(css.lastIndexOf("@media (min-width: 720px) and (max-width: 899px)")).includes(".site .st-nav {\n    display: none !important;"), "A navegação desktop não é ocultada no breakpoint tablet."],
+  [css.includes("@media (min-width: 720px) and (max-width: 899px)") && css.slice(css.lastIndexOf("@media (min-width: 720px) and (max-width: 899px)")).includes(".site .st-nav-mobile {\n    display: flex;"), "A navegação compacta não é ativada em tablets."],
+  [css.includes("overscroll-behavior-x: contain;") && css.includes(".site .st-nav-mobile::-webkit-scrollbar"), "A navegação horizontal não tem scroll controlado."],
+];
+const missingTabletNavigation = tabletNavigationChecks.filter(([ok]) => !ok).map(([, message]) => message);
+if (missingTabletNavigation.length) {
+  throw new Error(`Navegação tablet incompleta: ${missingTabletNavigation.join(" ")}`);
+}
