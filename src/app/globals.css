@@ -4090,3 +4090,78 @@ html.sf-in .topo-av-ph { display: inline-block; }
     transform: none !important;
   }
 }
+
+
+/* Tablets: evitar que a navegação desktop comprima a marca e o botão de contacto. */
+@media (min-width: 720px) and (max-width: 899px) {
+  .site .st-topo {
+    position: relative;
+    z-index: 30;
+    overflow: visible;
+  }
+  .site .st-topo-in {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 68px;
+    height: auto;
+    gap: 16px;
+    padding-block: 10px;
+  }
+  .site .st-nav {
+    display: none !important;
+  }
+  .site .st-marca {
+    display: inline-flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+  }
+  .site .st-nome {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .site .st-topo-in > .st-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 16px;
+    white-space: nowrap;
+  }
+  .site .st-nav-mobile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 24px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-top: 1px solid var(--brd);
+    background: var(--topo);
+    -webkit-overflow-scrolling: touch;
+  }
+  .site .st-nav-mobile::-webkit-scrollbar {
+    display: none;
+  }
+  .site .st-nav-mobile a {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site .st-nav-mobile a:focus-visible {
+    outline: 2px solid var(--cor);
+    outline-offset: -3px;
+    border-radius: 8px;
+  }
+}
