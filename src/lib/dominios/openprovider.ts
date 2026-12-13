@@ -18,6 +18,30 @@ type ResultadoCheck = {
   };
 };
 
+export type RegistoDnsOpenprovider = {
+  name?: string;
+  prio?: number;
+  ttl?: number;
+  type?: string;
+  value?: string;
+};
+
+export type ZonaDnsOpenprovider = {
+  id: number;
+  name: string;
+  type?: "master" | "slave" | string;
+  active?: boolean | number;
+  is_deleted?: boolean;
+  records: RegistoDnsOpenprovider[];
+};
+
+export class ErroOpenprovider extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = "ErroOpenprovider";
+  }
+}
+
 let tokenCache: { token: string; expiraEm: number; cacheKey: string } | null = null;
 
 const MARGEM_EXPIRACAO_TOKEN_MS = 2 * 60 * 1000;
@@ -97,7 +121,7 @@ async function pedido<T>(url: string, init: RequestInit): Promise<OpenproviderEn
   const body = await response.json().catch(() => null) as OpenproviderEnvelope<T> | null;
   if (!response.ok || !body || (typeof body.code === "number" && body.code !== 0)) {
     const detalhe = typeof body?.desc === "string" ? body.desc : "";
-    throw new Error(detalhe || `Openprovider respondeu com estado ${response.status}.`);
+    throw new ErroOpenprovider(detalhe || `Openprovider respondeu com estado ${response.status}.`, response.status);
   }
   return body;
 }
@@ -167,6 +191,52 @@ export class OpenproviderDomains implements FornecedorDominios {
     return resultados.map(normalizarResultado).filter(
       (item): item is DisponibilidadeDominio => item !== null,
     );
+  }
+}
+
+/**
+ * Consulta uma zona DNS alojada no Openprovider, incluindo os registos atuais.
+ * É uma operação exclusivamente de leitura: nunca cria, altera ou elimina registos.
+ * O resultado não prova, por si só, que os nameservers da zona estão delegados no registry.
+ */
+export async function consultarZonaDnsOpenprovider(valor: string): Promise<ZonaDnsOpenprovider | null> {
+  const config = configuracao();
+  if (!config) throw new Error("A integração Openprovider ainda não está configurada.");
+
+  const dominio = valor.trim().toLowerCase().replace(/\\.$/, "");
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.(?:pt|com)$/.test(dominio)) {
+    throw new Error("Domínio inválido. Só são suportados domínios principais .pt e .com.");
+  }
+
+  const credencial = await token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey);
+  const url = new URL(
+    `/dns/zones/${encodeURIComponent(dominio)}`,
+    config.baseUrl,
+  );
+  url.searchParams.set("with_records", "true");
+
+  try {
+    const resposta = await pedido<ZonaDnsOpenprovider>(url.toString(), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${credencial}` },
+    });
+
+    const zona = resposta.data;
+    if (!zona || zona.name?.toLowerCase() !== dominio || !Number.isInteger(zona.id)) {
+      throw new Error("O Openprovider devolveu uma zona DNS sem identificação válida.");
+    }
+
+    return {
+      id: zona.id,
+      name: zona.name,
+      ...(zona.type ? { type: zona.type } : {}),
+      ...(typeof zona.active !== "undefined" ? { active: zona.active } : {}),
+      ...(typeof zona.is_deleted !== "undefined" ? { is_deleted: zona.is_deleted } : {}),
+      records: Array.isArray(zona.records) ? zona.records : [],
+    };
+  } catch (erro) {
+    if (erro instanceof ErroOpenprovider && erro.status === 404) return null;
+    throw erro;
   }
 }
 
