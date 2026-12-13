@@ -18,6 +18,19 @@ export type DominioProjetoVercel = {
   verification?: DesafioVerificacaoVercel[];
 };
 
+export type RecomendacaoDnsVercel = {
+  rank: string;
+  value: string | string[];
+};
+
+export type ConfiguracaoDnsVercel = {
+  acceptedChallenges: string[];
+  configuredBy: "A" | "CNAME" | "http" | "dns-01" | null;
+  recommendedCNAME: RecomendacaoDnsVercel[];
+  recommendedIPv4: RecomendacaoDnsVercel[];
+  misconfigured: boolean | "true" | "false";
+};
+
 type RespostaErroVercel = {
   error?: {
     code?: string;
@@ -148,6 +161,30 @@ export async function garantirDominioNoProjeto(valor: string): Promise<DominioPr
   const associado = await consultarDominioNoProjeto(dominio);
   if (!associado) throw new Error("A Vercel não confirmou a associação do domínio ao projeto.");
   return associado;
+}
+
+/**
+ * Lê os registos DNS recomendados pela Vercel para este domínio e confirma
+ * se a configuração atual permite emitir o certificado TLS.
+ * Não altera DNS nem assume valores fixos de A/CNAME.
+ */
+export async function consultarConfiguracaoDns(valor: string): Promise<ConfiguracaoDnsVercel> {
+  const config = configuracao();
+  if (!config) throw new Error("A integração Vercel ainda não está configurada.");
+
+  const dominio = validarDominio(valor);
+  const caminho = new URL(
+    `/v6/domains/${encodeURIComponent(dominio)}/config`,
+    "https://api.vercel.com",
+  );
+  caminho.searchParams.set("projectIdOrName", config.projeto);
+  caminho.searchParams.set("strict", "true");
+
+  return pedidoVercel<ConfiguracaoDnsVercel>(
+    config,
+    caminho.pathname + caminho.search,
+    "GET",
+  );
 }
 
 export async function verificarDominioNoProjeto(valor: string): Promise<DominioProjetoVercel> {
