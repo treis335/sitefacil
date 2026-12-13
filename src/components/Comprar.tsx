@@ -169,7 +169,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   async function comprar() {
     setErro(""); setACriar(true);
     try {
-      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, endereco: enderecoFinal, ref: lerRef(), aceito: true }) });
+      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, endereco: enderecoFinal, ref: lerRef(), aceito: true, pedidoImediato: imediato }) });
       const d = await r.json();
       if (r.status === 401) setSemSessao(true);
       if (r.status === 503 && d.emPreparacao) setPrep(true);
