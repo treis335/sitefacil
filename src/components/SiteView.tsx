@@ -42,7 +42,6 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const fx = im.semExemplos ? null : f;
   const heroUrl = im.hero ?? fx?.hero;
   const heroEmMoldura = ["elegante", "vidro", "minimal", "pop"].includes(estilo);
-  const heroM = im.hero ?? fx?.heroM;
   // Galeria: as fotos de série mantêm-se; trocar ou remover uma só mexe nessa.
   const itens = itensGaleria(im, f?.galeria);
   const galeria = itens.length ? itens : null;
@@ -78,7 +77,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       </header>
 
       <section id="topo" className={`st-hero${heroUrl ? " st-com-foto" : ""}`}>
-        {heroUrl && !heroEmMoldura && <div className="st-foto st-kb" aria-hidden="true"><picture className="st-hero-picture"><source media="(max-width: 719px)" srcSet={heroM} /><HeroPhoto src={heroUrl} /></picture></div>}
+        {heroUrl && !heroEmMoldura && <div className="st-foto st-kb" aria-hidden="true"><HeroPhoto src={heroUrl} /></div>}
         {ed && <FotoSlot slot="hero" rotulo={im.hero ? "Mudar a foto do topo" : "Juntar a foto do topo"} modo="pilula" tem={!!im.hero} remover />}
         {fx?.video && !im.hero && !mini && <video className="st-video" src={fx.video} poster={fx.hero} autoPlay muted loop playsInline preload="metadata" />}
         <span className="st-blob st-b1" /><span className="st-blob st-b2" />
