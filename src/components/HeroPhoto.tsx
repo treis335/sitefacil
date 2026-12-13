@@ -1,8 +1,10 @@
 "use client";
 
-export default function HeroPhoto({ src }: { src: string }) {
+export default function HeroPhoto({ src, mobileSrc }: { src: string; mobileSrc?: string }) {
   return (
-    <img
+    <picture className="st-hero-picture">
+      {mobileSrc && <source media="(max-width: 719px)" srcSet={mobileSrc} />}
+      <img
       className="st-hero-image"
       src={src}
       alt=""
@@ -17,6 +19,7 @@ export default function HeroPhoto({ src }: { src: string }) {
         hero?.style.setProperty("--hero-foto", "none");
         hero?.style.setProperty("--hero-foto-m", "none");
       }}
-    />
+      />
+    </picture>
   );
 }
