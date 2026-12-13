@@ -14,11 +14,13 @@ export type DisponibilidadeDominio = {
   preco?: number;
   moeda?: string;
   premium?: boolean;
+  sugerido?: boolean;
   precoRenovacao?: number;
   moedaRenovacao?: string;
 };
 
 export interface FornecedorDominios {
+  sugerirDominios(nome: string): Promise<string[]>;
   verificarDisponibilidade(dominios: string[]): Promise<DisponibilidadeDominio[]>;
 }
 
