@@ -163,12 +163,20 @@ A automatização não elimina as validações legais do registo. O SiteFácil d
 - O fornecedor envia um email inicial. Se não houver confirmação após sete dias, envia um lembrete; após mais sete dias sem confirmação, a validação falha e os domínios associados a esse email podem ser suspensos.
 - A verificação é normalmente feita uma vez por endereço de email no Openprovider, mas pode voltar a ser necessária se o endereço deixar de ser considerado válido.
 
+### Mapeamento de estados Openprovider
+
+O adaptador expõe `mapearEstadoDominioOpenprovider()` para centralizar o mapeamento e impedir que um estado desconhecido seja tratado como sucesso:
+- `REQ` → `validacao_pendente`.
+- `ACT` → `registado` (não significa que o site esteja online).
+- `FAI` → `falhado`.
+- Qualquer estado desconhecido → `null`; não deve ser gravado como sucesso nem como falha sem análise.
+
 ### Estados e experiência do cliente
 
 - `REQ` significa pedido em processamento/validação, não uma falha. Deve manter o domínio em estado de acompanhamento e mostrar ao cliente a ação concreta que falta (por exemplo, confirmar o email ou concluir a validação segura).
 - `ACT` significa que o domínio está ativo no fornecedor. Isso, por si só, não significa que DNS, encaminhamento Vercel e HTTPS estejam prontos; o SiteFácil só muda o estado interno para `ativo` depois de confirmar todas essas etapas.
 - `FAI` é uma falha do pedido, por exemplo por dados obrigatórios em falta ou validação fora de prazo. O sistema deve guardar a causa devolvida pelo fornecedor e explicar o passo de recuperação possível, sem repetir uma compra/registo automaticamente.
-- O esquema atual ainda não tem um estado explícito para `validacao_pendente`. Antes de ligar o fluxo de compra, deve ser preparada uma migração aditiva e compatível para representar esta etapa; não mapear `REQ` para `falhado` nem para `ativo`. A migração será entregue separadamente para execução manual no Supabase.
+- A migração aditiva `supabase/migrations/20261217000000_dominios_validacao_pendente.sql` acrescenta o estado `validacao_pendente` ao conjunto permitido. Tem de ser executada manualmente no SQL Editor do Supabase antes de qualquer código futuro gravar esse estado. Até lá, o SiteFácil não deve escrever `validacao_pendente` na tabela. Nunca mapear `REQ` para `falhado` nem para `ativo`.
 
 ### Confirmação final antes de comprar
 

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { DisponibilidadeDominio, FornecedorDominios } from "./types";
+import type { DisponibilidadeDominio, EstadoDominio, FornecedorDominios } from "./types";
 
 type OpenproviderEnvelope<T> = {
   code?: number;
@@ -35,11 +35,26 @@ export type ZonaDnsOpenprovider = {
   records: RegistoDnsOpenprovider[];
 };
 
+export function mapearEstadoDominioOpenprovider(status: string): EstadoDominio | null {
+  switch (status.trim().toUpperCase()) {
+    case "REQ":
+      return "validacao_pendente";
+    case "ACT":
+      // O domínio está registado no fornecedor, mas ainda pode faltar DNS, Vercel e HTTPS.
+      return "registado";
+    case "FAI":
+      return "falhado";
+    default:
+      return null;
+  }
+}
+
 export type DetalhesDominioOpenprovider = {
   id: number;
   name: string;
   extension: "pt" | "com";
   status: string;
+  estadoSiteFacil: EstadoDominio | null;
   nameServers: Array<{ name: string; ip?: string; ip6?: string }>;
   ownerHandle?: string;
   renewalDate?: string;
@@ -315,6 +330,7 @@ export async function consultarDetalhesDominioOpenprovider(
       name: `${dominio.domain.name.toLowerCase()}.${extensao}`,
       extension: extensao,
       status: dominio.status.toUpperCase(),
+      estadoSiteFacil: mapearEstadoDominioOpenprovider(dominio.status),
       nameServers: Array.isArray(dominio.name_servers)
         ? dominio.name_servers
             .filter((ns): ns is { name: string; ip?: string; ip6?: string } => typeof ns.name === "string" && ns.name.length > 0)

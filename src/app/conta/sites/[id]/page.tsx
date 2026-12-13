@@ -82,7 +82,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
           <div className="dominio-site-lista">
             {s.dominios.map((dominio) => {
               const estado = dominio.estado;
-              const rotulo = estado === "ativo" ? "Ativo" : estado === "registado" ? "Registado" : estado === "a_configurar" ? "A configurar" : estado === "renovacao_pendente" ? "Renovação pendente" : estado === "expirado" ? "Expirado" : estado === "falhado" ? "Requer atenção" : "Em processamento";
+              const rotulo = estado === "ativo" ? "Ativo" : estado === "validacao_pendente" ? "Validação do titular pendente" : estado === "registado" ? "Registado" : estado === "a_configurar" ? "A configurar" : estado === "renovacao_pendente" ? "Renovação pendente" : estado === "expirado" ? "Expirado" : estado === "falhado" ? "Requer atenção" : estado === "a_registar" ? "A registar" : "Em processamento";
               const tom = estado === "ativo" ? "bom" : estado === "expirado" || estado === "falhado" ? "mau" : "aviso";
               return (
                 <div className="dominio-site-item" key={dominio.id}>
@@ -90,6 +90,11 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
                     <strong>{dominio.dominio}</strong>
                     <span className={`conta-badge ${tom}`}><i className="pdot" />{rotulo}</span>
                   </div>
+                  {estado === "validacao_pendente" && (
+                    <p className="nota" role="status">
+                      O fornecedor está a validar a titularidade. Verifique o email indicado no registo e conclua os pedidos de confirmação recebidos. O domínio só ficará online depois desta validação, da configuração DNS e da ativação do HTTPS.
+                    </p>
+                  )}
                   <dl className="dominio-site-dados">
                     {dominio.expiraEm && <div><dt>Válido até</dt><dd>{dataLonga(dominio.expiraEm)}</dd></div>}
                     <div><dt>Renovação automática</dt><dd>{dominio.renovaAutomaticamente ? "Ativada" : "Desativada"}</dd></div>
