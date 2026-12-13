@@ -45,18 +45,26 @@ const brokenGalleryDefinitions = businessIds.filter((id) => {
 
 
 const sectionData = (name) => {
+  const newline = String.fromCharCode(10);
   const start = negocios.indexOf(`export const ${name}`);
-  const end = negocios.indexOf("\\n};", start);
+  const end = negocios.indexOf(newline + "};", start);
   const initial = start >= 0 && end >= 0 ? negocios.slice(start, end) : "";
-  const assigned = [...negocios.matchAll(new RegExp(`Object\\\\.assign\\\\(${name}, \\\\{([\\\\s\\\\S]*?)\\\\}\\\\);`, "g"))].map((match) => match[1]).join("\\n");
-  return `${initial}\\n${assigned}`;
+  const marker = `Object.assign(${name}, {`;
+  const assigned = [];
+  let cursor = 0;
+  while ((cursor = negocios.indexOf(marker, cursor)) !== -1) {
+    const bodyStart = cursor + marker.length;
+    const bodyEnd = negocios.indexOf(newline + "});", bodyStart);
+    if (bodyEnd === -1) throw new Error(`Bloco Object.assign(${name}) sem fecho.`);
+    assigned.push(negocios.slice(bodyStart, bodyEnd));
+    cursor = bodyEnd + 4;
+  }
+  return [initial, ...assigned].join(newline);
 };
 const vantagensSource = sectionData("VANTAGENS");
 const passosSource = sectionData("PASSOS");
-const missingBusinessContent = businessIds.filter((id) => {
-  const key = new RegExp(`(?:^|\\\\n)\\\\s{2}(?:"${id}"|${id}):\\\\s*\\\\[`);
-  return !key.test(vantagensSource) || !key.test(passosSource);
-});
+const hasBusinessKey = (source, id) => source.includes(`  ${id}: [`) || source.includes(`  "${id}": [`);
+const missingBusinessContent = businessIds.filter((id) => !hasBusinessKey(vantagensSource, id) || !hasBusinessKey(passosSource, id));
 if (missingBusinessContent.length) throw new Error(`Atividades sem vantagens ou passos próprios: ${missingBusinessContent.join(", ")}`);
 
 if (!businessIds.length) throw new Error("Não foram encontrados tipos de negócio para auditar.");
