@@ -2240,3 +2240,54 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site .st-logo { position: relative; }
 .site .st-logo-fallback { grid-area: 1 / 1; }
 .site .st-logo-img img { grid-area: 1 / 1; position: relative; z-index: 1; }
+
+
+/* =========================================================
+   AUDITORIA DE QUALIDADE — contraste consistente em todos os estilos.
+   O texto deixa de depender de opacidades herdadas ou cores do tema.
+   ========================================================= */
+.site[data-estilo="moderno"] { --hero-ink:#fff; --hero-muted:#f1f5f9; --cta-ink:#fff; --cta-muted:#f1f5f9; }
+.site[data-estilo="elegante"] { --hero-ink:#2b2420; --hero-muted:#55483f; --cta-ink:#fff; --cta-muted:#f7f1e9; }
+.site[data-estilo="ousado"] { --hero-ink:#f8fafc; --hero-muted:#d7deea; --cta-ink:#0a0c11; --cta-muted:#202630; }
+.site[data-estilo="vidro"] { --hero-ink:#fff; --hero-muted:#e0e7f5; --cta-ink:#fff; --cta-muted:#e0e7f5; }
+.site[data-estilo="minimal"] { --hero-ink:#111827; --hero-muted:#4b5563; --cta-ink:#fff; --cta-muted:#e5e7eb; }
+.site[data-estilo="pop"] { --hero-ink:#111; --hero-muted:#292929; --cta-ink:#111; --cta-muted:#292929; }
+.site[data-estilo="editorial"] { --hero-ink:#25231f; --hero-muted:#625e56; --cta-ink:#fff; --cta-muted:#e7e2d9; }
+.site[data-estilo="natureza"] { --hero-ink:#fff; --hero-muted:#e6efe7; --cta-ink:#fff; --cta-muted:#e6efe7; }
+.site[data-estilo="industrial"] { --hero-ink:#fff; --hero-muted:#d5dcdf; --cta-ink:#fff; --cta-muted:#d5dcdf; }
+.site[data-estilo="luxo"] { --hero-ink:#f4efe5; --hero-muted:#c2b9a9; --cta-ink:#f4efe5; --cta-muted:#c2b9a9; }
+
+.site .st-hero h1,
+.site .st-hero .st-chip,
+.site .st-hero .st-hora { color:var(--hero-ink) !important; }
+.site .st-hero .st-hero-txt > p { color:var(--hero-muted) !important; opacity:1 !important; }
+.site .st-hero .st-chip { text-shadow:none; }
+.site .st-cta { color:var(--cta-ink) !important; }
+.site .st-cta h2 { color:var(--cta-ink) !important; }
+.site .st-cta p { color:var(--cta-muted) !important; opacity:1 !important; }
+
+.site .st-card h3,
+.site .st-servico strong,
+.site .st-passos h3,
+.site .st-faq summary { color:var(--txt) !important; }
+.site .st-card p,
+.site .st-servico p,
+.site .st-passos p,
+.site .st-faq p,
+.site .st-texto { color:var(--mut) !important; opacity:1 !important; }
+.site .st-info b { color:var(--mut) !important; }
+.site .st-nav a,
+.site .st-nome { color:var(--txt) !important; }
+.site .st-linha { color:var(--txt) !important; }
+.site .st-num { color:var(--mut) !important; opacity:.9 !important; }
+
+/* Em estilos claros, o CTA secundário não pode herdar texto branco num botão claro. */
+.site[data-estilo="elegante"] .st-cta .st-btn-vazio,
+.site[data-estilo="editorial"] .st-cta .st-btn-vazio,
+.site[data-estilo="minimal"] .st-cta .st-btn-vazio { color:#fff !important; border-color:rgba(255,255,255,.72); }
+.site[data-estilo="ousado"] .st-cta .st-btn-vazio,
+.site[data-estilo="pop"] .st-cta .st-btn-vazio { color:#111 !important; border-color:#111; }
+
+/* Foco visível coerente com fundos claros e escuros. */
+.site a:focus-visible,
+.site summary:focus-visible { outline:3px solid var(--cor); outline-offset:4px; }
