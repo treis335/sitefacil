@@ -27,7 +27,7 @@ Sandbox (modo predefinido e recomendado durante o desenvolvimento):
 - Ativar acesso API no contacto da conta.
 
 Produção (só ativar explicitamente com `OPENPROVIDER_MODE=production`):
-- Base URL: `https://api.openprovider.eu/v1`
+- Base URL: `https://api.openprovider.eu/v1beta`
 - Exige conta reseller ativa, acesso API habilitado e eventuais contratos de registry assinados.
 - A produção só deve ser ativada depois de validar custos, faturação, dados do titular e processo de renovação.
 
