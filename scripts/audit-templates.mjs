@@ -47,10 +47,10 @@ if (missingImages.length) throw new Error(`Tipos sem fotografias configuradas: $
 if (missingContrast.length) throw new Error(`Estilos sem tokens de contraste: ${missingContrast.join(", ")}`);
 if (brokenGalleryDefinitions.length) throw new Error(`Galerias incompletas: ${brokenGalleryDefinitions.join(", ")}`);
 const repeatedPhotography = businessIds.filter((id) => {
-  const match = imageSource.match(new RegExp(`(?:^|\\n)\\s{2}(?:"${id}"|${id}):\\s*\\{([\\s\\S]*?)\\n  \\\},?`));
+  const match = imageSource.match(new RegExp(`(?:^|\\n)\\s{2}(?:"${id}"|${id}):\\s*\\{([\\s\\S]*?)\\n  \\},?`));
   if (!match) return true;
   const assets = ["hero", "sobre"].map((key) => match[1].match(new RegExp(`${key}:\\s*"([^"]+)"`))?.[1]).filter(Boolean);
-  const gallery = match[1].match(/galeria:\\s*\\[([^\\]]+)\\]/);
+  const gallery = match[1].match(/galeria:\s*\[([^\]]+)\]/);
   if (gallery) assets.push(...[...gallery[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]));
   return assets.length !== 6 || new Set(assets).size !== assets.length;
 });
