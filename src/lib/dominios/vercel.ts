@@ -1,5 +1,3 @@
-import type { EstadoDominio } from "./types";
-
 type ConfiguracaoVercel = {
   token: string;
   projeto: string;
