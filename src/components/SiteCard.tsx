@@ -31,6 +31,20 @@ export default function SiteCard({ s }: { s: SiteConta }) {
       <div className="psite-info">
         <div className="psite-topo"><h3>{s.dados.nome}</h3><span className={`conta-badge ${e.tom}`}><i className="pdot" />{e.rotulo}</span></div>
         <p className="nota">{getTipo(s.dados.tipo)?.nome ?? s.dados.tipo} · {s.dados.cidade}</p>
+        {s.dominios.length > 0 ? (
+          <div className="psite-dominio">
+            <span className="psite-dominio-icone" aria-hidden>www</span>
+            <span className="psite-dominio-texto">
+              <strong>{s.dominios[0].dominio}</strong>
+              <small>{s.dominios.length > 1 ? `+ ${s.dominios.length - 1} domínio(s)` : s.dominios[0].estado === "ativo" ? "Domínio ativo" : s.dominios[0].estado === "expirado" ? "Domínio expirado" : "Domínio em preparação"}</small>
+            </span>
+          </div>
+        ) : (
+          <div className="psite-dominio psite-dominio-vazio">
+            <span className="psite-dominio-icone" aria-hidden>www</span>
+            <span className="psite-dominio-texto"><strong>Sem domínio próprio</strong><small>Usa o endereço SiteFácil</small></span>
+          </div>
+        )}
         <div className={`pbarra ${e.tom}`} role="img" aria-label={`${e.expirado ? "Expirado" : `Faltam ${e.dias} dias para a renovação`}`}><i style={{ width: `${Math.max(4, resta * 100)}%` }} /></div>
         <p className="psite-data">{e.expirado ? "Expirou em" : "Alojamento até"} <b>{dataLonga(s.renovaEm)}</b></p>
         <span className="psite-ver">Gerir este site<Ico n="seta" size={16} /></span>
