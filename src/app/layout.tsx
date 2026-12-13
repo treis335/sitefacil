@@ -35,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: 'try{if(/(^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.classList.add("sf-in")}catch(e){}' }} />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
+        <link rel="preconnect" href="https://images.pexels.com" crossOrigin="" />
       </head>
       <body><Consentimento /><RegistarSW />{children}</body>
     </html>
