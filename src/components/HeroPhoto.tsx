@@ -11,6 +11,7 @@ export default function HeroPhoto({ src, mobileSrc }: { src: string; mobileSrc?:
       width={1600}
       height={1000}
       loading="eager"
+      fetchPriority="high"
       decoding="async"
       onError={(event) => {
         event.currentTarget.style.display = "none";
