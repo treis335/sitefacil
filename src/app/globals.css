@@ -3587,3 +3587,114 @@ html.sf-in .topo-av-ph { display: inline-block; }
     border: 2px solid #111 !important;
   }
 }
+
+
+/* Direção de arte dos heróis: cada modelo tem uma composição própria,
+   sem depender apenas de trocar cores ou tipografia. */
+.site .st-hero-arte-foto { overflow:hidden; position:relative; }
+.site .st-hero-arte-foto .st-hero-image { display:block; width:100%; height:100%; object-fit:cover; }
+.site .st-hero .st-hero-arte-foto { animation:none; }
+
+.site[data-estilo="moderno"] .st-com-foto .st-hero-in,
+.site[data-estilo="editorial"] .st-com-foto .st-hero-in,
+.site[data-estilo="industrial"] .st-com-foto .st-hero-in,
+.site[data-estilo="luxo"] .st-com-foto .st-hero-in,
+.site[data-estilo="minimal"] .st-com-foto .st-hero-in,
+.site[data-estilo="pop"] .st-com-foto .st-hero-in {
+  grid-template-columns:minmax(0,1.05fr) minmax(280px,.85fr) !important;
+  gap:clamp(34px,6vw,88px);
+  align-items:center;
+}
+.site[data-estilo="moderno"] .st-com-foto .st-hero-arte,
+.site[data-estilo="editorial"] .st-com-foto .st-hero-arte,
+.site[data-estilo="industrial"] .st-com-foto .st-hero-arte,
+.site[data-estilo="luxo"] .st-com-foto .st-hero-arte,
+.site[data-estilo="minimal"] .st-com-foto .st-hero-arte,
+.site[data-estilo="pop"] .st-com-foto .st-hero-arte { display:block; }
+.site[data-estilo="moderno"] .st-com-foto .st-foto.st-kb,
+.site[data-estilo="editorial"] .st-com-foto .st-foto.st-kb,
+.site[data-estilo="industrial"] .st-com-foto .st-foto.st-kb,
+.site[data-estilo="luxo"] .st-com-foto .st-foto.st-kb,
+.site[data-estilo="minimal"] .st-com-foto .st-foto.st-kb,
+.site[data-estilo="pop"] .st-com-foto .st-foto.st-kb { display:none; }
+.site[data-estilo="moderno"] .st-hero-arte-foto { aspect-ratio:4 / 4.3; border-radius:28px; box-shadow:0 28px 70px rgba(0,0,0,.24); }
+.site[data-estilo="moderno"] .st-hero-arte-foto .st-hero-image { border-radius:28px; }
+.site[data-estilo="moderno"] .st-hero-in { padding-top:clamp(64px,8vw,112px); }
+.site[data-estilo="moderno"] .st-hero-arte:not(.st-hero-arte-foto) { max-width:520px; }
+
+.site[data-estilo="elegante"] .st-hero-arte-foto { aspect-ratio:4 / 5; border-radius:220px 220px 12px 12px; box-shadow:0 28px 70px rgba(45,34,24,.14); }
+.site[data-estilo="elegante"] .st-hero-arte-foto .st-hero-image { border-radius:inherit; }
+
+.site[data-estilo="vidro"] .st-hero-arte-foto { aspect-ratio:4 / 4.4; padding:9px; border:1px solid rgba(255,255,255,.28); border-radius:34px; background:rgba(255,255,255,.08); box-shadow:0 28px 90px rgba(0,0,0,.4); backdrop-filter:blur(16px); }
+.site[data-estilo="vidro"] .st-hero-arte-foto .st-hero-image { border-radius:26px; }
+
+.site[data-estilo="minimal"] .st-hero { background:#fff; color:#111; }
+.site[data-estilo="minimal"] .st-hero::before,
+.site[data-estilo="minimal"] .st-blob { display:none; }
+.site[data-estilo="minimal"] .st-hero p { color:#555d66; }
+.site[data-estilo="minimal"] .st-hero-arte-foto { aspect-ratio:5 / 4; border-radius:4px; }
+.site[data-estilo="minimal"] .st-hero-arte-foto .st-hero-image { border-radius:4px; }
+.site[data-estilo="minimal"] .st-hero .st-chip { color:#222; background:#f2f3f4; border:0; }
+.site[data-estilo="minimal"] .st-hero .st-onda { display:none; }
+
+.site[data-estilo="pop"] .st-hero-arte-foto { aspect-ratio:1 / 1.08; border:10px solid #fff; border-radius:34px 34px 110px 34px; box-shadow:14px 18px 0 color-mix(in srgb,var(--cor) 55%,#111); transform:rotate(2deg); }
+.site[data-estilo="pop"] .st-hero-arte-foto .st-hero-image { border-radius:22px 22px 98px 22px; }
+.site[data-estilo="pop"] .st-hero-in { padding-top:92px; padding-bottom:154px; }
+
+.site[data-estilo="editorial"] .st-hero { background:#f4efe7; color:#24211e; }
+.site[data-estilo="editorial"] .st-hero::before,
+.site[data-estilo="editorial"] .st-blob { display:none; }
+.site[data-estilo="editorial"] .st-hero h1 { font-family:var(--tf); font-size:clamp(48px,7vw,88px); line-height:.98; max-width:10ch; letter-spacing:-.055em; }
+.site[data-estilo="editorial"] .st-hero p { color:#625b53; max-width:42ch; }
+.site[data-estilo="editorial"] .st-hero .st-chip { color:#5a5148; background:transparent; border:0; padding:0; }
+.site[data-estilo="editorial"] .st-hero-arte-foto { aspect-ratio:3 / 4; border-radius:2px; }
+.site[data-estilo="editorial"] .st-hero .st-onda { display:none; }
+
+.site[data-estilo="industrial"] .st-hero { background:#171b20; }
+.site[data-estilo="industrial"] .st-hero h1 { max-width:11ch; font-size:clamp(46px,7vw,82px); line-height:.94; text-transform:uppercase; }
+.site[data-estilo="industrial"] .st-hero-arte-foto { aspect-ratio:5 / 4; border-radius:2px; border:1px solid rgba(255,255,255,.22); }
+.site[data-estilo="industrial"] .st-hero-arte-foto .st-hero-image { border-radius:2px; }
+.site[data-estilo="industrial"] .st-hero .st-chip { border-radius:2px; text-transform:uppercase; letter-spacing:.12em; }
+
+.site[data-estilo="luxo"] .st-hero { background:#11100e; }
+.site[data-estilo="luxo"] .st-hero h1 { font-family:var(--tf); font-weight:500; font-size:clamp(48px,6.6vw,82px); line-height:1.02; max-width:11ch; }
+.site[data-estilo="luxo"] .st-hero-arte-foto { aspect-ratio:4 / 5; border-radius:2px; box-shadow:0 30px 90px rgba(0,0,0,.45); }
+.site[data-estilo="luxo"] .st-hero-arte-foto .st-hero-image { border-radius:2px; }
+.site[data-estilo="luxo"] .st-hero .st-chip { border-radius:0; border:0; border-bottom:1px solid rgba(255,255,255,.4); background:transparent; padding:0 0 10px; letter-spacing:.16em; text-transform:uppercase; }
+
+.site[data-estilo="ousado"] .st-hero h1 { font-size:clamp(54px,9vw,104px); line-height:.9; max-width:9ch; letter-spacing:-.065em; }
+.site[data-estilo="ousado"].st-layout-ousado .st-hero-in { min-height:560px; align-content:center; }
+.site[data-estilo="ousado"] .st-hero .st-onda { display:none; }
+.site[data-estilo="natureza"] .st-hero { background:linear-gradient(135deg,#253b2d,#526b48); }
+.site[data-estilo="natureza"] .st-hero::before { background-image:linear-gradient(90deg,rgba(18,34,23,.72),rgba(18,34,23,.08)); mask-image:none; }
+.site[data-estilo="natureza"] .st-hero-in { min-height:560px; align-content:center; }
+.site[data-estilo="natureza"] .st-hero h1 { font-family:var(--tf); font-size:clamp(46px,7vw,84px); max-width:12ch; }
+
+@media (max-width:899px) {
+  .site[data-estilo="moderno"] .st-com-foto .st-hero-in,
+  .site[data-estilo="editorial"] .st-com-foto .st-hero-in,
+  .site[data-estilo="industrial"] .st-com-foto .st-hero-in,
+  .site[data-estilo="luxo"] .st-com-foto .st-hero-in,
+  .site[data-estilo="minimal"] .st-com-foto .st-hero-in,
+  .site[data-estilo="pop"] .st-com-foto .st-hero-in { grid-template-columns:minmax(0,1fr) !important; }
+  .site[data-estilo="moderno"] .st-hero-arte-foto,
+  .site[data-estilo="editorial"] .st-hero-arte-foto,
+  .site[data-estilo="industrial"] .st-hero-arte-foto,
+  .site[data-estilo="luxo"] .st-hero-arte-foto,
+  .site[data-estilo="minimal"] .st-hero-arte-foto,
+  .site[data-estilo="pop"] .st-hero-arte-foto { width:min(100%,560px); justify-self:start; }
+  .site[data-estilo="moderno"] .st-hero-in { padding-bottom:104px; }
+  .site[data-estilo="editorial"] .st-hero-in { padding-top:48px; }
+  .site[data-estilo="industrial"] .st-hero-arte-foto { aspect-ratio:16 / 10; }
+  .site[data-estilo="luxo"] .st-hero-arte-foto { aspect-ratio:4 / 4.5; }
+}
+@media (max-width:719px) {
+  .site[data-estilo="ousado"] .st-hero-in,
+  .site[data-estilo="natureza"] .st-hero-in { min-height:0; padding-top:58px; padding-bottom:112px; }
+  .site[data-estilo="ousado"] .st-hero h1 { font-size:clamp(48px,14vw,72px); }
+  .site[data-estilo="editorial"] .st-hero h1 { font-size:clamp(44px,13vw,64px); }
+  .site[data-estilo="industrial"] .st-hero h1 { font-size:clamp(42px,12vw,62px); }
+  .site[data-estilo="luxo"] .st-hero h1 { font-size:clamp(44px,12vw,66px); }
+  .site[data-estilo="pop"] .st-hero-arte-foto { margin:8px 8px 12px 0; width:calc(100% - 12px); }
+  .site[data-estilo="vidro"] .st-hero-arte-foto { width:100%; }
+}
