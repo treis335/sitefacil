@@ -1,8 +1,15 @@
 import Link from "next/link";
+import { cache } from "react";
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import SiteView from "@/components/SiteView";
+import { db } from "@/lib/db";
+import { redeUrl } from "@/lib/redes";
+import { DIAS_TOLERANCIA, MARCA, PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
 import { NEGOCIOS, ESTILOS, nEstilosTxt, getTipo } from "@/lib/negocios";
 
 const PRINCIPAIS = ["mecanico", "cabeleireiro", "restaurante", "construcao", "lavandaria", "pintor", "barbearia", "estetica", "limpezas"];
-import { PRECO, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import Revelar from "@/components/Revelar";
@@ -32,7 +39,106 @@ const perguntas: [string, string][] = [
   ["E se quiser mudar alguma coisa?", "Diga-nos o que pretende alterar e tratamos disso por si."],
 ];
 
-export default function Home() {
+const dominioDoPedido = cache(async () => {
+  const h = await headers();
+  const raw = (h.get("x-forwarded-host") ?? h.get("host") ?? "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const host = raw.replace(/:\d+$/, "").replace(/\.$/, "");
+  if (!host) return null;
+
+  let hostAplicacao = "";
+  try {
+    hostAplicacao = new URL(SITE_URL).hostname.toLowerCase();
+  } catch {
+    // Uma configuração inválida não deve impedir o reconhecimento do domínio raiz.
+  }
+
+  const raiz = ROOT_DOMAIN.trim().toLowerCase().replace(/^\.+|\.+$/g, "");
+  if (
+    host === hostAplicacao ||
+    host === `www.${hostAplicacao}` ||
+    host.endsWith(".vercel.app") ||
+    (raiz && (host === raiz || host.endsWith(`.${raiz}`)))
+  ) return null;
+
+  const dominio = host.startsWith("www.") ? host.slice(4) : host;
+  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:pt|com)$/.test(dominio)
+    ? dominio
+    : null;
+});
+
+const obterSiteDominio = cache((dominio: string) => db.siteByDomain(dominio));
+
+const alojamentoExpirado = cache(async (siteId: string) => {
+  try {
+    const renovacao = await db.renovaEmDe(siteId);
+    return !!renovacao && Date.now() > new Date(renovacao).getTime() + DIAS_TOLERANCIA * 86400000;
+  } catch (erro) {
+    console.error("[dominio] não foi possível confirmar a renovação:", erro instanceof Error ? erro.message : "erro desconhecido");
+    return false;
+  }
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const dominio = await dominioDoPedido();
+  if (!dominio) return {};
+
+  const site = await obterSiteDominio(dominio);
+  if (!site || await alojamentoExpirado(site.id)) {
+    return { title: "Site indisponível", robots: { index: false } };
+  }
+
+  const tipo = getTipo(site.tipo)?.nome ?? "";
+  const titulo = `${site.nome} | ${tipo} em ${site.cidade}`;
+  const descricao = (site.descricao || `${site.nome}, ${tipo.toLowerCase()} em ${site.cidade}. Contacte-nos por telefone ou WhatsApp.`).slice(0, 160);
+
+  return {
+    title: titulo,
+    description: descricao,
+    alternates: { canonical: `https://${dominio}` },
+    openGraph: { title: titulo, description: descricao, type: "website", locale: "pt_PT", url: `https://${dominio}` },
+  };
+}
+
+export default async function Home() {
+  const dominio = await dominioDoPedido();
+
+  if (dominio) {
+    const site = await obterSiteDominio(dominio);
+    if (!site) notFound();
+
+    if (await alojamentoExpirado(site.id)) {
+      return (
+        <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: "24px 16px", textAlign: "center", fontFamily: "system-ui, sans-serif" }}>
+          <div style={{ maxWidth: 440 }}>
+            <h1 style={{ fontSize: 24, margin: "0 0 12px" }}>Este site está temporariamente indisponível</h1>
+            <p style={{ margin: "0 0 12px", lineHeight: 1.5 }}>O alojamento deste site terminou. Se é o proprietário, entre na sua conta {MARCA} e renove para o voltar a pôr online.</p>
+          </div>
+        </main>
+      );
+    }
+
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: site.nome,
+      description: site.descricao || undefined,
+      telephone: site.telefone,
+      email: site.email || undefined,
+      address: { "@type": "PostalAddress", streetAddress: site.morada || undefined, addressLocality: site.cidade, addressCountry: "PT" },
+      sameAs: (["instagram", "facebook", "tiktok"] as const).map((rede) => redeUrl(rede, site[rede])).filter(Boolean),
+    };
+
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+        <SiteView data={site} />
+      </>
+    );
+  }
+
   return (
     <>
       <Topo escuro />

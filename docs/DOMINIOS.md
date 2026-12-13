@@ -80,6 +80,19 @@ Antes de ligar o fluxo completo, falta implementar e testar:
 4. Máquina de estados e tentativas automáticas com registo de erros recuperáveis.
 5. Teste ponta a ponta em sandbox, incluindo HTTPS, antes de qualquer ativação comercial.
 
+## Resolução de domínios próprios no SiteFácil
+
+O endereço principal da aplicação resolve o site do cliente quando:
+- O pedido chega num domínio principal `.pt` ou `.com` válido.
+- O domínio existe na tabela `dominios` com estado `ativo`.
+- O site associado está publicado.
+
+A resolução é feita no servidor, através da relação entre `dominios.site_id` e `sites.id`, usando a chave de serviço apenas no servidor. Domínios ainda em registo/configuração, não associados ou não publicados não são servidos como sites ativos. O SiteFácil mantém a página principal nos seus próprios hosts e subdomínios.
+
+O alojamento do site continua sujeito à mesma data de renovação e período de tolerância usados no endereço SiteFácil. O conteúdo é renderizado pelo mesmo componente `SiteView`, incluindo metadata SEO e dados estruturados do negócio.
+
+Esta parte não configura DNS, não associa por si só um domínio à Vercel e não altera registos do fornecedor. O estado `ativo` só deve ser atribuído depois de o processo de registo, DNS, verificação e HTTPS estar concluído.
+
 ## Ainda não ativado
 
 - Registo, transferência e renovação de domínios.
