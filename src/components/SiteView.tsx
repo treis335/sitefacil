@@ -209,7 +209,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <nav className="st-nav" aria-label="Navegação principal">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
           <A t={thumb} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
         </div>
-        <nav className="st-nav-mobile" aria-label="Navegação rápida">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
+        {!mini && !thumb && <nav className="st-nav-mobile" aria-label="Navegação rápida">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>}
       </header>
 
       <section id="topo" className={`st-hero${heroUrl ? " st-com-foto" : ""}`}>
