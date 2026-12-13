@@ -5,6 +5,9 @@ const fotos = readFileSync("src/lib/fotos.ts", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
 const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
 const safeImage = readFileSync("src/components/SafeImage.tsx", "utf8");
+const modelosPage = readFileSync("src/app/modelos/page.tsx", "utf8");
+const galeriaFiltro = readFileSync("src/components/GaleriaFiltro.tsx", "utf8");
+const estilosPorAtividade = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
 
 const start = negocios.indexOf("export const NEGOCIOS");
 const end = negocios.indexOf("export const getTipo", start);
@@ -81,4 +84,16 @@ for (const id of framedHeroStyles) {
   }
 }
 
-console.log(`Auditoria estática aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos e galerias de 4 imagens configuradas.`);
+if (!modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
+  throw new Error("A página de modelos perdeu a pesquisa/filtros ou o comparador de estilos.");
+}
+if (!galeriaFiltro.includes('type="search"') || !galeriaFiltro.includes("aria-pressed") ||
+    !galeriaFiltro.includes("modelos-vazio") || !galeriaFiltro.includes("data-busca")) {
+  throw new Error("A galeria de modelos perdeu pesquisa acessível, filtros ou estado vazio.");
+}
+if (!estilosPorAtividade.includes("estilos.map") || !estilosPorAtividade.includes("aria-pressed") ||
+    !estilosPorAtividade.includes("aria-labelledby") || estilosPorAtividade.includes("dez visuais")) {
+  throw new Error("O comparador de estilos perdeu acessibilidade, conteúdo dinâmico ou lista de estilos.");
+}
+
+console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, galerias com 4 imagens e navegação de modelos validada.`);
