@@ -12,13 +12,13 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
   let lista: Awaited<ReturnType<typeof listarClientes>> = []; let falha = "";
   try { lista = await listarClientes(); } catch (e) { falha = (e as Error).message; }
   const q = (params.q ?? "").trim().toLowerCase();
-  const filtro = ["cliente", "parceiro", "admin"].includes(params.papel ?? "") ? searchParams.papel! : "";
+  const filtro = ["cliente", "parceiro", "admin"].includes(params.papel ?? "") ? params.papel! : "";
   const vistos = lista.filter((c) => (!q || `${c.nome} ${c.email}`.toLowerCase().includes(q)) && (!filtro || c.papel === filtro));
   return (
     <>
       <div className="pseccao"><h2>Clientes ({vistos.length})</h2></div>
       <form className="linha" style={{ marginBottom: 14 }}>
-        <input name="q" placeholder="Pesquisar por nome ou email…" defaultValue={searchParams.q} />
+        <input name="q" placeholder="Pesquisar por nome ou email…" defaultValue={params.q} />
         <select name="papel" defaultValue={filtro}><option value="">Todos os papéis</option><option value="cliente">Clientes</option><option value="parceiro">Parceiros</option><option value="admin">Administradores</option></select>
         <button className="btn">Filtrar</button>
       </form>
