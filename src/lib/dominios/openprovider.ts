@@ -35,6 +35,19 @@ export type ZonaDnsOpenprovider = {
   records: RegistoDnsOpenprovider[];
 };
 
+export type DetalhesDominioOpenprovider = {
+  id: number;
+  name: string;
+  extension: "pt" | "com";
+  status: string;
+  nameServers: Array<{ name: string; ip?: string; ip6?: string }>;
+  ownerHandle?: string;
+  renewalDate?: string;
+  expirationDate?: string;
+  autorenew?: "on" | "off" | "default" | string;
+  verificationEmailStatus?: string;
+};
+
 export class ErroOpenprovider extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
@@ -191,6 +204,81 @@ export class OpenproviderDomains implements FornecedorDominios {
     return resultados.map(normalizarResultado).filter(
       (item): item is DisponibilidadeDominio => item !== null,
     );
+  }
+}
+
+/**
+ * Lê o estado do domínio no registo, incluindo nameservers e data renewal_date.
+ * Nunca altera o domínio nem ativa/desativa a renovação automática.
+ */
+export async function consultarDetalhesDominioOpenprovider(
+  idFornecedor: string | number,
+): Promise<DetalhesDominioOpenprovider | null> {
+  const config = configuracao();
+  if (!config) throw new Error("A integração Openprovider ainda não está configurada.");
+
+  const id = String(idFornecedor).trim();
+  if (!/^[1-9]\\d*$/.test(id)) {
+    throw new Error("O identificador do domínio no fornecedor é inválido.");
+  }
+
+  const credencial = await token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey);
+  const url = new URL(`${config.baseUrl}/domains/${encodeURIComponent(id)}`);
+  url.searchParams.set("with_verification_email", "true");
+
+  try {
+    const resposta = await pedido<{
+      id?: number;
+      domain?: { name?: string; extension?: string };
+      status?: string;
+      name_servers?: Array<{ name?: string; ip?: string; ip6?: string }>;
+      owner_handle?: string;
+      renewal_date?: string;
+      expiration_date?: string;
+      autorenew?: string;
+      verification_email_status?: string;
+    }>(url.toString(), {
+      method: "GET",
+      headers: { Authorization: `Bearer ${credencial}` },
+    });
+
+    const dominio = resposta.data;
+    const extensao = dominio?.domain?.extension?.toLowerCase();
+    if (
+      !dominio ||
+      dominio.id !== Number(id) ||
+      !dominio.domain?.name ||
+      (extensao !== "pt" && extensao !== "com") ||
+      typeof dominio.status !== "string"
+    ) {
+      throw new Error("O Openprovider devolveu dados incompletos para este domínio.");
+    }
+
+    return {
+      id: dominio.id,
+      name: `${dominio.domain.name.toLowerCase()}.${extensao}`,
+      extension: extensao,
+      status: dominio.status.toUpperCase(),
+      nameServers: Array.isArray(dominio.name_servers)
+        ? dominio.name_servers
+            .filter((ns): ns is { name: string; ip?: string; ip6?: string } => typeof ns.name === "string" && ns.name.length > 0)
+            .map((ns) => ({
+              name: ns.name.toLowerCase(),
+              ...(ns.ip ? { ip: ns.ip } : {}),
+              ...(ns.ip6 ? { ip6: ns.ip6 } : {}),
+            }))
+        : [],
+      ...(dominio.owner_handle ? { ownerHandle: dominio.owner_handle } : {}),
+      ...(dominio.renewal_date ? { renewalDate: dominio.renewal_date } : {}),
+      ...(dominio.expiration_date ? { expirationDate: dominio.expiration_date } : {}),
+      ...(dominio.autorenew ? { autorenew: dominio.autorenew } : {}),
+      ...(dominio.verification_email_status
+        ? { verificationEmailStatus: dominio.verification_email_status }
+        : {}),
+    };
+  } catch (erro) {
+    if (erro instanceof ErroOpenprovider && erro.status === 404) return null;
+    throw erro;
   }
 }
 
