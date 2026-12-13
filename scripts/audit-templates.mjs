@@ -104,7 +104,7 @@ for (const className of sectionClasses) {
 }
 const orderBlock = siteView.match(/const ordemSecoes: Record<string, \(keyof typeof secoes\)\[]> = \{([\s\S]*?)\n  \};/);
 if (!orderBlock || !siteView.includes("ordemSecoes[estilo].map")) throw new Error("Falta a composição editorial renderizada na ordem do DOM.");
-const parsedOrders = [...orderBlock[1].matchAll(/^\s{2}([a-z]+): \[([^\]]+)\],?$/gm)];
+const parsedOrders = [...orderBlock[1].matchAll(/^\s+([a-z]+): \[([^\]]+)\],?$/gm)];
 if (parsedOrders.length !== styleIds.length) throw new Error("A ordem editorial não está definida para todos os estilos.");
 const normalizedOrders = parsedOrders.map(([, id, items]) => {
   const keys = [...items.matchAll(/"([a-z]+)"/g)].map(([, key]) => key);
