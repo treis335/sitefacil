@@ -93,7 +93,7 @@ Sem `STRIPE_SECRET_KEY` (e sem `PAGAMENTO_SIMULADO`) a compra mostra "Pagamentos
 
 **Base de dados:** correr `supabase/migrations/20261214000000_stripe.sql` no SQL Editor (pode correr-se mais de uma vez). Remove a criação pública de sites, só deixa o público ver sites `publicado` e cria a função `cumprir_compra` (idempotente, só a chave de serviço a pode chamar).
 
-**Como funciona:** `POST /api/sites` cria o site `pendente` + compra `pendente` (valor vem de `config.ts`) → fotos enviadas → `POST /api/stripe/checkout` cria a sessão → webhook → `cumprir_compra` publica o site e fixa `renova_em = agora + 12 meses`. Renovar: `POST /api/stripe/renovar` (`renova_em = max(agora, renova_em) + 12 meses`). Rascunhos pendentes há mais de 48 h, sem pagamento em curso, são apagados (com as fotos) por `/api/cron/limpar` (diário, `vercel.json`).
+**Como funciona:** `POST /api/sites` cria o site `pendente` + compra `pendente` (valor vem de `config.ts`) → fotos enviadas → `POST /api/stripe/checkout` cria a sessão → webhook → `cumprir_compra` publica o site e fixa `renova_em = agora + 12 meses`. Renovar: `POST /api/stripe/renovar` (`renova_em = max(agora, renova_em) + 12 meses`). Rascunhos pendentes há mais de 48 h, sem pagamento em curso, são apagados (com as fotos) por `/api/cron/diario` (diário, `vercel.json`).
 
 **Testar com o Stripe CLI:** `stripe listen --forward-to localhost:3000/api/stripe/webhook` (copiar o `whsec_` que mostra para `STRIPE_WEBHOOK_SECRET`). Cartão de teste `4242 4242 4242 4242`, qualquer data futura e CVC. Para MB WAY/Multibanco/PayPal usar os dados de teste da documentação do Stripe.
 
@@ -102,3 +102,19 @@ Sem `STRIPE_SECRET_KEY` (e sem `PAGAMENTO_SIMULADO`) a compra mostra "Pagamentos
 **Código fiscal do produto:** cada pagamento leva `tax_code` (por defeito `txcd_10000000`, "serviços fornecidos eletronicamente", a categoria geral). Se a conta Stripe tiver o tratamento de impostos ativo, o Stripe exige-o. Pode mudar-se com a variável `STRIPE_TAX_CODE` (lista de códigos na documentação do Stripe Tax). Escolher o código certo e o tratamento de IVA é uma decisão a confirmar com o contabilista antes do lançamento.
 
 **Preço final com IVA incluído:** o preço de `config.ts` é o que o cliente paga. Cada pagamento é enviado com `tax_behavior: "inclusive"`, por isso o Stripe tira o IVA de dentro do valor em vez de o somar (testado em modo de teste: sem isto, 99 € passou a 121,77 €). O servidor continua a recusar qualquer pagamento cujo total não seja igual ao esperado.
+
+## Emails (Resend) e fim de alojamento
+
+**Variáveis na Vercel:** `RESEND_API_KEY` (`re_...`), `EMAIL_FROM` (ex.: `SiteFácil <ola@o-teu-dominio.pt>`) e, opcional, `EMAIL_RESPONDER_A` (para onde vão as respostas dos clientes). Sem `RESEND_API_KEY` nada é enviado (fica só no registo `[email]`) e nada rebenta.
+
+**Atenção ao domínio:** sem um domínio verificado no Resend, só se pode enviar de `onboarding@resend.dev` e **apenas para o email da tua própria conta Resend**. Serve para testar. Para enviar aos clientes é preciso comprar o domínio e verificá-lo no Resend (*Domains*, com os registos DNS que ele indica).
+
+**Base de dados:** correr `supabase/migrations/20261215000000_emails.sql` (tabela `emails_enviados`: a chave única impede enviar o mesmo aviso duas vezes).
+
+**Que emails existem:** confirmação de compra e de renovação (enviados pelo webhook, quando o pagamento é cumprido); lembretes 30, 7 e 1 dia antes de o alojamento terminar; "o alojamento terminou" (o site fica online mais `DIAS_TOLERANCIA` = 7 dias, em `config.ts`); "o site saiu do ar". Só recebem estes avisos sites `publicado` com email de conta; pendentes e suspensos não.
+
+**Cron diário** (`/api/cron/diario`, 03:30 UTC, `vercel.json`; precisa de `CRON_SECRET`): apaga rascunhos antigos e envia os avisos. Na Hobby os crons só correm 1x por dia, o que chega.
+
+**Sair do ar:** não se muda o estado do site. A página pública `/s/[slug]` mostra "temporariamente indisponível" quando passou `renova_em` + tolerância (a cache é de 5 minutos). Renovar volta a pô-lo online sem mais nada, porque o webhook já revalida a página.
+
+**Testes locais:** `scripts/teste-local/mock-resend.js` (porta 54324; `RESEND_API_BASE=http://localhost:54324`, qualquer `RESEND_API_KEY` que comece por `re_`). Faz parte do ambiente de teste local e sai com ele.

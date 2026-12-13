@@ -44,6 +44,12 @@ export const db = {
     const data = await gravar((p) => sbAdmin().from("sites").insert(p).select().single(), { slug, estado, ...d });
     return paraSite(data);
   },
+  // Quando termina o alojamento (só servidor). Serve para tirar do ar sites que não foram renovados.
+  async renovaEmDe(siteId: string): Promise<string | null> {
+    const { data, error } = await sbAdmin().from("sites_donos").select("renova_em").eq("site_id", siteId).maybeSingle();
+    if (error) throw new Error(error.message);
+    return (data as any)?.renova_em ?? null;
+  },
   // Endereço ocupado por QUALQUER site (também os pendentes, que o público não vê). Só servidor.
   async slugOcupado(slug: string): Promise<{ id: string; estado: string; donoId: string | null } | null> {
     const { data, error } = await sbAdmin().from("sites").select("id, estado, sites_donos(dono_id)").eq("slug", slug).maybeSingle();

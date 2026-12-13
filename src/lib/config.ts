@@ -3,6 +3,7 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sitefacil-g
 export const MARCA = "SiteFácil";
 export const PRECO = 99; // € por site (inclui o 1.º ano de alojamento)
 export const RENOVACAO = 60; // € por ano, a partir do 2.º ano
+export const DIAS_TOLERANCIA = 7; // dias que o site continua online depois de o alojamento terminar (dá tempo a pagar por Multibanco)
 export const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "";
 
 // Endereço público de um site: subdomínio se houver domínio, senão /s/slug

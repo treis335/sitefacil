@@ -4,6 +4,8 @@ import type Stripe from "stripe";
 import { revalidatePath } from "next/cache";
 import { sbAdmin } from "./db";
 import { stripe, metodoDe } from "./stripe";
+import { enviarEmail, urlAbsoluto } from "./email";
+import { compraConfirmada, renovacaoConfirmada } from "./emailTemplates";
 
 const log = (m: string, d: Record<string, unknown> = {}) => console.error(`[stripe] ${m}`, JSON.stringify(d));
 
@@ -40,8 +42,31 @@ export async function cumprirSessao(s: Stripe.Checkout.Session): Promise<Resulta
   if (error) { log("falha ao cumprir a compra", { sessao: s.id, compra: compraId, erro: error.message }); throw new Error(error.message); }
   const r = data as Resultado;
   if (r === "valor_errado" || r === "sem_compra" || r === "pago_sem_site") log(`compra não cumprida: ${r}`, { sessao: s.id, compra: compraId, total: s.amount_total, moeda: s.currency });
-  if (r === "ok") await revalidar(s.metadata?.site_id ?? null);
+  if (r === "ok") {
+    await revalidar(s.metadata?.site_id ?? null);
+    await avisarPagamento(compraId); // o pagamento já está feito: se o email falhar, não se desfaz nada (fica registado)
+  }
   return r;
+}
+
+// Email de confirmação (compra nova ou renovação). Nunca faz falhar o webhook.
+async function avisarPagamento(compraId: string) {
+  try {
+    const sb = sbAdmin();
+    const { data: c } = await sb.from("compras").select("id, tipo, valor_cent, email_conta, site_id").eq("id", compraId).maybeSingle();
+    if (!c || !(c as any).site_id) return;
+    const k = c as any;
+    const [{ data: site }, renova] = await Promise.all([
+      sb.from("sites").select("id, nome, slug").eq("id", k.site_id).maybeSingle(),
+      sb.from("sites_donos").select("renova_em").eq("site_id", k.site_id).maybeSingle(),
+    ]);
+    if (!site || !(renova.data as any)?.renova_em) return;
+    const st = site as any, renovaEm = (renova.data as any).renova_em as string;
+    const e = k.tipo === "renovacao"
+      ? renovacaoConfirmada({ nome: st.nome, siteId: st.id, valorCent: k.valor_cent, renovaEm })
+      : compraConfirmada({ nome: st.nome, endereco: urlAbsoluto(st.slug), siteId: st.id, valorCent: k.valor_cent, renovaEm });
+    await enviarEmail({ chave: `compra:${k.id}`, tipo: k.tipo === "renovacao" ? "renovacao" : "compra", para: k.email_conta, assunto: e.assunto, html: e.html, texto: e.texto });
+  } catch (e) { log("não foi possível enviar a confirmação", { compra: compraId, erro: (e as Error).message }); }
 }
 
 // Multibanco: a sessão fecha com o pagamento ainda por fazer. Guardamos até quando a referência vale (a limpeza não apaga antes).

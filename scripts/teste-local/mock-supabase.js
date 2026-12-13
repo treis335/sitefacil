@@ -81,7 +81,11 @@ http.createServer(async (req, res) => {
     const querDevolver = req.method === "GET" || /return=representation/.test(prefer);
     if (objeto && querDevolver) { if (linhas.length !== 1) return responder(res, 406, { code: "PGRST116", message: "esperava 1 linha, vieram " + linhas.length, details: null, hint: null }); return responder(res, 200, linhas[0]); }
     return responder(res, querDevolver ? 200 : 201, querDevolver ? linhas : undefined, { "Content-Range": `0-${Math.max(linhas.length - 1, 0)}/*` });
-  } catch (e) { return responder(res, 400, { code: "MOCK", message: String(e.message).slice(0, 400), details: null, hint: null }); }
+  } catch (e) {
+    // Imita o formato de erro do PostgREST: "duplicate key" → código 23505 (é o que a app usa para detetar duplicados).
+    const txt = String(e.stderr || e.message); const m = /ERROR:\s+(.*)/.exec(txt);
+    return responder(res, /duplicate key/.test(txt) ? 409 : 400, { code: /duplicate key/.test(txt) ? "23505" : "MOCK", message: (m ? m[1] : txt).slice(0, 400), details: null, hint: null });
+  }
 }).listen(Number(process.env.PORT || 54321), () => console.log("Supabase de teste em http://localhost:" + (process.env.PORT || 54321)));
 
 module.exports = { SESSION };

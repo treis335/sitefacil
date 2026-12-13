@@ -11,7 +11,7 @@ import { getTipo, ESTILOS } from "@/lib/negocios";
 import { limparTextos } from "@/lib/textos";
 import { limparImagens } from "@/lib/imagens";
 import BotaoPagar from "@/components/BotaoPagar";
-import { RENOVACAO, PRECO, siteUrl } from "@/lib/config";
+import { RENOVACAO, PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
 export default async function SiteDetalhe({ params, searchParams }: { params: { id: string }; searchParams: { pagamento?: string } }) {
   const u = await utilizador();
@@ -55,6 +55,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: { 
             ? <p className="nota">Este site ainda não está pago, por isso ainda não está online. Pode pagar quando quiser; os seus dados ficam guardados durante 48 horas.</p>
             : <>
                 <p className="nota">Renovação: {RENOVACAO} € por 12 meses, num pagamento único (não é uma subscrição). Se não renovar, o site deixa de estar online.</p>
+                {e.expirado && <p className="nota" role="status">{Date.now() > new Date(s.renovaEm).getTime() + DIAS_TOLERANCIA * 86400000 ? "O site já não está visível ao público. Renove para o voltar a pôr online." : `O alojamento terminou. O site continua online até ${dataLonga(new Date(new Date(s.renovaEm).getTime() + DIAS_TOLERANCIA * 86400000).toISOString())}.`}</p>}
                 <div className="linha"><BotaoPagar siteId={s.id} modo="renovar" rotulo={`Renovar (${RENOVACAO} €)`} secundario={!e.brevemente && !e.expirado} /></div>
               </>}
         </div>
