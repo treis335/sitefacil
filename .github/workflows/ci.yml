@@ -1,0 +1,26 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [production/hardening]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_KEY: placeholder-anon-key
+          SUPABASE_SERVICE_KEY: placeholder-service-role-key
+          NEXT_PUBLIC_ROOT_DOMAIN: example.com
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          STRIPE_SECRET_KEY: sk_test_placeholder
+          STRIPE_WEBHOOK_SECRET: whsec_placeholder
+          CRON_SECRET: placeholder-cron-secret
