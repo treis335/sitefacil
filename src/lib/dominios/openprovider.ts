@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { DisponibilidadeDominio, FornecedorDominios } from "./types";
 
 type OpenproviderEnvelope<T> = {
@@ -17,20 +18,53 @@ type ResultadoCheck = {
   };
 };
 
-let tokenCache: { token: string; expiraEm: number; baseUrl: string } | null = null;
+let tokenCache: { token: string; expiraEm: number; cacheKey: string } | null = null;
 
 function configuracao() {
   const username = process.env.OPENPROVIDER_USERNAME;
   const password = process.env.OPENPROVIDER_PASSWORD;
   if (!username || !password) return null;
 
-  const modo = process.env.OPENPROVIDER_MODE === "sandbox" ? "sandbox" : "production";
-  const baseUrl = (process.env.OPENPROVIDER_API_URL
-    ?? (modo === "sandbox"
-      ? "https://api.sandbox.openprovider.nl/v1beta"
-      : "https://api.openprovider.eu/v1")).replace(/\/$/, "");
+  const modoConfigurado = process.env.OPENPROVIDER_MODE;
+  if (modoConfigurado && modoConfigurado !== "sandbox" && modoConfigurado !== "production") {
+    throw new Error("OPENPROVIDER_MODE deve ser sandbox ou production.");
+  }
 
-  return { username, password, baseUrl };
+  // Nunca usar produção por omissão: só é ativada com configuração explícita.
+  const modo = modoConfigurado === "production" ? "production" : "sandbox";
+  const baseUrlEsperada = modo === "sandbox"
+    ? "https://api.sandbox.openprovider.nl/v1beta"
+    : "https://api.openprovider.eu/v1";
+  const baseUrl = (process.env.OPENPROVIDER_API_URL ?? baseUrlEsperada).replace(/\/$/, "");
+
+  let urlConfigurada: URL;
+  try {
+    urlConfigurada = new URL(baseUrl);
+  } catch {
+    throw new Error("O endereço da API Openprovider é inválido.");
+  }
+
+  // Impede que uma configuração de sandbox seja desviada para produção
+  // ou para outro servidor através de OPENPROVIDER_API_URL.
+  const urlEsperada = new URL(baseUrlEsperada);
+  if (
+    urlConfigurada.protocol !== "https:" ||
+    urlConfigurada.origin !== urlEsperada.origin ||
+    urlConfigurada.pathname !== urlEsperada.pathname ||
+    urlConfigurada.search ||
+    urlConfigurada.hash ||
+    urlConfigurada.username ||
+    urlConfigurada.password
+  ) {
+    throw new Error("O endereço da API não corresponde ao modo Openprovider selecionado.");
+  }
+
+  const ip = process.env.OPENPROVIDER_API_IP ?? "0.0.0.0";
+  const cacheKey = createHash("sha256")
+    .update([baseUrl, username, password, ip].join("\0"))
+    .digest("hex");
+
+  return { username, password, baseUrl, ip, cacheKey };
 }
 
 async function pedido<T>(url: string, init: RequestInit): Promise<OpenproviderEnvelope<T>> {
@@ -49,20 +83,20 @@ async function pedido<T>(url: string, init: RequestInit): Promise<OpenproviderEn
   return body;
 }
 
-async function token(baseUrl: string, username: string, password: string) {
-  if (tokenCache && tokenCache.baseUrl === baseUrl && tokenCache.expiraEm > Date.now() + 60_000) {
+async function token(baseUrl: string, username: string, password: string, ip: string, cacheKey: string) {
+  if (tokenCache && tokenCache.cacheKey === cacheKey && tokenCache.expiraEm > Date.now() + 60_000) {
     return tokenCache.token;
   }
 
   const resposta = await pedido<TokenData>(`${baseUrl}/auth/login`, {
     method: "POST",
-    body: JSON.stringify({ username, password, ip: process.env.OPENPROVIDER_API_IP ?? "0.0.0.0" }),
+    body: JSON.stringify({ username, password, ip }),
   });
   const valor = resposta.data?.token;
   if (!valor) throw new Error("O fornecedor não devolveu um token de acesso.");
 
   // O token documentado tem validade limitada. Renovamos antecipadamente e sem persistir credenciais.
-  tokenCache = { token: valor, baseUrl, expiraEm: Date.now() + 40 * 60 * 60 * 1000 };
+  tokenCache = { token: valor, cacheKey, expiraEm: Date.now() + 40 * 60 * 60 * 1000 };
   return valor;
 }
 
@@ -87,7 +121,7 @@ export class OpenproviderDomains implements FornecedorDominios {
     const config = configuracao();
     if (!config) throw new Error("A integração de domínios ainda não está configurada.");
 
-    const credencial = await token(config.baseUrl, config.username, config.password);
+    const credencial = await token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey);
     const resposta = await pedido<ResultadoCheck[] | { results?: ResultadoCheck[] }>(
       `${config.baseUrl}/domains/check`,
       {
