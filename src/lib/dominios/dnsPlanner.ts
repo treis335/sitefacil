@@ -156,7 +156,7 @@ export function planearDnsVercel(
         ? "ativa"
         : "nao_confirmada";
 
-  if (estadoZona !== "ativa") {
+  if (estadoZona !== "ativa" || !zona) {
     const hostIndisponivel = (hostname: "@" | "www"): HostPlaneadoDns => ({
       hostname,
       verificacaoVercel: "desconhecido",
