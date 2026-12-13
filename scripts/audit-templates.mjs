@@ -66,4 +66,19 @@ if (!siteView.includes("--hero-foto") || !siteView.includes("--hero-foto-m")) {
   throw new Error("As imagens desktop/mobile do hero não estão ligadas aos estilos que usam background-image.");
 }
 
+const framedHeroStyles = ["elegante", "vidro", "minimal", "pop"];
+if (!siteView.includes('heroEmMoldura && heroUrl ? <HeroPhoto src={heroUrl} />')) {
+  throw new Error("Os estilos com fotografia em moldura não renderizam diretamente a imagem do hero.");
+}
+if (!css.includes(".site .st-hero .st-hero-arte-foto .st-hero-image") ||
+    !css.includes("border: 0 !important;") ||
+    !css.includes("-webkit-text-fill-color: #202a35 !important;")) {
+  throw new Error("Falta garantir a apresentação da fotografia e o contraste dos cartões.");
+}
+for (const id of framedHeroStyles) {
+  if (!css.includes(`.site[data-estilo="${id}"] .st-hero-arte-foto`)) {
+    throw new Error(`O estilo ${id} não tem tratamento para a fotografia em moldura.`);
+  }
+}
+
 console.log(`Auditoria estática aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos e galerias de 4 imagens configuradas.`);
