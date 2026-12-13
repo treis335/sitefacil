@@ -101,6 +101,32 @@ const IDS: Record<string, { hero: string; sobre: string; galeria: [string, strin
     sobre: "1547887538-e3a2f32cb1cc",
     galeria: ["1608248543803-ba4f8c70ae0b", "1598440947619-2c35fc9aa908", "1529139574466-a303027c1d8b", "1596462502278-27bfdc403348"],
   },
+  // Categorias adicionais: fotografias próprias por contexto para não apresentar modelos sem imagem.
+  obras: {
+    hero: "1541888946425-d81bb19240f5",
+    sobre: "1504307651254-35680f356dfd",
+    galeria: ["1587582423116-ec07293f0395", "1508450859948-4e04fabaa4ea", "1768677903496-becc4be07258", "1774931363306-5a896cd4dd02"],
+  },
+  beleza: {
+    hero: "7446659",
+    sobre: "3865548",
+    galeria: ["12115040", "7019463", "5240818", "6187305"],
+  },
+  comida: {
+    hero: "12530522",
+    sobre: "36505848",
+    galeria: ["13793182", "1843653", "22896524", "17056963"],
+  },
+  servicos: {
+    hero: "1758273238415-01ec03d9ef27",
+    sobre: "1504307651254-35680f356dfd",
+    galeria: ["1627905646269-7f034dcc5738", "1781637590564-01c65dbf2039", "16509869", "5583116"],
+  },
+  vendas: {
+    hero: "1596462502278-27bfdc403348",
+    sobre: "1547887538-e3a2f32cb1cc",
+    galeria: ["1608248543803-ba4f8c70ae0b", "1598440947619-2c35fc9aa908", "1529139574466-a303027c1d8b", "1596462502278-27bfdc403348"],
+  },
 };
 
 export function fotosDe(tipo: string, mini = false): FotosTipo | null {
