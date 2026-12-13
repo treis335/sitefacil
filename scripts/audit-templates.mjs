@@ -319,3 +319,27 @@ const failedPresentationChecks = professionalPresentationChecks.filter(([ok]) =>
 if (failedPresentationChecks.length) {
   throw new Error(`Apresentação profissional incompleta: ${failedPresentationChecks.join(" ")}`);
 }
+
+
+const heroCompositionStyles = ["moderno", "elegante", "ousado", "vidro", "minimal", "pop", "editorial", "natureza", "industrial", "luxo"];
+const framedHeroStyles = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"];
+if (!siteView.includes('className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}')) {
+  throw new Error("O hero não recebe uma classe de composição específica por estilo.");
+}
+const missingHeroCompositions = heroCompositionStyles.filter((id) =>
+  !css.includes(`.site[data-estilo="${id}"] .st-hero`)
+);
+if (missingHeroCompositions.length) {
+  throw new Error(`Direção de arte do hero em falta: ${missingHeroCompositions.join(", ")}`);
+}
+if (!siteView.includes('"moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"')) {
+  throw new Error("A seleção de fotografia em moldura não cobre os modelos editoriais.");
+}
+if (!css.includes(".st-hero-arte-foto .st-hero-picture") || !css.includes(".st-hero-arte-foto .st-hero-image")) {
+  throw new Error("As fotografias dos heróis em moldura não preenchem o enquadramento.");
+}
+for (const id of framedHeroStyles) {
+  if (!css.includes(`.site[data-estilo="${id}"] .st-hero-arte-foto`)) {
+    throw new Error(`O estilo ${id} não tem enquadramento fotográfico próprio.`);
+  }
+}
