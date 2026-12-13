@@ -127,8 +127,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </section>
 
-      <section id="sobre" className="st-sec">
-        <div className={`st-w st-sobre st-sec-sobre st-sobre-${estilo}`}>
+      <section id="sobre" className="st-sec st-sec-sobre">
+        <div className={`st-w st-sobre st-sobre-${estilo}`}>
           <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{!thumb && (im.sobre ? <SafeImage className="st-foto" src={im.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : fx && semProprias ? <SafeImage className="st-foto" src={fx.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : null)}{ed && <FotoSlot slot="sobre" rotulo={im.sobre ? "Mudar esta foto" : "Juntar uma foto"} modo="cobrir" tem={!!im.sobre} remover />}</div>
           <div data-an="right">
             <span className="st-eyebrow">{T("sobre.eyebrow", vendasDiretas ? "A sua consultora" : "Quem somos")}</span>
