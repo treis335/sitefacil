@@ -72,11 +72,17 @@ export const utilizador = cache(async function utilizador() {
 
 export const destinoPorPapel = (p: Papel) => (p === "parceiro" ? "/parceiro" : "/conta");
 
-// Só aceita pedidos feitos a partir do próprio site (proteção contra pedidos de outros sites).
+// Só aceita pedidos com Origin presente e correspondente ao host servido pela aplicação.
 export function origemValida(req: Request) {
   const o = req.headers.get("origin");
-  if (!o) return true;
-  try { return new URL(o).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host")); } catch { return false; }
+  if (!o) return false;
+  try {
+    const origem = new URL(o);
+    const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
+    return origem.protocol === "https:" || origem.protocol === "http:"
+      ? origem.host.toLowerCase() === host
+      : false;
+  } catch { return false; }
 }
 
 export const emailValido = (e: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e) && e.length <= 254;
