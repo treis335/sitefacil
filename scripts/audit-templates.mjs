@@ -10,12 +10,12 @@ const start = negocios.indexOf("export const NEGOCIOS");
 const end = negocios.indexOf("export const getTipo", start);
 const businessBlocks = [negocios.slice(start, end)];
 for (let cursor = end; (cursor = negocios.indexOf("NEGOCIOS.push(", cursor)) !== -1;) {
-  const close = negocios.indexOf("\\n);", cursor);
+  const close = negocios.indexOf("\n);", cursor);
   if (close === -1) throw new Error("Bloco NEGOCIOS.push sem fecho.");
   businessBlocks.push(negocios.slice(cursor, close));
   cursor = close + 3;
 }
-const businessSource = businessBlocks.join("\\n");
+const businessSource = businessBlocks.join("\n");
 const businessIds = [...new Set([...businessSource.matchAll(/id:\\s*"([^"]+)"/g)].map((match) => match[1]))];
 
 const stylesStart = negocios.indexOf("export const ESTILOS");
