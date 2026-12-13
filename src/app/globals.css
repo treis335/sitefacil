@@ -4312,3 +4312,28 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .dom-campo .btn { width: 100%; }
   .dom-resultado { align-items: flex-start; flex-direction: column; gap: 6px; }
 }
+
+
+/* Domínio associado ao site na área de cliente */
+.dominio-site { grid-column: 1 / -1; }
+.dominio-site-cab { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:18px; }
+.dominio-site-cab h3 { margin-bottom:6px; }
+.dominio-site-cab .dom-etiqueta { margin-bottom:6px; }
+.dominio-site-vazio { display:flex; align-items:flex-start; gap:16px; padding:18px; border:1px dashed var(--giz); border-radius:14px; background:#f8fafc; }
+.dominio-site-vazio strong { display:block; margin-bottom:5px; }
+.dominio-site-vazio p { margin:0; max-width:680px; }
+.dominio-site-icone { display:grid; place-items:center; flex:0 0 52px; height:52px; border-radius:13px; background:#eaf0f6; color:var(--tinta); font-size:13px; font-weight:800; letter-spacing:-.04em; }
+.dominio-site-lista { display:grid; gap:12px; }
+.dominio-site-item { display:grid; gap:12px; padding:16px 18px; border:1px solid var(--giz); border-radius:14px; background:#fff; }
+.dominio-site-nome { display:flex; align-items:center; flex-wrap:wrap; gap:10px; min-width:0; }
+.dominio-site-nome > strong { font-size:18px; overflow-wrap:anywhere; }
+.dominio-site-dados { display:flex; flex-wrap:wrap; gap:8px 28px; margin:0; }
+.dominio-site-dados div { display:grid; gap:2px; }
+.dominio-site-dados dt { color:var(--suave); font-size:12px; }
+.dominio-site-dados dd { margin:0; font-size:14px; font-weight:650; }
+@media (max-width:560px) {
+  .dominio-site-cab { align-items:stretch; }
+  .dominio-site-cab .btn { width:100%; }
+  .dominio-site-vazio { padding:14px; gap:12px; }
+  .dominio-site-icone { flex-basis:44px; height:44px; }
+}
