@@ -64,16 +64,23 @@ export function vercelDominiosConfigurado() {
 
 function validarDominio(valor: string) {
   const dominio = valor.trim().toLowerCase().replace(/\.$/, "");
-  const partes = dominio.split(".");
+  const semWww = dominio.startsWith("www.") ? dominio.slice(4) : dominio;
+  const partes = semWww.split(".");
   if (
-    dominio.length > 253 ||
+    semWww.length > 253 ||
     partes.length !== 2 ||
     !["pt", "com"].includes(partes[1]) ||
     !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(partes[0])
   ) {
-    throw new Error("Domínio inválido. Só são suportados domínios principais .pt e .com.");
+    throw new Error("Domínio inválido. Só são suportados domínios .pt e .com, com ou sem www.");
   }
-  return dominio;
+  return semWww === dominio ? dominio : `www.${semWww}`;
+}
+
+function dominiosDoSite(valor: string) {
+  const principal = validarDominio(valor);
+  const semWww = principal.startsWith("www.") ? principal.slice(4) : principal;
+  return { principal: semWww, www: `www.${semWww}` };
 }
 
 function urlProjeto(config: ConfiguracaoVercel, caminho: string) {
@@ -185,6 +192,45 @@ export async function consultarConfiguracaoDns(valor: string): Promise<Configura
     caminho.pathname + caminho.search,
     "GET",
   );
+}
+
+export type DominiosProjetoVercel = {
+  principal: DominioProjetoVercel;
+  www: DominioProjetoVercel;
+};
+
+export type ConfiguracoesDnsSiteVercel = {
+  principal: ConfiguracaoDnsVercel;
+  www: ConfiguracaoDnsVercel;
+};
+
+/**
+ * Associa o domínio principal e o host www separadamente.
+ * Os dois hosts são necessários para que a Vercel encaminhe ambos ao projeto.
+ */
+export async function garantirDominiosDoSite(valor: string): Promise<DominiosProjetoVercel> {
+  const { principal, www } = dominiosDoSite(valor);
+  const dominioPrincipal = await garantirDominioNoProjeto(principal);
+  const dominioWww = await garantirDominioNoProjeto(www);
+  return { principal: dominioPrincipal, www: dominioWww };
+}
+
+/** Lê os requisitos DNS da Vercel para o domínio principal e para www. */
+export async function consultarConfiguracoesDnsDoSite(valor: string): Promise<ConfiguracoesDnsSiteVercel> {
+  const { principal, www } = dominiosDoSite(valor);
+  const [dnsPrincipal, dnsWww] = await Promise.all([
+    consultarConfiguracaoDns(principal),
+    consultarConfiguracaoDns(www),
+  ]);
+  return { principal: dnsPrincipal, www: dnsWww };
+}
+
+/** Volta a verificar ambos os hosts depois da configuração DNS. */
+export async function verificarDominiosDoSite(valor: string): Promise<DominiosProjetoVercel> {
+  const { principal, www } = dominiosDoSite(valor);
+  const dominioPrincipal = await verificarDominioNoProjeto(principal);
+  const dominioWww = await verificarDominioNoProjeto(www);
+  return { principal: dominioPrincipal, www: dominioWww };
 }
 
 export async function verificarDominioNoProjeto(valor: string): Promise<DominioProjetoVercel> {
