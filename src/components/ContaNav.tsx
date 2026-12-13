@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Ico from "./Icones";
 
 export type ItemNav = readonly [href: string, nome: string, icone: string, n?: number];
-const CONTA: readonly ItemNav[] = [["/conta", "Resumo", "casa"], ["/conta/sites", "Sites", "globo"], ["/conta/compras", "Compras", "recibo"], ["/conta/pedidos", "Pedidos", "chat"], ["/conta/dados", "Conta", "utilizador"]];
+const CONTA: readonly ItemNav[] = [["/conta", "Resumo", "casa"], ["/conta/sites", "Sites", "globo"], ["/conta/dominios", "Domínios", "globo"], ["/conta/compras", "Compras", "recibo"], ["/conta/pedidos", "Pedidos", "chat"], ["/conta/dados", "Conta", "utilizador"]];
 
 // Menu lateral no computador; barra fixa em baixo no telemóvel (ao alcance do polegar).
 export default function ContaNav({ itens = CONTA, raiz = "/conta", rotulo = "Área do cliente" }: { itens?: readonly ItemNav[]; raiz?: string; rotulo?: string }) {

@@ -1,0 +1,21 @@
+export type EstadoDominio =
+  | "a_registar"
+  | "registado"
+  | "a_configurar"
+  | "ativo"
+  | "renovacao_pendente"
+  | "expirado"
+  | "falhado";
+
+export type DisponibilidadeDominio = {
+  dominio: string;
+  disponivel: boolean;
+  preco?: number;
+  moeda?: string;
+};
+
+export interface FornecedorDominios {
+  verificarDisponibilidade(dominios: string[]): Promise<DisponibilidadeDominio[]>;
+}
+
+export const EXTENSOES_INICIAIS = [".pt", ".com"] as const;

@@ -4282,3 +4282,33 @@ html.sf-in .topo-av-ph { display: inline-block; }
     transform: none;
   }
 }
+
+/* Domínios */
+.dom-cabecalho { padding: 8px 0 28px; }
+.dom-cabecalho h1 { font-size: clamp(32px, 5vw, 46px); margin-bottom: 12px; }
+.dom-cabecalho > p:last-child { color: var(--suave); max-width: 620px; margin: 0; }
+.dom-etiqueta { color: var(--suave); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; }
+.dom-pesquisa { background: #fff; border: 1px solid var(--giz); border-radius: 16px; padding: clamp(18px, 4vw, 30px); box-shadow: 0 12px 34px rgba(15,42,67,.06); }
+.dom-form { display: grid; gap: 10px; }
+.dom-form label { font-weight: 700; }
+.dom-campo { display: flex; gap: 10px; align-items: stretch; }
+.dom-campo input { min-width: 0; flex: 1; }
+.dom-campo .btn { flex-shrink: 0; }
+.dom-resultados { display: grid; gap: 10px; margin-top: 24px; }
+.dom-resultado { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid var(--giz); border-radius: 12px; padding: 14px 16px; }
+.dom-resultado > div:first-child { display: grid; gap: 3px; }
+.dom-resultado strong { font-size: 18px; overflow-wrap: anywhere; }
+.dom-livre { color: #16794f; font-size: 13px; font-weight: 700; }
+.dom-ocupado { color: var(--erro); font-size: 13px; font-weight: 700; }
+.dom-preco { font-weight: 700; white-space: nowrap; }
+.dom-erro { color: var(--erro); margin: 18px 0 0; }
+.dom-como { padding: 36px 0 24px; }
+.dom-como h2 { font-size: 25px; }
+.dom-como ol { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 16px; }
+.dom-como li { display: grid; gap: 4px; padding-left: 18px; border-left: 3px solid var(--sinal); }
+.dom-como li span { color: var(--suave); font-size: 14px; }
+@media (max-width: 560px) {
+  .dom-campo { flex-direction: column; }
+  .dom-campo .btn { width: 100%; }
+  .dom-resultado { align-items: flex-start; flex-direction: column; gap: 6px; }
+}
