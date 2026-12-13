@@ -3926,7 +3926,8 @@ html.sf-in .topo-av-ph { display: inline-block; }
   opacity: 1;
 }
 .site .st-passo-n {
-  color: var(--txt);
+  background: var(--txt);
+  color: var(--bg);
   opacity: 1;
 }
 .site .st-hero p,
