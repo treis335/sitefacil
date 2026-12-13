@@ -12,6 +12,8 @@ export type DisponibilidadeDominio = {
   disponivel: boolean;
   preco?: number;
   moeda?: string;
+  precoRenovacao?: number;
+  moedaRenovacao?: string;
 };
 
 export interface FornecedorDominios {
