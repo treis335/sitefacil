@@ -61,7 +61,7 @@ function avaliarHost(
   zona: ZonaDnsOpenprovider,
   configuracao: ConfiguracaoDnsVercel,
 ): HostPlaneadoDns {
-  const tipoEsperado = hostname === "@" ? "A" : "CNAME";
+  const tipoEsperado: "A" | "CNAME" = hostname === "@" ? "A" : "CNAME";
   const valores = hostname === "@"
     ? valoresRecomendados(configuracao.recommendedIPv4)
     : valoresRecomendados(configuracao.recommendedCNAME);
