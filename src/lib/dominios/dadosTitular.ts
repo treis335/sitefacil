@@ -70,7 +70,7 @@ function validarDados(value: unknown): DadosTitularDominio {
   const nomeEmpresa = texto(d.nomeEmpresa, "empresa", 180, d.tipoTitular === "empresa");
   const identificadorFiscal = texto(d.identificadorFiscal, "NIF/VAT", 40, false);
   const email = texto(d.email, "email", 254)!;
-  if (!/^[^\\s@]{1,64}@[^\s@]{1,190}\\.[^\s@]{2,}$/.test(email)) {
+  if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email)) {
     throw new Error("Endereço de email inválido.");
   }
 
