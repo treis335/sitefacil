@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { db } from "@/lib/db";
 
 export async function POST(req: Request) {
