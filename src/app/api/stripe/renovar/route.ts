@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { permitirPedido } from "@/lib/rateLimit";
 import { utilizador, origemValida, origemDoPedido } from "@/lib/auth";
 import { sbAdmin } from "@/lib/db";
 import { stripeAtivo } from "@/lib/stripe";
