@@ -13,6 +13,7 @@ export type DisponibilidadeDominio = {
   disponivel: boolean;
   preco?: number;
   moeda?: string;
+  premium?: boolean;
   precoRenovacao?: number;
   moedaRenovacao?: string;
 };
