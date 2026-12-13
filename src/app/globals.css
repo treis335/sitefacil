@@ -3937,6 +3937,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 }
 .site .st-cta p {
   color: inherit;
+  opacity: 1;
 }
 .site .st-rodape,
 .site .st-rodape p,
