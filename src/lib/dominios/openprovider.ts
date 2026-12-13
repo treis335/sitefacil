@@ -57,7 +57,7 @@ async function token(baseUrl: string, username: string, password: string) {
 
   const resposta = await pedido<TokenData>(`${baseUrl}/auth/login`, {
     method: "POST",
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, ip: process.env.OPENPROVIDER_API_IP ?? "0.0.0.0" }),
   });
   const valor = resposta.data?.token;
   if (!valor) throw new Error("O fornecedor não devolveu um token de acesso.");
