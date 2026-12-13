@@ -5,6 +5,7 @@ const fotos = readFileSync("src/lib/fotos.ts", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
 const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
 const safeImage = readFileSync("src/components/SafeImage.tsx", "utf8");
+const heroPhoto = readFileSync("src/components/HeroPhoto.tsx", "utf8");
 const modelosPage = readFileSync("src/app/modelos/page.tsx", "utf8");
 const galeriaFiltro = readFileSync("src/components/GaleriaFiltro.tsx", "utf8");
 const estilosPorAtividade = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
@@ -75,6 +76,9 @@ if (!css.includes("@media (max-width: 640px)") || !css.includes(".site[data-esti
 }
 if (!css.includes(".st-hero.st-foto-falhou .st-hero-arte svg { display:block !important; }")) {
   throw new Error("O hero não recupera a ilustração quando a fotografia falha.");
+}
+if (!heroPhoto.includes('media="(max-width: 719px)"') || !siteView.includes("mobileSrc={heroM}")) {
+  throw new Error("O hero não usa uma fonte de imagem otimizada para telemóvel.");
 }
 if (!siteView.includes("--hero-foto") || !siteView.includes("--hero-foto-m")) {
   throw new Error("As imagens desktop/mobile do hero não estão ligadas aos estilos que usam background-image.");
