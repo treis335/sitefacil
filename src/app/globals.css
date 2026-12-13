@@ -2053,3 +2053,13 @@ html.sf-in .topo-av-ph { display: inline-block; }
 @media (prefers-reduced-motion: reduce) {
   .site *, .site *::before, .site *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Tablet: navegação em segunda linha para não esmagar o logótipo nem o CTA. */
+@media (min-width: 720px) and (max-width: 1023px) {
+  .site .st-topo-in { height: auto; min-height: 68px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+  .site .st-marca { flex: 1 1 180px; min-width: 0; }
+  .site .st-nav { display: flex; order: 3; flex: 0 0 100%; width: 100%; overflow-x: auto; gap: 22px; padding: 8px 0 2px; scrollbar-width: none; }
+  .site .st-nav::-webkit-scrollbar { display: none; }
+  .site .st-nav a { flex: 0 0 auto; white-space: nowrap; }
+}
