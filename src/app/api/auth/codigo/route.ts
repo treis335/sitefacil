@@ -7,6 +7,9 @@ import { SITE_URL } from "@/lib/config";
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
   if (!authConfigurado()) return NextResponse.json({ erro: "O acesso à conta ainda não está ativo." }, { status: 503 });
+  try {
+    if (!(await permitirPedido(req, "auth:otp", 3, 900))) return NextResponse.json({ erro: "Demasiadas tentativas. Aguarde antes de pedir outro código." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const b = await req.json().catch(() => ({}));
   const email = String(b.email ?? "").trim().toLowerCase();
   if (!emailValido(email)) return NextResponse.json({ erro: "Escreva um email válido." }, { status: 400 });
