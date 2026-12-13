@@ -6,12 +6,13 @@ import { fundoDe, inicialDe } from "@/lib/avatar";
 
 const PAPEL: Record<string, string> = { cliente: "Cliente", parceiro: "Parceiro", admin: "Administrador" };
 
-export default async function Clientes({ searchParams }: { searchParams: { q?: string; papel?: string } }) {
+export default async function Clientes({ searchParams }: { searchParams: Promise<{ q?: string; papel?: string }> }) {
   await exigirAdmin();
+  const params = await searchParams;
   let lista: Awaited<ReturnType<typeof listarClientes>> = []; let falha = "";
   try { lista = await listarClientes(); } catch (e) { falha = (e as Error).message; }
-  const q = (searchParams.q ?? "").trim().toLowerCase();
-  const filtro = ["cliente", "parceiro", "admin"].includes(searchParams.papel ?? "") ? searchParams.papel! : "";
+  const q = (params.q ?? "").trim().toLowerCase();
+  const filtro = ["cliente", "parceiro", "admin"].includes(params.papel ?? "") ? searchParams.papel! : "";
   const vistos = lista.filter((c) => (!q || `${c.nome} ${c.email}`.toLowerCase().includes(q)) && (!filtro || c.papel === filtro));
   return (
     <>
