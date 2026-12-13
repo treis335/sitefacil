@@ -67,17 +67,16 @@ async function token(baseUrl: string, username: string, password: string) {
 }
 
 function normalizarResultado(item: ResultadoCheck): DisponibilidadeDominio | null {
-  const nome = item.domain?.name ?? item.name;
-  const extensao = item.domain?.extension ?? item.extension;
-  if (!nome || !extensao) return null;
+  const dominio = item.domain?.toLowerCase();
+  if (!dominio || !dominio.includes(".")) return null;
 
-  const status = (item.status ?? "").toUpperCase();
-  const preco = item.price?.price ?? item.create_price?.price ?? item.price_info?.price;
-  const moeda = item.price?.currency ?? item.create_price?.currency ?? item.price_info?.currency;
+  const status = (item.status ?? "").toLowerCase();
+  const preco = item.price?.reseller?.price;
+  const moeda = item.price?.reseller?.currency;
 
   return {
-    dominio: `${nome}.${extensao.replace(/^\./, "")}`,
-    disponivel: ["FREE", "AVAILABLE"].includes(status),
+    dominio,
+    disponivel: status === "free",
     ...(typeof preco === "number" ? { preco } : {}),
     ...(typeof moeda === "string" ? { moeda } : {}),
   };
