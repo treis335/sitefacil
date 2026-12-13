@@ -23,21 +23,46 @@ export function estadoSite(renovaEm: string, estado: string) {
   return { dias: pendente ? 0 : dias, expirado: pendente ? false : expirado, brevemente: pendente ? false : brevemente, suspenso, pendente, tom, rotulo, atencao: pendente || suspenso || expirado || brevemente };
 }
 
-export interface SiteConta { id: string; slug: string; estado: string; renovaEm: string; comprado: string; dados: SiteData }
+export interface DominioConta {
+  id: string;
+  dominio: string;
+  estado: string;
+  registadoEm: string | null;
+  expiraEm: string | null;
+  renovaAutomaticamente: boolean;
+}
+
+export interface SiteConta {
+  id: string;
+  slug: string;
+  estado: string;
+  renovaEm: string;
+  comprado: string;
+  dados: SiteData;
+  dominios: DominioConta[];
+}
 
 // Cada página pede só o que mostra (sites, compras, pedidos). As consultas vão em paralelo.
 export async function carregarConta(sb: SupabaseClient, o: { compras?: boolean; pedidos?: boolean } = {}) {
   const vazio = Promise.resolve({ data: [] as any[], error: null });
-  const [d, c, p] = await Promise.all([
+  const [d, c, p, dm] = await Promise.all([
     sb.from("sites_donos").select("site_id, renova_em, criado_em, sites(id, slug, nome, cidade, tipo, estado, estilo, telefone, email, morada, horario, descricao, servicos, instagram, facebook, tiktok)").order("criado_em", { ascending: false }),
     o.compras === false ? vazio : sb.from("compras").select("id, numero, site_id, tipo, descricao, valor_cent, estado, metodo, criado_em").order("criado_em", { ascending: false }),
     o.pedidos === false ? vazio : sb.from("pedidos_alteracao").select("id, site_id, texto, estado, resposta, criado_em").order("criado_em", { ascending: false }).limit(100),
+    sb.from("dominios").select("id, site_id, dominio, estado, registado_em, expira_em, renova_automaticamente").order("criado_em", { ascending: false }),
   ]);
+  const dominiosPorSite = new Map<string, DominioConta[]>();
+  for (const x of (dm.data ?? []) as any[]) {
+    if (!x.site_id) continue;
+    const lista = dominiosPorSite.get(x.site_id) ?? [];
+    lista.push({ id: x.id, dominio: x.dominio, estado: x.estado, registadoEm: x.registado_em, expiraEm: x.expira_em, renovaAutomaticamente: Boolean(x.renova_automaticamente) });
+    dominiosPorSite.set(x.site_id, lista);
+  }
   const sites: SiteConta[] = ((d.data ?? []) as any[])
     .map((x) => ({ ...x, s: Array.isArray(x.sites) ? x.sites[0] : x.sites }))
     .filter((x) => x.s)
     .map((x) => ({
-      id: x.s.id, slug: x.s.slug, estado: x.s.estado, renovaEm: x.renova_em, comprado: x.criado_em,
+      id: x.s.id, slug: x.s.slug, estado: x.s.estado, renovaEm: x.renova_em, comprado: x.criado_em, dominios: dominiosPorSite.get(x.s.id) ?? [],
       dados: { tipo: x.s.tipo, nome: x.s.nome, cidade: x.s.cidade, telefone: x.s.telefone ?? "", email: x.s.email ?? "", morada: x.s.morada ?? "", horario: x.s.horario ?? "", descricao: x.s.descricao ?? "", servicos: x.s.servicos ?? [], instagram: x.s.instagram ?? "", facebook: x.s.facebook ?? "", tiktok: x.s.tiktok ?? "", estilo: x.s.estilo ?? "moderno" },
     }));
   return {
