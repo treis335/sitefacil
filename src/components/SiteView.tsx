@@ -46,6 +46,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const real = !preview && !demo;
   const passos = PASSOS[tipo.id] ?? [];
   const inicial = data.nome.trim().charAt(0).toUpperCase();
+  const vendasDiretas = tipo.id === "vendas-diretas";
 
   // Textos: o que o cliente alterou (data.textos) ou o texto do modelo. Em modo de edição cada texto é editável.
   const tx = data.textos ?? {};
@@ -67,7 +68,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       <header className="st-topo">
         <div className="st-w st-topo-in">
           <A t={thumb} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}>{im.logo ? <img src={im.logo} alt="" width={38} height={38} decoding="async" /> : inicial}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
-          <nav className="st-nav"><A t={thumb} href={L("#servicos")}>{T("nav.servicos", "Serviços")}</A><A t={thumb} href={L("#como")}>{T("nav.como", "Como trabalhamos")}</A><A t={thumb} href={L("#sobre")}>{T("nav.sobre", "Sobre")}</A>{(galeria || ed) && !mini && <A t={thumb} href={L("#galeria")}>{T("nav.galeria", "Galeria")}</A>}<A t={thumb} href={L("#contacto")}>{T("nav.contacto", "Contacto")}</A></nav>
+          <nav className="st-nav"><A t={thumb} href={L("#servicos")}>{T("nav.servicos", vendasDiretas ? "Produtos" : "Serviços")}</A><A t={thumb} href={L("#como")}>{T("nav.como", vendasDiretas ? "Como encomendar" : "Como trabalhamos")}</A><A t={thumb} href={L("#sobre")}>{T("nav.sobre", "Sobre")}</A>{(galeria || ed) && !mini && <A t={thumb} href={L("#galeria")}>{T("nav.galeria", "Galeria")}</A>}<A t={thumb} href={L("#contacto")}>{T("nav.contacto", "Contacto")}</A></nav>
           <A t={thumb} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
         </div>
       </header>
@@ -102,8 +103,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       {!thumb && (<>
       <section id="servicos" className="st-sec">
         <div className="st-w">
-          <span className="st-eyebrow" data-an="up">{T("serv.eyebrow", "O que fazemos")}</span>
-          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("serv.titulo", "Os nossos serviços")}</h2>
+          <span className="st-eyebrow" data-an="up">{T("serv.eyebrow", vendasDiretas ? "Descubra" : "O que fazemos")}</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("serv.titulo", vendasDiretas ? "O que pode encontrar" : "Os nossos serviços")}</h2>
           <div className="st-serv">
             {data.servicos.map((s, i) => (
               <div key={s} className="st-servico" data-an="up" style={{ ["--i" as string]: i % 6 }}><span className="st-num">{String(i + 1).padStart(2, "0")}</span><span className="st-ic"><Ico n={tipo.id} /></span><div><strong>{T(`serv.${i}.n`, s)}</strong>{(ed || descricaoServico(s) || tx[`serv.${i}.d`]) && <p>{T(`serv.${i}.d`, descricaoServico(s))}</p>}</div></div>
@@ -114,8 +115,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       <section id="como" className="st-sec st-alt">
         <div className="st-w">
-          <span className="st-eyebrow" data-an="up">{T("como.eyebrow", "Simples e transparente")}</span>
-          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("como.titulo", "Como trabalhamos")}</h2>
+          <span className="st-eyebrow" data-an="up">{T("como.eyebrow", vendasDiretas ? "É muito simples" : "Simples e transparente")}</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("como.titulo", vendasDiretas ? "Como fazer a sua encomenda" : "Como trabalhamos")}</h2>
           <ol className="st-passos">
             {passos.map(([t, d], i) => (<li key={t} data-an="up" style={{ ["--i" as string]: i }}><span className="st-passo-n">{i + 1}</span><h3>{T(`passo.${i}.t`, t)}</h3><p>{T(`passo.${i}.d`, d)}</p></li>))}
           </ol>
@@ -126,8 +127,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         <div className="st-w st-sobre">
           <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{!thumb && (im.sobre ? <img className="st-foto" src={im.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : fx && semProprias ? <img className="st-foto" src={fx.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : null)}{ed && <FotoSlot slot="sobre" rotulo={im.sobre ? "Mudar esta foto" : "Juntar uma foto"} modo="cobrir" tem={!!im.sobre} remover />}</div>
           <div data-an="right">
-            <span className="st-eyebrow">{T("sobre.eyebrow", "Quem somos")}</span>
-            <h2>{T("sobre.titulo", `Sobre ${data.nome}`)}</h2>
+            <span className="st-eyebrow">{T("sobre.eyebrow", vendasDiretas ? "A sua consultora" : "Quem somos")}</span>
+            <h2>{T("sobre.titulo", vendasDiretas ? `Um acompanhamento próximo e personalizado` : `Sobre ${data.nome}`)}</h2>
             <p className="st-texto">{T("sobre.texto", data.descricao)}</p>
             <ul className="st-info">
               {data.horario && <li><Ico n="relogio" size={20} /><span><b>{T("info.hor", "Horário")}</b>{data.horario}</span></li>}
@@ -161,7 +162,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         <div className="st-cta" data-an="zoom">
           <span className="st-blob st-b2" />
           <h2>{T("cta.titulo", CHAMADA[tipo.id] ?? "Fale connosco.")}</h2>
-          <p>{T("cta.sub", "Ligue ou envie mensagem. Respondemos o mais depressa possível.")}</p>
+          <p>{T("cta.sub", vendasDiretas ? "Envie-me uma mensagem para receber informações, conhecer as campanhas e confirmar disponibilidade." : "Ligue ou envie mensagem. Respondemos o mais depressa possível.")}</p>
           <div className="st-botoes">
             <A t={thumb} className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("cta.ligar", "Ligar agora")}</A>
             <A t={thumb} className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cta.wa", "WhatsApp")}</A>
@@ -171,8 +172,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
       <section id="contacto" className="st-sec">
         <div className="st-w">
-          <span className="st-eyebrow" data-an="up">{T("cont.eyebrow", "Fale connosco")}</span>
-          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("cont.titulo", "Contacto")}</h2>
+          <span className="st-eyebrow" data-an="up">{T("cont.eyebrow", vendasDiretas ? "Fale comigo" : "Fale connosco")}</span>
+          <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("cont.titulo", vendasDiretas ? "Peça informações ou catálogo" : "Contacto")}</h2>
           <div className="st-contacto">
             <div className="st-lista" data-an="left">
               <A t={thumb} className="st-linha" href={L(`tel:${tel}`)}><span className="st-ic"><Ico n="telefone" size={20} /></span>{data.telefone}</A>
@@ -182,7 +183,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
             </div>
             <div className="st-lista" data-an="right">
               <div className="st-botoes">
-                <A t={thumb} className="st-btn" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cont.wa", "Falar no WhatsApp")}</A>
+                <A t={thumb} className="st-btn" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cont.wa", vendasDiretas ? "Pedir catálogo no WhatsApp" : "Falar no WhatsApp")}</A>
                 {mapa && <A t={thumb} className="st-btn st-btn-escuro" href={L(mapa)} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />{T("cont.mapa", "Ver no mapa")}</A>}
               </div>
               {redes.length > 0 && (
@@ -197,6 +198,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         <div className="st-w">
           <strong>{data.nome}</strong>
           <span>© {new Date().getFullYear()} {data.nome}. Site criado com {MARCA}.</span>
+          {vendasDiretas && <small className="st-aviso-marca">Consultora independente. Este site não é o site oficial nem representa diretamente as marcas dos produtos apresentados.</small>}
         </div>
       </footer>
 

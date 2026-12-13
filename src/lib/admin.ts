@@ -8,7 +8,10 @@ const pw = () => process.env.ADMIN_PASSWORD ?? "";
 // O admin precisa da chave de serviço. A palavra-passe é opcional (alternativa à conta de administrador).
 export const adminConfigurado = () => !!process.env.SUPABASE_SERVICE_KEY;
 export const senhaAtiva = () => pw().length >= 8;
-const h = (v: string) => createHmac("sha256", "sitefacil-admin-v1").update(v).digest();
+// Usa um segredo exclusivo da instalação, nunca uma chave fixa incluída no código.
+// A chave de serviço é obrigatória para ativar a administração e mantém a assinatura estável entre deploys.
+const segredoSessao = () => process.env.SUPABASE_SERVICE_KEY ?? "";
+const h = (v: string) => createHmac("sha256", segredoSessao()).update(v).digest();
 const igual = (a: Buffer, b: Buffer) => a.length === b.length && timingSafeEqual(a, b);
 
 export const passwordCerta = (p: string) => igual(h(p), h(pw()));

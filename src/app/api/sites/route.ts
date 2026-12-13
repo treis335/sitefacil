@@ -35,6 +35,7 @@ export async function POST(req: Request) {
   const dados = validacao.valor;
   const emailConta = u.email.toLowerCase();
   if (b.aceito !== true) return NextResponse.json({ erro: "É necessário aceitar os Termos e a Política de Privacidade." }, { status: 400 });
+  if (b.pedidoImediato !== true) return NextResponse.json({ erro: "É necessário confirmar o pedido de início imediato do serviço." }, { status: 400 });
   // Endereço escolhido pelo cliente (validado aqui outra vez); sem ele, sai do nome do negócio.
   // Um rascunho antigo da mesma pessoa com o mesmo endereço (pagamento cancelado) é substituído; o de outra pessoa conta como ocupado.
   const ocupado = async (slug: string) => {
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
       descricao: typeof b.descricao === "string" ? b.descricao.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 1000) : "",
       estilo: getEstilo(dados.estilo),
       textos: limparTextos(b.textos),
-      termos: `${TERMOS_VERSAO} ${new Date().toISOString()}`,
+      termos: `${TERMOS_VERSAO}; pedido_inicio_imediato=sim; reconhecimento_perda_livre_resolucao_apos_execucao_total=sim; ${new Date().toISOString()}`,
       ref: typeof b.ref === "string" ? b.ref.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) : "",
     }, simulado ? "publicado" : "pendente");
     siteId = site.id;
