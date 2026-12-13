@@ -285,3 +285,22 @@ if (missingResponsiveFinishes.length) {
 if (!css.includes("min-height: 44px") || !css.includes("min-height: 48px")) {
   throw new Error("Os alvos táteis da navegação e dos botões não respeitam dimensões mínimas.");
 }
+
+
+const mobileNavBlock = css.slice(css.lastIndexOf("/* Mobile navigation refinement"));
+const mobileNavChecks = [
+  [".site .st-nav {", "display: none !important"],
+  [".site .st-nav-mobile {", "min-height: 44px"],
+  [".site .st-topo-in {", "flex-wrap: nowrap"],
+  [".site .st-hero-in {", "padding-bottom: 82px"],
+];
+for (const [selector, expected] of mobileNavChecks) {
+  const start = mobileNavBlock.indexOf(selector);
+  const end = start < 0 ? -1 : mobileNavBlock.indexOf("}", start);
+  if (start < 0 || end < 0 || !mobileNavBlock.slice(start, end).includes(expected)) {
+    throw new Error(`Refinamento mobile em falta: ${selector} / ${expected}`);
+  }
+}
+if (!siteView.includes('<nav className="st-nav-mobile"')) {
+  throw new Error("A navegação compacta dedicada a mobile não está presente.");
+}
