@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "audit:templates": "node scripts/audit-templates.mjs"
   },
   "dependencies": {
     "@fontsource/archivo": "^5.3.1",
