@@ -97,6 +97,19 @@ A informação mínima prevista inclui nome do titular/representante, eventual n
 
 A migração depende da tabela `dominios` criada na migração inicial e deve ser executada manualmente no Supabase, depois das migrações anteriores. Não é executada pela aplicação.
 
+## Planeamento DNS sem alterações
+
+O módulo `src/lib/dominios/dnsPlanner.ts` compara os registos da zona Openprovider com os valores recomendados pela Vercel para o domínio principal e para `www`. Produz um plano de leitura com:
+- `ja_configurado`: o registo já corresponde ao valor recomendado.
+- `adicionar`: o valor recomendado ainda não existe e não foi detetado um conflito.
+- `conflito`: existe um registo diferente no mesmo host; não deve ser substituído automaticamente.
+- `sem_recomendacao`: a Vercel não devolveu um destino DNS utilizável.
+- `zona_indisponivel`: a zona não existe, está eliminada ou não está explicitamente ativa.
+
+No domínio principal, o planeador preserva registos MX, TXT e CAA porque podem servir email, autenticação e certificados. Em `www`, qualquer registo já existente que não seja NS/SOA bloqueia a adição de CNAME, porque um CNAME não pode coexistir com outros tipos de dados nesse nome. Uma zona cuja propriedade `active` não esteja explicitamente confirmada também não é considerada pronta.
+
+Este módulo é apenas um planeador: não chama APIs externas, não cria zonas e não escreve, atualiza ou elimina registos. A futura etapa de escrita terá de consumir o plano, acrescentar apenas os itens marcados `adicionar` e voltar a verificar tudo na Vercel.
+
 ## Integração Vercel (preparada, ainda não ativada)
 
 O adaptador `src/lib/dominios/vercel.ts` prepara a associação de domínios ao projeto de alojamento sem expor credenciais ao browser.
