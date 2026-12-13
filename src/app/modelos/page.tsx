@@ -10,9 +10,10 @@ export const metadata = { title: `Modelos de sites | ${MARCA}`, description: "Ve
 
 const FILTROS = [{ id: "novos", nome: "Novos" }, { id: "usados", nome: "Mais usados" }, ...GRUPOS.map((g) => ({ id: g.id, nome: g.nome }))];
 
-export default function Modelos({ searchParams }: { searchParams: { tipo?: string; g?: string } }) {
+export default async function Modelos({ searchParams }: { searchParams: Promise<{ tipo?: string; g?: string }> }) {
+  const params = await searchParams;
   const grupoDe = (tipo: string) => GRUPOS.find((g) => g.tipos.includes(tipo))?.id;
-  const inicial = FILTROS.some((f) => f.id === searchParams.g) ? searchParams.g! : (searchParams.tipo && grupoDe(searchParams.tipo)) || "todos";
+  const inicial = FILTROS.some((f) => f.id === params.g) ? params.g! : (params.tipo && grupoDe(params.tipo)) || "todos";
   return (
     <>
       <Topo escuro />
