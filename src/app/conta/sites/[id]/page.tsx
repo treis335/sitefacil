@@ -19,7 +19,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
   if (!u) redirect("/entrar");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { sites, compras, pedidos } = await carregarConta(u.sb);
-  const s = sites.find((x) => x.id === params.id);
+  const s = sites.find((x) => x.id === id);
   if (!s) notFound();
   const e = estadoSite(s.renovaEm, s.estado);
   const { data: tx } = await u.sb.from("sites").select("textos").eq("id", s.id).maybeSingle();
@@ -61,7 +61,6 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
               </>}
         </div>
       </div>
-
       <div className="pgrid pgrid2">
         <section className="pcard">
           <h3>O que está no site</h3>
@@ -76,7 +75,6 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
           <p className="nota">Os textos do site (títulos, subtítulos, descrições) pode editá-los já em <Link href={`/conta/sites/${s.id}/editar`}>Editar os textos</Link>. Para mudar o resto (contactos, fotos, serviços), peça-nos a alteração. Tratamos nós.</p>
           <PedidoForm siteId={s.id} />
         </section>
-
         <section className="pcard">
           <h3>Pedidos de alteração</h3>
           {meusPedidos.length === 0 ? <p className="nota">Ainda não pediu nenhuma alteração a este site.</p> : (
