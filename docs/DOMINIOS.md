@@ -80,6 +80,16 @@ Esta consulta é apenas de diagnóstico: não cria, substitui ou elimina registo
 - Voltar a consultar a Vercel e só avançar quando a configuração estiver válida.
 
 
+## Consulta do domínio registado no Openprovider (leitura)
+
+A função `consultarDetalhesDominioOpenprovider(idFornecedor)` consulta `GET /domains/{id}?with_verification_email=true` e devolve apenas campos necessários ao acompanhamento:
+- Estado do registo (`ACT`, `REQ`, `FAI`, etc.).
+- Nameservers atualmente associados no fornecedor.
+- Handle do titular, sem devolver os restantes dados pessoais do contacto.
+- `renewal_date`, data de expiração, opção atual de renovação e estado de verificação do email, quando fornecidos.
+
+A consulta não modifica o domínio nem ativa/desativa renovações. Para efeitos de renovação, usar sempre `renewal_date` do Openprovider. O estado e os nameservers devolvidos pelo fornecedor ainda devem ser comparados com a delegação DNS pública e com a configuração verificada na Vercel.
+
 ## Inspeção da zona DNS Openprovider (leitura)
 
 O adaptador `src/lib/dominios/openprovider.ts` disponibiliza `consultarZonaDnsOpenprovider()`, que consulta:
