@@ -80,6 +80,20 @@ Esta consulta é apenas de diagnóstico: não cria, substitui ou elimina registo
 - Voltar a consultar a Vercel e só avançar quando a configuração estiver válida.
 
 
+## Inspeção da zona DNS Openprovider (leitura)
+
+O adaptador `src/lib/dominios/openprovider.ts` disponibiliza `consultarZonaDnsOpenprovider()`, que consulta:
+
+`GET /dns/zones/{domain}?with_records=true`
+
+A função:
+- Valida o domínio e limita a consulta aos domínios principais `.pt` e `.com`.
+- Devolve o identificador, estado e registos atuais da zona, quando existe.
+- Devolve `null` quando a API indica que a zona não existe.
+- Não cria, substitui, atualiza nem elimina registos.
+
+**Limite importante:** a existência de uma zona ativa no Openprovider não prova que os nameservers públicos do domínio estejam delegados para essa zona. Antes de qualquer alteração automática, ainda será necessário consultar os nameservers associados ao domínio no registo e confirmar a delegação pública. Esta consulta também não altera a zona nem o domínio.
+
 ## Próxima integração necessária
 
 Antes de ligar o fluxo completo, falta implementar e testar:
