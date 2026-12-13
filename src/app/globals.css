@@ -1752,3 +1752,8 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-tipo="pastelaria"] .st-hero .st-chip,
   .site[data-tipo="vendas-diretas"] .st-hero .st-chip { color: #fff; background: rgba(20,15,12,.35); border-color: rgba(255,255,255,.35); }
 }
+
+@media (max-width: 719px) {
+  .site[data-tipo="pastelaria"] .st-hero.st-com-foto { color: #fff; }
+  .site[data-tipo="pastelaria"] .st-hero.st-com-foto .st-chip { color: #fff; background: rgba(20,15,12,.35); border-color: rgba(255,255,255,.35); }
+}
