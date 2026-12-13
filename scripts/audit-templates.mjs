@@ -47,6 +47,18 @@ if (!safeImage.includes("FALLBACK_IMAGE") || !safeImage.includes("dataset.fallba
 }
 const missingPhotoTreatments = styleIds.filter((id) => !css.includes(`.site[data-estilo="${id}"]`));
 if (missingPhotoTreatments.length) throw new Error(`Estilos sem regras visuais próprias: ${missingPhotoTreatments.join(", ")}`);
+
+if (!siteView.includes("st-serv-${estilo}") || !siteView.includes("st-passos-${estilo}") || !siteView.includes("st-vant-${estilo}")) {
+  throw new Error("As secções não recebem os modificadores de composição do estilo selecionado.");
+}
+const missingLayouts = styleIds.filter((id) =>
+  !css.includes(`.site[data-estilo="${id}"] .st-serv`) ||
+  !css.includes(`.site[data-estilo="${id}"] .st-passos`)
+);
+if (missingLayouts.length) throw new Error(`Estilos sem composição própria de serviços/etapas: ${missingLayouts.join(", ")}`);
+if (!css.includes("@media (max-width: 640px)") || !css.includes(".site[data-estilo] .st-passos { grid-template-columns:minmax(0,1fr);")) {
+  throw new Error("As composições não têm regras de adaptação para telemóvel.");
+}
 if (!css.includes(".st-hero.st-foto-falhou .st-hero-arte svg { display:block !important; }")) {
   throw new Error("O hero não recupera a ilustração quando a fotografia falha.");
 }
