@@ -3,6 +3,9 @@ import { permitirPedido } from "@/lib/rateLimit";
 import { db } from "@/lib/db";
 
 export async function POST(req: Request) {
+  try {
+    if (!(await permitirPedido(req, "partners:create", 3, 3600))) return NextResponse.json({ erro: "Demasiadas tentativas. Tente mais tarde." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const b = await req.json().catch(() => ({}));
   if (b.consent !== true) return NextResponse.json({ erro: "É necessário aceitar a Política de Privacidade." }, { status: 400 });
   const nome = String(b.nome ?? "").trim().slice(0, 120);
