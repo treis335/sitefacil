@@ -6,10 +6,11 @@ import Sucesso from "@/components/Sucesso";
 
 export const dynamic = "force-dynamic";
 
-export default async function SucessoPage({ searchParams }: { searchParams: { s?: string } }) {
+export default async function SucessoPage({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  const s = searchParams.s ?? "";
+  const params = await searchParams;
+  const s = params.s ?? "";
   return (
     <>
       <Topo escuro />
