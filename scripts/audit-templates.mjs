@@ -35,7 +35,7 @@ if (!businessIds.length) throw new Error("Não foram encontrados tipos de negóc
 if (missingImages.length) throw new Error(`Tipos sem fotografias configuradas: ${missingImages.join(", ")}`);
 if (missingContrast.length) throw new Error(`Estilos sem tokens de contraste: ${missingContrast.join(", ")}`);
 if (brokenGalleryDefinitions.length) throw new Error(`Galerias incompletas: ${brokenGalleryDefinitions.join(", ")}`);
-if (!safeImage.includes("FALLBACK_IMAGE") || !safeImage.includes("data-fallback")) {
+if (!safeImage.includes("FALLBACK_IMAGE") || !safeImage.includes("dataset.fallback")) {
   throw new Error("As imagens de galeria e sobre não têm fallback visual quando falham.");
 }
 if (!siteView.includes("--hero-foto") || !siteView.includes("--hero-foto-m")) {
