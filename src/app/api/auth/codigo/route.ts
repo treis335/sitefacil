@@ -13,7 +13,8 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const email = String(b.email ?? "").trim().toLowerCase();
   if (!emailValido(email)) return NextResponse.json({ erro: "Escreva um email válido." }, { status: 400 });
-  const { error } = await sbSessao().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${SITE_URL}/auth/callback` } });
+  const sb = await sbSessao();
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${SITE_URL}/auth/callback` } });
   if (error && /rate|seconds|too many/i.test(error.message)) {
     return NextResponse.json({ erro: "Já enviámos um código há instantes. Aguarde um minuto e tente de novo." }, { status: 429 });
   }
