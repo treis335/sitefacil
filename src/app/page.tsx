@@ -45,7 +45,7 @@ const dominioDoPedido = cache(async () => {
     .split(",")[0]
     .trim()
     .toLowerCase();
-    const host = raw.replace(/:\d+$/, "").replace(/\.$/, "");
+  const host = raw.replace(/:\d+$/, "").replace(/\.$/, "");
   if (!host) return null;
 
   let hostAplicacao = "";
@@ -55,7 +55,7 @@ const dominioDoPedido = cache(async () => {
     // Uma configuração inválida não deve impedir o reconhecimento do domínio raiz.
   }
 
-    const raiz = ROOT_DOMAIN.trim().toLowerCase().replace(/^\.+|\.+$/g, "");
+  const raiz = ROOT_DOMAIN.trim().toLowerCase().replace(/^\.+|\.+$/g, "");
   if (
     host === hostAplicacao ||
     host === `www.${hostAplicacao}` ||
@@ -64,7 +64,7 @@ const dominioDoPedido = cache(async () => {
   ) return null;
 
   const dominio = host.startsWith("www.") ? host.slice(4) : host;
-    return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:pt|com)$/.test(dominio)
+  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:pt|com)$/.test(dominio)
     ? dominio
     : null;
 });
