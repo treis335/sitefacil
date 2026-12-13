@@ -84,7 +84,7 @@ function validarDados(value: unknown): DadosTitularDominio {
   const regiao = texto(m.regiao, "região", 100, false);
   const pais = texto(m.pais, "país", 2)!.toUpperCase();
 
-  if (!/^\\+[1-9]\\d{0,3}$/.test(indicativoPais) || !/^[A-Z]{2}$/.test(pais)) {
+  if (!/^\+[1-9]\d{0,3}$/.test(indicativoPais) || !/^[A-Z]{2}$/.test(pais)) {
     throw new Error("Indicativo telefónico ou país inválido.");
   }
 
