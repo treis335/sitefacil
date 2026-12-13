@@ -366,3 +366,15 @@ if (missingSectionCompositions.length) {
 if (!siteView.includes('const ordemSecoes: Record<string, (keyof typeof secoes)[]>')) {
   throw new Error("A sequência de secções não está definida por estilo.");
 }
+
+
+if (!css.includes(".site .st-hero-arte-foto {") ||
+    !css.includes("background:linear-gradient(145deg,color-mix(in srgb,var(--cor)") ||
+    !css.includes("@media (prefers-reduced-motion:reduce)") ||
+    !css.includes(".site .st-hero-arte-foto .st-hero-picture")) {
+  throw new Error("As molduras fotográficas não têm fallback ou suporte para movimento reduzido.");
+}
+const orderMatches = [...siteView.matchAll(/^\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \[(.*?)\],?$/gm)];
+if (orderMatches.length !== 10 || new Set(orderMatches.map((match) => match[2])).size !== 10) {
+  throw new Error("Os dez estilos não têm sequências de secções distintas.");
+}
