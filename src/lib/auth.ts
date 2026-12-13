@@ -28,8 +28,8 @@ export function origemDoPedido(req: Request) {
   return `${proto}://${host}`;
 }
 
-export function sbSessao() {
-  const c = cookies();
+export async function sbSessao() {
+  const c = await cookies();
   return createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, {
     cookies: {
       getAll: () => c.getAll(),
@@ -47,9 +47,8 @@ function idDoToken(t?: string): string | null {
 }
 
 export const utilizador = cache(async function utilizador() {
-  cookies(); // depende sempre do pedido: nunca é calculado nem guardado na compilação
   if (!authConfigurado()) return null;
-  const sb = sbSessao();
+  const sb = await sbSessao();
   // 1) Sem rede: ler o cookie da sessão. Sem sessão, não há mais nada a fazer.
   const { data: s } = await sb.auth.getSession();
   const id = idDoToken(s.session?.access_token);
