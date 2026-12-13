@@ -1678,3 +1678,77 @@ html.sf-in .topo-av-ph { display: inline-block; }
 @media (prefers-reduced-motion: reduce) {
   .site .st-hero.st-com-foto .st-foto.st-kb { animation: none !important; }
 }
+
+
+/* SITEFACIL — acabamento final e variações de setor */
+.site[data-tipo="mecanico"] .st-hero { background: linear-gradient(125deg,#15191d 0%,#292f35 72%,#7f1d1d 150%); }
+.site[data-tipo="mecanico"] .st-hero h1 { text-transform: uppercase; font-weight: 800; letter-spacing: -.055em; }
+.site[data-tipo="mecanico"] .st-chip { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.2); }
+.site[data-tipo="mecanico"] .st-servico { border-radius: 8px; border-left: 4px solid #b91c1c; background: #f7f7f7; }
+.site[data-tipo="mecanico"] .st-cta { background: linear-gradient(120deg,#171b20,#7f1d1d); border-radius: 12px; }
+
+.site[data-tipo="personal"] .st-hero { background: linear-gradient(125deg,#17151f,#282238 72%,#5b21b6); }
+.site[data-tipo="personal"] .st-hero h1 { text-transform: uppercase; font-weight: 800; letter-spacing: -.06em; }
+.site[data-tipo="personal"] .st-card { border-radius: 14px; border: 1px solid #e8e2f2; box-shadow: 0 12px 30px rgba(36,20,60,.06); }
+.site[data-tipo="personal"] .st-passo-n { background: #6d28d9; }
+.site[data-tipo="personal"] .st-cta { background: linear-gradient(125deg,#21172e,#6d28d9); border-radius: 18px; }
+
+.site[data-tipo="eletricista"] .st-hero { background: linear-gradient(130deg,#31230b,#714b08); }
+.site[data-tipo="eletricista"] .st-servico { background: #fffaf0; border: 1px solid #f1dfb2; border-radius: 12px; }
+.site[data-tipo="eletricista"] .st-card { background: #fffaf0; border-color: #f1dfb2; }
+
+.site[data-tipo="canalizador"] .st-hero { background: linear-gradient(130deg,#123b70,#0c65a5); }
+.site[data-tipo="canalizador"] .st-servico { border-radius: 12px; border: 1px solid #d7e8f7; background: #f5faff; }
+
+.site[data-tipo="limpezas"] .st-hero { background: linear-gradient(130deg,#0f766e,#115e59); }
+.site[data-tipo="limpezas"] .st-servico { border: 1px solid #d9efeb; background: #f5fcfa; border-radius: 16px; }
+.site[data-tipo="limpezas"] .st-card { background: #f2fbf8; border-color: #d9efeb; }
+
+.site[data-tipo="jardinagem"] .st-hero h1 { font-family: Georgia,serif; font-weight: 500; letter-spacing: -.045em; }
+.site[data-tipo="jardinagem"] .st-card { background: #f3f8f0; border-color: #dce9d5; box-shadow: none; }
+.site[data-tipo="jardinagem"] .st-servico { background: #f7faf4; border-color: #dce9d5; }
+
+.site[data-tipo="lavandaria"] .st-hero h1 { font-weight: 700; letter-spacing: -.045em; }
+.site[data-tipo="lavandaria"] .st-card { background: #f3fbfd; border-color: #d8edf2; box-shadow: 0 12px 28px rgba(8,94,117,.06); }
+
+.site[data-tipo="restaurante"] .st-hero h1 { font-family: Georgia,serif; font-weight: 500; letter-spacing: -.045em; }
+.site[data-tipo="restaurante"] .st-eyebrow { color: #a56a45; }
+.site[data-tipo="restaurante"] .st-passos li { background: #fffaf4; border: 1px solid #ead8c9; border-radius: 4px; }
+
+.site[data-tipo="pastelaria"] .st-hero { color: #43291e; }
+.site[data-tipo="pastelaria"] .st-hero .st-chip { color: #43291e; background: rgba(255,255,255,.6); border-color: #e4cbb1; }
+.site[data-tipo="pastelaria"] .st-hero .st-btn-vazio { color: #43291e; border-color: rgba(67,41,30,.4); background: rgba(255,255,255,.35); }
+.site[data-tipo="pastelaria"] .st-eyebrow { color: #9a5c35; }
+
+.site[data-tipo="barbearia"] .st-hero h1 { font-family: Georgia,serif; font-weight: 500; letter-spacing: -.04em; }
+.site[data-tipo="barbearia"] .st-hero .st-chip { border-color: rgba(183,121,75,.5); color: #e3b18a; }
+.site[data-tipo="barbearia"] .st-passo-n { background: #8d5b3e; }
+
+.site[data-tipo="fotografia"] .st-hero h1 { font-family: Georgia,serif; letter-spacing: -.05em; }
+.site[data-tipo="fotografia"] .st-cta { background: #181818; border: 1px solid #383838; border-radius: 4px; }
+.site[data-tipo="fotografia"] .st-passo-n { background: #8f7657; }
+
+.site[data-tipo="imobiliaria"] .st-hero h1 { font-family: Georgia,serif; letter-spacing: -.05em; }
+.site[data-tipo="imobiliaria"] .st-cta { background: #172e3b; border-radius: 4px; }
+.site[data-tipo="imobiliaria"] .st-passo-n { background: #0f766e; }
+
+@media (min-width: 720px) and (max-width: 980px) {
+  .site .st-topo-in { gap: 12px; }
+  .site .st-nav { gap: 12px; }
+  .site .st-nav a { font-size: 13px; }
+  .site .st-nome { max-width: 150px; font-size: 16px; }
+  .site .st-topo-in > .st-btn { padding: 8px 12px; font-size: 13px; }
+  .site .st-hero-in { gap: 22px; }
+  .site .st-hero h1 { font-size: clamp(38px,5.4vw,58px); }
+}
+@media (max-width: 719px) {
+  .site .st-topo-in { gap: 10px; }
+  .site .st-nome { max-width: min(52vw,220px); }
+  .site .st-hero.st-com-foto .st-hero-txt { max-width: 100%; }
+  .site .st-hero.st-com-foto .st-botoes { flex-wrap: wrap; }
+  .site .st-hero.st-com-foto .st-btn { min-height: 48px; }
+  .site[data-tipo="pastelaria"] .st-hero,
+  .site[data-tipo="vendas-diretas"] .st-hero { color: #fff; }
+  .site[data-tipo="pastelaria"] .st-hero .st-chip,
+  .site[data-tipo="vendas-diretas"] .st-hero .st-chip { color: #fff; background: rgba(20,15,12,.35); border-color: rgba(255,255,255,.35); }
+}
