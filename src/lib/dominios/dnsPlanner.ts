@@ -85,9 +85,9 @@ function avaliarHost(
   const atuais = (zona.records ?? []).filter((registo) => {
     if (hostnameDoRegisto(registo.name, dominio) !== hostname) return false;
     const tipo = (registo.type ?? "").toUpperCase();
-    // Um CNAME em www não pode coexistir com TXT, MX, CAA ou qualquer outro tipo.
+    // Um CNAME em www não pode coexistir com qualquer outro tipo, incluindo delegações NS/SOA.
     // No domínio raiz, A pode coexistir com MX/TXT/CAA, por isso só avaliamos tipos web.
-    return hostname === "@" ? TIPOS_WEB.has(tipo) : tipo !== "NS" && tipo !== "SOA";
+    return hostname === "@" ? TIPOS_WEB.has(tipo) : true;
   });
 
   const conflitantes = atuais.filter((registo) => {
