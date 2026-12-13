@@ -22,11 +22,21 @@ import "@fontsource/inter-tight/latin-700.css";
 import "@fontsource/archivo/latin-600.css";
 import "@fontsource/archivo/latin-700.css";
 import "@fontsource/archivo/latin-800.css";
-import { MARCA } from "@/lib/config";
+import { MARCA, SITE_URL } from "@/lib/config";
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: MARCA,
-  description: "O site do teu negócio online em minutos.",
+  description: "Crie o site profissional do seu negócio em minutos. Escolha um modelo, personalize os dados e publique sem programar.",
+  openGraph: {
+    type: "website",
+    locale: "pt_PT",
+    siteName: MARCA,
+    title: MARCA,
+    description: "Crie o site profissional do seu negócio em minutos, sem programar.",
+    url: SITE_URL,
+  },
+  twitter: { card: "summary", title: MARCA, description: "O site profissional do seu negócio, pronto em minutos." },
   applicationName: MARCA,
   appleWebApp: { capable: true, title: MARCA, statusBarStyle: "default" as const },
   icons: { apple: "/icons/apple-touch-icon.png" },
@@ -36,7 +46,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt" suppressHydrationWarning>
+    <html lang="pt-PT" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: 'try{if(/(^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.classList.add("sf-in")}catch(e){}' }} />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
