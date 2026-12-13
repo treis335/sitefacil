@@ -5,6 +5,7 @@ import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import Miniatura from "@/components/Miniatura";
 import GaleriaFiltro from "@/components/GaleriaFiltro";
+import EstilosPorAtividade from "@/components/EstilosPorAtividade";
 
 export const metadata = { title: `Modelos de sites | ${MARCA}`, description: "Veja os modelos de sites para oficinas, restaurantes, cabeleireiros, obras e mais." };
 
@@ -39,20 +40,7 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
             );
           })}
         </GaleriaFiltro>
-        <section className="sec l-escuro">
-          <div className="wrap">
-            <h2>O mesmo negócio, {nEstilosTxt} estilos</h2>
-            <p className="sub">Escolha o aspeto que mais combina com a sua marca. Pode ver cada um antes de comprar.</p>
-            <div className="l-estilos">
-              {ESTILOS.map((e) => (
-                <Link key={e.id} href={`/modelo/restaurante?estilo=${e.id}`} className="l-estilo">
-                  <Miniatura tipoId="restaurante" estilo={e.id} />
-                  <div><strong>{e.nome}</strong><span>{e.desc}</span></div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
+        <EstilosPorAtividade tipos={NEGOCIOS.map(({ id, nome }) => ({ id, nome }))} estilos={ESTILOS} />
       </main>
       <Rodape />
     </>
