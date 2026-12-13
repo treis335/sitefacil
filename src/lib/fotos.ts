@@ -66,6 +66,36 @@ const IDS: Record<string, { hero: string; sobre: string; galeria: [string, strin
     sobre: "1686178827149-6d55c72d81df",
     galeria: ["1627905646269-7f034dcc5738", "1781637590564-01c65dbf2039", "1642505172378-a6f5e5b15580", "1580256081112-e49377338b7f"],
   },
+  barbearia: {
+    hero: "3037244",
+    sobre: "9992819",
+    galeria: ["32329615", "19664892", "7447152", "4625630"],
+  },
+  estetica: {
+    hero: "7446659",
+    sobre: "3865548",
+    galeria: ["12115040", "7019463", "5240818", "6187305"],
+  },
+  personal: {
+    hero: "13451904",
+    sobre: "40211337",
+    galeria: ["7444444", "6455895", "6392833", "6455771"],
+  },
+  imobiliaria: {
+    hero: "3935327",
+    sobre: "4469160",
+    galeria: ["7601085", "2121121", "10628392", "15062093"],
+  },
+  fotografia: {
+    hero: "17094508",
+    sobre: "36697538",
+    galeria: ["39190706", "39714849", "20419522", "4142863"],
+  },
+  pastelaria: {
+    hero: "22896524",
+    sobre: "35132866",
+    galeria: ["28378968", "31332192", "39240989", "29852581"],
+  },
 };
 
 export function fotosDe(tipo: string, mini = false): FotosTipo | null {
