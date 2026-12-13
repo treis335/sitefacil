@@ -211,6 +211,15 @@ const falhasContraste = styleIds.flatMap((id) => {
 });
 if (falhasContraste.length) throw new Error(`Contraste inferior a WCAG AA: ${falhasContraste.join(", ")}`);
 
+
+const genericIlusIndex = css.lastIndexOf(".site .st-ilus {");
+const genericGalleryIndex = css.lastIndexOf(".site .st-gi {");
+const missingPhotoFinishes = styleIds.filter((id) =>
+  css.lastIndexOf(`.site[data-estilo="${id}"] .st-ilus {`) < genericIlusIndex ||
+  css.lastIndexOf(`.site[data-estilo="${id}"] .st-gi {`) < genericGalleryIndex
+);
+if (missingPhotoFinishes.length) throw new Error(`Acabamento fotográfico anulado por regras globais: ${missingPhotoFinishes.join(", ")}`);
+
 const fontesPersonalizadas = ["Public Sans", "Bricolage Grotesque", "Fraunces", "Space Grotesk", "Inter Tight", "Archivo", "Sora"];
 const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes(`"${font}"`) && !layout.includes(`@fontsource/${font.toLowerCase().replaceAll(" ", "-")}/`));
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
