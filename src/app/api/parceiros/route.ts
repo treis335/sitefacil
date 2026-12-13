@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { permitirPedido } from "@/lib/rateLimit";
 import { db } from "@/lib/db";
+import { origemValida } from "@/lib/auth";
 
 export async function POST(req: Request) {
+  if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
   try {
     if (!(await permitirPedido(req, "partners:create", 3, 3600))) return NextResponse.json({ erro: "Demasiadas tentativas. Tente mais tarde." }, { status: 429 });
   } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
