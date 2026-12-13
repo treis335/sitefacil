@@ -79,6 +79,7 @@ export async function POST(req: Request) {
         ? resultado
         : { ...resultado, sugerido: true },
     );
+    apresentados.sort((a, b) => Number(diretos.has(b.dominio)) - Number(diretos.has(a.dominio)));
 
     return NextResponse.json({ resultados: apresentados });
   } catch (erro) {
