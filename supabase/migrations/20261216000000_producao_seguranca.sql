@@ -1,9 +1,16 @@
 -- Endurecimento pré-produção.
 -- 1) Os clientes anónimos só podem ler sites publicados; rascunhos pendentes nunca são públicos.
+alter table public.sites enable row level security;
 drop policy if exists "ler sites" on public.sites;
-create policy "ler sites publicados" on public.sites
+drop policy if exists "ler sites publicados" on public.sites;
+drop policy if exists "ver sites publicados" on public.sites;
+create policy "ver sites publicados" on public.sites
   for select
   using (estado = 'publicado');
+
+drop policy if exists "criar sites (teste)" on public.sites;
+drop policy if exists "candidatar parceiros" on public.parceiros_interesse;
+alter table public.parceiros_interesse enable row level security;
 
 -- 2) Limitação de pedidos partilhada entre instâncias serverless.
 create schema if not exists private;
