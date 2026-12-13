@@ -106,7 +106,7 @@ O módulo `src/lib/dominios/dnsPlanner.ts` compara os registos da zona Openprovi
 - `sem_recomendacao`: a Vercel não devolveu um destino DNS utilizável.
 - `zona_indisponivel`: a zona não existe, está eliminada ou não está explicitamente ativa.
 
-No domínio principal, o planeador preserva registos MX, TXT e CAA porque podem servir email, autenticação e certificados. Em `www`, qualquer registo já existente que não seja NS/SOA bloqueia a adição de CNAME, porque um CNAME não pode coexistir com outros tipos de dados nesse nome. Uma zona cuja propriedade `active` não esteja explicitamente confirmada também não é considerada pronta.
+No domínio principal, o planeador preserva registos MX, TXT e CAA porque podem servir email, autenticação e certificados. Em `www`, qualquer registo já existente bloqueia a adição de CNAME, incluindo delegações NS/SOA, porque um CNAME não pode coexistir com outros tipos de dados nesse nome. Uma zona cuja propriedade `active` não esteja explicitamente confirmada também não é considerada pronta.
 
 Este módulo é apenas um planeador: não chama APIs externas, não cria zonas e não escreve, atualiza ou elimina registos. A futura etapa de escrita terá de consumir o plano, acrescentar apenas os itens marcados `adicionar` e voltar a verificar tudo na Vercel.
 
