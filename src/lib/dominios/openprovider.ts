@@ -32,13 +32,31 @@ function configuracao() {
 
   // Nunca usar produção por omissão: só é ativada com configuração explícita.
   const modo = modoConfigurado === "production" ? "production" : "sandbox";
-  const baseUrl = (process.env.OPENPROVIDER_API_URL
-    ?? (modo === "sandbox"
-      ? "https://api.sandbox.openprovider.nl/v1beta"
-      : "https://api.openprovider.eu/v1")).replace(/\/$/, "");
+  const baseUrlEsperada = modo === "sandbox"
+    ? "https://api.sandbox.openprovider.nl/v1beta"
+    : "https://api.openprovider.eu/v1";
+  const baseUrl = (process.env.OPENPROVIDER_API_URL ?? baseUrlEsperada).replace(/\/$/, "");
 
-  if (!baseUrl.startsWith("https://")) {
-    throw new Error("A API Openprovider tem de utilizar HTTPS.");
+  let urlConfigurada: URL;
+  try {
+    urlConfigurada = new URL(baseUrl);
+  } catch {
+    throw new Error("O endereço da API Openprovider é inválido.");
+  }
+
+  // Impede que uma configuração de sandbox seja desviada para produção
+  // ou para outro servidor através de OPENPROVIDER_API_URL.
+  const urlEsperada = new URL(baseUrlEsperada);
+  if (
+    urlConfigurada.protocol !== "https:" ||
+    urlConfigurada.origin !== urlEsperada.origin ||
+    urlConfigurada.pathname !== urlEsperada.pathname ||
+    urlConfigurada.search ||
+    urlConfigurada.hash ||
+    urlConfigurada.username ||
+    urlConfigurada.password
+  ) {
+    throw new Error("O endereço da API não corresponde ao modo Openprovider selecionado.");
   }
 
   const ip = process.env.OPENPROVIDER_API_IP ?? "0.0.0.0";
