@@ -4,6 +4,7 @@ const negocios = readFileSync("src/lib/negocios.ts", "utf8");
 const fotos = readFileSync("src/lib/fotos.ts", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
 const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
+const safeImage = readFileSync("src/components/SafeImage.tsx", "utf8");
 
 const start = negocios.indexOf("export const NEGOCIOS");
 const end = negocios.indexOf("export const getTipo", start);
@@ -34,6 +35,9 @@ if (!businessIds.length) throw new Error("Não foram encontrados tipos de negóc
 if (missingImages.length) throw new Error(`Tipos sem fotografias configuradas: ${missingImages.join(", ")}`);
 if (missingContrast.length) throw new Error(`Estilos sem tokens de contraste: ${missingContrast.join(", ")}`);
 if (brokenGalleryDefinitions.length) throw new Error(`Galerias incompletas: ${brokenGalleryDefinitions.join(", ")}`);
+if (!safeImage.includes("FALLBACK_IMAGE") || !safeImage.includes("data-fallback")) {
+  throw new Error("As imagens de galeria e sobre não têm fallback visual quando falham.");
+}
 if (!siteView.includes("--hero-foto") || !siteView.includes("--hero-foto-m")) {
   throw new Error("As imagens desktop/mobile do hero não estão ligadas aos estilos que usam background-image.");
 }
