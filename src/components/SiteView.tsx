@@ -183,16 +183,16 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     ),
   };
   const ordemSecoes: Record<string, (keyof typeof secoes)[]> = {
-    moderno: ["vantagens", "servicos", "como", "sobre", "galeria", "faq", "cta", "contacto"],
-    elegante: ["sobre", "servicos", "galeria", "como", "vantagens", "faq", "cta", "contacto"],
-    ousado: ["servicos", "galeria", "vantagens", "como", "sobre", "cta", "faq", "contacto"],
-    vidro: ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto"],
-    minimal: ["servicos", "sobre", "como", "vantagens", "galeria", "faq", "contacto", "cta"],
-    pop: ["vantagens", "galeria", "servicos", "como", "sobre", "cta", "faq", "contacto"],
-    editorial: ["sobre", "galeria", "servicos", "vantagens", "como", "faq", "cta", "contacto"],
-    natureza: ["sobre", "vantagens", "galeria", "servicos", "como", "cta", "faq", "contacto"],
-    industrial: ["servicos", "vantagens", "como", "sobre", "galeria", "cta", "contacto", "faq"],
-    luxo: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto"],
+    moderno: ["vantagens", "servicos", "como", "sobre", "galeria", "faq", "cta", "contacto", "rodape"],
+    elegante: ["sobre", "servicos", "galeria", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
+    ousado: ["servicos", "galeria", "vantagens", "como", "sobre", "cta", "faq", "contacto", "rodape"],
+    vidro: ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+    minimal: ["servicos", "sobre", "como", "vantagens", "galeria", "faq", "contacto", "cta", "rodape"],
+    pop: ["vantagens", "galeria", "servicos", "como", "sobre", "cta", "faq", "contacto", "rodape"],
+    editorial: ["sobre", "galeria", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    natureza: ["sobre", "vantagens", "galeria", "servicos", "como", "cta", "faq", "contacto", "rodape"],
+    industrial: ["servicos", "vantagens", "como", "sobre", "galeria", "cta", "contacto", "faq", "rodape"],
+    luxo: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
   };
   return (
     <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-estilo={estilo} data-tipo={tipo.id} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
