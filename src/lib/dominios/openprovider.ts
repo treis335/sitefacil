@@ -210,8 +210,7 @@ export async function consultarZonaDnsOpenprovider(valor: string): Promise<ZonaD
 
   const credencial = await token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey);
   const url = new URL(
-    `/dns/zones/${encodeURIComponent(dominio)}`,
-    config.baseUrl,
+    `${config.baseUrl}/dns/zones/${encodeURIComponent(dominio)}`,
   );
   url.searchParams.set("with_records", "true");
 
