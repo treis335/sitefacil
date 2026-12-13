@@ -16,7 +16,7 @@ Variáveis exclusivamente do servidor:
 
 | Variável | Descrição |
 | --- | --- |
-| `OPENPROVIDER_MODE` | `sandbox` ou `production` |
+| `OPENPROVIDER_MODE` | `sandbox` ou `production`; por omissão usa `sandbox` |
 | `OPENPROVIDER_USERNAME` | Utilizador API |
 | `OPENPROVIDER_PASSWORD` | Palavra-passe API |
 | `OPENPROVIDER_API_URL` | Opcional; substitui o endereço base |
