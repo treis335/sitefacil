@@ -2826,3 +2826,114 @@ html.sf-in .topo-av-ph { display: inline-block; }
  .modelos-estilo-card .mini { height:180px; }
  .modelos-estilo-card .mini-in { zoom:.27!important; }
 }
+
+
+/* =========================================================
+   DIREÇÃO EDITORIAL — cada estilo conta uma história diferente.
+   A ordem das secções é deliberada e varia por direção visual;
+   não se limita a trocar cor, tipo de letra ou cartões.
+   ========================================================= */
+.site.st-layout-moderno,
+.site.st-layout-elegante,
+.site.st-layout-ousado,
+.site.st-layout-vidro,
+.site.st-layout-minimal,
+.site.st-layout-pop,
+.site.st-layout-editorial,
+.site.st-layout-natureza,
+.site.st-layout-industrial,
+.site.st-layout-luxo {
+  display:flex;
+  flex-direction:column;
+}
+.site .st-topo { order:0; }
+.site .st-hero { order:1; }
+.site .st-sec-vantagens { order:2; }
+.site .st-sec-servicos { order:3; }
+.site .st-sec-como { order:4; }
+.site .st-sec-sobre { order:5; }
+.site .st-sec-galeria { order:6; }
+.site .st-sec-faq { order:7; }
+.site .st-sec-cta { order:8; }
+.site .st-sec-contacto { order:9; }
+.site .st-rodape { order:10; }
+
+/* ELEGANTE: começa pela história da marca e prova visual antes do catálogo. */
+.site[data-estilo="elegante"] .st-sec-sobre { order:2; }
+.site[data-estilo="elegante"] .st-sec-servicos { order:3; }
+.site[data-estilo="elegante"] .st-sec-galeria { order:4; }
+.site[data-estilo="elegante"] .st-sec-como { order:5; }
+.site[data-estilo="elegante"] .st-sec-vantagens { order:6; }
+
+/* OUSADO: apresenta o que resolve e mostra o trabalho logo de seguida. */
+.site[data-estilo="ousado"] .st-sec-servicos { order:2; }
+.site[data-estilo="ousado"] .st-sec-galeria { order:3; }
+.site[data-estilo="ousado"] .st-sec-vantagens { order:4; }
+.site[data-estilo="ousado"] .st-sec-como { order:5; }
+.site[data-estilo="ousado"] .st-sec-sobre { order:6; }
+.site[data-estilo="ousado"] .st-sec-cta { order:7; }
+.site[data-estilo="ousado"] .st-sec-faq { order:8; }
+
+/* VIDRO: apresentação da marca antes dos detalhes operacionais. */
+.site[data-estilo="vidro"] .st-sec-sobre { order:2; }
+.site[data-estilo="vidro"] .st-sec-vantagens { order:3; }
+.site[data-estilo="vidro"] .st-sec-servicos { order:4; }
+.site[data-estilo="vidro"] .st-sec-como { order:5; }
+
+/* MINIMAL: informação essencial primeiro, sem blocos promocionais prematuros. */
+.site[data-estilo="minimal"] .st-sec-servicos { order:2; }
+.site[data-estilo="minimal"] .st-sec-sobre { order:3; }
+.site[data-estilo="minimal"] .st-sec-como { order:4; }
+.site[data-estilo="minimal"] .st-sec-vantagens { order:5; }
+.site[data-estilo="minimal"] .st-sec-cta { order:8; }
+.site[data-estilo="minimal"] .st-sec-contacto { order:9; }
+
+/* POP: prova visual e personalidade antes da listagem detalhada. */
+.site[data-estilo="pop"] .st-sec-vantagens { order:2; }
+.site[data-estilo="pop"] .st-sec-galeria { order:3; }
+.site[data-estilo="pop"] .st-sec-servicos { order:4; }
+.site[data-estilo="pop"] .st-sec-como { order:5; }
+.site[data-estilo="pop"] .st-sec-sobre { order:6; }
+
+/* EDITORIAL: percurso de revista — história, fotografia, serviços e processo. */
+.site[data-estilo="editorial"] .st-sec-sobre { order:2; }
+.site[data-estilo="editorial"] .st-sec-galeria { order:3; }
+.site[data-estilo="editorial"] .st-sec-servicos { order:4; }
+.site[data-estilo="editorial"] .st-sec-vantagens { order:5; }
+.site[data-estilo="editorial"] .st-sec-como { order:6; }
+
+/* NATURAL: contexto e confiança primeiro, depois trabalho e serviços. */
+.site[data-estilo="natureza"] .st-sec-sobre { order:2; }
+.site[data-estilo="natureza"] .st-sec-vantagens { order:3; }
+.site[data-estilo="natureza"] .st-sec-galeria { order:4; }
+.site[data-estilo="natureza"] .st-sec-servicos { order:5; }
+.site[data-estilo="natureza"] .st-sec-como { order:6; }
+
+/* INDUSTRIAL: catálogo e método de trabalho, depois apresentação institucional. */
+.site[data-estilo="industrial"] .st-sec-servicos { order:2; }
+.site[data-estilo="industrial"] .st-sec-vantagens { order:3; }
+.site[data-estilo="industrial"] .st-sec-como { order:4; }
+.site[data-estilo="industrial"] .st-sec-sobre { order:5; }
+.site[data-estilo="industrial"] .st-sec-galeria { order:6; }
+.site[data-estilo="industrial"] .st-sec-contacto { order:8; }
+.site[data-estilo="industrial"] .st-sec-faq { order:9; }
+
+/* LUXO: fotografia e identidade visual abrem o percurso antes dos serviços. */
+.site[data-estilo="luxo"] .st-sec-galeria { order:2; }
+.site[data-estilo="luxo"] .st-sec-sobre { order:3; }
+.site[data-estilo="luxo"] .st-sec-vantagens { order:4; }
+.site[data-estilo="luxo"] .st-sec-servicos { order:5; }
+.site[data-estilo="luxo"] .st-sec-como { order:6; }
+
+/* Espaçamento editorial e leitura confortável em ecrãs pequenos. */
+.site .st-sec-servicos,
+.site .st-sec-como,
+.site .st-sec-sobre,
+.site .st-sec-galeria,
+.site .st-sec-faq,
+.site .st-sec-contacto { scroll-margin-top:84px; }
+@media (max-width:719px) {
+  .site .st-sec { padding-block:58px; }
+  .site .st-sec-vantagens { margin-top:-34px; }
+  .site .st-sec-cta { padding-block:0; }
+}
