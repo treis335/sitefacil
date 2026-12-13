@@ -10,6 +10,9 @@ const MAX_FICHEIROS = 30; // por site, para ninguém encher o armazenamento
 // Envia uma imagem para o site da pessoa com sessão. Só grava depois de confirmar que o site é dela e que o ficheiro é mesmo uma imagem.
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
+  try {
+    if (!(await permitirPedido(req, "account:image", 40, 3600))) return NextResponse.json({ erro: "Limite de envios atingido. Tente mais tarde." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const u = await utilizador();
   if (!u) return NextResponse.json({ erro: "Inicie sessão." }, { status: 401 });
   const fd = await req.formData().catch(() => null);
