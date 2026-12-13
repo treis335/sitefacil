@@ -38,6 +38,11 @@ if (brokenGalleryDefinitions.length) throw new Error(`Galerias incompletas: ${br
 if (!safeImage.includes("FALLBACK_IMAGE") || !safeImage.includes("dataset.fallback")) {
   throw new Error("As imagens de galeria e sobre não têm fallback visual quando falham.");
 }
+const missingPhotoTreatments = styleIds.filter((id) => !css.includes(`.site[data-estilo="${id}"]`));
+if (missingPhotoTreatments.length) throw new Error(`Estilos sem regras visuais próprias: ${missingPhotoTreatments.join(", ")}`);
+if (!css.includes(".st-hero.st-foto-falhou .st-hero-arte svg { display:block !important; }")) {
+  throw new Error("O hero não recupera a ilustração quando a fotografia falha.");
+}
 if (!siteView.includes("--hero-foto") || !siteView.includes("--hero-foto-m")) {
   throw new Error("As imagens desktop/mobile do hero não estão ligadas aos estilos que usam background-image.");
 }
