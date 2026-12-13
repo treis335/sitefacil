@@ -85,7 +85,7 @@ if (!siteView.includes("--hero-foto") || !siteView.includes("--hero-foto-m")) {
 }
 
 const framedHeroStyles = ["elegante", "vidro", "minimal", "pop"];
-if (!siteView.includes('heroEmMoldura && heroUrl ? <HeroPhoto src={heroUrl} />')) {
+if (!siteView.includes('heroEmMoldura && heroUrl ? <HeroPhoto src={heroUrl} mobileSrc={heroM} />')) {
   throw new Error("Os estilos com fotografia em moldura não renderizam diretamente a imagem do hero.");
 }
 if (!css.includes(".site .st-hero .st-hero-arte-foto .st-hero-image") ||
