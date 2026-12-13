@@ -127,6 +127,9 @@ const normalizedOrders = parsedOrders.map(([, id, items]) => {
 });
 if (new Set(normalizedOrders).size !== styleIds.length) throw new Error("Existem estilos com percursos editoriais repetidos.");
 if (!/id="sobre" className="st-sec st-sec-sobre"/.test(siteView)) throw new Error("A secção Sobre não pode ser reordenada no fluxo editorial.");
+if (!siteView.includes("const navItens = ordemSecoes[estilo].filter") || !siteView.includes("navItens.map((secao)")) {
+  throw new Error("A navegação não acompanha a sequência editorial de cada estilo.");
+}
 const fontesPersonalizadas = ["Public Sans", "Bricolage Grotesque", "Fraunces", "Space Grotesk", "Inter Tight", "Archivo", "Sora"];
 const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes(`"${font}"`) && !layout.includes(`@fontsource/${font.toLowerCase().replaceAll(" ", "-")}/`));
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
