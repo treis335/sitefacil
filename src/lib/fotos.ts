@@ -96,6 +96,11 @@ const IDS: Record<string, { hero: string; sobre: string; galeria: [string, strin
     sobre: "35132866",
     galeria: ["28378968", "31332192", "39240989", "29852581"],
   },
+  "vendas-diretas": {
+    hero: "1596462502278-27bfdc403348",
+    sobre: "1547887538-e3a2f32cb1cc",
+    galeria: ["1608248543803-ba4f8c70ae0b", "1598440947619-2c35fc9aa908", "1529139574466-a303027c1d8b", "1596462502278-27bfdc403348"],
+  },
 };
 
 export function fotosDe(tipo: string, mini = false): FotosTipo | null {
