@@ -242,7 +242,7 @@ const heroSurfaceByStyle = {
 const heroContrastTokens = (style) => {
   const tokens = {};
   for (const block of blocksForSelector(`.site[data-estilo="${style}"] {`)) {
-    for (const match of block.matchAll(/--(hero-ink|hero-muted)\\s*:\\s*([^;]+);/gi)) tokens[`--${match[1]}`] = match[2].trim();
+    for (const match of block.matchAll(/--(hero-ink|hero-muted)\s*:\s*([^;]+);/gi)) tokens[`--${match[1]}`] = match[2].trim();
   }
   return tokens;
 };
