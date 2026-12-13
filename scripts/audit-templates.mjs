@@ -102,8 +102,16 @@ if (!siteView.includes("st-layout-\u0024{estilo}")) throw new Error("A raiz do s
 for (const className of sectionClasses) {
   if (!siteView.includes(className)) throw new Error(`A secção ${className} não tem identificador para composição editorial.`);
 }
-const sectionOrders = styleIds.map((id) => css.includes(`.site[data-estilo="${id}"] .st-sec-`));
-if (sectionOrders.some((present) => !present)) throw new Error("Nem todos os estilos têm uma ordem editorial própria.");
+const orderBlock = siteView.match(/const ordemSecoes: Record<string, \(keyof typeof secoes\)\[]> = \{([\s\S]*?)\n  \};/);
+if (!orderBlock || !siteView.includes("ordemSecoes[estilo].map")) throw new Error("Falta a composição editorial renderizada na ordem do DOM.");
+const parsedOrders = [...orderBlock[1].matchAll(/^\s{2}([a-z]+): \[([^\]]+)\],?$/gm)];
+if (parsedOrders.length !== styleIds.length) throw new Error("A ordem editorial não está definida para todos os estilos.");
+const normalizedOrders = parsedOrders.map(([, id, items]) => {
+  const keys = [...items.matchAll(/"([a-z]+)"/g)].map(([, key]) => key);
+  if (keys.length !== 8 || new Set(keys).size !== 8) throw new Error(`Ordem editorial inválida no estilo ${id}.`);
+  return keys.join(",");
+});
+if (new Set(normalizedOrders).size !== styleIds.length) throw new Error("Existem estilos com percursos editoriais repetidos.");
 if (!/id="sobre" className="st-sec st-sec-sobre"/.test(siteView)) throw new Error("A secção Sobre não pode ser reordenada no fluxo editorial.");
 const fontesPersonalizadas = ["Public Sans", "Bricolage Grotesque", "Fraunces", "Space Grotesk", "Inter Tight", "Archivo", "Sora"];
 const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes(`"${font}"`) && !layout.includes(`@fontsource/${font.toLowerCase().replaceAll(" ", "-")}/`));
