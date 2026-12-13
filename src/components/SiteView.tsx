@@ -99,7 +99,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     sobre: (
       <section key="sobre" id="sobre" className="st-sec st-sec-sobre">
         <div className={`st-w st-sobre st-sobre-${estilo}`}>
-          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{!thumb && (im.sobre ? <SafeImage className="st-foto" src={im.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : fx && semProprias ? <SafeImage className="st-foto" src={fx.sobre} alt={data.nome} loading="lazy" decoding="async" width={900} height={675} /> : null)}{ed && <FotoSlot slot="sobre" rotulo={im.sobre ? "Mudar esta foto" : "Juntar uma foto"} modo="cobrir" tem={!!im.sobre} remover />}</div>
+          <div className="st-ilus" data-an="left"><Cena tipo={tipo.id} />{!thumb && (im.sobre ? <SafeImage className="st-foto" src={im.sobre} alt={`${tipo.nome} — apresentação de ${data.nome}`} loading="lazy" decoding="async" width={900} height={675} /> : fx && semProprias ? <SafeImage className="st-foto" src={fx.sobre} alt={`${tipo.nome} — apresentação de ${data.nome}`} loading="lazy" decoding="async" width={900} height={675} /> : null)}{ed && <FotoSlot slot="sobre" rotulo={im.sobre ? "Mudar esta foto" : "Juntar uma foto"} modo="cobrir" tem={!!im.sobre} remover />}</div>
           <div data-an="right">
             <span className="st-eyebrow">{T("sobre.eyebrow", vendasDiretas ? "A sua consultora" : "Quem somos")}</span>
             <h2>{T("sobre.titulo", vendasDiretas ? `Um acompanhamento próximo e personalizado` : `Sobre ${data.nome}`)}</h2>
@@ -118,7 +118,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <div className="st-w">
             <span className="st-eyebrow" data-an="up">{T("gal.eyebrow", "O nosso trabalho")}</span>
             <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("gal.titulo", "Galeria")}</h2>
-            <div className={`st-gal${im.galeria || !galeria ? " st-gal-livre" : ""}`}>{(galeria ?? []).map((it, k) => (<div key={it.url} className={`st-gi st-gi${k + 1}`} data-an="zoom" style={{ ["--i" as string]: k }}><SafeImage className="st-foto" src={it.url} alt={`Foto ${k + 1}`} loading="lazy" decoding="async" width={700} height={525} />{ed && <FotoSlot slot={`g:${it.i}`} rotulo="Mudar esta foto" modo="cobrir" tem remover />}</div>))}{ed && listaGaleria(im, f?.galeria.length ?? 0).length < MAX_GALERIA && <div className="st-gi st-gi-novo"><FotoSlot slot="g:novo" rotulo="Adicionar fotos" modo="cobrir" visivel /></div>}</div>
+            <div className={`st-gal${im.galeria || !galeria ? " st-gal-livre" : ""}`}>{(galeria ?? []).map((it, k) => (<div key={it.url} className={`st-gi st-gi${k + 1}`} data-an="zoom" style={{ ["--i" as string]: k }}><SafeImage className="st-foto" src={it.url} alt={`${tipo.nome}: exemplo de trabalho ${k + 1}`} loading="lazy" decoding="async" width={700} height={525} />{ed && <FotoSlot slot={`g:${it.i}`} rotulo="Mudar esta foto" modo="cobrir" tem remover />}</div>))}{ed && listaGaleria(im, f?.galeria.length ?? 0).length < MAX_GALERIA && <div className="st-gi st-gi-novo"><FotoSlot slot="g:novo" rotulo="Adicionar fotos" modo="cobrir" visivel /></div>}</div>
           </div>
         </section>
       ) : null,
@@ -190,6 +190,14 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     industrial: ["servicos", "vantagens", "como", "sobre", "galeria", "cta", "contacto", "faq", "rodape"],
     luxo: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
   };
+  const navConfig: Record<string, { href: string; key: string; label: string }> = {
+    servicos: { href: "#servicos", key: "nav.servicos", label: vendasDiretas ? "Produtos" : "Serviços" },
+    como: { href: "#como", key: "nav.como", label: vendasDiretas ? "Como encomendar" : "Como trabalhamos" },
+    sobre: { href: "#sobre", key: "nav.sobre", label: "Sobre" },
+    galeria: { href: "#galeria", key: "nav.galeria", label: "Galeria" },
+    contacto: { href: "#contacto", key: "nav.contacto", label: "Contacto" },
+  };
+  const navItens = ordemSecoes[estilo].filter((secao) => navConfig[secao] && (secao !== "galeria" || !!galeria || ed));
   return (
     <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-estilo={estilo} data-tipo={tipo.id} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
@@ -198,7 +206,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       <header className="st-topo">
         <div className="st-w st-topo-in">
           <A t={thumb} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}><span className="st-logo-fallback">{inicial}</span>{im.logo && <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" />}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
-          <nav className="st-nav"><A t={thumb} href={L("#servicos")}>{T("nav.servicos", vendasDiretas ? "Produtos" : "Serviços")}</A><A t={thumb} href={L("#como")}>{T("nav.como", vendasDiretas ? "Como encomendar" : "Como trabalhamos")}</A><A t={thumb} href={L("#sobre")}>{T("nav.sobre", "Sobre")}</A>{(galeria || ed) && !mini && <A t={thumb} href={L("#galeria")}>{T("nav.galeria", "Galeria")}</A>}<A t={thumb} href={L("#contacto")}>{T("nav.contacto", "Contacto")}</A></nav>
+          <nav className="st-nav">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
           <A t={thumb} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
         </div>
       </header>
