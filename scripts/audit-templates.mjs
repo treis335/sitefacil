@@ -398,3 +398,16 @@ const missingContrastFinishes = contrastFinishChecks.filter(([selector, declarat
 if (missingContrastFinishes.length) {
   throw new Error(`Acabamento de contraste tipográfico em falta: ${missingContrastFinishes.map(([selector]) => selector).join(", ")}`);
 }
+
+
+const galleryFinishChecks = [
+  [css.includes(".galeria .cart-neg:focus-visible"), "Os cartões da galeria não têm foco de teclado visível."],
+  [css.includes(".galeria .cart-preview {") && css.includes("aspect-ratio: 16 / 10;"), "A pré-visualização da galeria não tem proporção estável."],
+  [css.includes(".galeria .cart-info {") && css.includes("flex-direction: column;"), "A informação dos cartões não usa alinhamento vertical consistente."],
+  [css.includes(".modelos-estilo-card:focus-visible"), "Os cartões do comparador não têm foco de teclado visível."],
+  [css.includes("@media (prefers-reduced-motion: reduce)") && css.includes(".galeria .cart-neg"), "A galeria não respeita a preferência por movimento reduzido."],
+];
+const missingGalleryFinishes = galleryFinishChecks.filter(([ok]) => !ok).map(([, message]) => message);
+if (missingGalleryFinishes.length) {
+  throw new Error(`Polimento da galeria incompleto: ${missingGalleryFinishes.join(" ")}`);
+}
