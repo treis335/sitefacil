@@ -218,7 +218,7 @@ export async function consultarDetalhesDominioOpenprovider(
   if (!config) throw new Error("A integração Openprovider ainda não está configurada.");
 
   const id = String(idFornecedor).trim();
-  if (!/^[1-9]\\d*$/.test(id)) {
+  if (!/^[1-9]\d*$/.test(id)) {
     throw new Error("O identificador do domínio no fornecedor é inválido.");
   }
 
