@@ -5,6 +5,7 @@ import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import Miniatura from "@/components/Miniatura";
 import GaleriaFiltro from "@/components/GaleriaFiltro";
+import EstilosPorAtividade from "@/components/EstilosPorAtividade";
 
 export const metadata = { title: `Modelos de sites | ${MARCA}`, description: "Veja os modelos de sites para oficinas, restaurantes, cabeleireiros, obras e mais." };
 
@@ -18,40 +19,28 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
     <>
       <Topo escuro />
       <main>
-        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub={`${NEGOCIOS.length} modelos, cada um com ${nEstilosTxt} estilos. Abra um exemplo completo e veja-o antes de comprar.`} tipos={FILTROS} inicial={inicial}>
+        <GaleriaFiltro titulo="Escolha o modelo do seu negócio" sub={`${NEGOCIOS.length} atividades e ${nEstilosTxt} estilos por atividade. Escolha o seu setor, compare o design e veja a demonstração completa antes de decidir.`} tipos={FILTROS} inicial={inicial}>
           {NEGOCIOS.map((n, i) => {
             const e = ESTILOS[i % ESTILOS.length];
             const novo = NOVOS.includes(n.id);
             const grupos = [grupoDe(n.id), novo ? "novos" : "", MAIS_USADOS.includes(n.id) ? "usados" : ""].filter(Boolean).join(" ");
             return (
-              <Link key={n.id} href={`/modelo/${n.id}?estilo=${e.id}`} className="cart-neg" data-grupos={grupos}>
+              <Link key={n.id} href={`/modelo/${n.id}?estilo=${e.id}`} className="cart-neg" data-grupos={grupos} data-busca={`${n.nome} ${BOM_PARA[n.id] ?? n.nome}`.toLocaleLowerCase("pt-PT")} aria-label={`Ver demonstrações de ${n.nome}. ${nEstilosTxt} estilos disponíveis.`}>
                 <div className="cart-img">
                   <Miniatura tipoId={n.id} estilo={e.id} />
                   {novo && <i className="cart-novo">Novo</i>}
                 </div>
                 <div className="cart-info">
                   <strong>{n.nome} <em className="cart-tag">{e.nome}</em></strong>
-                  <small>Bom para: {BOM_PARA[n.id] ?? n.nome}</small>
-                  <span>Ver exemplo completo</span>
+                  <small className="cart-para">Bom para: {BOM_PARA[n.id] ?? n.nome}</small>
+                  <span className="cart-estilos">{nEstilosTxt} estilos disponíveis</span>
+                  <span className="cart-cta">Ver demonstrações <b aria-hidden="true">→</b></span>
                 </div>
               </Link>
             );
           })}
         </GaleriaFiltro>
-        <section className="sec l-escuro">
-          <div className="wrap">
-            <h2>O mesmo negócio, {nEstilosTxt} estilos</h2>
-            <p className="sub">Escolha o aspeto que mais combina com a sua marca. Pode ver cada um antes de comprar.</p>
-            <div className="l-estilos">
-              {ESTILOS.map((e) => (
-                <Link key={e.id} href={`/modelo/restaurante?estilo=${e.id}`} className="l-estilo">
-                  <Miniatura tipoId="restaurante" estilo={e.id} />
-                  <div><strong>{e.nome}</strong><span>{e.desc}</span></div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
+        <EstilosPorAtividade tipos={NEGOCIOS.map(({ id, nome }) => ({ id, nome }))} estilos={ESTILOS} />
       </main>
       <Rodape />
     </>
