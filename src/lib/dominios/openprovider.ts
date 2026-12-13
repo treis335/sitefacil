@@ -176,6 +176,40 @@ function normalizarResultado(item: ResultadoCheck): DisponibilidadeDominio | nul
   };
 }
 
+type ResultadoPreco = {
+  price?: {
+    reseller?: { price?: number; currency?: string };
+  };
+};
+
+async function consultarPrecoRenovacao(
+  config: NonNullable<ReturnType<typeof configuracao>>,
+  credencial: string,
+  dominioCompleto: string,
+): Promise<{ preco?: number; moeda?: string }> {
+  const partes = dominioCompleto.split(".");
+  if (partes.length !== 2 || !["pt", "com"].includes(partes[1])) return {};
+
+  const url = new URL(`${config.baseUrl}/domains/prices`);
+  url.searchParams.set("domain.name", partes[0]);
+  url.searchParams.set("domain.extension", partes[1]);
+  url.searchParams.set("operation", "renew");
+  url.searchParams.set("period", "1");
+
+  const resposta = await pedido<ResultadoPreco>(url.toString(), {
+    method: "GET",
+    headers: { Authorization: `Bearer ${credencial}` },
+  });
+
+  const preco = resposta.data?.price?.reseller?.price;
+  const moeda = resposta.data?.price?.reseller?.currency;
+
+  return {
+    ...(typeof preco === "number" && Number.isFinite(preco) && preco >= 0 ? { preco } : {}),
+    ...(typeof moeda === "string" && /^[A-Z]{3}$/.test(moeda) ? { moeda } : {}),
+  };
+}
+
 export class OpenproviderDomains implements FornecedorDominios {
   async verificarDisponibilidade(dominios: string[]): Promise<DisponibilidadeDominio[]> {
     const config = configuracao();
@@ -201,9 +235,31 @@ export class OpenproviderDomains implements FornecedorDominios {
       ? resposta.data
       : resposta.data?.results ?? [];
 
-    return resultados.map(normalizarResultado).filter(
+    const normalizados = resultados.map(normalizarResultado).filter(
       (item): item is DisponibilidadeDominio => item !== null,
     );
+
+    return Promise.all(normalizados.map(async (resultado) => {
+      if (!resultado.disponivel) return resultado;
+
+      try {
+        const renovacao = await consultarPrecoRenovacao(config, credencial, resultado.dominio);
+        return {
+          ...resultado,
+          ...(typeof renovacao.preco === "number" ? { precoRenovacao: renovacao.preco } : {}),
+          ...(renovacao.moeda ? { moedaRenovacao: renovacao.moeda } : {}),
+        };
+      } catch (erro) {
+        // A pesquisa de disponibilidade e o preço inicial continuam úteis.
+        // Nunca inventamos um preço de renovação se o fornecedor não o confirmar.
+        console.warn(
+          "[dominios] preço de renovação indisponível:",
+          resultado.dominio,
+          erro instanceof Error ? erro.message : "erro desconhecido",
+        );
+        return resultado;
+      }
+    }));
   }
 }
 
