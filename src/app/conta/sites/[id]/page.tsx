@@ -90,6 +90,11 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
                     <strong>{dominio.dominio}</strong>
                     <span className={`conta-badge ${tom}`}><i className="pdot" />{rotulo}</span>
                   </div>
+                  {estado === "validacao_pendente" && (
+                    <p className="nota" role="status">
+                      O fornecedor está a validar a titularidade. Verifique o email indicado no registo e conclua os pedidos de confirmação recebidos. O domínio só ficará online depois desta validação, da configuração DNS e da ativação do HTTPS.
+                    </p>
+                  )}
                   <dl className="dominio-site-dados">
                     {dominio.expiraEm && <div><dt>Válido até</dt><dd>{dataLonga(dominio.expiraEm)}</dd></div>}
                     <div><dt>Renovação automática</dt><dd>{dominio.renovaAutomaticamente ? "Ativada" : "Desativada"}</dd></div>
