@@ -16,7 +16,7 @@ export default async function EditarTextos({ params }: { params: Promise<{ id: s
   if (!u) redirect("/entrar");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { sites } = await carregarConta(u.sb, { compras: false, pedidos: false });
-  const s = sites.find((x) => x.id === params.id);
+  const s = sites.find((x) => x.id === id);
   if (!s) notFound();
   // Lido à parte: se a coluna ainda não existir, o resto da conta continua a funcionar.
   const { data, error } = await u.sb.from("sites").select("textos").eq("id", s.id).maybeSingle();
