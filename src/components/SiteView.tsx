@@ -5,6 +5,7 @@ import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA } from "@/lib/
 import { fotosDe } from "@/lib/fotos";
 import { MARCA } from "@/lib/config";
 import Ico from "./Icones";
+import HeroPhoto from "./HeroPhoto";
 import { descricaoServico } from "@/lib/servicos";
 import Cena from "./Cena";
 import Animacoes from "./Animacoes";
@@ -74,7 +75,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
       </header>
 
       <section id="topo" className={`st-hero${heroUrl ? " st-com-foto" : ""}`}>
-        {heroUrl && <div className="st-foto st-kb" aria-hidden="true"><picture className="st-hero-picture"><source media="(max-width: 719px)" srcSet={heroM} /><img className="st-hero-image" src={heroUrl} alt="" width={1600} height={1000} loading="eager" decoding="async" onError={(event) => { event.currentTarget.style.display = "none"; event.currentTarget.closest(".st-hero")?.classList.add("st-foto-falhou"); }} /></picture></div>}
+        {heroUrl && <div className="st-foto st-kb" aria-hidden="true"><picture className="st-hero-picture"><source media="(max-width: 719px)" srcSet={heroM} /><HeroPhoto src={heroUrl} /></picture></div>}
         {ed && <FotoSlot slot="hero" rotulo={im.hero ? "Mudar a foto do topo" : "Juntar a foto do topo"} modo="pilula" tem={!!im.hero} remover />}
         {fx?.video && !im.hero && !mini && <video className="st-video" src={fx.video} poster={fx.hero} autoPlay muted loop playsInline preload="metadata" />}
         <span className="st-blob st-b1" /><span className="st-blob st-b2" />
