@@ -7,6 +7,7 @@ type Resultado = {
   disponivel: boolean;
   preco?: number;
   moeda?: string;
+  premium?: boolean;
   precoRenovacao?: number;
   moedaRenovacao?: string;
 };
@@ -133,6 +134,7 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
                 <span className={resultado.disponivel ? "dom-livre" : "dom-ocupado"}>
                   {resultado.disponivel ? "Disponível" : "Indisponível"}
                 </span>
+                {resultado.premium && <span className="dom-premium">Preço premium</span>}
               </div>
               <div className="dom-preco">
                 <span>Registo: {apresentarPreco(resultado.preco, resultado.moeda)}</span>
