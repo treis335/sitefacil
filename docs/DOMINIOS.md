@@ -50,6 +50,9 @@ A interface mostra separadamente:
 - Preço de registo inicial.
 - Preço de renovação anual, quando confirmado pela API.
 
+Quando a resposta de disponibilidade assinala `is_premium: true`, a interface identifica o domínio com o aviso `Preço premium`. O preço de registo apresentado continua a ser o valor `reseller` devolvido pelo fornecedor, incluindo o preço premium aplicável; não se aplica qualquer preço padrão por cima desse valor.
+
+
 Se a consulta de renovação falhar, o SiteFácil não inventa nem estima esse valor: mostra `Preço a confirmar`. A falha da consulta de renovação não impede a apresentação do resultado de disponibilidade e do preço de registo.
 
 O preço pode mudar por câmbio, promoções, categoria premium e tabela do revendedor. Antes de qualquer ordem de registo, o SiteFácil terá de consultar novamente o preço atual e apresentar o total final, impostos e serviços adicionais ao cliente para confirmação explícita.
