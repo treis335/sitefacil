@@ -36,7 +36,7 @@ export default function SiteCard({ s }: { s: SiteConta }) {
             <span className="psite-dominio-icone" aria-hidden>www</span>
             <span className="psite-dominio-texto">
               <strong>{s.dominios[0].dominio}</strong>
-              <small>{s.dominios.length > 1 ? `+ ${s.dominios.length - 1} domínio(s)` : s.dominios[0].estado === "ativo" ? "Domínio ativo" : s.dominios[0].estado === "expirado" ? "Domínio expirado" : "Domínio em preparação"}</small>
+              <small>{s.dominios.length > 1 ? `+ ${s.dominios.length - 1} domínio(s)` : s.dominios[0].estado === "ativo" ? "Domínio ativo" : s.dominios[0].estado === "validacao_pendente" ? "Aguarda validação do titular" : s.dominios[0].estado === "expirado" ? "Domínio expirado" : "Domínio em preparação"}</small>
             </span>
           </div>
         ) : (
