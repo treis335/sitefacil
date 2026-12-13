@@ -5,6 +5,9 @@ import { sbSessao, authConfigurado, origemValida, emailValido, destinoPorPapel, 
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
   if (!authConfigurado()) return NextResponse.json({ erro: "O acesso à conta ainda não está ativo." }, { status: 503 });
+  try {
+    if (!(await permitirPedido(req, "auth:verify", 8, 900))) return NextResponse.json({ erro: "Demasiadas tentativas. Aguarde e tente novamente." }, { status: 429 });
+  } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const b = await req.json().catch(() => ({}));
   const email = String(b.email ?? "").trim().toLowerCase();
   const codigo = String(b.codigo ?? "").replace(/\D/g, "");
