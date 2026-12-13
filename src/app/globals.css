@@ -2482,8 +2482,8 @@ html.sf-in .topo-av-ph { display: inline-block; }
   }
   .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt,
   .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt h1,
-  .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt > p,
-  .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt .st-chip { color:#fff !important; }
+  .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt > p { color:#fff !important; }
+  .site[data-estilo="pop"] .st-hero.st-com-foto .st-chip { color:#111 !important; background:#fff !important; }
   .site[data-estilo="pop"] .st-hero.st-com-foto .st-hero-txt h1 { text-shadow:0 2px 20px rgba(0,0,0,.4); }
   .site[data-estilo="editorial"] .st-hero.st-com-foto .st-foto.st-kb::after {
     background:linear-gradient(0deg,rgba(247,243,235,.98) 0%,rgba(247,243,235,.86) 62%,rgba(247,243,235,.24) 100%);
@@ -2498,4 +2498,37 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-estilo="natureza"] .st-hero.st-com-foto .st-hero-in,
   .site[data-estilo="industrial"] .st-hero.st-com-foto .st-hero-in,
   .site[data-estilo="luxo"] .st-hero.st-com-foto .st-hero-in { grid-template-columns:minmax(0,1fr) !important; }
+}
+
+
+/* Mobile: os estilos com fotografia em moldura mantêm texto e imagem
+   em coluna; os estilos com foto de fundo mantêm a imagem como capa. */
+@media (max-width: 719px) {
+  .site[data-estilo="elegante"] .st-hero.st-com-foto .st-hero-in,
+  .site[data-estilo="vidro"] .st-hero.st-com-foto .st-hero-in,
+  .site[data-estilo="minimal"] .st-hero.st-com-foto .st-hero-in,
+  .site[data-estilo="natureza"] .st-hero.st-com-foto .st-hero-in,
+  .site[data-estilo="industrial"] .st-hero.st-com-foto .st-hero-in,
+  .site[data-estilo="luxo"] .st-hero.st-com-foto .st-hero-in {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    align-items:start; justify-content:initial;
+    min-height:0; padding:48px 0 84px;
+  }
+  .site[data-estilo="elegante"] .st-hero.st-com-foto .st-hero-arte,
+  .site[data-estilo="vidro"] .st-hero.st-com-foto .st-hero-arte,
+  .site[data-estilo="minimal"] .st-hero.st-com-foto .st-hero-arte,
+  .site[data-estilo="natureza"] .st-hero.st-com-foto .st-hero-arte,
+  .site[data-estilo="industrial"] .st-hero.st-com-foto .st-hero-arte,
+  .site[data-estilo="luxo"] .st-hero.st-com-foto .st-hero-arte {
+    display:block !important; width:100%; max-width:none; margin:0;
+    aspect-ratio:16 / 10; min-height:0;
+  }
+  .site[data-estilo="elegante"] .st-hero.st-com-foto .st-foto.st-kb,
+  .site[data-estilo="vidro"] .st-hero.st-com-foto .st-foto.st-kb,
+  .site[data-estilo="minimal"] .st-hero.st-com-foto .st-foto.st-kb,
+  .site[data-estilo="natureza"] .st-hero.st-com-foto .st-foto.st-kb,
+  .site[data-estilo="industrial"] .st-hero.st-com-foto .st-foto.st-kb,
+  .site[data-estilo="luxo"] .st-hero.st-com-foto .st-foto.st-kb { display:none !important; }
+  .site[data-estilo="luxo"] .st-hero.st-com-foto .st-hero-arte { aspect-ratio:4 / 3; }
 }
