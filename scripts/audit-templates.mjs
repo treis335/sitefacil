@@ -267,3 +267,21 @@ if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não
 if (css.includes('"DM Sans"')) throw new Error("Foi encontrada uma fonte sem carregamento: DM Sans.");
 
 console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, galerias com 4 imagens, navegação e fontes validadas.`);
+
+
+const responsiveFinishes = [
+  ".site .st-sec h2",
+  ".site .st-gi .st-foto",
+  ".site .st-hero h1",
+  ".site .st-nav-mobile a",
+  "env(safe-area-inset-bottom)",
+  "@media (max-width: 380px)",
+  "overflow-wrap: anywhere",
+];
+const missingResponsiveFinishes = responsiveFinishes.filter((rule) => !css.includes(rule));
+if (missingResponsiveFinishes.length) {
+  throw new Error(`Acabamento responsivo incompleto: ${missingResponsiveFinishes.join(", ")}`);
+}
+if (!css.includes("min-height: 44px") || !css.includes("min-height: 48px")) {
+  throw new Error("Os alvos táteis da navegação e dos botões não respeitam dimensões mínimas.");
+}
