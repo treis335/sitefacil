@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { limparDados } from "@/lib/dadosSite";
+import { permitirPedido } from "@/lib/rateLimit";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { stripeAtivo, pagamentoSimulado } from "@/lib/stripe";
