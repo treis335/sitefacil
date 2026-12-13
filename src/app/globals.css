@@ -3249,3 +3249,324 @@ html.sf-in .topo-av-ph { display: inline-block; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* =========================================================
+   REVISÃO DE QUALIDADE — heróis mobile e galeria de modelos
+   ========================================================= */
+
+/* Em mobile, fotografias de capa passam a ter uma área própria.
+   O texto deixa de ficar comprimido sobre imagens com composições difíceis. */
+@media (max-width: 719px) {
+  .site .st-hero {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .site .st-hero.st-com-foto > .st-foto.st-kb {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(190px, 58vw, 260px);
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0;
+    transform: none !important;
+    animation: none !important;
+  }
+  .site .st-hero.st-com-foto > .st-foto.st-kb::after {
+    display: none !important;
+    content: none !important;
+  }
+  .site .st-hero.st-com-foto > .st-foto.st-kb .st-hero-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .site .st-hero.st-com-foto > .st-foto.st-kb .st-hero-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    transform: none !important;
+    animation: none !important;
+  }
+  .site[data-estilo] .st-hero.st-com-foto .st-hero-in {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: start;
+    justify-content: initial;
+    width: min(100% - 40px, 620px);
+    min-height: 0;
+    margin-inline: auto;
+    padding: 30px 0 54px !important;
+    gap: 18px;
+  }
+  .site .st-hero.st-com-foto .st-hero-txt {
+    width: 100%;
+    max-width: 100%;
+  }
+  .site .st-hero .st-chip {
+    margin-bottom: 14px;
+  }
+  .site .st-hero h1 {
+    max-width: 14ch;
+    margin-bottom: 0;
+    font-size: clamp(34px, 9vw, 46px);
+    line-height: 1.04;
+    letter-spacing: -.04em;
+    text-wrap: balance;
+  }
+  .site .st-hero .st-hero-txt > p {
+    max-width: 54ch;
+    margin: 14px 0 20px;
+    font-size: 15.5px;
+    line-height: 1.62;
+  }
+  .site .st-hero .st-botoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .site .st-hero .st-botoes .st-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 9px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+  .site .st-hero .st-hora {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .site .st-hero .st-onda,
+  .site .st-hero .st-blob {
+    display: none !important;
+  }
+  .site .st-hero .st-hero-arte {
+    width: 100%;
+    max-width: 100%;
+    margin: 2px 0 0;
+    animation: none;
+  }
+  .site .st-hero .st-hero-arte.st-hero-arte-foto {
+    aspect-ratio: 16 / 10;
+  }
+  .site[data-estilo="elegante"] .st-hero .st-hero-arte.st-hero-arte-foto {
+    border-radius: 120px 120px 14px 14px;
+  }
+  .site[data-estilo="pop"] .st-hero .st-hero-arte.st-hero-arte-foto {
+    rotate: 0deg;
+  }
+}
+@media (max-width: 380px) {
+  .site .st-hero .st-botoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site[data-estilo] .st-hero.st-com-foto .st-hero-in {
+    width: min(100% - 32px, 620px);
+    padding-block: 26px 44px !important;
+  }
+  .site .st-hero h1 {
+    font-size: clamp(32px, 9.2vw, 38px);
+  }
+}
+
+/* Cartões da galeria principal: moldura de browser e preview com proporção estável. */
+.galeria .cart-neg {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(15, 42, 67, .065);
+}
+.galeria .cart-img {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  padding: 0;
+  background: #edf1f5;
+  border-bottom: 1px solid #dfe5ec;
+}
+.cart-browser-bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 30px;
+  height: 30px;
+  padding: 0 12px;
+  background: #f7f9fb;
+  border-bottom: 1px solid #e3e8ee;
+}
+.cart-browser-bar i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c4ccd5;
+}
+.cart-browser-bar i:first-child { background: #e58b83; }
+.cart-browser-bar i:nth-child(2) { background: #e7bd69; }
+.cart-browser-bar i:nth-child(3) { background: #7dbb91; }
+.cart-browser-bar span {
+  margin-left: auto;
+  color: #788696;
+  font: 600 9px/1 "Public Sans", sans-serif;
+  letter-spacing: .035em;
+}
+.galeria .cart-preview {
+  position: relative;
+  height: 205px;
+  overflow: hidden;
+  background: #fff;
+}
+.galeria .cart-preview .mini {
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+.galeria .cart-preview .mini-in {
+  width: 1000px !important;
+  zoom: .32 !important;
+}
+.galeria .cart-novo {
+  top: 40px;
+  left: 12px;
+  z-index: 4;
+}
+.galeria .cart-info {
+  gap: 9px;
+  padding: 18px 20px 20px;
+}
+.galeria .cart-info strong {
+  color: #17283a;
+  font-size: 19px;
+  letter-spacing: -.02em;
+}
+.galeria .cart-tag {
+  padding: 4px 9px;
+  background: #f1f4f7;
+  color: #536579;
+  border-color: #e0e6ec;
+  font-size: 11px;
+}
+.galeria .cart-para {
+  color: #536579;
+  line-height: 1.5;
+}
+.galeria .cart-estilos {
+  color: #65768a;
+  font-size: 12px;
+  font-weight: 600;
+}
+.galeria .cart-cta {
+  min-height: 46px;
+  margin-top: 5px;
+  border-radius: 11px;
+  transition: filter .2s, transform .2s;
+}
+.galeria .cart-neg:hover .cart-cta {
+  filter: brightness(.97);
+}
+@media (max-width: 600px) {
+  .galeria .cart-preview { height: 210px; }
+  .galeria .cart-preview .mini-in { zoom: .31 !important; }
+  .galeria .cart-info { padding: 17px 17px 18px; }
+}
+@media (max-width: 380px) {
+  .galeria .cart-preview { height: 195px; }
+  .galeria .cart-preview .mini-in { zoom: .29 !important; }
+}
+
+/* Comparador: os dez estilos recebem a mesma moldura e escala visual. */
+.modelos-estilo-card {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: #111d2e;
+  box-shadow: 0 8px 24px rgba(0,0,0,.16);
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.modelos-estilo-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,209,102,.48);
+  box-shadow: 0 16px 34px rgba(0,0,0,.24);
+}
+.modelos-estilo-preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 218px;
+  overflow: hidden;
+  background: #f1f4f7;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.modelos-estilo-preview .mini {
+  height: 188px;
+  background: #fff;
+}
+.modelos-estilo-preview .mini-in {
+  width: 1000px !important;
+  zoom: .29 !important;
+}
+.modelos-estilo-card > div:last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px 17px 17px;
+}
+.modelos-estilo-card strong {
+  color: #fff;
+  font-size: 18px;
+  letter-spacing: -.015em;
+}
+.modelos-estilo-card span {
+  min-height: 38px;
+  color: #bdc9d8;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.modelos-estilo-card b {
+  margin-top: auto;
+  padding-top: 12px;
+}
+@media (max-width: 600px) and (min-width: 421px) {
+  .modelos-estilos-grelha { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .modelos-estilo-preview { height: 174px; }
+  .modelos-estilo-preview .mini { height: 144px; }
+  .modelos-estilo-preview .mini-in { zoom: .25 !important; }
+  .modelos-estilo-card > div:last-child { padding: 13px; }
+}
+@media (max-width: 420px) {
+  .modelos-estilos-grelha { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .modelos-estilo-preview { height: 142px; }
+  .modelos-estilo-preview .mini { height: 112px; }
+  .modelos-estilo-preview .mini-in { zoom: .16 !important; }
+  .modelos-estilo-card > div:last-child { padding: 11px; }
+  .modelos-estilo-card strong { font-size: 15px; }
+  .modelos-estilo-card span { min-height: 50px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .modelos-estilos-grelha { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .modelos-estilo-preview { height: 194px; }
+  .modelos-estilo-preview .mini { height: 164px; }
+  .modelos-estilo-preview .mini-in { zoom: .27 !important; }
+  .modelos-estilo-card > div:last-child { padding: 14px 16px; }
+  .modelos-estilo-card strong { font-size: 17px; }
+  .modelos-estilo-card span { min-height: 0; font-size: 12px; }
+}
