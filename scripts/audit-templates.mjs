@@ -183,7 +183,7 @@ const contrastTokens = (style) => {
   const tokens = {};
   const blocks = [...blocksForSelector(".site {"), ...blocksForSelector(`.site[data-estilo="${style}"] {`)];
   for (const block of blocks) {
-    for (const match of block.matchAll(/--(bg|txt|mut|alt1|alt2|card)\s*:\s*(#[0-9a-f]{3,8})\s*;/gi)) {
+    for (const match of block.matchAll(/--(bg|txt|mut|alt1|alt2|card)\s*:\s*([^;]+);/gi)) {
       tokens[`--${match[1]}`] = match[2];
     }
   }
@@ -203,7 +203,8 @@ const contraste = (foreground, background) => {
 const falhasContraste = styleIds.flatMap((id) => {
   const tokens = contrastTokens(id);
   if (!tokens["--bg"] || !tokens["--txt"] || !tokens["--mut"]) return [`${id}: faltam tokens de cor para verificar contraste`];
-  const surfaces = ["--bg", "--alt1", "--alt2", "--card"].filter((key) => tokens[key]);
+  const isHex = (value) => /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value ?? "");
+  const surfaces = ["--bg", "--alt1", "--alt2", "--card"].filter((key) => isHex(tokens[key]));
   return surfaces.flatMap((surface) => ["--txt", "--mut"].filter((textToken) =>
     contraste(tokens[textToken], tokens[surface]) < 4.5
   ).map((textToken) => `${id}: ${textToken} sobre ${surface}`));
