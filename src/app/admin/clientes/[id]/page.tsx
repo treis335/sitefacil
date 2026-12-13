@@ -29,7 +29,7 @@ export default async function Cliente({ params, searchParams }: { params: Promis
         </dl>
       </section>
       {query.ok && <p className="admin-ok">Guardado.</p>}
-      {query.erro && <p className="erro">{searchParams.erro}</p>}
+      {query.erro && <p className="erro">{query.erro}</p>}
 
       <div className="pseccao"><h2>Sites deste cliente</h2></div>
       {c.sites.length === 0 ? <div className="pcard"><p className="nota">Ainda não tem sites.</p></div> : (
