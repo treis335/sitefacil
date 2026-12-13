@@ -9,35 +9,57 @@ type Resultado = {
   moeda?: string;
 };
 
-function normalizarNome(valor: string) {
-  return valor
+function prepararNome(valor: string): { nome: string; erro?: string } {
+  const entrada = valor
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/^www\./, "")
-    .replace(/\.(pt|com)$/i, "")
+    .split(/[/?#]/, 1)[0]
+    .replace(/\.$/, "");
+
+  const partes = entrada.split(".");
+  if (partes.length > 1) {
+    const extensao = partes.pop();
+    if (extensao !== "pt" && extensao !== "com") {
+      return { nome: "", erro: "De momento, só pode pesquisar domínios .pt e .com." };
+    }
+    if (partes.length !== 1) {
+      return { nome: "", erro: "Introduza apenas o nome principal do domínio, sem subdomínios." };
+    }
+  }
+
+  const nome = partes.join(".")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9-]/g, "")
     .replace(/^-+|-+$/g, "")
     .slice(0, 63);
+
+  if (nome.length < 2) return { nome, erro: "Introduza pelo menos 2 caracteres." };
+  if (nome.length > 63 || nome.startsWith("-") || nome.endsWith("-")) {
+    return { nome: "", erro: "Introduza um nome de domínio válido." };
+  }
+
+  return { nome };
 }
 
 export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: string }) {
-  const [nome, setNome] = useState(() => normalizarNome(nomeInicial));
+  const [nome, setNome] = useState(() => prepararNome(nomeInicial).nome);
   const [resultados, setResultados] = useState<Resultado[]>([]);
   const [erro, setErro] = useState("");
   const [aPesquisar, setAPesquisar] = useState(false);
 
   async function pesquisar(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nomeLimpo = normalizarNome(nome);
-    if (nomeLimpo.length < 2) {
-      setErro("Introduza pelo menos 2 caracteres.");
+    const preparado = prepararNome(nome);
+    if (!preparado.nome || preparado.erro) {
+      setErro(preparado.erro ?? "Introduza um nome de domínio válido.");
+      setResultados([]);
       return;
     }
 
-    setNome(nomeLimpo);
+    setNome(preparado.nome);
     setErro("");
     setResultados([]);
     setAPesquisar(true);
@@ -46,12 +68,13 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
       const resposta = await fetch("/api/dominios/disponibilidade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome: nomeLimpo }),
+        body: JSON.stringify({ nome: preparado.nome }),
       });
       const dados = await resposta.json();
       if (!resposta.ok) throw new Error(dados.erro ?? "Não foi possível pesquisar.");
-      setResultados(dados.resultados ?? []);
-      if (!dados.resultados?.length) setErro("Não recebemos resultados do fornecedor. Tente novamente dentro de momentos.");
+      const lista = Array.isArray(dados.resultados) ? dados.resultados as Resultado[] : [];
+      setResultados(lista);
+      if (lista.length === 0) setErro("Não recebemos resultados do fornecedor. Tente novamente dentro de momentos.");
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível pesquisar.");
     } finally {
@@ -68,23 +91,22 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
             id="dominio-nome"
             value={nome}
             onChange={(event) => {
-              setNome(normalizarNome(event.target.value));
+              setNome(event.target.value.slice(0, 100));
               setResultados([]);
               setErro("");
             }}
             placeholder="nomedaempresa.pt"
-            minLength={2}
-            maxLength={63}
+            maxLength={100}
             required
             autoComplete="off"
             spellCheck={false}
             aria-describedby="dominio-ajuda"
           />
-          <button className="btn" type="submit" disabled={aPesquisar || nome.length < 2}>
+          <button className="btn" type="submit" disabled={aPesquisar || nome.trim().length < 2}>
             {aPesquisar ? "A pesquisar…" : "Ver disponibilidade"}
           </button>
         </div>
-        <p className="nota" id="dominio-ajuda">Pode escrever o nome ou colar um domínio completo. Verificamos .pt e .com automaticamente.</p>
+        <p className="nota" id="dominio-ajuda">Escreva um nome ou cole um domínio completo. Pesquisamos .pt e .com automaticamente.</p>
       </form>
 
       {erro && <p className="dom-erro" role="alert">{erro}</p>}
