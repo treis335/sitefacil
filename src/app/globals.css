@@ -4300,7 +4300,8 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .dom-resultado strong { font-size: 18px; overflow-wrap: anywhere; }
 .dom-livre { color: #16794f; font-size: 13px; font-weight: 700; }
 .dom-ocupado { color: var(--erro); font-size: 13px; font-weight: 700; }
-.dom-preco { font-weight: 700; white-space: nowrap; }
+.dom-preco { display: grid; justify-items: end; gap: 4px; font-weight: 700; white-space: nowrap; }
+.dom-preco span:last-child { color: var(--suave); font-size: 12px; font-weight: 600; }
 .dom-erro { color: var(--erro); margin: 18px 0 0; }
 .dom-como { padding: 36px 0 24px; }
 .dom-como h2 { font-size: 25px; }
@@ -4311,6 +4312,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .dom-campo { flex-direction: column; }
   .dom-campo .btn { width: 100%; }
   .dom-resultado { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .dom-preco { justify-items: start; white-space: normal; }
 }
 
 

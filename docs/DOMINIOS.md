@@ -42,6 +42,18 @@ Produção (só ativar explicitamente com `OPENPROVIDER_MODE=production`):
 
 Executar `supabase/migrations/20261216000000_dominios.sql` no SQL Editor do Supabase.
 
+## Preço de registo e renovação
+
+A pesquisa `POST /domains/check` devolve o preço de registo quando recebe `with_price: true`. Para o preço de renovação anual, o adaptador consulta `GET /domains/prices` com `operation=renew` e `period=1`, usando sempre o preço `reseller` e a respetiva moeda devolvidos pelo fornecedor.
+
+A interface mostra separadamente:
+- Preço de registo inicial.
+- Preço de renovação anual, quando confirmado pela API.
+
+Se a consulta de renovação falhar, o SiteFácil não inventa nem estima esse valor: mostra `Preço a confirmar`. A falha da consulta de renovação não impede a apresentação do resultado de disponibilidade e do preço de registo.
+
+O preço pode mudar por câmbio, promoções, categoria premium e tabela do revendedor. Antes de qualquer ordem de registo, o SiteFácil terá de consultar novamente o preço atual e apresentar o total final, impostos e serviços adicionais ao cliente para confirmação explícita.
+
 ## API implementada
 
 `POST /api/dominios/disponibilidade`
