@@ -122,7 +122,7 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
             {aPesquisar ? "A pesquisar…" : "Ver disponibilidade"}
           </button>
         </div>
-        <p className="nota" id="dominio-ajuda">Escreva um nome ou cole um domínio completo. Pesquisamos .pt e .com automaticamente.</p>
+        <p className="nota" id="dominio-ajuda">Escreva um nome ou cole um domínio completo. Consultamos .pt e .com e mostramos alternativas relevantes quando existirem.</p>
       </form>
 
       {erro && <p className="dom-erro" role="alert">{erro}</p>}
