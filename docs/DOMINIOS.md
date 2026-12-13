@@ -31,6 +31,13 @@ Produção (só ativar explicitamente com `OPENPROVIDER_MODE=production`):
 - Exige conta reseller ativa, acesso API habilitado e eventuais contratos de registry assinados.
 - A produção só deve ser ativada depois de validar custos, faturação, dados do titular e processo de renovação.
 
+## Segurança da autenticação
+
+- O token bearer é reutilizado apenas até perto da validade indicada por `expires_at`, quando o fornecedor a devolve.
+- Se a resposta não incluir uma validade interpretável, a cache é limitada a 15 minutos; não assumimos uma validade fixa longa.
+- A cache é isolada por endpoint, utilizador, palavra-passe e IP configurado.
+- As credenciais e tokens permanecem exclusivamente no servidor.
+
 ## Migração
 
 Executar `supabase/migrations/20261216000000_dominios.sql` no SQL Editor do Supabase.
