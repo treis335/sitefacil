@@ -203,8 +203,8 @@ export async function consultarZonaDnsOpenprovider(valor: string): Promise<ZonaD
   const config = configuracao();
   if (!config) throw new Error("A integração Openprovider ainda não está configurada.");
 
-  const dominio = valor.trim().toLowerCase().replace(/\\.$/, "");
-  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.(?:pt|com)$/.test(dominio)) {
+  const dominio = valor.trim().toLowerCase().replace(/\.$/, "");
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:pt|com)$/.test(dominio)) {
     throw new Error("Domínio inválido. Só são suportados domínios principais .pt e .com.");
   }
 
