@@ -24,6 +24,9 @@ function prepararNome(valor: string): { nome: string; erro?: string } {
     if (extensao !== "pt" && extensao !== "com") {
       return { nome: "", erro: "De momento, só pode pesquisar domínios .pt e .com." };
     }
+    if (partes.length !== 1) {
+      return { nome: "", erro: "Introduza apenas o nome principal do domínio, sem subdomínios." };
+    }
   }
 
   const nome = partes.join(".")
