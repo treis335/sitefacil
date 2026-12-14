@@ -8,6 +8,7 @@ create table if not exists public.checkout_tentativas (
   numero integer not null check (numero > 0),
   chave_idempotencia text not null unique,
   stripe_session_id text unique,
+  parametros jsonb,
   estado text not null default 'criando'
     check (estado in ('criando', 'aberta', 'aguarda_pagamento', 'falhada', 'expirada', 'paga')),
   expira_em timestamptz,
@@ -78,6 +79,39 @@ begin
 end;
 $$;
 
+-- Guarda o snapshot exato dos parâmetros Stripe. Retries e chamadas concorrentes usam sempre o mesmo payload.
+create or replace function public.parametros_checkout(
+  p_tentativa uuid, p_compra uuid, p_parametros jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+declare
+  t public.checkout_tentativas%rowtype;
+begin
+  perform 1 from public.compras where id = p_compra for update;
+  if not found then return null; end if;
+
+  select * into t from public.checkout_tentativas
+   where id = p_tentativa and compra_id = p_compra
+   for update;
+  if not found or t.estado <> 'criando' then return null; end if;
+  if jsonb_typeof(p_parametros) <> 'object' then
+    raise exception 'parâmetros Stripe inválidos';
+  end if;
+
+  if t.parametros is null then
+    update public.checkout_tentativas
+       set parametros = p_parametros, atualizado_em = now()
+     where id = p_tentativa
+     returning parametros into t.parametros;
+  end if;
+  return t.parametros;
+end;
+$;
+
 -- Associa a sessão à tentativa. Se a gravação falhar, o retry usa a mesma chave idempotente.
 create or replace function public.associar_checkout_sessao(
   p_tentativa uuid, p_compra uuid, p_sessao text, p_expira timestamptz
@@ -142,7 +176,7 @@ begin
   if not found then return false; end if;
 
   -- Eventos repetidos ou atrasados nunca fazem uma tentativa regredir.
-  if t.estado in ('paga', 'falhada', 'expirada') then return true; end if;
+  if t.estado in ('paga', 'falhada', 'expirada') then return true; end if;\n  if t.estado = p_estado then return true; end if;
   if p_estado = 'expirada' and t.estado <> 'aberta' then return true; end if;
 
   update public.checkout_tentativas
@@ -223,11 +257,11 @@ $$;
 -- Impede que versões antigas do servidor cumpram pagamentos sem provar a sessão.
 revoke all on function public.cumprir_compra(uuid, text, text, integer, text) from public, anon, authenticated, service_role;
 revoke all on function public.reservar_checkout(uuid) from public, anon, authenticated;
-revoke all on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) from public, anon, authenticated;
+revoke all on function public.parametros_checkout(uuid, uuid, jsonb) from public, anon, authenticated;\nrevoke all on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.atualizar_checkout_estado(uuid, text, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.cumprir_compra(uuid, text, text, integer, text, text) from public, anon, authenticated;
 grant execute on function public.reservar_checkout(uuid) to service_role;
-grant execute on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) to service_role;
+grant execute on function public.parametros_checkout(uuid, uuid, jsonb) to service_role;\ngrant execute on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) to service_role;
 grant execute on function public.atualizar_checkout_estado(uuid, text, text, timestamptz) to service_role;
 grant execute on function public.cumprir_compra(uuid, text, text, integer, text, text) to service_role;
 
