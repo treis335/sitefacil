@@ -115,8 +115,8 @@ function configuracao() {
   // Nunca usar produção por omissão: só é ativada com configuração explícita.
   const modo = modoConfigurado === "production" ? "production" : "sandbox";
   const baseUrlEsperada = modo === "sandbox"
-    ? "https://api.sandbox.openprovider.nl/v1beta"
-    : "https://api.openprovider.eu/v1beta";
+    ? "https://api.sandbox.openprovider.nl/v1"
+    : "https://api.openprovider.eu/v1";
   const baseUrl = (process.env.OPENPROVIDER_API_URL ?? baseUrlEsperada).replace(/\/$/, "");
 
   let urlConfigurada: URL;
@@ -486,7 +486,7 @@ export function fornecedorDominiosConfigurado() {
 
 export function fornecedorDominiosSandboxConfigurado() {
   try {
-    return configuracao()?.baseUrl === "https://api.sandbox.openprovider.nl/v1beta";
+    return configuracao()?.baseUrl === "https://api.sandbox.openprovider.nl/v1";
   } catch {
     return false;
   }
@@ -644,7 +644,7 @@ export async function criarRegistoDominioSandbox(args: {
   }
 
   const configAtual = configuracao();
-  if (!configAtual || configAtual.baseUrl !== "https://api.sandbox.openprovider.nl/v1beta") {
+  if (!configAtual || configAtual.baseUrl !== "https://api.sandbox.openprovider.nl/v1") {
     if (reserva.adquirido) await libertarRegistoNaoSubmetido(args.dominioId, reserva.token).catch(() => false);
     throw new Error("A sandbox Openprovider não está configurada.");
   }
