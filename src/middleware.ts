@@ -5,13 +5,13 @@ import { codigoParceiroValido } from "@/lib/referenciaParceiro";
 
 const ZONAS_CONTA = ["/conta", "/parceiro", "/entrar", "/admin"];
 
-// Guarda a referência sem a expor ao JavaScript do browser.
-// A validade do parceiro é sempre confirmada no servidor no momento da compra.
+// Guarda a referência sem a expor ao JavaScript do browser e protege páginas de proposta.
 function guardarReferencia(req: NextRequest, res: NextResponse) {
   if (req.nextUrl.pathname.startsWith("/proposta/")) {
     res.headers.set("Cache-Control", "private, no-store, max-age=0");
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   }
+  const codigo = req.nextUrl.searchParams.get("ref")?.trim().toLowerCase() ?? "";
   if (codigoParceiroValido(codigo)) {
     res.cookies.set("sf_ref", codigo, {
       httpOnly: true,
