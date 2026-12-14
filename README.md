@@ -7,8 +7,10 @@ Plataforma self-service para pequenos negócios criarem, personalizarem e public
 1. [Índice da documentação](docs/INDICE.md)
 2. [Arquitetura global e fluxogramas](docs/ARQUITETURA-GLOBAL.md)
 3. [Mapa da implementação real](docs/MAPA-IMPLEMENTACAO.md)
-4. [Guia de trabalho](docs/GUIA-DE-TRABALHO.md)
-5. [Roadmap e bloqueios](docs/ROADMAP.md)
+4. [Auditoria de segurança e fluxos](docs/AUDITORIA-SEGURANCA-E-FLUXOS.md)
+5. [Plano de fiabilidade Stripe](docs/PLANO-FIABILIDADE-STRIPE.md)
+6. [Guia de trabalho](docs/GUIA-DE-TRABALHO.md)
+7. [Roadmap e bloqueios](docs/ROADMAP.md)
 
 ## Stack
 
