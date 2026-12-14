@@ -23,7 +23,7 @@ const dados = {
 
 const referencia = "8d6a8f3e-7b11-4b6f-9f2d-2a7b3b0f1234";
 const config = () => ({
-  baseUrl: "https://api.sandbox.openprovider.nl/v1beta",
+  baseUrl: "https://api.sandbox.openprovider.nl/v1",
   username: "sandbox",
   password: "secret",
   ip: "0.0.0.0",
@@ -45,7 +45,7 @@ test("cria customer handle apenas na sandbox", async () => {
     referencia,
     "pt",
     {
-      configuracao: () => ({ ...config(), baseUrl: "https://api.openprovider.eu/v1beta" }),
+      configuracao: () => ({ ...config(), baseUrl: "https://api.openprovider.eu/v1" }),
       token: async () => "token",
       pedido: async (url, init) => {
         chamadas.push({ url, init });

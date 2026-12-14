@@ -56,7 +56,7 @@ export async function criarOuRecuperarRegistoOpenprovider(
 ): Promise<{ registo: DadosRegistoOpenprovider; recuperado: boolean }> {
   validarReferencia(referencia);
   const config = dependencias.configuracao();
-  if (!config || config.baseUrl !== "https://api.sandbox.openprovider.nl/v1beta") {
+  if (!config || config.baseUrl !== "https://api.sandbox.openprovider.nl/v1") {
     throw new Error("O registo de domínios só está disponível na sandbox Openprovider.");
   }
 

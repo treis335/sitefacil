@@ -94,7 +94,7 @@ export async function criarOuRecuperarCustomerOpenprovider(
   validarReferencia(referenciaDominio);
   const config = dependencias.configuracao();
   if (!config) throw new Error("A integração Openprovider ainda não está configurada.");
-  if (config.baseUrl !== "https://api.sandbox.openprovider.nl/v1beta") {
+  if (config.baseUrl !== "https://api.sandbox.openprovider.nl/v1") {
     throw new Error("A criação de titulares só está disponível na sandbox Openprovider.");
   }
 

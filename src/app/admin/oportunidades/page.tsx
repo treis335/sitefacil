@@ -29,10 +29,20 @@ export default async function OportunidadesAdmin({ searchParams }: {
     const texto = [l.nome_negocio,l.tipo_negocio,l.cidade,l.origem_nome].join(" ").toLocaleLowerCase("pt-PT");
     return (!q || texto.includes(q)) && (!params.estado || l.estado === params.estado);
   });
+  const registos = data ?? [];
+  const metricas = [
+    { rotulo: "Novas oportunidades", valor: registos.filter((l) => l.estado === "novo").length },
+    { rotulo: "Em revisão", valor: registos.filter((l) => l.estado === "em_revisao").length },
+    { rotulo: "Demonstrações criadas", valor: registos.filter((l) => l.estado === "demo_criada" || l.estado === "site_criado" || l.estado === "cliente").length },
+    { rotulo: "Clientes confirmados", valor: registos.filter((l) => l.estado === "cliente").length },
+  ];
   return (
     <>
       <div className="pseccao"><h2>Oportunidades comerciais</h2><span>{lista.length} registos</span></div>
-      <p className="nota">Registe apenas dados obtidos de fontes cuja utilização esteja autorizada. Esta área não envia mensagens nem aprova contactos automaticamente.</p>
+      <div className="pstats" aria-label="Resumo do funil comercial">
+        {metricas.map((m) => <div className="pstat" key={m.rotulo}><b>{m.valor}</b><span>{m.rotulo}</span></div>)}
+      </div>
+      <p className="nota">Indicadores calculados sobre os 300 registos mais recentes carregados nesta página. Registe apenas dados obtidos de fontes cuja utilização esteja autorizada. Esta área não envia mensagens nem aprova contactos automaticamente.</p>
       <p className="palerta">«Aprovado» significa apenas que os dados foram revistos para preparar uma demonstração. Não significa autorização para contactar o negócio. As demonstrações usam textos e serviços genéricos do modelo escolhido, que não devem ser apresentados como factos confirmados.</p>
       {params.ok && <p className="admin-ok">Oportunidade guardada.</p>}
       {params.erro && <p className="erro">{params.erro}</p>}
