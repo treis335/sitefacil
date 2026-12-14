@@ -27,7 +27,7 @@ Legenda:
 | SF-012 | Parceiros e atribuição | Em curso | Estruturas existentes; validar permissões e fluxo |
 | SF-013 | Aquisição externa | Preparado | Separação de bots/scripts externos; validar legalidade/origem |
 | SF-014 | Segurança e privacidade | Em curso | Auditoria transversal pendente |
-| SF-015 | Documentação e método | Em curso | Este guia e arquitetura introduzidos nesta série |
+| SF-015 | Documentação e método | Em curso | README atual, índice, arquitetura, guia, mapa de implementação e arquivo histórico versionados no PR #77 |
 
 ## Próxima sequência de execução
 
@@ -75,7 +75,7 @@ Legenda:
 2. **Hetzner:** conta e projeto SiteFacil foram criados; nenhum servidor foi contratado. Não criar servidor até à fase de teste OTE e aprovação de custos.
 3. **Vercel:** manter o plano atual durante desenvolvimento, mas rever termos/planos antes de utilização comercial.
 4. **Supabase:** não presumir execução de migrações pendentes. Pedir confirmação ao proprietário quando a migração for necessária.
-5. **PR #76:** documentação de transição DNA está em revisão; verificar CI e estado antes de merge.
+5. **PR #76:** documentação de transição DNA continua em revisão; CI observada como concluída com sucesso no commit `96d5635`; ainda não foi feito merge.\n6. **PR #77:** arquitetura e guia operacional; base retargeted para a branch do PR #76 para isolar as alterações; CI tem de ser novamente verificada após os últimos commits.
 
 ## Registo de decisões
 
@@ -85,7 +85,7 @@ Legenda:
 | 2026-12-14 | Gateway Hetzner + IPv4 fixo é o destino técnico | Sem custo até ser necessário |
 | 2026-12-14 | Vercel mantém alojamento principal | Gateway apenas para chamadas DNA |
 | 2026-12-14 | OTE antes de Live | Proibidas compras reais durante testes |
-| 2026-12-14 | Documentação versionada na repo | Cada lote atualiza arquitetura, guia e roadmap |
+| 2026-12-14 | Documentação versionada na repo | Cada lote atualiza arquitetura, guia e roadmap |\n| 2026-12-14 | README antigo preservado fora da entrada principal | Instruções históricas não devem ser confundidas com o estado atual |\n| 2026-12-14 | PR #77 baseado na branch do PR #76 | Mantém os dois conjuntos de alterações separados e facilita revisão sequencial |
 
 ## Registo de trabalho
 
