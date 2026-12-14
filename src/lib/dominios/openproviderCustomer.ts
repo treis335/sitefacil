@@ -83,7 +83,13 @@ export async function criarOuRecuperarCustomerOpenprovider(
   dados: DadosTitularDominio,
   referenciaDominio: string,
   extensao: "pt" | "com",
-  dependencias: { configuracao: () => Config | null; token: TokenProvider; pedido: Pedido },
+  dependencias: {
+    configuracao: () => Config | null;
+    token: TokenProvider;
+    pedido: Pedido;
+    permitirCriacao?: boolean;
+    antesDeCriar?: () => Promise<boolean>;
+  },
 ): Promise<{ handle: string; recuperado: boolean }> {
   validarReferencia(referenciaDominio);
   const config = dependencias.configuracao();
@@ -113,6 +119,10 @@ export async function criarOuRecuperarCustomerOpenprovider(
   const existente = await procurar();
   if (existente) return { handle: existente, recuperado: true };
 
+  if (dependencias.permitirCriacao === false) {
+    throw new Error("O titular ainda não foi localizado no fornecedor. A operação permanece em reconciliação e não será repetido qualquer registo.");
+  }
+
   if (extensao === "pt") {
     const url = new URL(config.baseUrl + "/domains/additional-data/customers");
     url.searchParams.set("domain.extension", "pt");
@@ -133,6 +143,10 @@ export async function criarOuRecuperarCustomerOpenprovider(
   }
 
   const payload = construirPayloadClienteOpenprovider(dados, referenciaDominio, extensao);
+  if (dependencias.antesDeCriar && !(await dependencias.antesDeCriar())) {
+    throw new Error("A reserva da operação expirou. O pedido ao fornecedor não foi enviado.");
+  }
+
   try {
     const resposta = await dependencias.pedido<{ handle?: string }>(config.baseUrl + "/customers", {
       method: "POST",
