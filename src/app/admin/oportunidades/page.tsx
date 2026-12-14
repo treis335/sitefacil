@@ -16,7 +16,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
   await exigirAdmin();
   const params = await searchParams;
   const { data, error } = await sbAdmin().from("prospeccao_leads")
-    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,estado,notas,criado_em")
+    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,origem_tipo,origem_integracao_id,estado,notas,criado_em")
     .order("criado_em", { ascending: false }).limit(300);
   const q = (params.q ?? "").trim().toLocaleLowerCase("pt-PT");
   const lista = (data ?? []).filter((l) => {
@@ -66,7 +66,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
           <span>
             <b>{l.nome_negocio}</b><br/>
             <small>{l.tipo_negocio} · {l.cidade} · {estados[l.estado] ?? l.estado}</small><br/>
-            <small>Fonte: <a href={l.origem_url} target="_blank" rel="noreferrer">{l.origem_nome}</a> · Entidade: {l.natureza_entidade === "pessoa_coletiva" ? "Pessoa coletiva" : l.natureza_entidade === "pessoa_singular" ? "Pessoa singular" : "Por confirmar"}</small><br/>
+            <small>Fonte: <a href={l.origem_url} target="_blank" rel="noreferrer">{l.origem_nome}</a> · Entrada: {l.origem_tipo === "api" ? "Integração" : "Manual"} · Entidade: {l.natureza_entidade === "pessoa_coletiva" ? "Pessoa coletiva" : l.natureza_entidade === "pessoa_singular" ? "Pessoa singular" : "Por confirmar"}</small><br/>
             <small>{l.telefone || "Sem telefone"} · {l.email || "Sem email"} · {l.website_url ? "Website indicado" : "Sem website indicado"}</small>
           </span>
           <em>{new Date(l.criado_em).toLocaleDateString("pt-PT")}
