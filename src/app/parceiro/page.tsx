@@ -36,6 +36,10 @@ export default async function Parceiro() {
     propostas = (r.data ?? []) as typeof propostas;
   } catch { propostasIndisponiveis = true; }
   const link = u.codigoRef ? `${SITE_URL}/?ref=${u.codigoRef}` : "";
+  const agora = Date.now();
+  const demosAtivas = propostas.filter((p) => p.estado === "ativa" && new Date(p.expira_em).getTime() > agora).length;
+  const demosExpiradas = propostas.filter((p) => p.estado === "expirada" || (p.estado === "ativa" && new Date(p.expira_em).getTime() <= agora)).length;
+  const demosReclamadas = propostas.filter((p) => p.estado === "reclamada").length;
 
   return (
     <>
@@ -48,6 +52,13 @@ export default async function Parceiro() {
           <div className="wrap estreito">
             <h2>O seu link</h2>
             {link ? <p className="conta-link">{link}</p> : <p className="nota">O seu código de parceiro ainda não foi criado. Falamos consigo em breve.</p>}
+            <div className="pstats" aria-label="Resumo da atividade do parceiro">
+              <div className="pstat"><b>{propostas.length}</b><span>demonstrações criadas</span></div>
+              <div className="pstat"><b>{demosAtivas}</b><span>demonstrações disponíveis</span></div>
+              <div className="pstat"><b>{demosReclamadas}</b><span>demonstrações reclamadas</span></div>
+              <div className="pstat"><b>{indisponivel ? "—" : vendas.length}</b><span>clientes com pagamento confirmado</span></div>
+            </div>
+            {demosExpiradas > 0 && <p className="nota">{demosExpiradas} demonstrações expiradas ou já fora do prazo.</p>}
             <CriarPropostaForm tipos={NEGOCIOS.map(({ id, nome, servicos }) => ({ id, nome, servicos }))} />
             <h2>As minhas demonstrações</h2>
             {propostasIndisponiveis && <p className="nota">Não foi possível carregar as demonstrações. Tente novamente mais tarde.</p>}
