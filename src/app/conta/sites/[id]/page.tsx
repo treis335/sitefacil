@@ -12,6 +12,8 @@ import { limparTextos } from "@/lib/textos";
 import { limparImagens } from "@/lib/imagens";
 import BotaoPagar from "@/components/BotaoPagar";
 import DadosTitularDominioForm from "@/components/DadosTitularDominioForm";
+import { fornecedorDominiosSandboxConfigurado } from "@/lib/dominios/openprovider";
+import { dadosTitularCifragemConfigurada } from "@/lib/dominios/dadosTitular";
 import { RENOVACAO, PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
 export default async function SiteDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagamento?: string }> }) {
@@ -33,6 +35,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
   const rel = siteUrl(s.slug);
   const endereco = rel.startsWith("http") || !host ? rel : `${h.get("x-forwarded-proto") ?? "https"}://${host}${rel}`;
   const redes = [["Instagram", d.instagram], ["Facebook", d.facebook], ["TikTok", d.tiktok]].filter(([, v]) => v);
+  const titularSandboxDisponivel = fornecedorDominiosSandboxConfigurado() && dadosTitularCifragemConfigurada();
 
   return (
     <>
@@ -100,8 +103,11 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
                     {dominio.expiraEm && <div><dt>Válido até</dt><dd>{dataLonga(dominio.expiraEm)}</dd></div>}
                     <div><dt>Renovação automática</dt><dd>{dominio.renovaAutomaticamente ? "Ativada" : "Desativada"}</dd></div>
                   </dl>
-                  {estado === "a_registar" && !dominio.titularConfirmado && (
+                  {estado === "a_registar" && !dominio.titularConfirmado && titularSandboxDisponivel && (
                     <DadosTitularDominioForm dominioId={dominio.id} dominio={dominio.dominio} />
+                  )}
+                  {estado === "a_registar" && !dominio.titularConfirmado && !titularSandboxDisponivel && (
+                    <p className="nota">A preparação automática do titular ficará disponível assim que a ligação segura ao fornecedor estiver configurada.</p>
                   )}
                   {estado === "a_registar" && dominio.titularConfirmado && (
                     <p className="nota" role="status">Titular confirmado no fornecedor de testes. O domínio ainda não foi registado nem comprado.</p>
