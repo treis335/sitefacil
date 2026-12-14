@@ -78,7 +78,7 @@ export async function POST(req: Request) {
   }
   return NextResponse.json({
     id: data.id,
-    url: `${SITE_URL.replace(/\\/$/, "")}/proposta/${token}`,
+    url: SITE_URL.replace(/\/+$/, "") + "/proposta/" + token,
     expiraEm: data.expira_em,
     diasValidade: 7,
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
