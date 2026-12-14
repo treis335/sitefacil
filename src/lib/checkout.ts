@@ -77,7 +77,17 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
       criadoEm: tentativa.criado_em,
     });
     if (acao === "reutilizar" && sessao.url) return { url: sessao.url };
-    if (acao === "aguardar") throw new ErroPagamento("O Stripe está a confirmar o pagamento. Aguarde pela atualização do estado.", 409);
+    if (acao === "aguardar") {
+      if (sessao.status === "complete" && sessao.payment_status !== "paid") {
+        const ate = new Date(Date.now() + 8 * 86400000).toISOString();
+        const { data: atualizada, error: erroEstado } = await sb.rpc("atualizar_checkout_estado", {
+          p_compra: k.id, p_sessao: sessao.id, p_estado: "aguarda_pagamento", p_expira: ate,
+        });
+        if (erroEstado) throw new Error("bd: " + erroEstado.message);
+        if (atualizada !== true) throw new ErroPagamento("Estamos a sincronizar o estado do pagamento. Tente novamente dentro de instantes.", 503);
+      }
+      throw new ErroPagamento("O Stripe está a confirmar o pagamento. Aguarde pela atualização do estado.", 409);
+    }
     if (acao === "expirar") {
       await expirarTentativa(k.id, tentativa.stripe_session_id);
       tentativa = await reservar(k.id);
