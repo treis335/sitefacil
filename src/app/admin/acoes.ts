@@ -6,7 +6,7 @@ import { sbSessao, authConfigurado } from "@/lib/auth";
 import { adminConfigurado, exigirAdmin, passwordCerta, senhaAtiva, tokenAdmin } from "@/lib/admin";
 import { definirPapel, registar, renovarSite, responderPedido as gravarResposta } from "@/lib/dbAdmin";
 import { diferencas, valoresEditaveis, versaoSite } from "@/lib/versaoSite";
-import { db } from "@/lib/db";
+import { db, sbAdmin } from "@/lib/db";
 import { getEstilo } from "@/lib/negocios";
 
 export async function entrar(fd: FormData) {
@@ -94,4 +94,22 @@ export async function mudarPapel(fd: FormData) {
   } catch (e) { redirect(com(`erro=${msg(e)}`)); }
   revalidatePath("/admin/clientes"); revalidatePath(`/admin/clientes/${id}`);
   redirect(com("ok=1"));
+}
+
+
+export async function cancelarProposta(fd: FormData) {
+  const adm = await exigirAdmin();
+  const id = t(fd, "id");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin/propostas?erro=id");
+  const { data, error } = await sbAdmin()
+    .from("propostas_sites")
+    .update({ estado: "cancelada", updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("estado", "ativa")
+    .select("id")
+    .maybeSingle();
+  if (error || !data) redirect("/admin/propostas?erro=" + encodeURIComponent("A proposta já não está disponível para cancelamento."));
+  try { await registar(quem(adm), "cancelar_proposta", id, {}); } catch {}
+  revalidatePath("/admin/propostas");
+  redirect("/admin/propostas?ok=1");
 }

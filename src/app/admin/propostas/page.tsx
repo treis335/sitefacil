@@ -1,31 +1,52 @@
 import { exigirAdmin } from "@/lib/admin";
 import { sbAdmin } from "@/lib/db";
+import { cancelarProposta } from "../acoes";
 
 export const dynamic = "force-dynamic";
 
 const data = (d: string) => new Date(d).toLocaleString("pt-PT", { dateStyle: "medium", timeStyle: "short" });
 const estados: Record<string, string> = { ativa: "Disponível", a_converter: "A ser reclamada", reclamada: "Convertida", expirada: "Expirada", cancelada: "Cancelada" };
 
-export default async function PropostasAdmin() {
+export default async function PropostasAdmin({ searchParams }: { searchParams: Promise<{ q?: string; estado?: string; origem?: string; ok?: string; erro?: string }> }) {
   await exigirAdmin();
+  const params = await searchParams;
+  const filtroEstado = ["ativa", "a_converter", "reclamada", "expirada", "cancelada"].includes(params.estado ?? "") ? params.estado! : "";
+  const filtroOrigem = ["manual", "api", "prospeccao"].includes(params.origem ?? "") ? params.origem! : "";
   const { data: propostas, error } = await sbAdmin().from("propostas_sites")
     .select("id,dados_site,parceiro_ref,criado_por,origem,estado,expira_em,created_at,claimed_site_id")
-    .order("created_at", { ascending: false }).limit(300);
+    .order("created_at", { ascending: false }).limit(500);
+  const q = (params.q ?? "").trim().toLocaleLowerCase("pt-PT");
+  const lista = (propostas ?? []).filter((p) => {
+    const d = (p.dados_site ?? {}) as { nome?: string; cidade?: string; tipo?: string };
+    const texto = [d.nome, d.cidade, d.tipo, p.parceiro_ref, p.criado_por].join(" ").toLocaleLowerCase("pt-PT");
+    const estadoAtual = p.estado === "ativa" && new Date(p.expira_em).getTime() <= Date.now() ? "expirada" : p.estado;
+    return (!q || texto.includes(q)) && (!filtroEstado || estadoAtual === filtroEstado) && (!filtroOrigem || p.origem === filtroOrigem);
+  });
   return (
     <>
-      <div className="pseccao"><h2>Propostas e demonstrações</h2><span>{propostas?.length ?? 0} registos recentes</span></div>
+      <div className="pseccao"><h2>Propostas e demonstrações</h2><span>{lista.length} de {propostas?.length ?? 0} registos recentes</span></div>
+      {params.ok && <p className="admin-ok">Proposta cancelada com sucesso.</p>}
+      {params.erro && <p className="erro">Não foi possível cancelar: {params.erro}</p>}
+      <form className="linha" style={{ marginBottom: 14 }}>
+        <input name="q" placeholder="Pesquisar negócio, cidade ou parceiro…" defaultValue={params.q} />
+        <select name="estado" defaultValue={filtroEstado}><option value="">Todos os estados</option><option value="ativa">Disponíveis</option><option value="a_converter">A ser reclamadas</option><option value="reclamada">Convertidas</option><option value="expirada">Expiradas</option><option value="cancelada">Canceladas</option></select>
+        <select name="origem" defaultValue={filtroOrigem}><option value="">Todas as origens</option><option value="manual">Manual</option><option value="api">API</option><option value="prospeccao">Prospecção</option></select>
+        <button className="btn">Filtrar</button>
+      </form>
       {error && <p className="erro">Não foi possível carregar as propostas: {error.message}</p>}
-      {!error && (!propostas || propostas.length === 0) && <div className="pcard"><p className="nota">Ainda não existem propostas.</p></div>}
-      {propostas && propostas.length > 0 && <div className="pcard"><ul className="conta-pedidos">{propostas.map((p) => {
+      {!error && lista.length === 0 && <div className="pcard"><p className="nota">Não existem propostas para estes filtros.</p></div>}
+      {lista.length > 0 && <div className="pcard"><ul className="conta-pedidos">{lista.map((p) => {
         const d = (p.dados_site ?? {}) as { nome?: string; cidade?: string; tipo?: string };
         const expirou = p.estado === "ativa" && new Date(p.expira_em).getTime() <= Date.now();
         const estado = expirou ? "Expirada" : estados[p.estado] ?? p.estado;
         return <li key={p.id}>
           <span><b>{d.nome || "Negócio sem nome"}</b><br /><small>{d.cidade || "Sem cidade"} · {d.tipo || "Tipo não indicado"} · {estado}</small><br /><small>Origem: {p.origem} · Parceiro: {p.parceiro_ref || "Direto"} · Criador: {p.criado_por || "Sistema"}</small></span>
-          <em>Criada {data(p.created_at)}<br />{p.claimed_site_id ? "Convertida" : `Expira ${data(p.expira_em)}`}</em>
+          <em>Criada {data(p.created_at)}<br />{p.claimed_site_id ? "Convertida" : `Expira ${data(p.expira_em)}`}
+            {p.estado === "ativa" && !expirou && <form action={cancelarProposta} style={{ marginTop: 8 }}><input type="hidden" name="id" value={p.id} /><button className="btn btn-sec btn-sm">Cancelar demonstração</button></form>}
+          </em>
         </li>;
       })}</ul></div>}
-      <p className="nota">Por segurança, os links privados não são guardados em texto e não podem ser reconstruídos a partir desta lista. As demonstrações expiradas são limpas automaticamente.</p>
+      <p className="nota">Os links privados não são guardados em texto e não podem ser reconstruídos. As demonstrações expiradas são limpas automaticamente.</p>
     </>
   );
 }
