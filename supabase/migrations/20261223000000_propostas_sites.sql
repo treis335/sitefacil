@@ -36,10 +36,10 @@ begin
   if p.estado = 'ativa' and p.expira_em > now() then
     update public.propostas_sites set estado='a_converter', claimed_by=p_user_id, updated_at=now()
       where id=p.id returning * into p;
-  elsif p.estado = 'a_converter' and p.claimed_by = p_user_id and p.updated_at < now() - interval '2 minutes' then
+  elsif p.estado = 'a_converter' and p.claimed_by = p_user_id and p.expira_em > now() and p.updated_at < now() - interval '2 minutes' then
     update public.propostas_sites set updated_at=now() where id=p.id returning * into p;
   else
-    return jsonb_build_object('estado', case when p.expira_em <= now() and p.estado='ativa' then 'expirada' else p.estado end);
+    return jsonb_build_object('estado', case when p.expira_em <= now() and p.estado in ('ativa','a_converter') then 'expirada' else p.estado end);
   end if;
   return jsonb_build_object('estado',p.estado,'id',p.id,'dados_site',p.dados_site,'parceiro_ref',p.parceiro_ref,'claimed_site_id',p.claimed_site_id,'claimed_by',p.claimed_by);
 end $$;
