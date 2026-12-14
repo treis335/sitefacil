@@ -94,13 +94,9 @@ A migração `supabase/migrations/20261218000000_dados_titular_dominio_temporari
 - RLS ativo, sem policy de acesso para utilizadores, e permissões revogadas a `anon` e `authenticated`.
 - Só o servidor com `service_role` pode ler ou escrever.
 
-O módulo `src/lib/dominios/dadosTitular.ts` prepara cifragem autenticada AES-256-GCM, com IV aleatório por registo. A chave é exclusiva do servidor e deve ser configurada como `DOMINIOS_DADOS_TITULAR_KEY`. Gerar uma chave com:
+O módulo `src/lib/dominios/dadosTitular.ts` implementa cifragem autenticada AES-256-GCM, com IV aleatório por registo. A chave é exclusiva do servidor e deve ser configurada como `DOMINIOS_DADOS_TITULAR_KEY`; tem de representar 32 bytes aleatórios codificados em Base64. Gerar e guardar a chave através de um gestor de segredos ou ambiente seguro, sem a colocar em código, mensagens, tickets ou logs. Nunca usar o prefixo `NEXT_PUBLIC_`. A mesma chave tem de ser preservada para conseguir decifrar dados temporários que ainda estejam dentro do prazo.
 
-`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
-
-Guardar o resultado diretamente nas variáveis de ambiente da Vercel e no ambiente local seguro. Nunca enviar a chave por chat, nunca usar prefixo `NEXT_PUBLIC_`, e manter cópia segura para recuperação dos dados cifrados existentes.
-
-**Estado desta preparação:** o esquema e o módulo de cifragem estão preparados, mas ainda não existe formulário de recolha, escrita/leitura da tabela, criação de contacto ou chamada a partir do Stripe. A limpeza diária dos registos expirados já está ligada ao cron existente e é executada de forma isolada, sem impedir as restantes tarefas do cron. A eliminação imediata após a criação confirmada do contacto no fornecedor será ligada quando a criação de contactos estiver implementada. Não recolher dados reais até essas etapas estarem concluídas e testadas.
+**Estado atual:** existe um formulário de titularidade na página de detalhe do site e o endpoint autenticado `POST /api/dominios/{id}/titular`. O fluxo valida a sessão, a propriedade do domínio e o consentimento explícito; cifra os dados temporariamente, usa uma operação persistente idempotente para criar/recuperar o customer Openprovider e elimina os dados cifrados após confirmação. Se o resultado do fornecedor for incerto, os dados permanecem cifrados para reconciliação, com expiração máxima de 24 horas. A limpeza diária dos registos expirados está ligada ao cron. O fluxo de criação de customers está limitado à sandbox e não regista nem compra domínios. Não utilizar dados pessoais reais em testes de integração sem consentimento e necessidade legítima.
 
 A informação mínima prevista inclui nome do titular/representante, eventual nome da empresa, identificador fiscal quando exigido, email, telefone e morada. O SiteFácil não pretende recolher nem guardar cópias de documentos de identificação; pedidos documentais do registry devem ser tratados pelo canal seguro do fornecedor.
 
