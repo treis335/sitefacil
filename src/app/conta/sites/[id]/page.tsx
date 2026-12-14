@@ -132,7 +132,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
             {redes.length > 0 && <div><dt>Redes sociais</dt><dd>{redes.map(([n, v]) => `${n}: ${v}`).join(" · ")}</dd></div>}
           </dl>
           {d.servicos.length > 0 && <><p className="pmini">Serviços</p><ul className="pchips">{d.servicos.map((x) => (<li key={x}>{x}</li>))}</ul></>}
-          <p className="nota">Os textos do site (títulos, subtítulos, descrições) pode editá-los já em <Link href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link>. Para mudar o resto (contactos, fotos, serviços), peça-nos a alteração. Tratamos nós.</p>
+          <p className="nota">Pode personalizar o site diretamente: contactos, serviços, fotografias, cores e textos. As alterações ficam guardadas quando carregar em Guardar.</p>
           <PedidoForm siteId={s.id} />
         </section>
         <section className="pcard">
