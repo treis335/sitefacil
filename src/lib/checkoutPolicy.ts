@@ -1,5 +1,5 @@
 export type EstadoTentativaCheckout = "criando" | "aberta" | "aguarda_pagamento" | "falhada" | "expirada" | "paga";
-export type EstadoSessaoStripe = "open" | "complete" | "expired" | null;
+export type EstadoSessaoStripe = string | null;
 export type AcaoCheckout = "criar" | "reutilizar" | "expirar" | "aguardar" | "revisao";
 
 const LIMITE_RECUPERACAO_MS = 20 * 60 * 60 * 1000;
