@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import type { DisponibilidadeDominio, EstadoDominio, FornecedorDominios } from "./types";
+import { criarOuRecuperarCustomerOpenprovider } from "./openproviderCustomer";
+import type { DadosTitularDominio } from "./dadosTitular";
 
 type OpenproviderEnvelope<T> = {
   code?: number;
@@ -475,3 +477,19 @@ export function fornecedorDominiosConfigurado() {
 }
 
 export const fornecedorDominios: FornecedorDominios = new OpenproviderDomains();
+
+/**
+ * Cria ou recupera um customer handle para um domínio, exclusivamente na sandbox.
+ * O payload pessoal é recebido apenas em memória e nunca é registado em logs.
+ */
+export async function criarCustomerTitularSandbox(
+  dados: DadosTitularDominio,
+  referenciaDominio: string,
+  extensao: "pt" | "com",
+) {
+  return criarOuRecuperarCustomerOpenprovider(dados, referenciaDominio, extensao, {
+    configuracao,
+    token: (config) => token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey),
+    pedido,
+  });
+}
