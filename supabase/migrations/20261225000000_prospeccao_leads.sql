@@ -7,11 +7,14 @@ create table if not exists public.prospeccao_leads (
   telefone text not null default '',
   email text not null default '',
   website_url text not null default '',
+  website_ausente_verificado_em timestamptz,
   natureza_entidade text not null default 'desconhecida'
     check (natureza_entidade in ('pessoa_coletiva','pessoa_singular','desconhecida')),
   origem_nome text not null check (char_length(origem_nome) between 2 and 100),
   origem_url text not null check (char_length(origem_url) between 8 and 500),
   origem_licenca text not null default '',
+  origem_integracao_id uuid references public.propostas_integracoes(id) on delete set null,
+  origem_tipo text not null default 'manual' check (origem_tipo in ('manual','api')),
   origem_verificada_em timestamptz,
   estado text not null default 'novo'
     check (estado in ('novo','em_revisao','aprovado','demo_criada','sem_interesse','oposicao','rejeitado')),
