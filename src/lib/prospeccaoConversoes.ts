@@ -39,6 +39,7 @@ export async function sincronizarConversoesLeads() {
   let atualizadas = 0;
 
   for (const lead of leads) {
+    if (!lead.proposta_id) continue;
     const proposta = propostaPorId.get(lead.proposta_id);
     const siteId = proposta?.claimed_site_id;
     if (!proposta || proposta.estado !== "reclamada" || !siteId) continue;
