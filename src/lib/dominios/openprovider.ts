@@ -483,6 +483,14 @@ export function fornecedorDominiosConfigurado() {
   return Boolean(process.env.OPENPROVIDER_USERNAME && process.env.OPENPROVIDER_PASSWORD);
 }
 
+export function fornecedorDominiosSandboxConfigurado() {
+  try {
+    return configuracao()?.baseUrl === "https://api.sandbox.openprovider.nl/v1beta";
+  } catch {
+    return false;
+  }
+}
+
 export const fornecedorDominios: FornecedorDominios = new OpenproviderDomains();
 
 /**
