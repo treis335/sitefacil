@@ -99,7 +99,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
                   </div>
                   {estado === "validacao_pendente" && (
                     <p className="nota" role="status">
-                      O fornecedor está a validar a titularidade. Verifique o email indicado no registo e conclua os pedidos de confirmação recebidos. O domínio só ficará online depois desta validação, da configuração DNS e da ativação do HTTPS.
+                      Estamos a confirmar que o domínio fica registado em seu nome. Se receber um pedido de confirmação no email indicado, basta seguir as instruções. Assim que estiver confirmado, tratamos automaticamente da ligação ao site e da ligação segura.
                     </p>
                   )}
                   <dl className="dominio-site-dados">
