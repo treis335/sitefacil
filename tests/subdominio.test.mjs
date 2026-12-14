@@ -10,7 +10,7 @@ test("gera alternativa válida para nomes curtos", () => {
 
 test("normaliza nomes e limita o endereço gerado", () => {
   const slug = slugAlternativo("A Minha Empresa com um Nome Muito Comprido", "0123abcd");
-  assert.equal(slug, "a-minha-empresa-com-um-nome-muito-0123abcd");
+  assert.equal(slug, "a-minha-empresa-com-um-nome-mui-0123abcd");
   assert.ok(slug.length <= 40);
   assert.equal(subdominioValido(slug), true);
 });
