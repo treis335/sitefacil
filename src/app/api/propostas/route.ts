@@ -24,10 +24,9 @@ export async function POST(req: Request) {
   if (u.papel !== "parceiro" && u.papel !== "admin") {
     return NextResponse.json({ erro: "Apenas parceiros e administradores podem criar propostas." }, { status: 403 });
   }
-  if (Number(req.headers.get("content-length") ?? 0) > 30_000) {
-    return NextResponse.json({ erro: "Pedido demasiado grande." }, { status: 413 });
-  }
-  const b = await req.json().catch(() => null);
+  const raw = await req.text();
+  if (raw.length > 30_000) return NextResponse.json({ erro: "Pedido demasiado grande." }, { status: 413 });
+  const b = (() => { try { return JSON.parse(raw); } catch { return null; } })();
   if (!b || typeof b !== "object" || Array.isArray(b) || typeof b.tipo !== "string" || !getTipo(b.tipo)) {
     return NextResponse.json({ erro: "Dados inválidos." }, { status: 400 });
   }
