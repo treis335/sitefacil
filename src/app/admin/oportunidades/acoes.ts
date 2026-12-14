@@ -139,8 +139,15 @@ export async function criarDemoDeLead(fd: FormData) {
     .eq("id", id).eq("estado", "em_revisao").is("proposta_id", null)
     .select("id").maybeSingle();
   if (associacaoErro || !associada) {
+    // Se a oportunidade recebeu oposição durante a criação, não deixar a demo órfã ativa.
+    const { error: cancelamentoErro } = await sb.from("propostas_sites")
+      .update({ estado: "cancelada", updated_at: new Date().toISOString() })
+      .eq("id", proposta.id).eq("estado", "ativa");
+    if (cancelamentoErro) {
+      console.error("[prospeccao] falha ao cancelar proposta sem associação:", id, proposta.id);
+    }
     console.error("[prospeccao] proposta criada mas associação pendente:", id, proposta.id);
-    redirect("/admin/oportunidades?erro=" + encodeURIComponent("A demonstração foi criada, mas a associação ficou pendente. Consulte Propostas no painel."));
+    redirect("/admin/oportunidades?erro=" + encodeURIComponent("A demonstração não ficou associada à oportunidade e foi cancelada para evitar uma proposta ativa sem controlo. Consulte Propostas no painel."));
   }
   revalidatePath("/admin/oportunidades");
   revalidatePath("/admin/propostas");
