@@ -29,6 +29,37 @@ async function revalidar(siteId: string | null) {
 
 export type Resultado = "ok" | "ja_pago" | "pagamento_duplicado" | "sessao_invalida" | "reembolsado" | "valor_errado" | "sem_compra" | "pago_sem_site" | "ignorado" | "pendente";
 
+// Depois de um pagamento confirmado, fecha sessões antigas que ainda estejam abertas.
+async function encerrarOutrasSessoes(compraId: string, sessaoAtual: string) {
+  const { data, error } = await sbAdmin().from("checkout_tentativas")
+    .select("stripe_session_id, estado")
+    .eq("compra_id", compraId)
+    .neq("stripe_session_id", sessaoAtual)
+    .in("estado", ["aberta", "aguarda_pagamento"]);
+  if (error) {
+    log("não foi possível listar outras sessões da compra", { compra: compraId, erro: error.message });
+    return;
+  }
+
+  for (const tentativa of (data ?? []) as { stripe_session_id: string | null; estado: string }[]) {
+    if (!tentativa.stripe_session_id) continue;
+    try {
+      const outra = await stripe().checkout.sessions.retrieve(tentativa.stripe_session_id);
+      if (outra.status === "open") {
+        await stripe().checkout.sessions.expire(outra.id);
+        const { error: erroEstado } = await sbAdmin().rpc("atualizar_checkout_estado", {
+          p_compra: compraId, p_sessao: outra.id, p_estado: "expirada", p_expira: null,
+        });
+        if (erroEstado) log("sessão antiga expirada no Stripe mas não atualizada na base", { compra: compraId, sessao: outra.id, erro: erroEstado.message });
+      } else if (outra.status === "complete" && outra.payment_status !== "paid") {
+        log("ALERTA: existe outra sessão concluída com pagamento assíncrono ainda pendente", { compra: compraId, sessao: outra.id });
+      }
+    } catch (e) {
+      log("não foi possível encerrar uma sessão anterior", { compra: compraId, sessao: tentativa.stripe_session_id, erro: (e as Error).message });
+    }
+  }
+}
+
 // Cumpre uma sessão paga. Idempotente: a função SQL decide tudo numa só transação.
 export async function cumprirSessao(s: Stripe.Checkout.Session): Promise<Resultado> {
   if (s.payment_status !== "paid") return "pendente";
@@ -44,6 +75,9 @@ export async function cumprirSessao(s: Stripe.Checkout.Session): Promise<Resulta
   if (r === "valor_errado" || r === "sem_compra" || r === "pago_sem_site" || r === "sessao_invalida") log(`compra não cumprida: ${r}`, { sessao: s.id, compra: compraId, total: s.amount_total, moeda: s.currency });
   if (r === "sessao_invalida") throw new Error("A sessão Stripe ainda não está associada à tentativa; o webhook deve ser repetido.");
   if (r === "pagamento_duplicado") log("ALERTA: outra sessão da compra já foi paga; requer reconciliação e possível reembolso manual", { sessao: s.id, compra: compraId, paymentIntent: pi });
+  if (r === "ok" || r === "ja_pago" || r === "pagamento_duplicado") {
+    await encerrarOutrasSessoes(compraId, s.id);
+  }
   if (r === "ok") {
     await revalidar(s.metadata?.site_id ?? null);
     await avisarPagamento(compraId); // o pagamento já está feito: se o email falhar, não se desfaz nada (fica registado)
