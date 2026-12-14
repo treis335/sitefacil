@@ -83,7 +83,13 @@ export async function criarOuRecuperarCustomerOpenprovider(
   dados: DadosTitularDominio,
   referenciaDominio: string,
   extensao: "pt" | "com",
-  dependencias: { configuracao: () => Config | null; token: TokenProvider; pedido: Pedido },
+  dependencias: {
+    configuracao: () => Config | null;
+    token: TokenProvider;
+    pedido: Pedido;
+    permitirCriacao?: boolean;
+    antesDeCriar?: () => Promise<boolean>;
+  },
 ): Promise<{ handle: string; recuperado: boolean }> {
   validarReferencia(referenciaDominio);
   const config = dependencias.configuracao();
@@ -107,11 +113,21 @@ export async function criarOuRecuperarCustomerOpenprovider(
     if (encontrados.length > 1) {
       throw new Error("Foram encontrados vários titulares para a mesma referência. É necessária verificação manual.");
     }
-    return encontrados[0] ? extrairHandle(encontrados[0]) : null;
+    if (!encontrados[0]) return null;
+
+    const handle = extrairHandle(encontrados[0]);
+    if (!handle) {
+      throw new Error("Foi encontrado um titular com a referência correta, mas sem handle válido. É necessária reconciliação manual.");
+    }
+    return handle;
   };
 
   const existente = await procurar();
   if (existente) return { handle: existente, recuperado: true };
+
+  if (dependencias.permitirCriacao === false) {
+    throw new Error("O titular ainda não foi localizado no fornecedor. A operação permanece em reconciliação e não será repetido qualquer registo.");
+  }
 
   if (extensao === "pt") {
     const url = new URL(config.baseUrl + "/domains/additional-data/customers");
@@ -122,7 +138,7 @@ export async function criarOuRecuperarCustomerOpenprovider(
     });
     const suportados = new Set(["cif_nif_number", "vat"]);
     const desconhecidos = (resposta.data ?? []).filter(
-      (campo) => campo.required === true && campo.name && !suportados.has(campo.name),
+      (campo) => campo.required === true && (!campo.name || !suportados.has(campo.name)),
     );
     if (desconhecidos.length) {
       throw new Error("A Openprovider exige dados adicionais .pt ainda não suportados. O titular não foi enviado.");
@@ -133,6 +149,10 @@ export async function criarOuRecuperarCustomerOpenprovider(
   }
 
   const payload = construirPayloadClienteOpenprovider(dados, referenciaDominio, extensao);
+  if (dependencias.antesDeCriar && !(await dependencias.antesDeCriar())) {
+    throw new Error("A reserva da operação expirou. O pedido ao fornecedor não foi enviado.");
+  }
+
   try {
     const resposta = await dependencias.pedido<{ handle?: string }>(config.baseUrl + "/customers", {
       method: "POST",

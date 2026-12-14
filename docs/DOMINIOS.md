@@ -45,6 +45,7 @@ Executar pela ordem indicada no SQL Editor do Supabase:
 1. `supabase/migrations/20261216000000_dominios.sql` — tabela principal de domínios.
 2. `supabase/migrations/20261217000000_dominios_validacao_pendente.sql` — estado de validação do titular.
 3. `supabase/migrations/20261218000000_dados_titular_dominio_temporarios.sql` — armazenamento temporário cifrado.
+4. `supabase/migrations/20261219000000_operacoes_customer_idempotentes.sql` — bloqueio persistente e reconciliação de criação de titulares.
 
 ## Sugestões automáticas de nomes
 
@@ -116,9 +117,17 @@ O adaptador `src/lib/dominios/openproviderCustomer.ts`:
 - Usa uma referência UUID técnica no campo interno `comments` do customer para localizar uma criação anterior depois de um timeout. Antes de qualquer novo POST, pesquisa essa referência através de `GET /customers?comment_pattern=...`.
 - Não regista dados pessoais nem o payload em logs.
 
-A referência técnica permite recuperar uma criação cuja resposta se perdeu, sem repetir cegamente o POST. Se a pesquisa devolver mais do que um resultado ou não permitir confirmar o handle, o processo pára para reconciliação; não tenta criar outro customer automaticamente.
+A referência técnica permite recuperar uma criação cuja resposta se perdeu, sem repetir cegamente o POST. A migração `20261219000000_operacoes_customer_idempotentes.sql` acrescenta uma operação persistente por domínio e funções SQL atómicas para reservar a criação, marcar o momento anterior ao POST, confirmar o handle e libertar apenas operações que ainda não foram submetidas.
 
-**Limite atual:** o adaptador e os testes estão preparados, mas ainda não existe formulário/endpoint de submissão ligado à conta, nem gravação do handle em `dominios.fornecedor_contacto_id`. Os dados cifrados temporários continuam a ser apagados apenas pela rotina de expiração; a eliminação imediata será ligada quando o fluxo de submissão e confirmação estiver implementado. Não recolher dados reais nem iniciar compras nesta fase.
+O estado passa por:
+- `preparacao`: reserva exclusiva antes de qualquer pedido de criação; uma reserva abandonada pode ser recuperada após dois minutos, desde que nenhum POST tenha sido marcado.
+- `submetido`: gravado na base de dados imediatamente antes do POST. A partir daqui, nenhum pedido automático pode voltar a criar o customer.
+- `reconciliacao`: a resposta ficou incerta; o sistema apenas pesquisa a referência no fornecedor e nunca repete o POST.
+- `confirmado`: o handle é guardado na operação e em `dominios.fornecedor_contacto_id`.
+
+Se o processo terminar depois de marcar `submetido`, mas antes de o fornecedor receber o pedido, a operação pode exigir reconciliação manual. Esta escolha é intencional: é preferível parar e pedir verificação a criar titulares duplicados. A pesquisa remota pode não ser imediatamente consistente; a ausência de resultado nunca autoriza um segundo POST.
+
+**Limite atual:** o adaptador e o bloqueio persistente estão preparados, mas ainda não existe formulário/endpoint de submissão ligado à conta nem integração com o checkout. A nova migração tem de ser executada manualmente no Supabase antes de qualquer chamada ao fluxo de criação. Os dados cifrados temporários continuam a ser apagados pela rotina de expiração; a eliminação imediata será ligada quando o fluxo de submissão e confirmação estiver implementado. Não recolher dados reais nem iniciar compras nesta fase.
 
 ## Planeamento DNS sem alterações
 

@@ -2,6 +2,13 @@ import { createHash } from "node:crypto";
 import type { DisponibilidadeDominio, EstadoDominio, FornecedorDominios } from "./types";
 import { criarOuRecuperarCustomerOpenprovider } from "./openproviderCustomer";
 import type { DadosTitularDominio } from "./dadosTitular";
+import {
+  reclamarOperacaoCustomer,
+  marcarCustomerSubmetido,
+  confirmarCustomer,
+  marcarCustomerEmReconciliacao,
+  libertarCustomerNaoSubmetido,
+} from "./customerOperationStorage";
 
 type OpenproviderEnvelope<T> = {
   code?: number;
@@ -479,17 +486,70 @@ export function fornecedorDominiosConfigurado() {
 export const fornecedorDominios: FornecedorDominios = new OpenproviderDomains();
 
 /**
- * Cria ou recupera um customer handle para um domínio, exclusivamente na sandbox.
- * O payload pessoal é recebido apenas em memória e nunca é registado em logs.
+ * Cria ou recupera um customer handle exclusivamente na sandbox.
+ * A reserva persistente impede POSTs concorrentes e qualquer repetição após submissão incerta.
  */
 export async function criarCustomerTitularSandbox(
   dados: DadosTitularDominio,
   referenciaDominio: string,
   extensao: "pt" | "com",
+  utilizadorId: string,
 ) {
-  return criarOuRecuperarCustomerOpenprovider(dados, referenciaDominio, extensao, {
-    configuracao,
-    token: (config) => token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey),
-    pedido,
-  });
+  const reserva = await reclamarOperacaoCustomer(referenciaDominio, utilizadorId);
+
+  if (reserva.estado === "confirmado") {
+    if (reserva.fornecedor_handle) {
+      return { handle: reserva.fornecedor_handle, recuperado: true };
+    }
+    throw new Error("A operação está marcada como confirmada, mas não tem um handle válido. É necessária reconciliação manual.");
+  }
+
+  if (!reserva.adquirido && (reserva.estado === "submetido" || reserva.estado === "reconciliacao")) {
+    try {
+      const resultado = await criarOuRecuperarCustomerOpenprovider(dados, referenciaDominio, extensao, {
+        configuracao,
+        token: (config) => token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey),
+        pedido,
+        permitirCriacao: false,
+      });
+      const confirmado = await confirmarCustomer(referenciaDominio, reserva.token, resultado.handle);
+      if (!confirmado) throw new Error("O titular foi localizado, mas não foi possível confirmar o estado local.");
+      return { ...resultado, recuperado: true };
+    } catch {
+      await marcarCustomerEmReconciliacao(referenciaDominio, reserva.token).catch(() => false);
+      throw new Error("A criação anterior ainda não pode ser confirmada. O SiteFácil continuará a reconciliar sem repetir o pedido ao fornecedor.");
+    }
+  }
+
+  if (!reserva.adquirido) {
+    throw new Error("Já existe uma operação de titular em preparação. Tente novamente dentro de instantes.");
+  }
+
+  let postSubmetido = false;
+  try {
+    const resultado = await criarOuRecuperarCustomerOpenprovider(dados, referenciaDominio, extensao, {
+      configuracao,
+      token: (config) => token(config.baseUrl, config.username, config.password, config.ip, config.cacheKey),
+      pedido,
+      permitirCriacao: true,
+      antesDeCriar: async () => {
+        const marcado = await marcarCustomerSubmetido(referenciaDominio, reserva.token);
+        postSubmetido = marcado;
+        return marcado;
+      },
+    });
+
+    const confirmado = await confirmarCustomer(referenciaDominio, reserva.token, resultado.handle);
+    if (!confirmado) {
+      throw new Error("O titular foi criado, mas a confirmação local ficou pendente de reconciliação.");
+    }
+    return resultado;
+  } catch (erro) {
+    if (postSubmetido) {
+      await marcarCustomerEmReconciliacao(referenciaDominio, reserva.token).catch(() => false);
+    } else {
+      await libertarCustomerNaoSubmetido(referenciaDominio, reserva.token).catch(() => false);
+    }
+    throw erro;
+  }
 }

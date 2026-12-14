@@ -49,6 +49,7 @@ test("cria customer handle apenas na sandbox", async () => {
       token: async () => "token",
       pedido: async (url, init) => {
         chamadas.push({ url, init });
+        if (url.includes("/domains/additional-data/customers?")) return { data: [] };
         return { data: { results: [] } };
       },
     },
@@ -89,6 +90,70 @@ test("recupera handle após resposta incerta sem repetir POST", async () => {
 
   assert.deepEqual(resultado, { handle: "AS123456-PT", recuperado: true });
   assert.equal(chamadas.filter((c) => c.init.method === "POST").length, 1);
+});
+
+
+test("reconcilia operações submetidas sem permitir um segundo POST", async () => {
+  const chamadas = [];
+  await assert.rejects(
+    criarOuRecuperarCustomerOpenprovider(dados, referencia, "pt", {
+      configuracao: config,
+      token: async () => "token",
+      permitirCriacao: false,
+      pedido: async (url, init) => {
+        chamadas.push({ url, init });
+        return { data: { results: [] } };
+      },
+    }),
+    /permanece em reconciliação/i,
+  );
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas.some((chamada) => chamada.init.method === "POST"), false);
+});
+
+test("não envia POST se a reserva persistente já não pertencer à execução", async () => {
+  const chamadas = [];
+  let marcou = 0;
+  await assert.rejects(
+    criarOuRecuperarCustomerOpenprovider(dados, referencia, "pt", {
+      configuracao: config,
+      token: async () => "token",
+      antesDeCriar: async () => {
+        marcou += 1;
+        return false;
+      },
+      pedido: async (url, init) => {
+        chamadas.push({ url, init });
+        if (url.includes("/domains/additional-data/customers?")) return { data: [] };
+        if (url.includes("/customers?")) return { data: { results: [] } };
+        return { data: {} };
+      },
+    }),
+    /reserva da operação expirou/i,
+  );
+  assert.equal(marcou, 1);
+  assert.equal(chamadas.some((chamada) => chamada.init.method === "POST"), false);
+});
+
+
+test("não cria outro titular quando a pesquisa encontra referência sem handle válido", async () => {
+  const chamadas = [];
+  await assert.rejects(
+    criarOuRecuperarCustomerOpenprovider(dados, referencia, "com", {
+      configuracao: config,
+      token: async () => "token",
+      pedido: async (url, init) => {
+        chamadas.push({ url, init });
+        return {
+          data: {
+            results: [{ comments: "sitefacil-domain:" + referencia, handle: "INVALID" }],
+          },
+        };
+      },
+    }),
+    /sem handle válido/i,
+  );
+  assert.equal(chamadas.some((chamada) => chamada.init.method === "POST"), false);
 });
 
 test("recusa referências que não sejam UUID", () => {
