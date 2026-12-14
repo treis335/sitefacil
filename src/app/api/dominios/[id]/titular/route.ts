@@ -6,7 +6,8 @@ import {
   obterDadosTitularTemporarios,
   removerDadosTitularTemporarios,
 } from "@/lib/dominios/dadosTitularStorage";
-import { criarCustomerTitularSandbox } from "@/lib/dominios/openprovider";
+import { criarCustomerTitularSandbox, fornecedorDominiosConfigurado } from "@/lib/dominios/openprovider";
+import type { DadosTitularDominio } from "@/lib/dominios/dadosTitular";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +42,7 @@ export async function POST(
 
   const { data: dominio, error } = await u.sb
     .from("dominios")
-    .select("id, dominio, estado, fornecedor_contacto_id")
+    .select("id, dominio, estado")
     .eq("id", id)
     .eq("utilizador_id", u.id)
     .maybeSingle();
@@ -64,13 +65,17 @@ export async function POST(
     return NextResponse.json({ erro: "Extensão de domínio não suportada." }, { status: 400 });
   }
 
+  if (!fornecedorDominiosConfigurado()) {
+    return NextResponse.json({ erro: "O serviço de registo de titulares ainda não está configurado." }, { status: 503 });
+  }
+
   const body = await req.json().catch(() => null) as { dados?: unknown } | null;
   if (!body || typeof body !== "object" || !body.dados || typeof body.dados !== "object" || Array.isArray(body.dados)) {
     return NextResponse.json({ erro: "Preencha os dados do titular." }, { status: 400 });
   }
 
   try {
-    await guardarDadosTitularTemporarios(id, u.id, body.dados as never);
+    await guardarDadosTitularTemporarios(id, u.id, body.dados as DadosTitularDominio);
     const dados = await obterDadosTitularTemporarios(id, u.id);
     if (!dados) {
       return NextResponse.json({ erro: "Não foi possível validar os dados do titular." }, { status: 422 });
