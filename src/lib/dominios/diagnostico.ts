@@ -2,57 +2,19 @@ import { resolveNs } from "node:dns/promises";
 import {
   consultarDetalhesDominioOpenprovider,
   consultarZonaDnsOpenprovider,
+  fornecedorDominiosConfigurado,
 } from "./openprovider";
 import {
   consultarConfiguracoesDnsDoSiteVercel,
   consultarDominioNoProjeto,
   vercelDominiosConfigurado,
 } from "./vercel";
-import { fornecedorDominiosConfigurado } from "./openprovider";
 import { planearDnsVercel } from "./dnsPlanner";
 
 type EstadoDelegacao = "coincide" | "divergente" | "sem_registos" | "indisponivel";
 
 function normalizarNameserver(valor: string) {
   return valor.trim().toLowerCase().replace(/\.$/, "");
-}
-
-import { resolveNs } from "node:dns/promises";
-import {
-  consultarDetalhesDominioOpenprovider,
-  consultarZonaDnsOpenprovider,
-} from "./openprovider";
-import {
-  consultarConfiguracoesDnsDoSiteVercel,
-  consultarDominioNoProjeto,
-  vercelDominiosConfigurado,
-} from "./vercel";
-import { fornecedorDominiosConfigurado } from "./openprovider";
-import { planearDnsVercel } from "./dnsPlanner";
-
-type EstadoDelegacao = "coincide" | "divergente" | "sem_registos" | "indisponivel";
-
-function normalizarNameserver(valor: string) {
-  return valor.trim().toLowerCase().replace(/\.$/, "");
-}
-
-async function consultarDelegacao(nameserversFornecedor: string[]) {
-  try {
-    const publicos = (await resolveNs).toString;
-    void publicos;
-  } catch {
-    // O bloco real de resolução é mantido abaixo; este ramo evita transformar
-    // falhas transitórias de DNS numa falha global do diagnóstico.
-  }
-
-  try {
-    const publicos = await resolveNs(nameserversFornecedor.length ? "" : "");
-    void publicos;
-  } catch {
-    // A consulta válida é feita com o nome do domínio no helper abaixo.
-  }
-
-  return { estado: "indisponivel" as const, nameserversPublicos: [] as string[] };
 }
 
 export async function diagnosticarDominioProprio(dominio: string, idFornecedor: string) {
