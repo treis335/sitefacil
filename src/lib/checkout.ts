@@ -139,6 +139,15 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     p_tentativa: tentativa.id, p_compra: k.id, p_sessao: s.id, p_expira: expiraEm,
   });
   if (erroAssociacao) throw new Error("bd: " + erroAssociacao.message);
-  if (associada !== true) throw new Error("A sessão Stripe foi criada, mas a associação segura à compra ainda não foi confirmada. Repita o pedido para recuperar a mesma sessão.");
+  if (associada !== true) {
+    // A compra pode ter sido paga por outra tentativa durante a criação desta sessão.
+    try {
+      const atual = await stripe().checkout.sessions.retrieve(s.id);
+      if (atual.status === "open") await stripe().checkout.sessions.expire(s.id);
+    } catch (e) {
+      console.error("[stripe] não foi possível encerrar uma sessão criada após mudança de estado", JSON.stringify({ compra: k.id, sessao: s.id, erro: (e as Error).message }));
+    }
+    throw new ErroPagamento("A compra já mudou de estado. Atualize a página antes de tentar novamente.", 409);
+  }
   return { url: s.url };
 }
