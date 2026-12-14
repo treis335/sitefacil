@@ -166,6 +166,7 @@ begin
     update public.checkout_tentativas
        set estado = 'paga', atualizado_em = now()
      where id = tentativa.id;
+    if c.referencia is distinct from p_referencia then return 'pagamento_duplicado'; end if;
     return 'ja_pago';
   end if;
   if c.estado = 'reembolsado' then return 'reembolsado'; end if;
