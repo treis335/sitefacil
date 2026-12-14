@@ -30,15 +30,16 @@ export async function criarLead(fd: FormData) {
   if (website && !urlValida(website)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("O endereço do website não é válido."));
   if (!["pessoa_coletiva","pessoa_singular","desconhecida"].includes(natureza)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Natureza da entidade inválida."));
   const sb = sbAdmin();
-  const { data: existente } = await sb.from("prospeccao_leads").select("id")
+  const { data: existente, error: erroDuplicado } = await sb.from("prospeccao_leads").select("id")
     .ilike("nome_negocio",nome).ilike("cidade",cidade).limit(1).maybeSingle();
+  if (erroDuplicado) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível verificar duplicados. Tente novamente."));
   if (existente) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Já existe uma oportunidade com este nome e cidade."));
   const { error } = await sb.from("prospeccao_leads").insert({
     nome_negocio:nome,tipo_negocio:tipo,cidade,telefone,email,website_url:website,
     natureza_entidade:natureza,origem_nome:fonte,origem_url:fonteUrl,origem_licenca:licenca,
     origem_verificada_em:new Date().toISOString(),notas,criado_por:admin.id ?? null
   });
-  if (error) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível guardar a oportunidade."));
+  if (error) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível guardar a oportunidade. Verifique a migration e tente novamente."));
   revalidatePath("/admin/oportunidades");
   redirect("/admin/oportunidades?ok=1");
 }
@@ -47,7 +48,7 @@ export async function atualizarEstadoLead(fd: FormData) {
   await exigirAdmin();
   const id = valor(fd,"id");
   const estado = valor(fd,"estado");
-  const permitidos = ["novo","em_revisao","aprovado","demo_criada","contactado","convertido","sem_interesse","oposicao","rejeitado"];
+  const permitidos = ["novo","em_revisao","aprovado","demo_criada","sem_interesse","oposicao","rejeitado"];
   if (!/^[0-9a-f-]{36}$/i.test(id) || !permitidos.includes(estado)) redirect("/admin/oportunidades");
   const atualizacao: Record<string, unknown> = {estado,atualizado_em:new Date().toISOString()};
   if (estado === "oposicao") atualizacao.fundamento_contacto = "Oposição registada — não contactar.";
