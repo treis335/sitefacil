@@ -30,6 +30,7 @@ export interface DominioConta {
   registadoEm: string | null;
   expiraEm: string | null;
   renovaAutomaticamente: boolean;
+  titularConfirmado: boolean;
 }
 
 export interface SiteConta {
