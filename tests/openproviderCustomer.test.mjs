@@ -49,6 +49,7 @@ test("cria customer handle apenas na sandbox", async () => {
       token: async () => "token",
       pedido: async (url, init) => {
         chamadas.push({ url, init });
+        if (url.includes("/domains/additional-data/customers?")) return { data: [] };
         return { data: { results: [] } };
       },
     },
