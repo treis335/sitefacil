@@ -601,11 +601,34 @@ export async function criarRegistoDominioSandbox(args: {
   if (error || !registoLocal || registoLocal.dominio !== dominio) {
     throw new Error("O domínio não pertence à conta ou não corresponde ao pedido.");
   }
+
+  // Repetição depois de uma confirmação já persistida devolve o mesmo resultado,
+  // sem tentar reservar novamente nem contactar o fornecedor.
+  if (registoLocal.fornecedor_dominio_id) {
+    const { data: operacaoConfirmada, error: erroOperacao } = await sbAdmin()
+      .from("dominios_operacoes_registo")
+      .select("estado, fornecedor_dominio_id, fornecedor_status")
+      .eq("dominio_id", args.dominioId)
+      .maybeSingle();
+
+    if (
+      erroOperacao ||
+      operacaoConfirmada?.estado !== "confirmado" ||
+      operacaoConfirmada.fornecedor_dominio_id !== registoLocal.fornecedor_dominio_id ||
+      !["ACT", "REQ"].includes(operacaoConfirmada.fornecedor_status ?? "")
+    ) {
+      throw new Error("O domínio já tem identificador no fornecedor, mas a operação não está confirmada de forma consistente. É necessária reconciliação.");
+    }
+
+    return {
+      id: registoLocal.fornecedor_dominio_id,
+      status: operacaoConfirmada.fornecedor_status,
+      recuperado: true,
+    };
+  }
+
   if (registoLocal.estado !== "a_registar" || !registoLocal.fornecedor_contacto_id) {
     throw new Error("O domínio ainda não tem titular confirmado ou não está disponível para registo.");
-  }
-  if (registoLocal.fornecedor_dominio_id) {
-    throw new Error("O domínio já tem identificador no fornecedor. É necessária reconciliação.");
   }
 
   const reserva = await reclamarOperacaoRegisto(args.dominioId, args.utilizadorId);

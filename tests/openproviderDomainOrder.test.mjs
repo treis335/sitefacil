@@ -88,3 +88,22 @@ test("falha em modo fechado quando a resposta é ambígua", async () => {
   }), /pendente de reconciliação/i);
   assert.equal(posts, 1);
 });
+
+
+test("normaliza os nomes de datas usados na lista Openprovider", async () => {
+  const result = await criarOuRecuperarRegistoOpenprovider(payload, referencia, {
+    configuracao: config,
+    token: async () => "token",
+    pedido: async () => ({
+      data: { results: [{
+        id: 124,
+        status: "ACT",
+        comments: payload.comments,
+        active_date: "2026-12-14 10:30:00",
+        expired_at: "2027-12-14 10:30:00",
+      }] },
+    }),
+  });
+  assert.equal(result.registo.activation_date, "2026-12-14 10:30:00");
+  assert.equal(result.registo.expiration_date, "2027-12-14 10:30:00");
+});
