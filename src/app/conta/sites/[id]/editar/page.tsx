@@ -8,7 +8,7 @@ import { limparTextos } from "@/lib/textos";
 import { limparImagens } from "@/lib/imagens";
 import { siteUrl } from "@/lib/config";
 
-export const metadata = { title: "Editar os textos do site" };
+export const metadata = { title: "Personalizar o site" };
 
 export default async function EditarTextos({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,8 +30,8 @@ export default async function EditarTextos({ params }: { params: Promise<{ id: s
   return (
     <>
       <p className="pvoltar"><Link href={`/conta/sites/${s.id}`}>← {s.dados.nome}</Link></p>
-      <h2>Editar os textos do site</h2>
-      <p className="nota">Clique num título ou texto e escreva por cima. Só o texto muda; o estilo e o tamanho ficam como estão. As alterações só aparecem no site depois de carregar em Guardar.</p>
+      <h2>Personalizar o site</h2>
+      <p className="nota">Altere os dados do negócio, as cores, as fotografias e os textos diretamente na pré-visualização. As alterações só ficam visíveis no site depois de carregar em Guardar.</p>
       {error
         ? <p className="nota">A edição de textos ainda não está ativa. Volte a tentar daqui a pouco.</p>
         : <EditorSite siteId={s.id} dados={s.dados} inicial={limparTextos(data?.textos)} imagens={limparImagens(im?.imagens, s.id)} imagensAtivas={!erroIm} endereco={endereco} />}
