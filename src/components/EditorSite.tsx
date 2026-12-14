@@ -50,6 +50,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const set = (k: keyof DadosEditaveis) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { if (aGuardar) return; setMsg(""); setErro(""); setC((a) => ({ ...a, [k]: e.target.value })); };
 
   function mudarServicos(v: string) {
+    if (aGuardar) return;
     setMsg(""); setErro("");
     const antes = linhas(servTxt), depois = linhas(v);
     // Um serviço que mudou de sítio ou de nome deixa de ter o texto antigo (que estava ligado à posição).
@@ -180,7 +181,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       </details>
 
       <div className="moldura moldura-ed"><div className="moldura-in">
-        <EditorProvider versao={versao} busy={aGuardar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
+        <EditorProvider versao={versao} busy={aGuardar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { if (aGuardar) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
           <SiteView data={{ ...dados, ...atual, textos, imagens: im }} preview editavel />
         </EditorProvider>
       </div></div>
