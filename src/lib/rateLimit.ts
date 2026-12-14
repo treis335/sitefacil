@@ -21,3 +21,19 @@ export async function permitirPedido(req: Request, identificador: string, limite
   }
   return data === true;
 }
+
+
+// Limite agregado por integração (não por IP), para impedir que a rotação de IP contorne a quota.
+export async function permitirPedidoPorIdentificador(identificador: string, limite: number, janelaSegundos: number): Promise<boolean> {
+  const chave = createHash("sha256").update(identificador).digest("hex");
+  const { data, error } = await sbAdmin().rpc("rate_limit_allow", {
+    p_key: chave,
+    p_limit: limite,
+    p_window_seconds: janelaSegundos,
+  });
+  if (error) {
+    console.error("[rate-limit] indisponível:", error.message);
+    throw new Error("RATE_LIMIT_UNAVAILABLE");
+  }
+  return data === true;
+}
