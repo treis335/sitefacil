@@ -14,6 +14,7 @@ import BotaoPagar from "@/components/BotaoPagar";
 import DadosTitularDominioForm from "@/components/DadosTitularDominioForm";
 import { fornecedorDominiosSandboxConfigurado } from "@/lib/dominios/openprovider";
 import { dadosTitularCifragemConfigurada } from "@/lib/dominios/dadosTitular";
+import { operacoesCustomerConfiguradas } from "@/lib/dominios/customerOperationStorage";
 import { RENOVACAO, PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
 export default async function SiteDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagamento?: string }> }) {
@@ -35,7 +36,9 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
   const rel = siteUrl(s.slug);
   const endereco = rel.startsWith("http") || !host ? rel : `${h.get("x-forwarded-proto") ?? "https"}://${host}${rel}`;
   const redes = [["Instagram", d.instagram], ["Facebook", d.facebook], ["TikTok", d.tiktok]].filter(([, v]) => v);
-  const titularSandboxDisponivel = fornecedorDominiosSandboxConfigurado() && dadosTitularCifragemConfigurada();
+  const titularSandboxDisponivel = fornecedorDominiosSandboxConfigurado()
+    && dadosTitularCifragemConfigurada()
+    && await operacoesCustomerConfiguradas();
 
   return (
     <>
