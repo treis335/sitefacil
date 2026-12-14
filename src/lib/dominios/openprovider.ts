@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { sbAdmin } from "@/lib/db";
 import type { DisponibilidadeDominio, EstadoDominio, FornecedorDominios } from "./types";
 import { criarOuRecuperarCustomerOpenprovider } from "./openproviderCustomer";
 import type { DadosTitularDominio } from "./dadosTitular";
@@ -557,6 +558,114 @@ export async function criarCustomerTitularSandbox(
       await marcarCustomerEmReconciliacao(referenciaDominio, reserva.token).catch(() => false);
     } else {
       await libertarCustomerNaoSubmetido(referenciaDominio, reserva.token).catch(() => false);
+    }
+    throw erro;
+  }
+}
+
+
+// Registo de domínio estritamente em sandbox. Não está ligado a rotas, checkout ou cron.
+export async function criarRegistoDominioSandbox(args: {
+  dominioId: string;
+  utilizadorId: string;
+  dominio: string;
+}) {
+  const {
+    reclamarOperacaoRegisto,
+    marcarRegistoSubmetido,
+    marcarRegistoEmReconciliacao,
+    libertarRegistoNaoSubmetido,
+    confirmarRegisto,
+  } = await import("./domainRegistrationStorage");
+  const {
+    construirPayloadRegistoOpenprovider,
+  } = await import("./openproviderRegistration");
+  const { criarOuRecuperarRegistoOpenprovider } = await import("./openproviderDomainOrder");
+
+  if (!fornecedorDominiosSandboxConfigurado()) {
+    throw new Error("O registo de domínios só está disponível na sandbox Openprovider.");
+  }
+
+  const dominio = args.dominio.trim().toLowerCase();
+  const partes = dominio.split(".");
+  if (partes.length !== 2 || !["pt", "com"].includes(partes[1])) {
+    throw new Error("Só são suportados domínios principais .pt e .com.");
+  }
+
+  const { data: registoLocal, error } = await sbAdmin()
+    .from("dominios")
+    .select("id, dominio, estado, fornecedor_contacto_id, fornecedor_dominio_id")
+    .eq("id", args.dominioId)
+    .eq("utilizador_id", args.utilizadorId)
+    .maybeSingle();
+  if (error || !registoLocal || registoLocal.dominio !== dominio) {
+    throw new Error("O domínio não pertence à conta ou não corresponde ao pedido.");
+  }
+  if (registoLocal.estado !== "a_registar" || !registoLocal.fornecedor_contacto_id) {
+    throw new Error("O domínio ainda não tem titular confirmado ou não está disponível para registo.");
+  }
+  if (registoLocal.fornecedor_dominio_id) {
+    throw new Error("O domínio já tem identificador no fornecedor. É necessária reconciliação.");
+  }
+
+  const reserva = await reclamarOperacaoRegisto(args.dominioId, args.utilizadorId);
+  if (reserva.estado === "confirmado") {
+    if (!reserva.fornecedor_dominio_id || !reserva.fornecedor_status) {
+      throw new Error("O registo está confirmado sem identificador/status. É necessária verificação manual.");
+    }
+    return {
+      id: reserva.fornecedor_dominio_id,
+      status: reserva.fornecedor_status,
+      recuperado: true,
+    };
+  }
+
+  const configAtual = configuracao();
+  if (!configAtual || configAtual.baseUrl !== "https://api.sandbox.openprovider.nl/v1beta") {
+    if (reserva.adquirido) await libertarRegistoNaoSubmetido(args.dominioId, reserva.token).catch(() => false);
+    throw new Error("A sandbox Openprovider não está configurada.");
+  }
+
+  let postSubmetido = reserva.estado === "submetido" || reserva.estado === "reconciliacao";
+  try {
+    const payload = construirPayloadRegistoOpenprovider({
+      dominio,
+      titularHandle: registoLocal.fornecedor_contacto_id,
+      referencia: args.dominioId,
+      handleAdministrativo: process.env.OPENPROVIDER_PT_ADMIN_HANDLE,
+      handleTecnico: process.env.OPENPROVIDER_PT_TECH_HANDLE,
+    });
+    const resultado = await criarOuRecuperarRegistoOpenprovider(payload, args.dominioId, {
+      configuracao: () => ({ baseUrl: configAtual.baseUrl }),
+      token: async () => token(configAtual.baseUrl, configAtual.username, configAtual.password, configAtual.ip, configAtual.cacheKey),
+      pedido,
+      permitirCriacao: reserva.adquirido,
+      antesDeCriar: async () => {
+        const marcado = await marcarRegistoSubmetido(args.dominioId, reserva.token);
+        postSubmetido = marcado;
+        return marcado;
+      },
+    });
+
+    const confirmado = await confirmarRegisto(
+      args.dominioId,
+      reserva.token,
+      String(resultado.registo.id),
+      resultado.registo.status,
+      resultado.registo.activation_date ?? null,
+      resultado.registo.expiration_date ?? null,
+    );
+    if (!confirmado) throw new Error("O fornecedor confirmou o registo, mas a atualização local ficou pendente.");
+    return {
+      id: String(resultado.registo.id),
+      status: resultado.registo.status,
+      recuperado: resultado.recuperado,
+    };
+  } catch (erro) {
+    if (postSubmetido) {
+      await marcarRegistoEmReconciliacao(args.dominioId, reserva.token).catch(() => false);
+    } else if (reserva.adquirido) {
+      await libertarRegistoNaoSubmetido(args.dominioId, reserva.token).catch(() => false);
     }
     throw erro;
   }
