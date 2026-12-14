@@ -94,11 +94,8 @@ export async function POST(
     }, {
       headers: { "Cache-Control": "private, no-store" },
     });
-  } catch (erro) {
-    console.error(
-      "[dominios] preparação do titular falhou:",
-      erro instanceof Error ? erro.message : "erro desconhecido",
-    );
+  } catch {
+    console.error("[dominios] preparação do titular falhou.");
     return NextResponse.json({
       erro: "Não foi possível confirmar o titular neste momento. Os dados ficam cifrados temporariamente para permitir uma tentativa segura.",
       estado: "pendente_reconciliacao",
