@@ -49,13 +49,13 @@ export async function carregarConta(sb: SupabaseClient, o: { compras?: boolean; 
     sb.from("sites_donos").select("site_id, renova_em, criado_em, sites(id, slug, nome, cidade, tipo, estado, estilo, telefone, email, morada, horario, descricao, servicos, instagram, facebook, tiktok)").order("criado_em", { ascending: false }),
     o.compras === false ? vazio : sb.from("compras").select("id, numero, site_id, tipo, descricao, valor_cent, estado, metodo, criado_em").order("criado_em", { ascending: false }),
     o.pedidos === false ? vazio : sb.from("pedidos_alteracao").select("id, site_id, texto, estado, resposta, criado_em").order("criado_em", { ascending: false }).limit(100),
-    sb.from("dominios").select("id, site_id, dominio, estado, registado_em, expira_em, renova_automaticamente").order("criado_em", { ascending: false }),
+    sb.from("dominios").select("id, site_id, dominio, estado, registado_em, expira_em, renova_automaticamente, fornecedor_contacto_id").order("criado_em", { ascending: false }),
   ]);
   const dominiosPorSite = new Map<string, DominioConta[]>();
   for (const x of (dm.data ?? []) as any[]) {
     if (!x.site_id) continue;
     const lista = dominiosPorSite.get(x.site_id) ?? [];
-    lista.push({ id: x.id, dominio: x.dominio, estado: x.estado, registadoEm: x.registado_em, expiraEm: x.expira_em, renovaAutomaticamente: Boolean(x.renova_automaticamente) });
+    lista.push({ id: x.id, dominio: x.dominio, estado: x.estado, registadoEm: x.registado_em, expiraEm: x.expira_em, renovaAutomaticamente: Boolean(x.renova_automaticamente), titularConfirmado: Boolean(x.fornecedor_contacto_id) });
     dominiosPorSite.set(x.site_id, lista);
   }
   const sites: SiteConta[] = ((d.data ?? []) as any[])
