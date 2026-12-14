@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { exigirAdmin } from "@/lib/admin";
 import { sbAdmin } from "@/lib/db";
 
@@ -23,7 +22,7 @@ export default async function PropostasAdmin() {
         const estado = expirou ? "Expirada" : estados[p.estado] ?? p.estado;
         return <li key={p.id}>
           <span><b>{d.nome || "Negócio sem nome"}</b><br /><small>{d.cidade || "Sem cidade"} · {d.tipo || "Tipo não indicado"} · {estado}</small><br /><small>Origem: {p.origem} · Parceiro: {p.parceiro_ref || "Direto"} · Criador: {p.criado_por || "Sistema"}</small></span>
-          <em>Criada {data(p.created_at)}<br />{p.claimed_site_id ? <Link href={`/admin/sites`}>Ver site convertido</Link> : `Expira ${data(p.expira_em)}`}</em>
+          <em>Criada {data(p.created_at)}<br />{p.claimed_site_id ? "Convertida" : `Expira ${data(p.expira_em)}`}</em>
         </li>;
       })}</ul></div>}
       <p className="nota">Por segurança, os links privados não são guardados em texto e não podem ser reconstruídos a partir desta lista. As demonstrações expiradas são limpas automaticamente.</p>
