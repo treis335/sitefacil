@@ -25,3 +25,19 @@ export const MENSAGENS_ENDERECO: Record<EstadoEndereco, string> = {
   curto: `Use pelo menos ${MIN_ENDERECO} letras ou números.`,
   invalido: "Use só letras, números e hífens.",
 };
+
+
+// Gera um endereço alternativo curto e válido para um novo site.
+// O sufixo é fornecido pelo servidor com aleatoriedade criptográfica.
+export function slugAlternativo(base: string, sufixo: string): string {
+  const nome = slugify(base);
+  const raiz = nome.length >= MIN_ENDERECO ? nome : "site";
+  const token = sufixo.toLowerCase().replace(/[^a-f0-9]/g, "").slice(0, 8);
+  if (token.length !== 8) throw new Error("Sufixo de endereço inválido.");
+  return `${raiz.slice(0, 31)}-${token}`;
+}
+
+export function erroSlugDuplicado(erro: unknown): boolean {
+  const mensagem = erro instanceof Error ? erro.message : String(erro ?? "");
+  return /23505|duplicate key|unique constraint/i.test(mensagem);
+}
