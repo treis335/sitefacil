@@ -6,7 +6,7 @@ import { sbSessao, authConfigurado } from "@/lib/auth";
 import { adminConfigurado, exigirAdmin, passwordCerta, senhaAtiva, tokenAdmin } from "@/lib/admin";
 import { definirPapel, registar, renovarSite, responderPedido as gravarResposta } from "@/lib/dbAdmin";
 import { diferencas, valoresEditaveis, versaoSite } from "@/lib/versaoSite";
-import { db } from "@/lib/db";
+import { db, sbAdmin } from "@/lib/db";
 import { getEstilo } from "@/lib/negocios";
 
 export async function entrar(fd: FormData) {
@@ -101,7 +101,7 @@ export async function cancelarProposta(fd: FormData) {
   const adm = await exigirAdmin();
   const id = t(fd, "id");
   if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin/propostas?erro=id");
-  const { data, error } = await (await import("@/lib/db")).sbAdmin()
+  const { data, error } = await sbAdmin()
     .from("propostas_sites")
     .update({ estado: "cancelada", updated_at: new Date().toISOString() })
     .eq("id", id)
