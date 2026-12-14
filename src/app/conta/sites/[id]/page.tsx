@@ -47,8 +47,8 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
         <div className="pdet-prev">
           <div className="mini mini-grande" aria-hidden><div className="mini-in"><SiteView data={d} demo mini /></div></div>
           {e.pendente
-            ? <div className="linha"><BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${PRECO} €`} pequeno={false} /><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Editar os textos</Link></div>
-            : <div className="linha"><a className="btn btn-sm" href={endereco}>Abrir o site</a><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Editar os textos</Link><CopiarLink caminho={endereco} /></div>}
+            ? <div className="linha"><BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${PRECO} €`} pequeno={false} /><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link></div>
+            : <div className="linha"><a className="btn btn-sm" href={endereco}>Abrir o site</a><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link><CopiarLink caminho={endereco} /></div>}
         </div>
         <div className="pdet-info">
           <div className="psite-topo"><h2>{d.nome}</h2><span className={`conta-badge ${e.tom}`}>{e.rotulo}</span></div>
@@ -132,7 +132,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
             {redes.length > 0 && <div><dt>Redes sociais</dt><dd>{redes.map(([n, v]) => `${n}: ${v}`).join(" · ")}</dd></div>}
           </dl>
           {d.servicos.length > 0 && <><p className="pmini">Serviços</p><ul className="pchips">{d.servicos.map((x) => (<li key={x}>{x}</li>))}</ul></>}
-          <p className="nota">Os textos do site (títulos, subtítulos, descrições) pode editá-los já em <Link href={`/conta/sites/${s.id}/editar`}>Editar os textos</Link>. Para mudar o resto (contactos, fotos, serviços), peça-nos a alteração. Tratamos nós.</p>
+          <p className="nota">Os textos do site (títulos, subtítulos, descrições) pode editá-los já em <Link href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link>. Para mudar o resto (contactos, fotos, serviços), peça-nos a alteração. Tratamos nós.</p>
           <PedidoForm siteId={s.id} />
         </section>
         <section className="pcard">
