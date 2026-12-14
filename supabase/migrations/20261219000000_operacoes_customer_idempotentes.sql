@@ -112,6 +112,14 @@ begin
     and token = p_token
     and estado in ('preparacao', 'submetido', 'reconciliacao');
 
+  if not found then
+    return false;
+  end if;
+
+  update public.dominios
+  set fornecedor_contacto_id = trim(p_handle)
+  where id = p_dominio_id;
+
   return found;
 end;
 $$;
