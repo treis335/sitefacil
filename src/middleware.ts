@@ -45,9 +45,9 @@ export async function middleware(req: NextRequest) {
     });
     await sb.auth.getSession();
     res.headers.set("Cache-Control", "private, no-store");
-    return guardarReferencia(req, res);
+    return aplicarCabecalhos(req, res);
   }
-  return guardarReferencia(req, NextResponse.next());
+  return aplicarCabecalhos(req, NextResponse.next());
 }
 
 export const config = { matcher: ["/((?!_next|api|favicon.ico).*)"] };
