@@ -10,7 +10,7 @@ const seccoes: Seccao[] = [
 ];
 
 const linhas: [string, string, string, string][] = [
-  ["sf_consent", "Essencial", "Guarda a sua escolha sobre estas preferências", "Até a apagar"],
+  ["sf_consent", "Preferências", "Guarda a sua escolha sobre estas preferências", "1 ano"],
   ["sf_rascunho_*", "Essencial", "Guarda os dados que está a preencher, para não os perder", "Até fechar o separador"],
   ["sf_admin", "Essencial", "Sessão de administração (só utilizadores autorizados)", "7 dias"],
   ["sf_ref", "Com consentimento", "Lembra o parceiro que o recomendou, para lhe atribuir a venda", "30 dias"],
