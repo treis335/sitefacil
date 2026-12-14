@@ -1,0 +1,85 @@
+import { exigirAdmin } from "@/lib/admin";
+import { sbAdmin } from "@/lib/db";
+import { criarLead, atualizarEstadoLead } from "./acoes";
+
+export const dynamic = "force-dynamic";
+
+const estados: Record<string, string> = {
+  novo: "Novo", em_revisao: "Em revisão", aprovado: "Aprovado",
+  demo_criada: "Demonstração criada", contactado: "Contactado",
+  convertido: "Convertido", sem_interesse: "Sem interesse",
+  oposicao: "Oposição / não contactar", rejeitado: "Rejeitado",
+};
+
+export default async function OportunidadesAdmin({ searchParams }: {
+  searchParams: Promise<{ ok?: string; erro?: string; q?: string; estado?: string }>
+}) {
+  await exigirAdmin();
+  const params = await searchParams;
+  const { data, error } = await sbAdmin().from("prospeccao_leads")
+    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,estado,fundamento_contacto,notas,criado_em")
+    .order("criado_em", { ascending: false }).limit(300);
+  const q = (params.q ?? "").trim().toLocaleLowerCase("pt-PT");
+  const lista = (data ?? []).filter((l) => {
+    const texto = [l.nome_negocio,l.tipo_negocio,l.cidade,l.origem_nome].join(" ").toLocaleLowerCase("pt-PT");
+    return (!q || texto.includes(q)) && (!params.estado || l.estado === params.estado);
+  });
+  return (
+    <>
+      <div className="pseccao"><h2>Oportunidades comerciais</h2><span>{lista.length} registos</span></div>
+      <p className="nota">Registe apenas dados obtidos de fontes cuja utilização esteja autorizada. Esta área não envia mensagens nem aprova contactos automaticamente.</p>
+      {params.ok && <p className="admin-ok">Oportunidade guardada.</p>}
+      {params.erro && <p className="erro">{params.erro}</p>}
+      <section className="pcard">
+        <h3>Registar oportunidade</h3>
+        <form action={criarLead} className="form">
+          <div className="prop-form-grid">
+            <label>Nome do negócio<input name="nome" required minLength={2} maxLength={120}/></label>
+            <label>Tipo de negócio<input name="tipo" required maxLength={60} placeholder="Ex.: Lavandaria"/></label>
+            <label>Cidade<input name="cidade" required maxLength={100}/></label>
+            <label>Telefone (opcional)<input name="telefone" maxLength={40}/></label>
+            <label>Email profissional (opcional)<input name="email" type="email" maxLength={160}/></label>
+            <label>Website atual (opcional)<input name="website" type="url" placeholder="https://"/></label>
+            <label>Natureza da entidade<select name="natureza" defaultValue="desconhecida"><option value="desconhecida">Por confirmar</option><option value="pessoa_coletiva">Pessoa coletiva</option><option value="pessoa_singular">Pessoa singular / empresário individual</option></select></label>
+            <label>Fonte dos dados<input name="fonte" required minLength={2} maxLength={100} placeholder="Ex.: Diretório empresarial autorizado"/></label>
+            <label className="prop-campo-largo">URL exata da fonte<input name="fonteUrl" type="url" required placeholder="https://" maxLength={500}/></label>
+            <label className="prop-campo-largo">Licença / condições de utilização<input name="licenca" maxLength={300} placeholder="Referência da licença ou condições que permitem reutilizar os dados"/></label>
+            <label className="prop-campo-largo">Notas internas<textarea name="notas" rows={3} maxLength={1000}/></label>
+          </div>
+          <label className="check-linha"><input type="checkbox" name="fonteConfirmada" value="sim" required/> Confirmo que consultei a fonte e que a recolha e utilização destes dados é permitida.</label>
+          <button className="btn">Guardar oportunidade</button>
+        </form>
+      </section>
+      <form className="linha" style={{margin:"18px 0"}}>
+        <input name="q" defaultValue={params.q} placeholder="Pesquisar negócio, setor ou cidade…"/>
+        <select name="estado" defaultValue={params.estado ?? ""}>
+          <option value="">Todos os estados</option>
+          {Object.entries(estados).map(([v,n])=><option key={v} value={v}>{n}</option>)}
+        </select>
+        <button className="btn">Filtrar</button>
+      </form>
+      {error && <p className="erro">Não foi possível carregar oportunidades. Execute a migration correspondente no Supabase.</p>}
+      {!error && lista.length === 0 && <div className="pcard"><p className="nota">Ainda não existem oportunidades com estes filtros.</p></div>}
+      {lista.length > 0 && <div className="pcard"><ul className="conta-pedidos">{lista.map((l) => (
+        <li key={l.id}>
+          <span>
+            <b>{l.nome_negocio}</b><br/>
+            <small>{l.tipo_negocio} · {l.cidade} · {estados[l.estado] ?? l.estado}</small><br/>
+            <small>Fonte: <a href={l.origem_url} target="_blank" rel="noreferrer"> {l.origem_nome}</a> · Entidade: {l.natureza_entidade === "pessoa_coletiva" ? "Pessoa coletiva" : l.natureza_entidade === "pessoa_singular" ? "Pessoa singular" : "Por confirmar"}</small><br/>
+            <small>{l.telefone || "Sem telefone"} · {l.email || "Sem email"} · {l.website_url ? "Website indicado" : "Sem website indicado"}</small>
+            {l.fundamento_contacto && <small>Fundamento registado: {l.fundamento_contacto}</small>}
+          </span>
+          <em>{new Date(l.criado_em).toLocaleDateString("pt-PT")}
+            <form action={atualizarEstadoLead} className="form" style={{marginTop:8}}>
+              <input type="hidden" name="id" value={l.id}/>
+              <select name="estado" defaultValue={l.estado} aria-label="Estado da oportunidade">
+                {Object.entries(estados).map(([v,n])=><option key={v} value={v}>{n}</option>)}
+              </select>
+              <button className="btn btn-sec btn-sm">Atualizar</button>
+            </form>
+          </em>
+        </li>
+      ))}</ul></div>}
+    </>
+  );
+}
