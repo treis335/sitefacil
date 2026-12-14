@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { codigoParceiroValido } from "@/lib/referenciaParceiro";
 import { randomBytes } from "node:crypto";
 import { limparDados } from "@/lib/dadosSite";
 import { permitirPedido } from "@/lib/rateLimit";
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
   // A referência nunca é aceite do body: só conta o cookie criado ao entrar pelo link do parceiro.
   const codigoCookie = (await cookies()).get("sf_ref")?.value ?? "";
   let refValidada = "";
-  if (/^[a-z0-9-]{2,30}$/.test(codigoCookie)) {
+  if (codigoParceiroValido(codigoCookie)) {
     try {
       const parceiro = await db.parceiroPorCodigo(codigoCookie);
       if (parceiro && parceiro.id !== u.id) refValidada = codigoCookie;
