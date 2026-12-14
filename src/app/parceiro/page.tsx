@@ -7,6 +7,8 @@ import SairBotao from "@/components/SairBotao";
 import { utilizador } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { MARCA, SITE_URL } from "@/lib/config";
+import { NEGOCIOS } from "@/lib/negocios";
+import CriarPropostaForm from "@/components/CriarPropostaForm";
 
 export const metadata = { title: `Área de parceiro | ${MARCA}`, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -33,6 +35,7 @@ export default async function Parceiro() {
           <div className="wrap estreito">
             <h2>O seu link</h2>
             {link ? <p className="conta-link">{link}</p> : <p className="nota">O seu código de parceiro ainda não foi criado. Falamos consigo em breve.</p>}
+            <CriarPropostaForm tipos={NEGOCIOS.map(({ id, nome, servicos }) => ({ id, nome, servicos }))} />
             <h2>Vendas com o seu link</h2>
             {indisponivel && <p className="nota">Não foi possível carregar as vendas agora.</p>}
             {!indisponivel && <p className="conta-num"><b>{vendas.length}</b> {vendas.length === 1 ? "venda" : "vendas"}</p>}
