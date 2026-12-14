@@ -170,3 +170,26 @@ A compra principal continua a distinguir `pendente`, `pago`, `falhado` e `reembo
 - Confirmação do ambiente de desenvolvimento/staging para executar testes integrados.
 
 Até estas decisões estarem fechadas, este documento é uma especificação e não autorização para alterar o fluxo financeiro.
+
+
+## Estado da implementação — 2026-12-14
+
+**PR de implementação:** [#79 — Corrigir idempotência e recuperação do checkout Stripe](https://github.com/treis335/sitefacil/pull/79).
+
+- Código preparado num ramo separado de `main`; ainda não integrado.
+- CI do commit `7bbdccc9fccb4648210d878024a18b1ffa2e7e81`: instalação, auditoria de dependências, auditoria de templates, 58 testes e build concluídos com sucesso.
+- A migração `20261227000000_checkout_tentativas.sql` está preparada no PR #79, mas **não foi executada**.
+- Não foram realizadas chamadas de teste a uma conta Stripe nem a uma base Supabase real.
+- As proteções de checkout e webhook aceitam apenas uma chave/evento Stripe de teste. Live permanece bloqueado.
+- A migração faz backfill das sessões que ainda estão guardadas em `compras.stripe_session_id`. Sessões antigas que tenham sido substituídas e nunca guardadas não podem ser reconstruídas automaticamente; exigem reconciliação manual.
+- Pagamentos duplicados de sessões diferentes são assinalados para reconciliação; não existe reembolso automático.
+- A política de reembolso e o efeito do reembolso sobre a publicação do site permanecem fora deste lote (SF-AUD-003).
+
+### Critérios ainda por cumprir
+
+1. Rever o PR #79 e manter a integração bloqueada até validação.
+2. Aplicar a migração apenas num projeto Supabase de desenvolvimento/teste.
+3. Executar cenários reais com Stripe Test Mode e confirmar concorrência, webhooks repetidos e eventos fora de ordem.
+4. Confirmar que os webhooks pendentes são reconciliados depois da migração.
+5. Só depois decidir a integração e preparar uma janela controlada de deploy.
+6. Não ativar Live sem nova aprovação explícita.
