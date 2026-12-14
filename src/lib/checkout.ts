@@ -112,8 +112,17 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     cancel_url: cancelar,
   };
 
-  // A mesma tentativa usa sempre a mesma chave e os mesmos parâmetros, mesmo após timeout.
-  const s = await stripe().checkout.sessions.create(base, { idempotencyKey: tentativa.chave_idempotencia });
+  // Guarda o primeiro payload; chamadas concorrentes e retries reutilizam exatamente os mesmos parâmetros.
+  const { data: parametros, error: erroParametros } = await sb.rpc("parametros_checkout", {
+    p_tentativa: tentativa.id, p_compra: k.id, p_parametros: base,
+  });
+  if (erroParametros) throw new Error("bd: " + erroParametros.message);
+  if (!parametros) throw new ErroPagamento("A tentativa mudou de estado. Atualize a página antes de tentar novamente.", 409);
+
+  // A mesma tentativa usa sempre a mesma chave e o mesmo snapshot de parâmetros.
+  const s = await stripe().checkout.sessions.create(parametros as Stripe.Checkout.SessionCreateParams, {
+    idempotencyKey: tentativa.chave_idempotencia,
+  });
   if (!s.url) throw new Error("O Stripe não devolveu o endereço de pagamento.");
   const expiraEm = new Date((s.expires_at ?? Math.floor(Date.now() / 1000) + 86400) * 1000).toISOString();
   const { data: associada, error: erroAssociacao } = await sb.rpc("associar_checkout_sessao", {
