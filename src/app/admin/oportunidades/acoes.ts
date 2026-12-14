@@ -16,9 +16,12 @@ const urlGoogleMaps = (v: string) => {
   try {
     const u = new URL(v);
     const host = u.hostname.toLowerCase();
+    const pathname = u.pathname.toLowerCase();
+    const googleHost = host.startsWith("google.") || host.includes(".google.");
+    const mapsPath = pathname === "/maps" || pathname.startsWith("/maps/");
     return host === "maps.app.goo.gl" ||
-      (host === "goo.gl" && /^\\/maps(?:\\/|$)/i.test(u.pathname)) ||
-      (/(^|\\.)google\\.[a-z.]+$/.test(host) && /(^|\\/)maps(?:\\/|$)/i.test(u.pathname));
+      (host === "goo.gl" && mapsPath) ||
+      (googleHost && mapsPath);
   } catch { return false; }
 };
 
