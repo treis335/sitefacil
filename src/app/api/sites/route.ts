@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { codigoParceiroValido } from "@/lib/referenciaParceiro";
 import { randomBytes } from "node:crypto";
 import { limparDados } from "@/lib/dadosSite";
 import { permitirPedido } from "@/lib/rateLimit";
@@ -34,6 +36,17 @@ export async function POST(req: Request) {
   const validacao = limparDados(b);
   if ("erro" in validacao) return NextResponse.json({ erro: validacao.erro }, { status: 400 });
   const dados = validacao.valor;
+  // A referência nunca é aceite do body: só conta o cookie criado ao entrar pelo link do parceiro.
+  const codigoCookie = (await cookies()).get("sf_ref")?.value ?? "";
+  let refValidada = "";
+  if (codigoParceiroValido(codigoCookie)) {
+    try {
+      const parceiro = await db.parceiroPorCodigo(codigoCookie);
+      if (parceiro && parceiro.id !== u.id) refValidada = codigoCookie;
+    } catch {
+      return NextResponse.json({ erro: "Não foi possível validar a referência do parceiro. Tente novamente." }, { status: 503 });
+    }
+  }
   const emailConta = u.email.toLowerCase();
   if (b.aceito !== true) return NextResponse.json({ erro: "É necessário aceitar os Termos e a Política de Privacidade." }, { status: 400 });
   if (b.pedidoImediato !== true) return NextResponse.json({ erro: "É necessário confirmar o pedido de início imediato do serviço." }, { status: 400 });
@@ -80,7 +93,7 @@ export async function POST(req: Request) {
       estilo: getEstilo(dados.estilo),
       textos: limparTextos(b.textos),
       termos: `${TERMOS_VERSAO}; pedido_inicio_imediato=sim; reconhecimento_perda_livre_resolucao_apos_execucao_total=sim; ${new Date().toISOString()}`,
-      ref: typeof b.ref === "string" ? b.ref.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) : "",
+      ref: refValidada,
     };
     let site: Awaited<ReturnType<typeof db.createSite>> | null = null;
     const tentativasCriacao = pedido ? 1 : 5;
