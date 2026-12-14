@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { permitirPedido } from "@/lib/rateLimit";
 import { utilizador, origemValida, origemDoPedido } from "@/lib/auth";
 import { sbAdmin } from "@/lib/db";
-import { stripeAtivo } from "@/lib/stripe";
+import { stripeAtivo, modoTeste } from "@/lib/stripe";
 import { sessaoParaCompra, ErroPagamento, codigoErro } from "@/lib/checkout";
 
 export const dynamic = "force-dynamic";
@@ -15,12 +15,12 @@ export async function POST(req: Request) {
   } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
   const u = await utilizador();
   if (!u) return NextResponse.json({ erro: "Entre na sua conta para pagar.", precisaLogin: true }, { status: 401 });
-  if (!stripeAtivo()) return NextResponse.json({ erro: "Pagamentos em preparação. Volte a tentar em breve.", emPreparacao: true }, { status: 503 });
+  if (!stripeAtivo() || !modoTeste()) return NextResponse.json({ erro: "O checkout está limitado ao ambiente Stripe de testes.", emPreparacao: true }, { status: 503 });
   const b = await req.json().catch(() => ({}));
   const siteId = String(b?.siteId ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(siteId)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 400 });
   try {
-    const { data: c } = await sbAdmin().from("compras").select("id").eq("site_id", siteId).eq("dono_id", u.id).eq("tipo", "site").eq("estado", "pendente").order("criado_em", { ascending: false }).limit(1).maybeSingle();
+    const { data: c } = await sbAdmin().from("compras").select("id").eq("site_id", siteId).eq("dono_id", u.id).eq("tipo", "site").in("estado", ["pendente", "falhado"]).order("criado_em", { ascending: false }).limit(1).maybeSingle();
     if (!c) return NextResponse.json({ erro: "Não há nenhum pagamento por fazer para este site." }, { status: 404 });
     return NextResponse.json(await sessaoParaCompra((c as any).id, u, origemDoPedido(req)));
   } catch (e) {
