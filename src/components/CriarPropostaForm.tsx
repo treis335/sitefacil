@@ -24,7 +24,7 @@ export default function CriarPropostaForm({ tipos }: { tipos: Tipo[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tipo, nome, cidade, telefone,
-          servicos: servicos.split(/[;,\\n]/).map((x) => x.trim()).filter(Boolean),
+          servicos: servicos.split(/[;,\n]/).map((x) => x.trim()).filter(Boolean),
           descricao,
         }),
       });
