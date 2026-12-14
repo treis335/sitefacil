@@ -65,15 +65,22 @@ export async function atualizarEstadoLead(fd: FormData) {
     redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta oportunidade tem oposição registada e não pode ser reativada."));
   }
   if (atual.proposta_id && estado !== "oposicao" && estado !== "demo_criada") redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta oportunidade já tem uma demonstração associada."));
+
+  if (estado === "oposicao" && atual.proposta_id) {
+    const { error: cancelamentoErro } = await sb.from("propostas_sites")
+      .update({ estado: "cancelada", updated_at: new Date().toISOString() })
+      .eq("id", atual.proposta_id).eq("estado", "ativa");
+    if (cancelamentoErro) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível cancelar a demonstração ativa. A oposição não foi alterada; tente novamente."));
+  }
+
   const atualizacao: Record<string, unknown> = {estado,atualizado_em:new Date().toISOString()};
   if (estado === "oposicao") atualizacao.fundamento_contacto = "Oposição registada — não contactar.";
   const { error } = await sb.from("prospeccao_leads").update(atualizacao).eq("id",id);
   if (error) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível atualizar o estado."));
   revalidatePath("/admin/oportunidades");
+  revalidatePath("/admin/propostas");
   redirect("/admin/oportunidades?ok=1");
 }
-
-
 
 export async function criarDemoDeLead(fd: FormData) {
   const admin = await exigirAdmin();
