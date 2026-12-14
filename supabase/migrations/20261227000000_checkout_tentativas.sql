@@ -277,7 +277,7 @@ begin
   if p_metodo not in ('cartao', 'mbway', 'multibanco', 'paypal') then p_metodo := 'cartao'; end if;
 
   update public.compras
-     set estado = 'pago', metodo = p_metodo,
+     set estado = 'pago', metodo = p_metodo, stripe_session_id = p_sessao,
          referencia = coalesce(p_referencia, referencia), expira_em = null
    where id = c.id;
 
