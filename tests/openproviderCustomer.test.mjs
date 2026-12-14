@@ -91,6 +91,49 @@ test("recupera handle após resposta incerta sem repetir POST", async () => {
   assert.equal(chamadas.filter((c) => c.init.method === "POST").length, 1);
 });
 
+
+test("reconcilia operações submetidas sem permitir um segundo POST", async () => {
+  const chamadas = [];
+  await assert.rejects(
+    criarOuRecuperarCustomerOpenprovider(dados, referencia, "pt", {
+      configuracao: config,
+      token: async () => "token",
+      permitirCriacao: false,
+      pedido: async (url, init) => {
+        chamadas.push({ url, init });
+        return { data: { results: [] } };
+      },
+    }),
+    /permanece em reconciliação/i,
+  );
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas.some((chamada) => chamada.init.method === "POST"), false);
+});
+
+test("não envia POST se a reserva persistente já não pertencer à execução", async () => {
+  const chamadas = [];
+  let marcou = 0;
+  await assert.rejects(
+    criarOuRecuperarCustomerOpenprovider(dados, referencia, "pt", {
+      configuracao: config,
+      token: async () => "token",
+      antesDeCriar: async () => {
+        marcou += 1;
+        return false;
+      },
+      pedido: async (url, init) => {
+        chamadas.push({ url, init });
+        if (url.includes("/customers?")) return { data: { results: [] } };
+        if (url.includes("/domains/additional-data/customers?")) return { data: [] };
+        return { data: {} };
+      },
+    }),
+    /reserva da operação expirou/i,
+  );
+  assert.equal(marcou, 1);
+  assert.equal(chamadas.some((chamada) => chamada.init.method === "POST"), false);
+});
+
 test("recusa referências que não sejam UUID", () => {
   assert.throws(() => construirPayloadClienteOpenprovider(dados, "dominio-123", "com"));
 });
