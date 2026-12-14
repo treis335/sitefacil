@@ -22,12 +22,12 @@ Variáveis exclusivamente do servidor:
 | `OPENPROVIDER_API_URL` | Opcional; se definida, tem de corresponder exatamente ao endpoint HTTPS do modo selecionado |
 
 Sandbox (modo predefinido e recomendado durante o desenvolvimento):
-- Base URL: `https://api.sandbox.openprovider.nl/v1beta`
+- Base URL: `https://api.sandbox.openprovider.nl/v1`
 - Criar uma conta de sandbox separada.
 - Ativar acesso API no contacto da conta.
 
 Produção (só ativar explicitamente com `OPENPROVIDER_MODE=production`):
-- Base URL: `https://api.openprovider.eu/v1beta`
+- Base URL: `https://api.openprovider.eu/v1`
 - Exige conta reseller ativa, acesso API habilitado e eventuais contratos de registry assinados.
 - A produção só deve ser ativada depois de validar custos, faturação, dados do titular e processo de renovação.
 
@@ -109,7 +109,7 @@ A migração depende da tabela `dominios` criada na migração inicial e deve se
 A criação de titulares usa **customers**, não o endpoint de contactos internos `/contacts`. O identificador `handle` devolvido por `POST /customers` é o que será associado ao titular do domínio e reutilizado nos campos owner/admin/tech/billing quando o registo for implementado.
 
 O adaptador `src/lib/dominios/openproviderCustomer.ts`:
-- Só permite chamadas para o endpoint sandbox exato `https://api.sandbox.openprovider.nl/v1beta`.
+- Só permite chamadas para o endpoint sandbox exato `https://api.sandbox.openprovider.nl/v1`.
 - Envia os dados básicos de nome, morada, telefone e email no formato documentado pelo fornecedor.
 - Para `.pt`, consulta primeiro `GET /domains/additional-data/customers?domain.extension=pt`, exige NIF/VAT e recusa avançar se a API passar a exigir campos obrigatórios desconhecidos.
 - Usa uma referência UUID técnica no campo interno `comments` do customer para localizar uma criação anterior depois de um timeout. Antes de qualquer novo POST, pesquisa essa referência através de `GET /customers?comment_pattern=...`.
