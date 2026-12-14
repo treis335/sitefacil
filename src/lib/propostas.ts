@@ -85,6 +85,7 @@ export async function limparPropostasExpiradas() {
 
 export async function limparLogsPropostasIntegracoes() {
   const { data, error } = await sbAdmin().rpc("limpar_logs_propostas_integracoes");
+  if (error?.code === "42883" || error?.code === "42P01") return { ignorado: true, apagados: 0 };
   if (error) throw new Error(error.message);
-  return { apagados: Number(data ?? 0) };
+  return { ignorado: false, apagados: Number(data ?? 0) };
 }
