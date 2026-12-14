@@ -127,7 +127,7 @@ O estado passa por:
 
 Se o processo terminar depois de marcar `submetido`, mas antes de o fornecedor receber o pedido, a operação pode exigir reconciliação manual. Esta escolha é intencional: é preferível parar e pedir verificação a criar titulares duplicados. A pesquisa remota pode não ser imediatamente consistente; a ausência de resultado nunca autoriza um segundo POST.
 
-**Limite atual:** o adaptador e o bloqueio persistente estão preparados, mas ainda não existe formulário/endpoint de submissão ligado à conta nem integração com o checkout. A nova migração tem de ser executada manualmente no Supabase antes de qualquer chamada ao fluxo de criação. Os dados cifrados temporários continuam a ser apagados pela rotina de expiração; a eliminação imediata será ligada quando o fluxo de submissão e confirmação estiver implementado. Não recolher dados reais nem iniciar compras nesta fase.
+**Estado da submissão:** existe agora o endpoint autenticado `POST /api/dominios/{id}/titular`. Confirma a propriedade do domínio através da sessão, limita pedidos, valida a extensão, cifra os dados temporariamente, usa a reserva persistente e elimina a cópia cifrada após confirmação. Se a operação ficar incerta, mantém os dados cifrados para reconciliação, com expiração máxima de 24 horas. O endpoint não está ligado a um formulário da conta nem ao checkout; não é possível iniciar um registo de domínio através da interface. A migração `20261219000000_operacoes_customer_idempotentes.sql` tem de ser executada manualmente no Supabase antes de utilizar o endpoint. Não recolher dados reais nem iniciar compras nesta fase.
 
 ## Planeamento DNS sem alterações
 
@@ -272,7 +272,7 @@ A verificação da disponibilidade e a apresentação de preço não reservam o 
 ## Ainda não ativado
 
 - Registo, transferência e renovação de domínios.
-- Submissão dos dados e criação/validação de customer handles no fluxo da conta (o adaptador sandbox está preparado, mas ainda não ligado).
+- Formulário de titular na área de cliente e integração com checkout (o endpoint de submissão existe, mas ainda não está exposto na interface nem ligado a compras).
 - Pagamento e comissões.
 - Associação automática à Vercel e configuração DNS.
 - Renovação automática e notificações.
