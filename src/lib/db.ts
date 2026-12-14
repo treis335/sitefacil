@@ -90,11 +90,34 @@ export const db = {
     if (error || !data) throw new Error("compras: " + (error?.message ?? "sem resposta"));
     return (data as any).id as string;
   },
-  // Parceiros: vendas feitas com o código (só nome, cidade e data; sem contactos do cliente).
+  // Só parceiros ativos podem atribuir referências. O código é resolvido no servidor.
+  async parceiroPorCodigo(ref: string): Promise<{ id: string } | null> {
+    const { data, error } = await sbAdmin().from("perfis").select("id, papel, codigo_ref").eq("codigo_ref", ref).maybeSingle();
+    if (error) throw new Error("parceiro: " + error.message);
+    if (!data || (data as any).papel !== "parceiro" || (data as any).codigo_ref !== ref) return null;
+    return { id: (data as any).id as string };
+  },
+  // Só conta vendas reais: site publicado + compra de site paga e não simulada.
+  // Nunca devolve contactos do cliente nem inclui rascunhos/renovações.
   async vendasPorRef(ref: string): Promise<{ nome: string; cidade: string; criadoEm: string }[]> {
-    const { data, error } = await sbAdmin().from("sites").select("nome, cidade, criado_em").eq("ref", ref).order("criado_em", { ascending: false }).limit(200);
-    if (error) throw new Error(error.message);
-    return (data ?? []).map((r: any) => ({ nome: r.nome, cidade: r.cidade, criadoEm: r.criado_em }));
+    const admin = sbAdmin();
+    const { data: sites, error: erroSites } = await admin.from("sites")
+      .select("id, nome, cidade, criado_em")
+      .eq("ref", ref).eq("estado", "publicado")
+      .order("criado_em", { ascending: false }).limit(200);
+    if (erroSites) throw new Error(erroSites.message);
+    if (!sites?.length) return [];
+    const ids = sites.map((s: any) => s.id);
+    const { data: compras, error: erroCompras } = await admin.from("compras")
+      .select("site_id")
+      .in("site_id", ids)
+      .eq("estado", "pago")
+      .eq("tipo", "site")
+      .neq("metodo", "teste");
+    if (erroCompras) throw new Error(erroCompras.message);
+    const pagos = new Set((compras ?? []).map((c: any) => c.site_id));
+    return (sites as any[]).filter((s) => pagos.has(s.id))
+      .map((s) => ({ nome: s.nome, cidade: s.cidade, criadoEm: s.criado_em }));
   },
   // Administração
   async listar(q = ""): Promise<Site[]> {
