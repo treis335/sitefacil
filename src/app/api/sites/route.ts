@@ -37,7 +37,11 @@ export async function POST(req: Request) {
   if ("erro" in validacao) return NextResponse.json({ erro: validacao.erro }, { status: 400 });
   const dados = validacao.valor;
   // A referência nunca é aceite do body: só conta o cookie criado ao entrar pelo link do parceiro.
-  const codigoCookie = (await cookies()).get("sf_ref")?.value ?? "";
+  const cookieStore = await cookies();
+  const consentido = cookieStore.get("sf_consent")?.value === "all";
+  const codigoCookie = consentido
+    ? (cookieStore.get("sf_ref")?.value ?? (typeof b.ref === "string" ? b.ref : ""))
+    : "";
   let refValidada = "";
   if (codigoParceiroValido(codigoCookie)) {
     try {
