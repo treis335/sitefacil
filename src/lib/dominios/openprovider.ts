@@ -497,8 +497,11 @@ export async function criarCustomerTitularSandbox(
 ) {
   const reserva = await reclamarOperacaoCustomer(referenciaDominio, utilizadorId);
 
-  if (reserva.estado === "confirmado" && reserva.fornecedor_handle) {
-    return { handle: reserva.fornecedor_handle, recuperado: true };
+  if (reserva.estado === "confirmado") {
+    if (reserva.fornecedor_handle) {
+      return { handle: reserva.fornecedor_handle, recuperado: true };
+    }
+    throw new Error("A operação está marcada como confirmada, mas não tem um handle válido. É necessária reconciliação manual.");
   }
 
   if (!reserva.adquirido && (reserva.estado === "submetido" || reserva.estado === "reconciliacao")) {
