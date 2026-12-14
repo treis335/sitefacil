@@ -66,6 +66,16 @@ begin
   if c.estado = 'pago' then return jsonb_build_object('erro', 'ja_pago'); end if;
   if c.estado = 'reembolsado' then return jsonb_build_object('erro', 'reembolsado'); end if;
 
+  -- Recupera estado "falhado" gravado por versões antigas que não distinguiam tentativas.
+  if c.estado = 'falhado' then
+    update public.checkout_tentativas
+       set estado = 'falhada', atualizado_em = now()
+     where compra_id = p_compra and estado in ('criando', 'aberta', 'aguarda_pagamento');
+    update public.compras
+       set estado = 'pendente', stripe_session_id = null, expira_em = null
+     where id = p_compra;
+  end if;
+
   select * into t
     from public.checkout_tentativas
    where compra_id = p_compra
