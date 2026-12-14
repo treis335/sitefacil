@@ -10,9 +10,13 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const segredo = process.env.STRIPE_WEBHOOK_SECRET;
   const assinatura = req.headers.get("stripe-signature");
-  if (!process.env.STRIPE_SECRET_KEY || !segredo || !modoTeste()) {
-    console.error("[stripe] webhook sem configuração Stripe de teste");
+  if (!process.env.STRIPE_SECRET_KEY || !segredo) {
+    console.error("[stripe] webhook sem STRIPE_SECRET_KEY ou STRIPE_WEBHOOK_SECRET");
     return NextResponse.json({ erro: "Não configurado." }, { status: 500 });
+  }
+  if (!modoTeste()) {
+    console.error("[stripe] webhook bloqueado: a aplicação está limitada ao Stripe Test Mode");
+    return NextResponse.json({ erro: "Este endpoint só aceita a configuração Stripe de testes." }, { status: 400 });
   }
   if (!assinatura) return NextResponse.json({ erro: "Sem assinatura." }, { status: 400 });
 
