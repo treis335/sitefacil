@@ -17,6 +17,25 @@ function normalizarNameserver(valor: string) {
   return valor.trim().toLowerCase().replace(/\.$/, "");
 }
 
+import { resolveNs } from "node:dns/promises";
+import {
+  consultarDetalhesDominioOpenprovider,
+  consultarZonaDnsOpenprovider,
+} from "./openprovider";
+import {
+  consultarConfiguracoesDnsDoSiteVercel,
+  consultarDominioNoProjeto,
+  vercelDominiosConfigurado,
+} from "./vercel";
+import { fornecedorDominiosConfigurado } from "./openprovider";
+import { planearDnsVercel } from "./dnsPlanner";
+
+type EstadoDelegacao = "coincide" | "divergente" | "sem_registos" | "indisponivel";
+
+function normalizarNameserver(valor: string) {
+  return valor.trim().toLowerCase().replace(/\.$/, "");
+}
+
 async function consultarDelegacao(nameserversFornecedor: string[]) {
   try {
     const publicos = (await resolveNs).toString;
@@ -86,10 +105,12 @@ export async function diagnosticarDominioProprio(dominio: string, idFornecedor: 
     ? planearDnsVercel(dominio, zona, configs.principal, configs.www)
     : null;
 
-  const principalAssociado = dominioPrincipal.status === "fulfilled" && dominioPrincipal.value !== null;
-  const wwwAssociado = dominioWww.status === "fulfilled" && dominioWww.value !== null;
-  const principalVerificado = principalAssociado && dominioPrincipal.value!.verified;
-  const wwwVerificado = wwwAssociado && dominioWww.value!.verified;
+  const principal = dominioPrincipal.status === "fulfilled" ? dominioPrincipal.value : null;
+  const www = dominioWww.status === "fulfilled" ? dominioWww.value : null;
+  const principalAssociado = principal !== null;
+  const wwwAssociado = www !== null;
+  const principalVerificado = principal?.verified === true;
+  const wwwVerificado = www?.verified === true;
 
   return {
     dominio,
