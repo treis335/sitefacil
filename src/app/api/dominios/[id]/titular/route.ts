@@ -8,6 +8,7 @@ import {
 } from "@/lib/dominios/dadosTitularStorage";
 import { criarCustomerTitularSandbox, fornecedorDominiosSandboxConfigurado } from "@/lib/dominios/openprovider";
 import type { DadosTitularDominio } from "@/lib/dominios/dadosTitular";
+import { operacoesCustomerConfiguradas } from "@/lib/dominios/customerOperationStorage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -65,8 +66,8 @@ export async function POST(
     return NextResponse.json({ erro: "Extensão de domínio não suportada." }, { status: 400 });
   }
 
-  if (!fornecedorDominiosSandboxConfigurado()) {
-    return NextResponse.json({ erro: "O serviço de registo de titulares ainda não está configurado." }, { status: 503 });
+  if (!fornecedorDominiosSandboxConfigurado() || !(await operacoesCustomerConfiguradas())) {
+    return NextResponse.json({ erro: "O serviço de titularidade ainda não está preparado." }, { status: 503 });
   }
 
   const body = await req.json().catch(() => null) as { dados?: unknown; consentimentoTitular?: unknown } | null;
