@@ -274,3 +274,20 @@ A verificação da disponibilidade e a apresentação de preço não reservam o 
 - Renovação automática e notificações.
 
 Estas operações dependem da conta de revenda, validação do fluxo de titularidade e integração com o projeto Vercel. Nenhuma compra real é possível nesta fase.
+
+## Preparação do registo de domínios (sandbox, ainda sem execução)
+
+A migração `20261220000000_operacoes_registo_idempotentes.sql` cria o estado persistente da futura operação de registo. A reserva é exclusiva por domínio, o momento anterior ao pedido externo fica registado e qualquer operação submetida/incerta passa apenas para reconciliação. Nunca se repete automaticamente um pedido de registo depois de um timeout ou de uma resposta ambígua.
+
+O módulo `src/lib/dominios/domainRegistrationStorage.ts` disponibiliza as operações server-side para reservar, marcar como submetido, reconciliar e confirmar o registo. A tabela não é acessível a `anon` ou `authenticated`; apenas `service_role` pode executar as funções.
+
+O módulo `src/lib/dominios/openproviderRegistration.ts` prepara e valida o payload REST `POST /domains` e valida as respostas do fornecedor:
+- Apenas aceita domínios principais `.pt` e `.com`.
+- Regista inicialmente por um ano.
+- Define `autorenew=off`; não ativa renovações sem consentimento separado.
+- Usa o grupo DNS Openprovider.
+- Para `.com`, usa o handle do titular nos contactos de domínio.
+- Para `.pt`, exige handles administrativos e técnicos próprios do Openprovider; nunca assume que o handle do cliente pode ser usado nesses campos.
+- Só aceita os estados `ACT` e `REQ`; estados desconhecidos ou respostas incompletas falham em modo fechado.
+
+**Limite de segurança:** esta etapa é apenas preparação técnica e testes do payload. Ainda não existe chamada de registo ligada ao cliente, checkout ou cron. Não é feita qualquer compra, não é debitado saldo e não se deve introduzir um pedido real. A integração de registo só será ligada depois de existir confirmação de pagamento e autorização final inequívoca, reconciliação remota testada e os handles .pt necessários configurados. A migração tem de ser executada manualmente no SQL Editor do Supabase antes de ativar o respetivo armazenamento.
