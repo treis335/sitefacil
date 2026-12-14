@@ -124,8 +124,8 @@ test("não envia POST se a reserva persistente já não pertencer à execução"
       },
       pedido: async (url, init) => {
         chamadas.push({ url, init });
-        if (url.includes("/customers?")) return { data: { results: [] } };
         if (url.includes("/domains/additional-data/customers?")) return { data: [] };
+        if (url.includes("/customers?")) return { data: { results: [] } };
         return { data: {} };
       },
     }),
