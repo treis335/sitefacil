@@ -9,7 +9,7 @@ export default function CriarPropostaForm({ tipos }: { tipos: Tipo[] }) {
   const [nome, setNome] = useState("");
   const [cidade, setCidade] = useState("");
   const [telefone, setTelefone] = useState("");
-  const [servicos, setServicos] = useState("");
+  const [servicos, setServicos] = useState(tipos[0]?.servicos.join(", ") ?? "");
   const [descricao, setDescricao] = useState("");
   const [url, setUrl] = useState("");
   const [erro, setErro] = useState("");
@@ -41,7 +41,7 @@ export default function CriarPropostaForm({ tipos }: { tipos: Tipo[] }) {
       <h2>Preparar uma demonstração</h2>
       <p>Crie um exemplo privado para apresentar a um potencial cliente. Use apenas informação pública ou fornecida com autorização e confirme os dados antes de enviar.</p>
       <form onSubmit={criar}>
-        <label>Tipo de negócio<select value={tipo} onChange={(e) => setTipo(e.target.value)}>{tipos.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}</select></label>
+        <label>Tipo de negócio<select value={tipo} onChange={(e) => { const t = tipos.find((x) => x.id === e.target.value); setTipo(e.target.value); setServicos(t?.servicos.join(", ") ?? ""); }}>{tipos.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}</select></label>
         <label>Nome do negócio<input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} required /></label>
         <div className="prop-form-grid">
           <label>Cidade<input value={cidade} onChange={(e) => setCidade(e.target.value)} maxLength={60} required /></label>
