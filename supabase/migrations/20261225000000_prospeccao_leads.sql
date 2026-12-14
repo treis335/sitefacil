@@ -14,7 +14,7 @@ create table if not exists public.prospeccao_leads (
   origem_licenca text not null default '',
   origem_verificada_em timestamptz,
   estado text not null default 'novo'
-    check (estado in ('novo','em_revisao','aprovado','demo_criada','contactado','convertido','sem_interesse','oposicao','rejeitado')),
+    check (estado in ('novo','em_revisao','aprovado','demo_criada','sem_interesse','oposicao','rejeitado')),
   fundamento_contacto text not null default '',
   contacto_revistado_em timestamptz,
   contacto_aprovado_por uuid references auth.users(id) on delete set null,
@@ -30,7 +30,7 @@ create index if not exists prospeccao_leads_estado_criado_idx
   on public.prospeccao_leads (estado, criado_em desc);
 create index if not exists prospeccao_leads_cidade_tipo_idx
   on public.prospeccao_leads (cidade, tipo_negocio);
-create index if not exists prospeccao_leads_nome_cidade_idx
+create unique index if not exists prospeccao_leads_nome_cidade_unique
   on public.prospeccao_leads (lower(nome_negocio), lower(cidade));
 alter table public.prospeccao_leads enable row level security;
 revoke all on public.prospeccao_leads from public, anon, authenticated;
