@@ -127,7 +127,7 @@ O estado passa por:
 
 Se o processo terminar depois de marcar `submetido`, mas antes de o fornecedor receber o pedido, a operação pode exigir reconciliação manual. Esta escolha é intencional: é preferível parar e pedir verificação a criar titulares duplicados. A pesquisa remota pode não ser imediatamente consistente; a ausência de resultado nunca autoriza um segundo POST.
 
-**Estado da submissão:** existe agora o endpoint autenticado `POST /api/dominios/{id}/titular`. Confirma a propriedade do domínio através da sessão, limita pedidos, valida a extensão, cifra os dados temporariamente, usa a reserva persistente e elimina a cópia cifrada após confirmação. Se a operação ficar incerta, mantém os dados cifrados para reconciliação, com expiração máxima de 24 horas. O endpoint não está ligado a um formulário da conta nem ao checkout; não é possível iniciar um registo de domínio através da interface. A migração `20261219000000_operacoes_customer_idempotentes.sql` tem de ser executada manualmente no Supabase antes de utilizar o endpoint. Não recolher dados reais nem iniciar compras nesta fase.
+**Estado da submissão:** existe o endpoint autenticado `POST /api/dominios/{id}/titular` e um formulário na página de detalhe do site, visível apenas para domínios em `a_registar` sem titular confirmado. O formulário exige consentimento explícito, confirma a propriedade do domínio através da sessão, limita pedidos, cifra os dados temporariamente, usa a reserva persistente e elimina a cópia cifrada após confirmação. Se a operação ficar incerta, mantém os dados cifrados para reconciliação, com expiração máxima de 24 horas. A integração só aceita a sandbox; o formulário não regista nem compra o domínio. A migração `20261219000000_operacoes_customer_idempotentes.sql` tem de ser executada manualmente no Supabase antes de utilizar o fluxo. Não recolher dados reais enquanto a sandbox e a chave de cifragem não estiverem configuradas e testadas.
 
 ## Planeamento DNS sem alterações
 
@@ -272,7 +272,7 @@ A verificação da disponibilidade e a apresentação de preço não reservam o 
 ## Ainda não ativado
 
 - Registo, transferência e renovação de domínios.
-- Formulário de titular na área de cliente e integração com checkout (o endpoint de submissão existe, mas ainda não está exposto na interface nem ligado a compras).
+- Integração com checkout e compra de domínios (o formulário de titular apenas prepara o customer handle na sandbox; não regista nem cobra o domínio).
 - Pagamento e comissões.
 - Associação automática à Vercel e configuração DNS.
 - Renovação automática e notificações.
