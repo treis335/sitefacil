@@ -110,6 +110,52 @@ begin
 end;
 $$;
 
+-- Evita compras de renovação duplicadas quando duas requests chegam em simultâneo.
+create or replace function public.obter_ou_criar_compra_renovacao(
+  p_site uuid, p_dono uuid, p_email text, p_descricao text, p_valor_cent integer
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+declare
+  v_id uuid;
+begin
+  if p_site is null or p_dono is null or p_valor_cent is null or p_valor_cent <= 0
+     or nullif(trim(p_email), '') is null then
+    raise exception 'dados de renovação inválidos';
+  end if;
+
+  if not exists (
+    select 1 from public.sites_donos
+     where site_id = p_site and dono_id = p_dono
+  ) then
+    return null;
+  end if;
+
+  -- Advisory lock por site, sem inverter a ordem de locks usada no cumprimento de pagamentos.
+  perform pg_advisory_xact_lock(hashtextextended(p_site::text, 0));
+
+  select id into v_id
+    from public.compras
+   where site_id = p_site and dono_id = p_dono
+     and tipo = 'renovacao' and estado in ('pendente', 'falhado')
+   order by criado_em desc
+   limit 1;
+
+  if v_id is not null then return v_id; end if;
+
+  insert into public.compras (
+    site_id, dono_id, email_conta, tipo, estado, metodo, descricao, valor_cent
+  ) values (
+    p_site, p_dono, lower(p_email), 'renovacao', 'pendente', 'cartao', p_descricao, p_valor_cent
+  ) returning id into v_id;
+
+  return v_id;
+end;
+$;
+
 -- Guarda o snapshot exato dos parâmetros Stripe. Retries e chamadas concorrentes usam sempre o mesmo payload.
 create or replace function public.parametros_checkout(
   p_tentativa uuid, p_compra uuid, p_parametros jsonb
@@ -303,12 +349,12 @@ $$;
 -- Impede que versões antigas do servidor cumpram pagamentos sem provar a sessão.
 revoke all on function public.cumprir_compra(uuid, text, text, integer, text) from public, anon, authenticated, service_role;
 revoke all on function public.reservar_checkout(uuid) from public, anon, authenticated;
-revoke all on function public.parametros_checkout(uuid, uuid, jsonb) from public, anon, authenticated;
+revoke all on function public.obter_ou_criar_compra_renovacao(uuid, uuid, text, text, integer) from public, anon, authenticated;\nrevoke all on function public.parametros_checkout(uuid, uuid, jsonb) from public, anon, authenticated;
 revoke all on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.atualizar_checkout_estado(uuid, text, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.cumprir_compra(uuid, text, text, integer, text, text) from public, anon, authenticated;
 grant execute on function public.reservar_checkout(uuid) to service_role;
-grant execute on function public.parametros_checkout(uuid, uuid, jsonb) to service_role;
+grant execute on function public.obter_ou_criar_compra_renovacao(uuid, uuid, text, text, integer) to service_role;\ngrant execute on function public.parametros_checkout(uuid, uuid, jsonb) to service_role;
 grant execute on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) to service_role;
 grant execute on function public.atualizar_checkout_estado(uuid, text, text, timestamptz) to service_role;
 grant execute on function public.cumprir_compra(uuid, text, text, integer, text, text) to service_role;
