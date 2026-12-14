@@ -144,3 +144,13 @@ export function decifrarDadosTitular(valor: string): DadosTitularDominio {
     throw new Error("Não foi possível validar os dados cifrados do titular.");
   }
 }
+
+
+export function dadosTitularCifragemConfigurada(): boolean {
+  try {
+    obterChave();
+    return true;
+  } catch {
+    return false;
+  }
+}
