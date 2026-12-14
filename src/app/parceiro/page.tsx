@@ -30,7 +30,7 @@ export default async function Parceiro() {
   if (u.codigoRef) { try { vendas = await db.vendasPorRef(u.codigoRef); } catch { indisponivel = true; } }
   try {
     let q = sbAdmin().from("propostas_sites").select("id,dados_site,estado,expira_em,created_at").order("created_at", { ascending: false }).limit(100);
-    if (u.papel !== "admin") q = q.eq("criado_por", u.id);
+    q = q.eq("criado_por", u.id);
     const r = await q;
     if (r.error) throw new Error(r.error.message);
     propostas = (r.data ?? []) as typeof propostas;
