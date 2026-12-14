@@ -1,0 +1,58 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { exigirAdmin } from "@/lib/admin";
+import { sbAdmin } from "@/lib/db";
+
+const valor = (fd: FormData, nome: string) => String(fd.get(nome) ?? "").trim();
+const urlValida = (v: string) => {
+  try { const u = new URL(v); return u.protocol === "https:" || u.protocol === "http:"; }
+  catch { return false; }
+};
+
+export async function criarLead(fd: FormData) {
+  const admin = await exigirAdmin();
+  const nome = valor(fd,"nome").replace(/\s+/g," ").slice(0,120);
+  const tipo = valor(fd,"tipo").slice(0,60);
+  const cidade = valor(fd,"cidade").slice(0,100);
+  const telefone = valor(fd,"telefone").slice(0,40);
+  const email = valor(fd,"email").toLowerCase().slice(0,160);
+  const website = valor(fd,"website");
+  const fonte = valor(fd,"fonte").slice(0,100);
+  const fonteUrl = valor(fd,"fonteUrl");
+  const licenca = valor(fd,"licenca").slice(0,300);
+  const natureza = valor(fd,"natureza");
+  const notas = valor(fd,"notas").slice(0,1000);
+  if (fd.get("fonteConfirmada") !== "sim" || nome.length < 2 || tipo.length < 2 || cidade.length < 2 || fonte.length < 2 || !urlValida(fonteUrl)) {
+    redirect("/admin/oportunidades?erro=" + encodeURIComponent("Verifique os campos obrigatórios e confirme a legitimidade da fonte."));
+  }
+  if (website && !urlValida(website)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("O endereço do website não é válido."));
+  if (!["pessoa_coletiva","pessoa_singular","desconhecida"].includes(natureza)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Natureza da entidade inválida."));
+  const sb = sbAdmin();
+  const { data: existente } = await sb.from("prospeccao_leads").select("id")
+    .ilike("nome_negocio",nome).ilike("cidade",cidade).limit(1).maybeSingle();
+  if (existente) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Já existe uma oportunidade com este nome e cidade."));
+  const { error } = await sb.from("prospeccao_leads").insert({
+    nome_negocio:nome,tipo_negocio:tipo,cidade,telefone,email,website_url:website,
+    natureza_entidade:natureza,origem_nome:fonte,origem_url:fonteUrl,origem_licenca:licenca,
+    origem_verificada_em:new Date().toISOString(),notas,criado_por:admin.id ?? null
+  });
+  if (error) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível guardar a oportunidade."));
+  revalidatePath("/admin/oportunidades");
+  redirect("/admin/oportunidades?ok=1");
+}
+
+export async function atualizarEstadoLead(fd: FormData) {
+  await exigirAdmin();
+  const id = valor(fd,"id");
+  const estado = valor(fd,"estado");
+  const permitidos = ["novo","em_revisao","aprovado","demo_criada","contactado","convertido","sem_interesse","oposicao","rejeitado"];
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !permitidos.includes(estado)) redirect("/admin/oportunidades");
+  const atualizacao: Record<string, unknown> = {estado,atualizado_em:new Date().toISOString()};
+  if (estado === "oposicao") atualizacao.fundamento_contacto = "Oposição registada — não contactar.";
+  const { error } = await sbAdmin().from("prospeccao_leads").update(atualizacao).eq("id",id);
+  if (error) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível atualizar o estado."));
+  revalidatePath("/admin/oportunidades");
+  redirect("/admin/oportunidades?ok=1");
+}
