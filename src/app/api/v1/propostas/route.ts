@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sbAdmin } from "@/lib/db";
-import { permitirPedido } from "@/lib/rateLimit";
+import { permitirPedidoPorIdentificador } from "@/lib/rateLimit";
 import { criarPropostaPrivada } from "@/lib/propostas";
 import { formatoChaveIntegracao, hashChaveIntegracao } from "@/lib/integracaoToken";
 
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const origem = scopes.includes("prospeccao:create") ? "prospeccao" : "api";
 
   try {
-    const permitido = await permitirPedido(req, "integracao-proposta:" + integracao.id, integracao.limite_hora, 3600);
+    const permitido = await permitirPedidoPorIdentificador("integracao-proposta:" + integracao.id, integracao.limite_hora, 3600);
     if (!permitido) return resposta("Limite de utilização atingido. Tente mais tarde.", 429);
   } catch {
     return resposta("Serviço temporariamente indisponível.", 503);
