@@ -310,3 +310,20 @@ O módulo `src/lib/dominios/openproviderDomainOrder.ts` implementa a submissão 
 A função server-side `criarRegistoDominioSandbox()` liga este adaptador à reserva e confirmação atómicas no Supabase. Exige domínio pertencente ao utilizador, titular já confirmado, extensão suportada e configuração sandbox. Para `.pt`, exige ainda os handles administrativo e técnico Openprovider através das variáveis de servidor `OPENPROVIDER_PT_ADMIN_HANDLE` e `OPENPROVIDER_PT_TECH_HANDLE`.
 
 **Este código não está ligado a nenhuma rota pública, checkout, Stripe ou cron.** Não existe ainda autorização de compra, confirmação final de preço/pagamento, nem ativação comercial. O objetivo desta etapa é validar a camada técnica isoladamente antes de qualquer ligação ao fluxo do cliente. Os testes usam respostas simuladas e não contactam o fornecedor.
+
+
+## Operações DNS persistentes e idempotentes (preparação)
+
+A migration `20261222000000_operacoes_dns_idempotentes.sql` cria a tabela privada `dominios_operacoes_dns` e as RPCs de reserva, submissão, reconciliação, libertação pré-submissão e confirmação.
+
+O adaptador server-side `src/lib/dominios/dnsOperationStorage.ts`:
+- valida que o plano contém apenas hosts `@`/ `www` e registos A/CNAME;
+- calcula uma impressão digital SHA-256 determinística do plano;
+- reserva uma operação exclusiva por domínio;
+- não permite substituir uma operação já submetida ou em reconciliação;
+- só permite libertar uma reserva antes da submissão externa;
+- confirma de forma idempotente apenas a mesma operação e impressão digital.
+
+A reserva exige que o domínio esteja em estado `registado`, com titular e identificador do registo confirmados. Os registos de operação não são acessíveis a `anon` nem a `authenticated`; apenas `service_role` pode executar as RPCs.
+
+**Limite desta etapa:** o adaptador só prepara o estado persistente. Não chama Openprovider ou Vercel, não escreve DNS e não está ligado a rotas, checkout ou cron. A migration deve ser executada manualmente no SQL Editor do Supabase depois de esta alteração ser integrada na `main`. Não executar antes da integração.
