@@ -27,7 +27,38 @@ async function revalidar(siteId: string | null) {
   revalidatePath("/conta", "layout");
 }
 
-export type Resultado = "ok" | "ja_pago" | "reembolsado" | "valor_errado" | "sem_compra" | "pago_sem_site" | "ignorado" | "pendente";
+export type Resultado = "ok" | "ja_pago" | "pagamento_duplicado" | "sessao_invalida" | "reembolsado" | "valor_errado" | "sem_compra" | "pago_sem_site" | "ignorado" | "pendente";
+
+// Depois de um pagamento confirmado, fecha sessões antigas que ainda estejam abertas.
+async function encerrarOutrasSessoes(compraId: string, sessaoAtual: string) {
+  const { data, error } = await sbAdmin().from("checkout_tentativas")
+    .select("stripe_session_id, estado")
+    .eq("compra_id", compraId)
+    .neq("stripe_session_id", sessaoAtual)
+    .in("estado", ["aberta", "aguarda_pagamento"]);
+  if (error) {
+    log("não foi possível listar outras sessões da compra", { compra: compraId, erro: error.message });
+    return;
+  }
+
+  for (const tentativa of (data ?? []) as { stripe_session_id: string | null; estado: string }[]) {
+    if (!tentativa.stripe_session_id) continue;
+    try {
+      const outra = await stripe().checkout.sessions.retrieve(tentativa.stripe_session_id);
+      if (outra.status === "open") {
+        await stripe().checkout.sessions.expire(outra.id);
+        const { error: erroEstado } = await sbAdmin().rpc("atualizar_checkout_estado", {
+          p_compra: compraId, p_sessao: outra.id, p_estado: "expirada", p_expira: null,
+        });
+        if (erroEstado) log("sessão antiga expirada no Stripe mas não atualizada na base", { compra: compraId, sessao: outra.id, erro: erroEstado.message });
+      } else if (outra.status === "complete" && outra.payment_status !== "paid") {
+        log("ALERTA: existe outra sessão concluída com pagamento assíncrono ainda pendente", { compra: compraId, sessao: outra.id });
+      }
+    } catch (e) {
+      log("não foi possível encerrar uma sessão anterior", { compra: compraId, sessao: tentativa.stripe_session_id, erro: (e as Error).message });
+    }
+  }
+}
 
 // Cumpre uma sessão paga. Idempotente: a função SQL decide tudo numa só transação.
 export async function cumprirSessao(s: Stripe.Checkout.Session): Promise<Resultado> {
@@ -37,11 +68,16 @@ export async function cumprirSessao(s: Stripe.Checkout.Session): Promise<Resulta
   const pi = typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id ?? null;
   const metodo = await metodoReal(s);
   const { data, error } = await sbAdmin().rpc("cumprir_compra", {
-    p_compra: compraId, p_referencia: pi, p_metodo: metodo, p_valor_cent: s.amount_total ?? -1, p_moeda: s.currency ?? "",
+    p_compra: compraId, p_referencia: pi, p_metodo: metodo, p_valor_cent: s.amount_total ?? -1, p_moeda: s.currency ?? "", p_sessao: s.id,
   });
   if (error) { log("falha ao cumprir a compra", { sessao: s.id, compra: compraId, erro: error.message }); throw new Error(error.message); }
   const r = data as Resultado;
-  if (r === "valor_errado" || r === "sem_compra" || r === "pago_sem_site") log(`compra não cumprida: ${r}`, { sessao: s.id, compra: compraId, total: s.amount_total, moeda: s.currency });
+  if (r === "valor_errado" || r === "sem_compra" || r === "pago_sem_site" || r === "sessao_invalida") log(`compra não cumprida: ${r}`, { sessao: s.id, compra: compraId, total: s.amount_total, moeda: s.currency });
+  if (r === "sessao_invalida") throw new Error("A sessão Stripe ainda não está associada à tentativa; o webhook deve ser repetido.");
+  if (r === "pagamento_duplicado") log("ALERTA: outra sessão da compra já foi paga; requer reconciliação e possível reembolso manual", { sessao: s.id, compra: compraId, paymentIntent: pi });
+  if (r === "ok" || r === "ja_pago" || r === "pagamento_duplicado") {
+    await encerrarOutrasSessoes(compraId, s.id);
+  }
   if (r === "ok") {
     await revalidar(s.metadata?.site_id ?? null);
     await avisarPagamento(compraId); // o pagamento já está feito: se o email falhar, não se desfaz nada (fica registado)
@@ -69,29 +105,33 @@ async function avisarPagamento(compraId: string) {
   } catch (e) { log("não foi possível enviar a confirmação", { compra: compraId, erro: (e as Error).message }); }
 }
 
-// Multibanco: a sessão fecha com o pagamento ainda por fazer. Guardamos até quando a referência vale (a limpeza não apaga antes).
+// Atualiza a tentativa identificada pela sessão. Eventos antigos nunca alteram a tentativa atual.
+async function atualizarEstadoTentativa(s: Stripe.Checkout.Session, estado: "aguarda_pagamento" | "falhada" | "expirada", expira: string | null) {
+  const compraId = s.metadata?.compra_id;
+  if (!compraId) return;
+  const { data, error } = await sbAdmin().rpc("atualizar_checkout_estado", {
+    p_compra: compraId, p_sessao: s.id, p_estado: estado, p_expira: expira,
+  });
+  if (error) { log("não foi possível atualizar a tentativa", { sessao: s.id, compra: compraId, estado, erro: error.message }); throw new Error(error.message); }
+  // false significa que o evento chegou antes da associação ou a sessão não pertence a esta compra.
+  // Devolver erro ao Stripe permite repetir eventos que chegam antes de a associação ser persistida.
+  if (data !== true) throw new Error("A sessão ainda não está associada à tentativa de checkout.");
+}
+
+// Multibanco: a referência pode continuar válida depois de a Checkout Session terminar.
 export async function sessaoAguardaPagamento(s: Stripe.Checkout.Session) {
-  const compraId = s.metadata?.compra_id;
-  if (!compraId) return;
   const ate = new Date(Date.now() + 8 * 86400000).toISOString();
-  const { error } = await sbAdmin().from("compras").update({ expira_em: ate }).eq("id", compraId).eq("estado", "pendente");
-  if (error) { log("não foi possível guardar o prazo da referência", { sessao: s.id, compra: compraId, erro: error.message }); throw new Error(error.message); }
+  await atualizarEstadoTentativa(s, "aguarda_pagamento", ate);
 }
 
-// O pagamento assíncrono falhou (ex.: a referência Multibanco expirou sem pagamento).
+// Falha assíncrona: a compra permanece recuperável; só a tentativa atual é encerrada.
 export async function falharSessao(s: Stripe.Checkout.Session) {
-  const compraId = s.metadata?.compra_id;
-  if (!compraId) return;
-  const { error } = await sbAdmin().from("compras").update({ estado: "falhado", expira_em: null }).eq("id", compraId).eq("estado", "pendente");
-  if (error) { log("não foi possível marcar a compra como falhada", { sessao: s.id, compra: compraId, erro: error.message }); throw new Error(error.message); }
+  await atualizarEstadoTentativa(s, "falhada", null);
 }
 
-// A sessão expirou sem pagamento: a compra continua pendente, mas sem sessão ativa (o cliente pode pagar de novo em /conta).
+// Expiração sem pagamento: encerra apenas a sessão correspondente e liberta uma nova tentativa.
 export async function expirarSessao(s: Stripe.Checkout.Session) {
-  const compraId = s.metadata?.compra_id;
-  if (!compraId) return;
-  const { error } = await sbAdmin().from("compras").update({ stripe_session_id: null, expira_em: null }).eq("id", compraId).eq("estado", "pendente").eq("stripe_session_id", s.id);
-  if (error) { log("não foi possível fechar a sessão expirada", { sessao: s.id, compra: compraId, erro: error.message }); throw new Error(error.message); }
+  await atualizarEstadoTentativa(s, "expirada", null);
 }
 
 // Reembolso total: a compra passa a "reembolsado". (Parciais não mexem no estado.)

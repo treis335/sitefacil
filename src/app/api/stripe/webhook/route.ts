@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { stripe } from "@/lib/stripe";
+import { stripe, modoTeste } from "@/lib/stripe";
 import { cumprirSessao, sessaoAguardaPagamento, falharSessao, expirarSessao, reembolsar } from "@/lib/pagamentos";
 
 export const runtime = "nodejs";
@@ -14,12 +14,17 @@ export async function POST(req: Request) {
     console.error("[stripe] webhook sem STRIPE_SECRET_KEY ou STRIPE_WEBHOOK_SECRET");
     return NextResponse.json({ erro: "Não configurado." }, { status: 500 });
   }
+  if (!modoTeste()) {
+    console.error("[stripe] webhook bloqueado: a aplicação está limitada ao Stripe Test Mode");
+    return NextResponse.json({ erro: "Este endpoint só aceita a configuração Stripe de testes." }, { status: 400 });
+  }
   if (!assinatura) return NextResponse.json({ erro: "Sem assinatura." }, { status: 400 });
 
   const corpo = await req.text(); // o corpo tem de ser o texto original, senão a assinatura não confere
   let ev: Stripe.Event;
   try { ev = stripe().webhooks.constructEvent(corpo, assinatura, segredo); }
   catch { return NextResponse.json({ erro: "Assinatura inválida." }, { status: 400 }); }
+  if (ev.livemode) return NextResponse.json({ erro: "Este endpoint aceita apenas eventos Stripe de teste." }, { status: 400 });
 
   try {
     switch (ev.type) {
