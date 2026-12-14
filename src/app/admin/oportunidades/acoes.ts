@@ -18,6 +18,7 @@ export async function criarLead(fd: FormData) {
   const cidade = valor(fd,"cidade").slice(0,100);
   const telefone = valor(fd,"telefone").slice(0,40);
   const email = valor(fd,"email").toLowerCase().slice(0,160);
+  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("O email indicado não é válido."));
   const website = valor(fd,"website");
   const fonte = valor(fd,"fonte").slice(0,100);
   const fonteUrl = valor(fd,"fonteUrl");
@@ -50,9 +51,16 @@ export async function atualizarEstadoLead(fd: FormData) {
   const estado = valor(fd,"estado");
   const permitidos = ["novo","em_revisao","aprovado","demo_criada","sem_interesse","oposicao","rejeitado"];
   if (!/^[0-9a-f-]{36}$/i.test(id) || !permitidos.includes(estado)) redirect("/admin/oportunidades");
+  const sb = sbAdmin();
+  const { data: atual, error: erroLeitura } = await sb.from("prospeccao_leads")
+    .select("estado").eq("id",id).maybeSingle();
+  if (erroLeitura || !atual) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível confirmar o estado atual."));
+  if (atual.estado === "oposicao" && estado !== "oposicao") {
+    redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta oportunidade tem oposição registada e não pode ser reativada."));
+  }
   const atualizacao: Record<string, unknown> = {estado,atualizado_em:new Date().toISOString()};
   if (estado === "oposicao") atualizacao.fundamento_contacto = "Oposição registada — não contactar.";
-  const { error } = await sbAdmin().from("prospeccao_leads").update(atualizacao).eq("id",id);
+  const { error } = await sb.from("prospeccao_leads").update(atualizacao).eq("id",id);
   if (error) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível atualizar o estado."));
   revalidatePath("/admin/oportunidades");
   redirect("/admin/oportunidades?ok=1");
