@@ -174,6 +174,17 @@ begin
     return false;
   end if;
 
+  perform 1
+  from public.dominios
+  where id = p_dominio_id
+    and estado = 'a_registar'
+    and fornecedor_contacto_id is not null
+  for update;
+
+  if not found then
+    return false;
+  end if;
+
   update public.dominios_operacoes_registo
   set estado = 'confirmado',
       fornecedor_dominio_id = p_fornecedor_dominio_id,
