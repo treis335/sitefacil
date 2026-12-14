@@ -6,7 +6,7 @@
     "build": "next build",
     "start": "next start",
     "audit:templates": "node scripts/audit-templates.mjs",
-    "test:domains": "node --experimental-strip-types --experimental-default-type=module --test tests/dnsPlanner.test.mjs tests/openproviderCustomer.test.mjs tests/domainRegistrantData.test.mjs tests/openproviderRegistration.test.mjs tests/openproviderDomainOrder.test.mjs"
+    "test:domains": "node --experimental-strip-types --experimental-default-type=module --test tests/dnsPlanner.test.mjs tests/dnsChangePlan.test.mjs tests/openproviderCustomer.test.mjs tests/domainRegistrantData.test.mjs tests/openproviderRegistration.test.mjs tests/openproviderDomainOrder.test.mjs"
   },
   "dependencies": {
     "@fontsource/archivo": "^5.3.1",
