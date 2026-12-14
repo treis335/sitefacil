@@ -4,7 +4,7 @@ A API permite a uma integração autorizada criar uma demonstração privada. N�
 
 ## Autenticação
 
-Cada integração recebe uma chave individual no painel de administração. Envie-a no cabeçalho:
+Cada integração recebe uma chave individual em **Administração → Integrações**. Aí também pode associar um parceiro, definir permissões, configurar o limite horário e revogar a chave. Envie-a no cabeçalho:
 
 \`\`\`http
 Authorization: Bearer sf_live_<chave>
