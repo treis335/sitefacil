@@ -61,3 +61,31 @@ A URL é secreta: partilhe-a apenas com quem tem legitimidade para a receber. Ex
 ## Utilização responsável
 
 A integração tem de usar fontes de dados autorizadas e respeitar licenças, termos de utilização, RGPD e regras de comunicações comerciais. Não recolher dados por scraping de serviços que o proíbam. Não enviar emails, SMS ou mensagens automaticamente através desta API. Rever a informação e obter aprovação humana antes de contactar o negócio. Não inventar serviços, horários, contactos, avaliações, imagens ou factos.
+
+
+## Registar oportunidades de prospeção
+
+Uma chave com a permissão `prospeccao:create` também pode registar oportunidades sem website próprio:
+
+`POST /api/v1/oportunidades`
+
+Exemplo:
+
+```json
+{
+  "nome": "Negócio Exemplo",
+  "tipo": "lavandaria",
+  "cidade": "Leiria",
+  "telefone": "",
+  "email": "",
+  "natureza_entidade": "pessoa_coletiva",
+  "website_ausente_confirmado": true,
+  "fonte_confirmada": true,
+  "origem_nome": "Diretório empresarial com licença de reutilização",
+  "origem_url": "https://exemplo.pt/empresas/negocio",
+  "origem_licenca": "Termos da fonte, versão e secção que autorizam reutilização",
+  "notas": ""
+}
+```
+
+A API rejeita negócios com website indicado, fontes não confirmadas e Google Maps. Verifica duplicados por nome/cidade, aplica o limite horário da chave e regista a integração de origem. A resposta `201` devolve apenas o identificador e o estado inicial. Não cria demonstrações, não envia mensagens e não inicia contacto comercial.
