@@ -39,11 +39,11 @@ export default async function OportunidadesAdmin({ searchParams }: {
             <label>Cidade<input name="cidade" required maxLength={100}/></label>
             <label>Telefone (opcional)<input name="telefone" maxLength={40}/></label>
             <label>Email profissional (opcional)<input name="email" type="email" maxLength={160}/></label>
-            <label>Website atual (opcional)<input name="website" type="url" placeholder="https://" /></label>
+            <label>Website atual (deixe vazio)<input name="website" type="url" placeholder="Só negócios sem website próprio"/></label>
             <label>Natureza da entidade<select name="natureza" defaultValue="desconhecida"><option value="desconhecida">Por confirmar</option><option value="pessoa_coletiva">Pessoa coletiva</option><option value="pessoa_singular">Pessoa singular / empresário individual</option></select></label>
             <label>Fonte dos dados<input name="fonte" required minLength={2} maxLength={100} placeholder="Ex.: Diretório empresarial autorizado"/></label>
             <label style={{gridColumn:"1 / -1"}}>URL exata da fonte<input name="fonteUrl" type="url" required placeholder="https://" maxLength={500}/></label>
-            <label style={{gridColumn:"1 / -1"}}>Licença / condições de utilização<input name="licenca" maxLength={300} placeholder="Referência da licença ou condições que permitem reutilizar os dados"/></label>
+            <label style={{gridColumn:"1 / -1"}}>Licença / condições de utilização<input name="licenca" required minLength={5} maxLength={300} placeholder="Indique as condições que permitem reutilizar os dados"/></label>
             <label style={{gridColumn:"1 / -1"}}>Notas internas<textarea name="notas" rows={3} maxLength={1000}/></label>
           </div>
           <label className="check-linha"><input type="checkbox" name="semWebsiteConfirmado" value="sim" required/> Confirmei que o negócio não tem website próprio.</label>
