@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { criarOuRecuperarRegistoOpenprovider } from "../src/lib/dominios/openproviderDomainOrder.ts";
 
 const referencia = "123e4567-e89b-42d3-a456-426614174000";
-const config = () => ({ baseUrl: "https://api.sandbox.openprovider.nl/v1beta" });
+const config = () => ({ baseUrl: "https://api.sandbox.openprovider.nl/v1" });
 const payload = {
   domain: { name: "exemplo", extension: "com" },
   period: 1,
@@ -52,7 +52,7 @@ test("não repete POST quando a operação está em reconciliação", async () =
 
 test("recusa produção", async () => {
   await assert.rejects(() => criarOuRecuperarRegistoOpenprovider(payload, referencia, {
-    configuracao: () => ({ baseUrl: "https://api.openprovider.eu/v1beta" }),
+    configuracao: () => ({ baseUrl: "https://api.openprovider.eu/v1" }),
     token: async () => "token",
     pedido: async () => ({ data: {} }),
   }), /só está disponível na sandbox/i);
