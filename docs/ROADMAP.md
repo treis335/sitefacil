@@ -14,21 +14,21 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 | ID | Área | Estado | Evidência / condição |
 |---|---|---|---|
-| SF-001 | Aplicação Next.js / Vercel | Implementado / em auditoria | App Router e CI no repositório; configuração externa e produção não auditadas nesta passagem |
+| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment `main` `7bec0cf` em produção com estado READY. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
 | SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Migrações versionadas; estado remoto deve ser confirmado pelo proprietário |
-| SF-003 | Stripe e ciclo de pagamento | Em curso | Checkout e webhook existentes; riscos e plano de fiabilidade documentados |
+| SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | PR #79 integrado; migration `20261227000000_checkout_tentativas.sql` aplicada segundo confirmação do proprietário; Test Mode obrigatório; sem teste real de ponta a ponta |
 | SF-004 | Criação de sites e modelos | Implementado / em auditoria | Rotas e componentes existentes; cobertura ponta a ponta incompleta |
 | SF-005 | Publicação e resolução de sites | Implementado / em auditoria | Publicação no fluxo de pagamento; falta validar isolamento e ponta a ponta |
-| SF-006 | Domínios — arquitetura DNA | Preparado | Transição e conformidade documentadas no PR #76; ainda sem integração DNA confirmada |
-| SF-007 | DNA OTE | Bloqueado | Painel indicou IP seguro necessário antes de emitir credenciais |
+| SF-006 | Domínios — arquitetura DNA | Preparado | Documentação DNA/compliance integrada nesta atualização; adaptador DNA e credenciais OTE ainda não implementados/configurados |
+| SF-007 | DNA OTE | Bloqueado | Falta disponibilizar IP de saída estável e receber/validar credenciais OTE; não contratar gateway até o plano técnico/custo ser confirmado |
 | SF-008 | Gateway Hetzner | Planeado | Não contratar até OTE e aprovação explícita de custos |
 | SF-009 | DNS e SSL automáticos | Preparado / por validar | Planeamento e diagnóstico existentes; escritas reais não ativadas |
 | SF-010 | Renovações de domínios | Planeado | Requer fluxo de compra, renovação, reconciliação e OTE |
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | Auditoria estática inicial com 10 pontos de atenção; falta revisão integral de rotas, RLS e testes |
-| SF-015 | Documentação e método | Em curso | Arquitetura, guia, mapa, auditoria, plano Stripe, índice e histórico versionados no PR #78 |
+| SF-014 | Segurança e privacidade | Em curso | Auditoria estática inicial; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-003/005/006/007/008 continuam pendentes |
+| SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
 
@@ -52,7 +52,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - [ ] Mapear geração, pré-visualização, edição e publicação de sites.
 - [ ] Produzir matriz completa requisito → ficheiro → teste → estado.
 
-### Fase C — fiabilidade Stripe (bloqueada para alterações de runtime até autorização)
+### Fase C — fiabilidade Stripe (implementação integrada; falta validação funcional)
 
 - [x] Identificar risco de sessões duplicadas por concorrência (SF-AUD-001).
 - [x] Identificar falha de recuperação após pagamento assíncrono (SF-AUD-002).
@@ -65,13 +65,14 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - [x] Identificar eventos assíncronos antigos sem guarda por ID de sessão (SF-AUD-009).
 - [x] Identificar ausência de validação transacional da Checkout Session associada (SF-AUD-010).
 - [x] Especificar desenho e matriz de testes em `docs/PLANO-FIABILIDADE-STRIPE.md`.
-- [ ] Fechar decisões sobre tentativas, sessões antigas pagas e reembolsos.
-- [ ] Obter aprovação explícita para alterar checkout/webhook e SQL.
-- [ ] Implementar reserva atómica e chave de idempotência por tentativa.
-- [ ] Guardar e validar associação de cada evento à tentativa correta.
-- [ ] Implementar recuperação da compra e UX de nova tentativa.
-- [ ] Adicionar testes concorrentes e de eventos fora de ordem.
-- [ ] Validar tudo no Stripe Test Mode e Supabase de desenvolvimento/staging.
+- [x] Implementar reserva atómica e chave de idempotência por tentativa (PR #79).
+- [x] Guardar snapshot imutável dos parâmetros Stripe por tentativa.
+- [x] Associar webhooks à sessão persistida e impedir regressões por eventos antigos.
+- [x] Preservar histórico e permitir recuperação de compras falhadas.
+- [x] Aplicar migration `20261227000000_checkout_tentativas.sql` (confirmado pelo proprietário).
+- [ ] Executar testes integrados de concorrência, timeouts e webhooks repetidos/fora de ordem no Stripe Test Mode.
+- [ ] Validar a configuração Stripe e Supabase no ambiente Vercel sem expor segredos.
+- [ ] Definir política SF-AUD-003 para reembolsos.
 
 ### Fase D — domínios
 
@@ -96,9 +97,9 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 1. **DNA API:** o painel observado exige IP seguro antes de emitir credenciais; não inserir credenciais em código/chat.
 2. **Hetzner:** nenhum servidor foi contratado. Não criar recursos pagos até OTE e aprovação de custos.
-3. **Vercel:** rever plano e termos comerciais antes de lançamento.
+3. **Vercel:** a conta ligada está no plano Hobby; é permitido continuar prototipagem não comercial, mas é obrigatório passar a Pro antes de comercializar o SiteFácil ou alojar sites de clientes.
 4. **Supabase:** não presumir execução de migrações pendentes; o proprietário confirma cada execução.
-5. **Pagamentos:** não alterar checkout, webhook, política de reembolso ou esquema sem aprovação explícita.
+5. **Pagamentos:** checkout/webhook foram alterados no PR #79; Live continua bloqueado e reembolsos continuam sem política aprovada.
 6. **Produção:** não ativar registos reais de domínios, renovações ou alterações DNS sem autorização explícita.
 
 ## Registo de decisões
@@ -114,8 +115,10 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 ## Registo de trabalho
 
-| Data | PR/branch | Âmbito | CI | Estado / próximo passo |
+| Data | PR/branch | Âmbito | CI / deploy | Estado / próximo passo |
 |---|---|---|---|---|
-| 2026-12-14 | PR #76 — `docs/domainnameapi-compliance-prep` | Transição DNA e conformidade | Sucesso observado no commit `96d5635` | Aberto; aguarda revisão/merge |
-| 2026-12-14 | PR #78 — `docs/manual-operacional-independente` | Arquitetura, guia, mapa, auditoria, plano Stripe e README | Sucesso no commit `df08dc4`; repetir CI após novos commits | Aberto; sem merge |
-| 2026-12-14 | PR #79 — `fix/stripe-checkout-reliability` | Idempotência, histórico de tentativas, webhooks e modo Stripe Test | CI completa com sucesso no commit `7bbdccc` | Aberto; migração não executada; aguarda validação Supabase/Stripe de teste |
+| 2026-12-14 | PR #78 — `docs/manual-operacional-independente` | Arquitetura, guia, mapa, auditoria, plano Stripe e README | Integrado em `main` (`7bec0cf`); deployment Vercel READY | Integrado |
+| 2026-12-14 | PR #79 — `fix/stripe-checkout-reliability` | Idempotência, histórico de tentativas, webhooks e modo Stripe Test | Integrado em `main` (`777c6dd`); CI do PR e CI final da main com sucesso | Migration aplicada segundo confirmação do proprietário; testes reais ainda pendentes |
+| 2026-12-14 | Atualização Vercel | Inspeção de projeto, deployment, variáveis (nomes apenas) e erros agregados | Deployment `dpl_29BspivWFDsnLtU34eZhzDb9eK4P` READY; sem erros/warnings nos logs consultáveis dos últimos 30 minutos | Plano Hobby; Pro necessário antes do lançamento comercial |
+| 2026-12-14 | PR #76 — `docs/domainnameapi-compliance-prep` | Transição DNA e conformidade | CI anterior observada; branch antiga/stale | Conteúdo será reapresentado numa branch atualizada baseada na main |
+| 2026-12-14 | `docs/estado-real-verificado-2026-12-14` | Atualizar estado real e integrar documentação DNA | Em revisão | Aguardar CI e revisão antes de integrar |

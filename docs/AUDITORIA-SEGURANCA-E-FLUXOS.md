@@ -1,6 +1,6 @@
 # Auditoria técnica — segurança e fluxos críticos
 
-> Revisão estática do código na branch `main`, efetuada em 2026-12-14. Não foram executados testes adicionais, não foi consultada a base de dados remota e não foram feitas operações Stripe/Vercel. As observações abaixo são hipóteses técnicas a validar por testes e, quando necessário, por decisão de produto. Não representam prova de exploração em produção.
+> Revisão estática inicial do código na `main`, efetuada em 2026-12-14, com atualização após o PR #79 e inspeção da Vercel. Os pontos SF-AUD-001/002/009/010 descrevem a linha de base anterior ao PR #79 e foram tratados na implementação integrada; continuam a exigir validação funcional. A inspeção Vercel confirmou um deployment READY e não encontrou erros/warnings nos logs consultáveis dos últimos 30 minutos. Esta revisão não é um teste de penetração nem prova de ausência de falhas.
 
 ## 1. Âmbito e evidência consultada
 
@@ -183,7 +183,20 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 **Prioridade:** P1.
 
-## 5. Sequência recomendada
+## 5. Atualização após PR #79 — 2026-12-14
+
+| Finding | Estado atual | Evidência / limite |
+|---|---|---|
+| SF-AUD-001 — sessões duplicadas | Tratado no código | Reserva SQL serializada, chave Stripe idempotente por tentativa e snapshot imutável de parâmetros. Falta teste integrado de concorrência. |
+| SF-AUD-002 — nova tentativa após falha | Tratado no código | Compra falhada pode ser recuperada preservando o histórico de tentativas. Falta validar UX e percurso ponta a ponta. |
+| SF-AUD-009 — eventos antigos | Tratado no código | RPC de transição valida `stripe_session_id` e impede regressões de estado. Falta teste de eventos reais fora de ordem. |
+| SF-AUD-010 — sessão não validada no cumprimento | Tratado no código e SQL | RPC de seis argumentos valida a sessão persistida na compra; a função antiga de cinco argumentos tem execução revogada. Migration aplicada segundo confirmação do proprietário. |
+
+**Estado operacional observado:** PR #79 está integrado; migration `20261227000000_checkout_tentativas.sql` confirmada como aplicada pelo proprietário; CI do commit final `7bec0cf` passou; deployment Vercel do mesmo commit está READY. Não foram efetuados pagamentos nem chamadas de teste integradas a Stripe/Supabase nesta inspeção.
+
+**Erros históricos Vercel:** a agregação de 7 dias inclui erros em deployments anteriores (RLS, schema cache, Managed Payments/tax code, divergência de valor e falhas de rede). Não devem ser tratados como erros atuais sem correlação com o deployment e uma reprodução. O código atual contém tax code, mas a correção precisa de teste em Stripe Test Mode.
+
+## 6. Sequência recomendada
 
 1. Resolver SF-AUD-001, SF-AUD-002, SF-AUD-009 e SF-AUD-010 em conjunto, com reserva atómica, idempotência e testes de eventos fora de ordem.
 2. Decidir a política SF-AUD-003 para reembolsos.
@@ -192,7 +205,7 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 5. Só depois abrir a fase de implementação de compras de domínios (SF-AUD-004).
 6. Resolver as melhorias de quota de imagens e deteção de migrações incompletas.
 
-## 6. Limites desta auditoria
+## 7. Limites desta auditoria
 
 - Não foi feita leitura exaustiva de todas as rotas, Server Actions, componentes, políticas RLS ou migrações.
 - Não se consultou o estado real do projeto Supabase; nenhuma migração é considerada executada por existir no Git.
