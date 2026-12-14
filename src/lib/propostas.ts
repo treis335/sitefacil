@@ -81,3 +81,10 @@ export async function limparPropostasExpiradas() {
   if (apagarError) throw new Error(apagarError.message);
   return { expiradas: true };
 }
+
+
+export async function limparLogsPropostasIntegracoes() {
+  const { data, error } = await sbAdmin().rpc("limpar_logs_propostas_integracoes");
+  if (error) throw new Error(error.message);
+  return { apagados: Number(data ?? 0) };
+}
