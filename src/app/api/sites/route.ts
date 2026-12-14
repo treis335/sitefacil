@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
 import { limparDados } from "@/lib/dadosSite";
 import { permitirPedido } from "@/lib/rateLimit";
 import { revalidatePath } from "next/cache";
@@ -9,7 +10,7 @@ import { getTipo, getEstilo } from "@/lib/negocios";
 import { TERMOS_VERSAO, PRECO } from "@/lib/config";
 import { utilizador, origemValida } from "@/lib/auth";
 import { limparTextos } from "@/lib/textos";
-import { RESERVADOS, slugify, estadoLocal, MENSAGENS_ENDERECO } from "@/lib/subdominio";
+import { RESERVADOS, slugify, estadoLocal, MENSAGENS_ENDERECO, slugAlternativo, erroSlugDuplicado } from "@/lib/subdominio";
 
 // Cria o RASCUNHO do site (estado "pendente", invisível) e a compra por pagar. O site só fica público quando o Stripe confirmar o pagamento (webhook).
 // Exceção: com PAGAMENTO_SIMULADO=1 (só staging) publica logo, como o antigo pagamento de teste.
@@ -53,8 +54,18 @@ export async function POST(req: Request) {
       if (await ocupado(pedido)) return NextResponse.json({ erro: MENSAGENS_ENDERECO.ocupado, campo: "endereco" }, { status: 409 });
       slug = pedido;
     } else {
-      slug = slugify(b.nome) || "site";
-      if (RESERVADOS.has(slug) || (await ocupado(slug))) slug += "-" + Math.random().toString(36).slice(2, 6);
+      const baseSlug = slugify(b.nome) || "site";
+      slug = baseSlug.length >= 3 && !RESERVADOS.has(baseSlug)
+        ? baseSlug
+        : slugAlternativo(baseSlug, randomBytes(4).toString("hex"));
+
+      // Verifica alternativas antes de criar. A inserção volta a validar a unicidade
+      // porque outro pedido pode reservar o mesmo endereço em simultâneo.
+      for (let tentativa = 0; tentativa < 5; tentativa++) {
+        if (!(await ocupado(slug))) break;
+        if (tentativa === 4) throw new Error("Não foi possível gerar um endereço livre.");
+        slug = slugAlternativo(baseSlug, randomBytes(4).toString("hex"));
+      }
     }
   } catch (e) {
     console.error("[conta] verificação do endereço falhou:", (e as Error).message);
@@ -62,7 +73,7 @@ export async function POST(req: Request) {
   }
   let siteId: string | null = null;
   try {
-    const site = await db.createSite(slug, {
+    const dadosSite = {
       tipo: b.tipo,
       ...dados,
       descricao: typeof b.descricao === "string" ? b.descricao.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 1000) : "",
@@ -70,7 +81,20 @@ export async function POST(req: Request) {
       textos: limparTextos(b.textos),
       termos: `${TERMOS_VERSAO}; pedido_inicio_imediato=sim; reconhecimento_perda_livre_resolucao_apos_execucao_total=sim; ${new Date().toISOString()}`,
       ref: typeof b.ref === "string" ? b.ref.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) : "",
-    }, simulado ? "publicado" : "pendente");
+    };
+    let site: Awaited<ReturnType<typeof db.createSite>> | null = null;
+    const tentativasCriacao = pedido ? 1 : 5;
+    for (let tentativa = 0; tentativa < tentativasCriacao; tentativa++) {
+      try {
+        site = await db.createSite(slug, dadosSite, simulado ? "publicado" : "pendente");
+        break;
+      } catch (erro) {
+        if (pedido || !erroSlugDuplicado(erro) || tentativa === tentativasCriacao - 1) throw erro;
+        // Outra criação ganhou a corrida pelo mesmo endereço. Repete apenas a inserção.
+        slug = slugAlternativo(slugify(b.nome) || "site", randomBytes(4).toString("hex"));
+      }
+    }
+    if (!site) throw new Error("Não foi possível criar o site.");
     siteId = site.id;
     // Dono e compra são obrigatórios: se falharem, o rascunho desfaz-se e o cliente é avisado (nunca fica um site sem dono ou sem compra).
     // Rascunho: renova_em = agora (o ano de alojamento só começa quando o pagamento for confirmado).
