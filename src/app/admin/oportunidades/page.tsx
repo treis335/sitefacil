@@ -5,9 +5,8 @@ import { criarLead, atualizarEstadoLead } from "./acoes";
 export const dynamic = "force-dynamic";
 
 const estados: Record<string, string> = {
-  novo: "Novo", em_revisao: "Em revisão", aprovado: "Aprovado",
-  demo_criada: "Demonstração criada", contactado: "Contactado",
-  convertido: "Convertido", sem_interesse: "Sem interesse",
+  novo: "Novo", em_revisao: "Em revisão", aprovado: "Aprovado para demonstração",
+  demo_criada: "Demonstração criada", sem_interesse: "Sem interesse",
   oposicao: "Oposição / não contactar", rejeitado: "Rejeitado",
 };
 
@@ -17,7 +16,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
   await exigirAdmin();
   const params = await searchParams;
   const { data, error } = await sbAdmin().from("prospeccao_leads")
-    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,estado,fundamento_contacto,notas,criado_em")
+    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,estado,notas,criado_em")
     .order("criado_em", { ascending: false }).limit(300);
   const q = (params.q ?? "").trim().toLocaleLowerCase("pt-PT");
   const lista = (data ?? []).filter((l) => {
@@ -28,6 +27,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
     <>
       <div className="pseccao"><h2>Oportunidades comerciais</h2><span>{lista.length} registos</span></div>
       <p className="nota">Registe apenas dados obtidos de fontes cuja utilização esteja autorizada. Esta área não envia mensagens nem aprova contactos automaticamente.</p>
+      <p className="palerta">«Aprovado» significa apenas que os dados foram revistos para preparar uma demonstração. Não significa autorização para contactar o negócio.</p>
       {params.ok && <p className="admin-ok">Oportunidade guardada.</p>}
       {params.erro && <p className="erro">{params.erro}</p>}
       <section className="pcard">
@@ -39,12 +39,12 @@ export default async function OportunidadesAdmin({ searchParams }: {
             <label>Cidade<input name="cidade" required maxLength={100}/></label>
             <label>Telefone (opcional)<input name="telefone" maxLength={40}/></label>
             <label>Email profissional (opcional)<input name="email" type="email" maxLength={160}/></label>
-            <label>Website atual (opcional)<input name="website" type="url" placeholder="https://"/></label>
+            <label>Website atual (opcional)<input name="website" type="url" placeholder="https://" /></label>
             <label>Natureza da entidade<select name="natureza" defaultValue="desconhecida"><option value="desconhecida">Por confirmar</option><option value="pessoa_coletiva">Pessoa coletiva</option><option value="pessoa_singular">Pessoa singular / empresário individual</option></select></label>
             <label>Fonte dos dados<input name="fonte" required minLength={2} maxLength={100} placeholder="Ex.: Diretório empresarial autorizado"/></label>
-            <label className="prop-campo-largo">URL exata da fonte<input name="fonteUrl" type="url" required placeholder="https://" maxLength={500}/></label>
-            <label className="prop-campo-largo">Licença / condições de utilização<input name="licenca" maxLength={300} placeholder="Referência da licença ou condições que permitem reutilizar os dados"/></label>
-            <label className="prop-campo-largo">Notas internas<textarea name="notas" rows={3} maxLength={1000}/></label>
+            <label style={{gridColumn:"1 / -1"}}>URL exata da fonte<input name="fonteUrl" type="url" required placeholder="https://" maxLength={500}/></label>
+            <label style={{gridColumn:"1 / -1"}}>Licença / condições de utilização<input name="licenca" maxLength={300} placeholder="Referência da licença ou condições que permitem reutilizar os dados"/></label>
+            <label style={{gridColumn:"1 / -1"}}>Notas internas<textarea name="notas" rows={3} maxLength={1000}/></label>
           </div>
           <label className="check-linha"><input type="checkbox" name="fonteConfirmada" value="sim" required/> Confirmo que consultei a fonte e que a recolha e utilização destes dados é permitida.</label>
           <button className="btn">Guardar oportunidade</button>
@@ -65,9 +65,8 @@ export default async function OportunidadesAdmin({ searchParams }: {
           <span>
             <b>{l.nome_negocio}</b><br/>
             <small>{l.tipo_negocio} · {l.cidade} · {estados[l.estado] ?? l.estado}</small><br/>
-            <small>Fonte: <a href={l.origem_url} target="_blank" rel="noreferrer"> {l.origem_nome}</a> · Entidade: {l.natureza_entidade === "pessoa_coletiva" ? "Pessoa coletiva" : l.natureza_entidade === "pessoa_singular" ? "Pessoa singular" : "Por confirmar"}</small><br/>
+            <small>Fonte: <a href={l.origem_url} target="_blank" rel="noreferrer">{l.origem_nome}</a> · Entidade: {l.natureza_entidade === "pessoa_coletiva" ? "Pessoa coletiva" : l.natureza_entidade === "pessoa_singular" ? "Pessoa singular" : "Por confirmar"}</small><br/>
             <small>{l.telefone || "Sem telefone"} · {l.email || "Sem email"} · {l.website_url ? "Website indicado" : "Sem website indicado"}</small>
-            {l.fundamento_contacto && <small>Fundamento registado: {l.fundamento_contacto}</small>}
           </span>
           <em>{new Date(l.criado_em).toLocaleDateString("pt-PT")}
             <form action={atualizarEstadoLead} className="form" style={{marginTop:8}}>
