@@ -109,3 +109,16 @@ export async function libertarCustomerNaoSubmetido(dominioId: string, token: str
     p_token: token,
   });
 }
+
+
+export async function operacoesCustomerConfiguradas(): Promise<boolean> {
+  try {
+    const { error } = await sbAdmin()
+      .from("dominios_operacoes_customer")
+      .select("dominio_id")
+      .limit(0);
+    return !error;
+  } catch {
+    return false;
+  }
+}
