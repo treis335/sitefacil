@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { limparRascunhos } from "@/lib/rascunhos";
 import { cicloDiario } from "@/lib/ciclo";
 import { limparDadosTitularExpirados } from "@/lib/dominios/dadosTitularStorage";
+import { limparPropostasExpiradas } from "@/lib/propostas";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -14,13 +15,14 @@ export async function GET(req: Request) {
     return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   }
 
-  const [rascunhos, ciclo, dadosTitular] = await Promise.allSettled([
+  const [rascunhos, ciclo, dadosTitular, propostas] = await Promise.allSettled([
     limparRascunhos(),
     cicloDiario(),
     limparDadosTitularExpirados(),
+    limparPropostasExpiradas(),
   ]);
 
-  const falhou = [rascunhos, ciclo, dadosTitular].some((resultado) => resultado.status === "rejected");
+  const falhou = [rascunhos, ciclo, dadosTitular, propostas].some((resultado) => resultado.status === "rejected");
 
   if (rascunhos.status === "rejected") {
     console.error("[cron] limpeza de rascunhos falhou:", String(rascunhos.reason?.message ?? rascunhos.reason));
@@ -31,10 +33,14 @@ export async function GET(req: Request) {
   if (dadosTitular.status === "rejected") {
     console.error("[cron] limpeza de dados temporários de titular falhou:", String(dadosTitular.reason?.message ?? dadosTitular.reason));
   }
+  if (propostas.status === "rejected") {
+    console.error("[cron] limpeza de propostas expiradas falhou:", String(propostas.reason?.message ?? propostas.reason));
+  }
 
   return NextResponse.json({
     rascunhos: rascunhos.status === "fulfilled" ? rascunhos.value : "falhou",
     ciclo: ciclo.status === "fulfilled" ? ciclo.value : "falhou",
     dadosTitular: dadosTitular.status === "fulfilled" ? dadosTitular.value : "falhou",
+    propostas: propostas.status === "fulfilled" ? propostas.value : "falhou",
   }, { status: falhou ? 500 : 200 });
 }
