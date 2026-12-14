@@ -351,4 +351,27 @@ Documentação oficial consultada:
 - https://cdn.domainnameapi.com/docs/getting-started/
 - https://cdn.domainnameapi.com/docs/tlds/
 - https://cdn.domainnameapi.com/docs/contacts/
+- https://cdn.domainnameapi.com/pt/juridico## Transição de fornecedor: Domain Name API
+
+**Fornecedor escolhido para a próxima integração:** Domain Name API (DNA REST API), sujeito à validação da conta de revendedor, dos termos aplicáveis e da API de teste.
+
+A implementação Openprovider existente fica como referência histórica e não deve receber novas credenciais nem ser ativada para produção. A próxima integração será feita por um adaptador independente, mantendo a interface de fornecedor e os serviços internos do SiteFácil sempre que forem compatíveis.
+
+A documentação pública consultada da DNA REST API indica:
+- API base de produção: https://api.domainresellerapi.com/api/v1/.
+- Ambiente OTE: https://ote.domainresellerapi.com, com chave de teste separada; operações de registo são simuladas e não debitam saldo.
+- Autenticação por cabeçalhos X-API-KEY e __reseller.
+- Catálogo de TLDs obtido dinamicamente por GET /api/v1/products/tlds; não fixar uma lista de extensões no produto.
+- O catálogo consultado lista 731 extensões em 2026-11-02 e assinala, por extensão, períodos, campos adicionais, documentos e disponibilidade no ambiente de teste.
+- A documentação indica suporte de teste para .pt, com períodos de 1, 3 ou 5 anos e dois campos adicionais; os requisitos concretos devem ser lidos do catálogo e confirmados na conta.
+
+**Bloqueio antes de escrever o adaptador:** confirmar no painel de revendedor que a conta criada em dm.domainnameapi.com disponibiliza exatamente esta DNA REST API, o ID de revendedor, uma chave OTE separada e acesso ao endpoint OTE. A Domain Name API publica também documentação de outra API Atak Domain com autenticação HTTP Basic e outro endpoint. Não misturar as duas APIs, credenciais, contratos ou formatos.
+
+Não colocar credenciais no GitHub, no código, em tickets ou no chat. Configurar segredos apenas na Vercel depois de a integração e os testes estarem preparados. O ambiente OTE não suporta operações de gestão de registos DNS; esta limitação deve ser respeitada e a etapa DNS terá de ser validada por um plano de teste separado, sem operações reais não autorizadas.
+
+Documentação oficial consultada:
+- https://cdn.domainnameapi.com/docs/
+- https://cdn.domainnameapi.com/docs/getting-started/
+- https://cdn.domainnameapi.com/docs/tlds/
+- https://cdn.domainnameapi.com/docs/contacts/
 - https://cdn.domainnameapi.com/pt/juridico
