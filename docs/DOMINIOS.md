@@ -46,6 +46,8 @@ Executar pela ordem indicada no SQL Editor do Supabase:
 2. `supabase/migrations/20261217000000_dominios_validacao_pendente.sql` — estado de validação do titular.
 3. `supabase/migrations/20261218000000_dados_titular_dominio_temporarios.sql` — armazenamento temporário cifrado.
 4. `supabase/migrations/20261219000000_operacoes_customer_idempotentes.sql` — bloqueio persistente e reconciliação de criação de titulares.
+5. `supabase/migrations/20261220000000_operacoes_registo_idempotentes.sql` — bloqueio persistente e reconciliação do registo de domínios.
+6. `supabase/migrations/20261221000000_confirmacao_registo_atomica.sql` — confirmação atómica e idempotente do registo.
 
 ## Sugestões automáticas de nomes
 
@@ -280,6 +282,8 @@ Estas operações dependem da conta de revenda, validação do fluxo de titulari
 A migração `20261220000000_operacoes_registo_idempotentes.sql` cria o estado persistente da futura operação de registo. A reserva é exclusiva por domínio, o momento anterior ao pedido externo fica registado e qualquer operação submetida/incerta passa apenas para reconciliação. Nunca se repete automaticamente um pedido de registo depois de um timeout ou de uma resposta ambígua.
 
 O módulo `src/lib/dominios/domainRegistrationStorage.ts` disponibiliza as operações server-side para reservar, marcar como submetido, reconciliar e confirmar o registo. A tabela não é acessível a `anon` ou `authenticated`; apenas `service_role` pode executar as funções.
+
+A migração `20261221000000_confirmacao_registo_atomica.sql` reforça a confirmação final: só aceita operações já submetidas ou em reconciliação, permite repetir a confirmação apenas quando os identificadores já coincidem e força rollback se a atualização da operação não puder ser concluída. Assim, o domínio e a operação não ficam com estados contraditórios.
 
 O módulo `src/lib/dominios/openproviderRegistration.ts` prepara e valida o payload REST `POST /domains` e valida as respostas do fornecedor:
 - Apenas aceita domínios principais `.pt` e `.com`.
