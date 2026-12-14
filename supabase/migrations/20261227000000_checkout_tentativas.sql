@@ -17,6 +17,27 @@ create table if not exists public.checkout_tentativas (
   unique (compra_id, numero)
 );
 
+-- Migra sessões que já existiam antes desta alteração para que os respetivos webhooks continuem válidos.
+insert into public.checkout_tentativas (
+  compra_id, numero, chave_idempotencia, stripe_session_id, estado, expira_em, criado_em, atualizado_em
+)
+select
+  c.id,
+  1,
+  'sitefacil-legacy-' || md5(c.id::text || ':' || c.stripe_session_id),
+  c.stripe_session_id,
+  case
+    when c.estado in ('pago', 'reembolsado') then 'paga'
+    when c.estado = 'falhado' then 'falhada'
+    else 'aberta'
+  end,
+  c.expira_em,
+  c.criado_em,
+  now()
+from public.compras c
+where c.stripe_session_id is not null
+on conflict do nothing;
+
 create index if not exists checkout_tentativas_compra_idx
   on public.checkout_tentativas (compra_id, numero desc);
 create unique index if not exists checkout_tentativa_ativa_compra_uk
