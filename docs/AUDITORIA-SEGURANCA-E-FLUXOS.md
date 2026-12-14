@@ -97,7 +97,7 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 ### SF-AUD-002 — Pagamento assíncrono falhado não parece permitir nova tentativa na compra atual
 
-**Evidência:** `falharSessao()` muda a compra de `pendente` para `falhado`. A rota `/api/stripe/checkout` só procura compras com `estado = pendente`. A página de detalhe continua a apresentar o botão de pagamento quando o site está pendente.
+**Evidência:** `falharSessao()` muda a compra de `pendente` para `falhado`. A rota `/api/stripe/checkout` só procura compras com `estado = pendente`. A página `src/app/conta/sites/[id]/page.tsx` apresenta o botão quando o site está pendente, independentemente do estado da compra. O componente `BotaoPagar` chama a API, que só procura compras `pendente`.
 
 **Risco:** após falha assíncrona (por exemplo, Multibanco), o cliente pode ver o botão mas a API não encontra a compra pendente.
 
@@ -163,9 +163,29 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 **Prioridade:** P1.
 
+### SF-AUD-009 — Eventos assíncronos antigos podem alterar uma tentativa mais recente
+
+**Evidência:** `falharSessao()` e `sessaoAguardaPagamento()` filtram pela compra e pelo estado, mas não pelo `stripe_session_id`. Se uma nova sessão for criada, um evento atrasado da sessão anterior ainda pode marcar a compra como falhada ou alterar o prazo.
+
+**Risco:** estado da compra pode divergir da sessão atual e bloquear ou confundir uma nova tentativa.
+
+**Ação proposta:** condicionar transições técnicas ao ID da sessão que originou o evento. Eventos de pagamento confirmado de sessões antigas exigem reconciliação segura: nunca descartar um pagamento efetivamente recebido nem cumprir duas vezes.
+
+**Prioridade:** P1.
+
+### SF-AUD-010 — Cumprimento não valida a Checkout Session associada à compra
+
+**Evidência:** `cumprirSessao()` passa à RPC o ID da compra, PaymentIntent, método, valor e moeda, mas não passa o ID da Checkout Session. A RPC `cumprir_compra` não compara a sessão recebida com uma tentativa persistida.
+
+**Risco:** a ligação explícita entre a Checkout Session do evento e a tentativa da compra não é validada na transação. O estado pago continua protegido por valor/moeda e bloqueio da compra, mas falta prova transacional da tentativa que originou o evento.
+
+**Ação proposta:** desenhar uma tabela/versão de tentativas e validar a associação na transação, incluindo estratégia para eventos fora de ordem e sessões antigas que tenham sido efetivamente pagas.
+
+**Prioridade:** P1.
+
 ## 5. Sequência recomendada
 
-1. Resolver SF-AUD-001 e SF-AUD-002 em conjunto, com testes de concorrência e de falha assíncrona.
+1. Resolver SF-AUD-001, SF-AUD-002, SF-AUD-009 e SF-AUD-010 em conjunto, com reserva atómica, idempotência e testes de eventos fora de ordem.
 2. Decidir a política SF-AUD-003 para reembolsos.
 3. Reforçar o login administrativo (SF-AUD-005).
 4. Criar testes automatizados para autorização/RLS, checkout, webhook, cron e publicação.
