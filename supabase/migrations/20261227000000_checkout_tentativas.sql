@@ -87,7 +87,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $$
 declare
   t public.checkout_tentativas%rowtype;
 begin
@@ -110,7 +110,7 @@ begin
   end if;
   return t.parametros;
 end;
-$;
+$$;
 
 -- Associa a sessão à tentativa. Se a gravação falhar, o retry usa a mesma chave idempotente.
 create or replace function public.associar_checkout_sessao(
