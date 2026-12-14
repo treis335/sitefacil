@@ -69,6 +69,7 @@ test("recupera handle após resposta incerta sem repetir POST", async () => {
       token: async () => "token",
       pedido: async (url, init) => {
         chamadas.push({ url, init });
+        if (url.includes("/domains/additional-data/customers?")) return { data: [] };
         if (url.includes("/customers?")) {
           pesquisa += 1;
           return {
@@ -80,7 +81,6 @@ test("recupera handle após resposta incerta sem repetir POST", async () => {
             },
           };
         }
-        if (url.includes("/domains/additional-data/customers")) return { data: [] };
         if (init.method === "POST") throw new Error("timeout");
         throw new Error("unexpected request");
       },
