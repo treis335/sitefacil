@@ -20,6 +20,8 @@ export async function criarLead(fd: FormData) {
   const email = valor(fd,"email").toLowerCase().slice(0,160);
   if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("O email indicado não é válido."));
   const website = valor(fd,"website");
+  if (website) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta área é apenas para negócios sem website próprio."));
+  if (fd.get("semWebsiteConfirmado") !== "sim") redirect("/admin/oportunidades?erro=" + encodeURIComponent("Confirme que o negócio não tem website próprio."));
   const fonte = valor(fd,"fonte").slice(0,100);
   const fonteUrl = valor(fd,"fonteUrl");
   const licenca = valor(fd,"licenca").slice(0,300);
@@ -38,7 +40,7 @@ export async function criarLead(fd: FormData) {
   const { error } = await sb.from("prospeccao_leads").insert({
     nome_negocio:nome,tipo_negocio:tipo,cidade,telefone,email,website_url:website,
     natureza_entidade:natureza,origem_nome:fonte,origem_url:fonteUrl,origem_licenca:licenca,
-    origem_verificada_em:new Date().toISOString(),notas,criado_por:admin.id ?? null
+    origem_verificada_em:new Date().toISOString(),website_ausente_verificado_em:new Date().toISOString(),origem_tipo:"manual",notas,criado_por:admin.id ?? null
   });
   if (error) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível guardar a oportunidade. Verifique a migration e tente novamente."));
   revalidatePath("/admin/oportunidades");
