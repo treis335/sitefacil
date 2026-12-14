@@ -113,7 +113,13 @@ export async function criarOuRecuperarCustomerOpenprovider(
     if (encontrados.length > 1) {
       throw new Error("Foram encontrados vários titulares para a mesma referência. É necessária verificação manual.");
     }
-    return encontrados[0] ? extrairHandle(encontrados[0]) : null;
+    if (!encontrados[0]) return null;
+
+    const handle = extrairHandle(encontrados[0]);
+    if (!handle) {
+      throw new Error("Foi encontrado um titular com a referência correta, mas sem handle válido. É necessária reconciliação manual.");
+    }
+    return handle;
   };
 
   const existente = await procurar();
@@ -132,7 +138,7 @@ export async function criarOuRecuperarCustomerOpenprovider(
     });
     const suportados = new Set(["cif_nif_number", "vat"]);
     const desconhecidos = (resposta.data ?? []).filter(
-      (campo) => campo.required === true && campo.name && !suportados.has(campo.name),
+      (campo) => campo.required === true && (!campo.name || !suportados.has(campo.name)),
     );
     if (desconhecidos.length) {
       throw new Error("A Openprovider exige dados adicionais .pt ainda não suportados. O titular não foi enviado.");
