@@ -110,11 +110,12 @@ security definer
 set search_path = pg_catalog, public
 as $$
 declare
+  c public.compras%rowtype;
   t public.checkout_tentativas%rowtype;
   v_parametros jsonb;
 begin
-  perform 1 from public.compras where id = p_compra for update;
-  if not found then return null; end if;
+  select * into c from public.compras where id = p_compra for update;
+  if not found or c.estado <> 'pendente' then return null; end if;
 
   select * into t from public.checkout_tentativas
    where id = p_tentativa and compra_id = p_compra
@@ -145,10 +146,11 @@ security definer
 set search_path = pg_catalog, public
 as $$
 declare
+  c public.compras%rowtype;
   t public.checkout_tentativas%rowtype;
 begin
   -- Todas as RPCs bloqueiam primeiro a compra e depois a tentativa (ordem única, sem deadlocks).
-  perform 1 from public.compras where id = p_compra for update;
+  select * into c from public.compras where id = p_compra for update;
   if not found then return false; end if;
 
   select * into t from public.checkout_tentativas
@@ -160,14 +162,24 @@ begin
   if t.stripe_session_id is not null then return t.stripe_session_id = p_sessao; end if;
   if t.estado <> 'criando' then return false; end if;
 
+  if c.estado <> 'pendente' then
+    -- A compra pode ter sido paga por outra sessão enquanto esta chamada estava no Stripe.
+    -- Regista a sessão no histórico, mas não a apresenta ao cliente como pagamento válido.
+    update public.checkout_tentativas
+       set stripe_session_id = p_sessao, estado = 'expirada',
+           expira_em = p_expira, atualizado_em = now()
+     where id = p_tentativa;
+    return false;
+  end if;
+
   update public.checkout_tentativas
      set stripe_session_id = p_sessao, estado = 'aberta',
          expira_em = p_expira, atualizado_em = now()
    where id = p_tentativa;
 
   update public.compras
-     set stripe_session_id = p_sessao, expira_em = p_expira, estado = 'pendente'
-   where id = p_compra and estado in ('pendente', 'falhado');
+     set stripe_session_id = p_sessao, expira_em = p_expira
+   where id = p_compra and estado = 'pendente';
   return true;
 end;
 $$;
