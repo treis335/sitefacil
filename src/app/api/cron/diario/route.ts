@@ -3,6 +3,7 @@ import { limparRascunhos } from "@/lib/rascunhos";
 import { cicloDiario } from "@/lib/ciclo";
 import { limparDadosTitularExpirados } from "@/lib/dominios/dadosTitularStorage";
 import { limparPropostasExpiradas, limparLogsPropostasIntegracoes } from "@/lib/propostas";
+import { sincronizarConversoesLeads } from "@/lib/prospeccaoConversoes";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -15,15 +16,16 @@ export async function GET(req: Request) {
     return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   }
 
-  const [rascunhos, ciclo, dadosTitular, propostas, logsIntegracoes] = await Promise.allSettled([
+  const [rascunhos, ciclo, dadosTitular, propostas, logsIntegracoes, conversoesLeads] = await Promise.allSettled([
     limparRascunhos(),
     cicloDiario(),
     limparDadosTitularExpirados(),
     limparPropostasExpiradas(),
     limparLogsPropostasIntegracoes(),
+    sincronizarConversoesLeads(),
   ]);
 
-  const falhou = [rascunhos, ciclo, dadosTitular, propostas, logsIntegracoes].some((resultado) => resultado.status === "rejected");
+  const falhou = [rascunhos, ciclo, dadosTitular, propostas, logsIntegracoes, conversoesLeads].some((resultado) => resultado.status === "rejected");
 
   if (rascunhos.status === "rejected") {
     console.error("[cron] limpeza de rascunhos falhou:", String(rascunhos.reason?.message ?? rascunhos.reason));
@@ -37,6 +39,9 @@ export async function GET(req: Request) {
   if (logsIntegracoes.status === "rejected") {
     console.error("[cron] limpeza de logs de integrações falhou:", String(logsIntegracoes.reason?.message ?? logsIntegracoes.reason));
   }
+  if (conversoesLeads.status === "rejected") {
+    console.error("[cron] sincronização de conversões de oportunidades falhou:", String(conversoesLeads.reason?.message ?? conversoesLeads.reason));
+  }
   if (propostas.status === "rejected") {
     console.error("[cron] limpeza de propostas expiradas falhou:", String(propostas.reason?.message ?? propostas.reason));
   }
@@ -47,5 +52,6 @@ export async function GET(req: Request) {
     dadosTitular: dadosTitular.status === "fulfilled" ? dadosTitular.value : "falhou",
     propostas: propostas.status === "fulfilled" ? propostas.value : "falhou",
     logsIntegracoes: logsIntegracoes.status === "fulfilled" ? logsIntegracoes.value : "falhou",
+    conversoesLeads: conversoesLeads.status === "fulfilled" ? conversoesLeads.value : "falhou",
   }, { status: falhou ? 500 : 200 });
 }
