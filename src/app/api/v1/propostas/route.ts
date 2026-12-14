@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sbAdmin } from "@/lib/db";
+import { sbAdmin, db } from "@/lib/db";
 import { permitirPedidoPorIdentificador } from "@/lib/rateLimit";
 import { criarPropostaPrivada } from "@/lib/propostas";
 import { formatoChaveIntegracao, hashChaveIntegracao } from "@/lib/integracaoToken";
@@ -32,15 +32,44 @@ export async function POST(req: Request) {
     return resposta("Serviço temporariamente indisponível.", 503);
   }
 
-  const raw = await req.text();
-  if (raw.length > 30_000) return resposta("Pedido demasiado grande.", 413);
+  const tamanhoDeclarado = Number(req.headers.get("content-length") ?? 0);
+  if (tamanhoDeclarado > 30_000) return resposta("Pedido demasiado grande.", 413);
+  let raw = "";
+  if (req.body) {
+    const leitor = req.body.getReader();
+    const partes: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 30_000) {
+        await leitor.cancel().catch(() => {});
+        return resposta("Pedido demasiado grande.", 413);
+      }
+      partes.push(value);
+    }
+    const combinado = new Uint8Array(total);
+    let offset = 0;
+    for (const parte of partes) { combinado.set(parte, offset); offset += parte.byteLength; }
+    raw = new TextDecoder().decode(combinado);
+  }
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return resposta("JSON inválido.", 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return resposta("Dados inválidos.", 400);
 
+  const parceiroRef = integracao.parceiro_ref ?? "";
+  if (parceiroRef) {
+    try {
+      if (!(await db.parceiroPorCodigo(parceiroRef))) return resposta("O parceiro associado já não está ativo.", 403);
+    } catch {
+      return resposta("Não foi possível validar o parceiro associado.", 503);
+    }
+  }
+
   try {
     const proposta = await criarPropostaPrivada(body, {
-      parceiroRef: integracao.parceiro_ref ?? "",
+      parceiroRef,
       criadoPor: null,
       origem,
     });
