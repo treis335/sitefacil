@@ -1,5 +1,5 @@
 import { hashTokenProposta, novoTokenProposta } from "@/lib/propostaToken";
-export { hashTokenProposta, novoTokenProposta } from "@/lib/propostaToken";
+export { hashTokenProposta, novoTokenProposta };
 import { sbAdmin } from "@/lib/db";
 import type { SiteData } from "@/lib/types";
 
