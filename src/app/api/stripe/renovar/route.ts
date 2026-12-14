@@ -27,14 +27,16 @@ export async function POST(req: Request) {
     if (!dono || dono.dono_id !== u.id) return NextResponse.json({ erro: "Site não encontrado nesta conta." }, { status: 404 });
     const site = Array.isArray(dono.sites) ? dono.sites[0] : dono.sites;
     if (site?.estado === "pendente") return NextResponse.json({ erro: "Este site ainda não foi pago." }, { status: 409 });
-    // Reutiliza a compra de renovação pendente, se houver (evita encher o histórico de tentativas).
-    let { data: c } = await sb.from("compras").select("id").eq("site_id", siteId).eq("dono_id", u.id).eq("tipo", "renovacao").in("estado", ["pendente", "falhado"]).order("criado_em", { ascending: false }).limit(1).maybeSingle();
-    if (!c) {
-      const ins = await sb.from("compras").insert({ site_id: siteId, dono_id: u.id, email_conta: dono.email_conta, tipo: "renovacao", estado: "pendente", metodo: "cartao", descricao: `Renovação ${site?.nome ?? "do site"} (12 meses)`, valor_cent: RENOVACAO * 100 }).select("id").single();
-      if (ins.error || !ins.data) throw new Error("compras: " + (ins.error?.message ?? "sem resposta"));
-      c = ins.data;
-    }
-    return NextResponse.json(await sessaoParaCompra((c as any).id, u, origemDoPedido(req)));
+    // A RPC serializa por site e reutiliza a compra pendente/falhada em pedidos concorrentes.
+    const { data: compraId, error: erroCompra } = await sb.rpc("obter_ou_criar_compra_renovacao", {
+      p_site: siteId,
+      p_dono: u.id,
+      p_email: dono.email_conta,
+      p_descricao: `Renovação ${site?.nome ?? "do site"} (12 meses)`,
+      p_valor_cent: RENOVACAO * 100,
+    });
+    if (erroCompra || !compraId) throw new Error("compras: " + (erroCompra?.message ?? "não foi possível reservar a renovação"));
+    return NextResponse.json(await sessaoParaCompra(compraId as string, u, origemDoPedido(req)));
   } catch (e) {
     if (e instanceof ErroPagamento) return NextResponse.json({ erro: e.message }, { status: e.estado });
     console.error(`[stripe] renovação do site ${siteId}:`, (e as Error).message);
