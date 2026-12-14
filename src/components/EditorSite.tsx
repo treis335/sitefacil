@@ -114,7 +114,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
         <div className="linha">
           {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>
-          <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
+          <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
         </div>
       </div>
 
@@ -152,26 +152,26 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
             <div>
               <h4>Logótipo <small>(opcional; fundo transparente fica melhor)</small></h4>
               <div className="foto-linha">
-                <div className="foto-mini logo">{im.logo ? <><img src={im.logo} alt="O seu logótipo" /><button type="button" aria-label="Remover o logótipo" onClick={() => setIm((a) => { const n = { ...a }; delete n.logo; return n; })}>×</button></> : "Sem logótipo"}</div>
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.logo ? "Trocar" : "Escolher ficheiro"}<input type="file" accept="image/*" disabled={aEnviar} onChange={(e) => escolher(e, "logo")} /></label>
+                <div className="foto-mini logo">{im.logo ? <><img src={im.logo} alt="O seu logótipo" /><button type="button" aria-label="Remover o logótipo" disabled={aGuardar || aEnviar} onClick={() => setIm((a) => { const n = { ...a }; delete n.logo; return n; })}>×</button></> : "Sem logótipo"}</div>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.logo ? "Trocar" : "Escolher ficheiro"}<input type="file" accept="image/*" disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "logo")} /></label>
               </div>
             </div>
             <div>
               <h4>Foto do topo <small>(fica por trás do título; use uma foto larga)</small></h4>
               <div className="foto-linha">
-                <div className="foto-mini">{im.hero ? <><img src={im.hero} alt="Foto do topo" /><button type="button" aria-label="Remover a foto do topo" onClick={() => setIm((a) => { const n = { ...a }; delete n.hero; return n; })}>×</button></> : "Sem foto"}</div>
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.hero ? "Trocar" : "Escolher foto"}<input type="file" accept="image/*" disabled={aEnviar} onChange={(e) => escolher(e, "hero")} /></label>
+                <div className="foto-mini">{im.hero ? <><img src={im.hero} alt="Foto do topo" /><button type="button" aria-label="Remover a foto do topo" disabled={aGuardar || aEnviar} onClick={() => setIm((a) => { const n = { ...a }; delete n.hero; return n; })}>×</button></> : "Sem foto"}</div>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.hero ? "Trocar" : "Escolher foto"}<input type="file" accept="image/*" disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "hero")} /></label>
               </div>
             </div>
             <div>
               <h4>Galeria <small>({itensGaleria(im, exemplos).length} de {MAX_GALERIA} fotos. As de exemplo ficam até as trocar ou remover)</small></h4>
               <div className="foto-grelha">
-                {itensGaleria(im, exemplos).map((it, k) => (<div className="foto-mini" key={it.url}><img src={it.url} alt={`Foto ${k + 1}`} /><button type="button" aria-label={`Remover a foto ${k + 1}`} onClick={() => remover(`g:${it.i}`)}>×</button></div>))}
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || cheia}>Adicionar fotos<input type="file" accept="image/*" multiple disabled={aEnviar || cheia} onChange={(e) => escolher(e, "galeria")} /></label>
+                {itensGaleria(im, exemplos).map((it, k) => (<div className="foto-mini" key={it.url}><img src={it.url} alt={`Foto ${k + 1}`} /><button type="button" aria-label={`Remover a foto ${k + 1}`} disabled={aGuardar || aEnviar} onClick={() => remover(`g:${it.i}`)}>×</button></div>))}
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || cheia}>Adicionar fotos<input type="file" accept="image/*" multiple disabled={aEnviar || aGuardar || cheia} onChange={(e) => escolher(e, "galeria")} /></label>
               </div>
-              {im.galeria && nEx > 0 && !im.semExemplos && <button type="button" className="btn btn-sec btn-sm" disabled={aEnviar} onClick={() => { setMsg(""); setErroIm(""); setIm((a) => { const n = { ...a }; delete n.galeria; return n; }); }}>Repor a galeria de exemplo</button>}
+              {im.galeria && nEx > 0 && !im.semExemplos && <button type="button" className="btn btn-sec btn-sm" disabled={aEnviar || aGuardar} onClick={() => { setMsg(""); setErroIm(""); setIm((a) => { const n = { ...a }; delete n.galeria; return n; }); }}>Repor a galeria de exemplo</button>}
             </div>
-            <label className="check-linha"><input type="checkbox" checked={!im.semExemplos} onChange={(e) => setIm((a) => { const n = { ...a }; if (e.target.checked) delete n.semExemplos; else n.semExemplos = true; return n; })} /><span>Mostrar também as fotos de exemplo do modelo. <b>Desligue</b> quando tiver as suas fotos, para o site só mostrar imagens do seu negócio.</span></label>
+            <label className="check-linha"><input type="checkbox" checked={!im.semExemplos} disabled={aGuardar || aEnviar} onChange={(e) => setIm((a) => { const n = { ...a }; if (e.target.checked) delete n.semExemplos; else n.semExemplos = true; return n; })} /><span>Mostrar também as fotos de exemplo do modelo. <b>Desligue</b> quando tiver as suas fotos, para o site só mostrar imagens do seu negócio.</span></label>
             {aEnviar && <p className="nota">A enviar...</p>}
             {erroIm && <p className="erro" role="alert">{erroIm}</p>}
             <p className="nota">As fotos só aparecem no site depois de carregar em Guardar. Aceitamos JPG, PNG e WebP; reduzimo-las para carregarem depressa.</p>
