@@ -61,7 +61,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
         <input name="q" defaultValue={params.q} placeholder="Pesquisar negócio, setor ou cidade…"/>
         <select name="estado" defaultValue={params.estado ?? ""}>
           <option value="">Todos os estados</option>
-          {Object.entries(estados).map(([v,n])=><option key={v} value={v}>{n}</option>)}
+          {Object.entries(estados).map(([v,n])=><option key={v} value={v} disabled={v === "site_criado" || v === "cliente"}>{n}</option>)}
         </select>
         <button className="btn">Filtrar</button>
       </form>
