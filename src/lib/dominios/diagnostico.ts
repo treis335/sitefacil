@@ -5,7 +5,7 @@ import {
   fornecedorDominiosConfigurado,
 } from "./openprovider";
 import {
-  consultarConfiguracoesDnsDoSiteVercel,
+  consultarConfiguracoesDnsDoSite,
   consultarDominioNoProjeto,
   vercelDominiosConfigurado,
 } from "./vercel";
@@ -52,7 +52,7 @@ export async function diagnosticarDominioProprio(dominio: string, idFornecedor: 
 
   const [configuracoesDns, dominioPrincipal, dominioWww] = vercelDominiosConfigurado()
     ? await Promise.allSettled([
-        consultarConfiguracoesDnsDoSiteVercel(dominio),
+        consultarConfiguracoesDnsDoSite(dominio),
         consultarDominioNoProjeto(dominio),
         consultarDominioNoProjeto(`www.${dominio}`),
       ])
