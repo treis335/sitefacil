@@ -5,7 +5,7 @@ import { RESERVADOS, subdominioValido } from "@/lib/subdominio";
 const ZONAS_CONTA = ["/conta", "/parceiro", "/entrar", "/admin"];
 
 // Guarda a referência sem a expor ao JavaScript do browser e protege páginas de proposta.
-function guardarReferencia(req: NextRequest, res: NextResponse) {
+function aplicarCabecalhos(req: NextRequest, res: NextResponse) {
   if (req.nextUrl.pathname.startsWith("/proposta/")) {
     res.headers.set("Cache-Control", "private, no-store, max-age=0");
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -25,7 +25,7 @@ export async function middleware(req: NextRequest) {
       if (subdominioValido(sub)) {
         const url = req.nextUrl.clone();
         url.pathname = `/s/${sub}${req.nextUrl.pathname === "/" ? "" : req.nextUrl.pathname}`;
-        return guardarReferencia(req, NextResponse.rewrite(url));
+        return aplicarCabecalhos(req, NextResponse.rewrite(url));
       }
       if (!RESERVADOS.has(sub)) return new NextResponse("Site não encontrado", { status: 404 });
     }
