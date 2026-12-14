@@ -87,20 +87,26 @@ language plpgsql
 security definer
 set search_path = pg_catalog, public
 as $$
-declare atualizada uuid;
+declare
+  t public.checkout_tentativas%rowtype;
 begin
   -- Todas as RPCs bloqueiam primeiro a compra e depois a tentativa (ordem única, sem deadlocks).
   perform 1 from public.compras where id = p_compra for update;
   if not found then return false; end if;
 
+  select * into t from public.checkout_tentativas
+   where id = p_tentativa and compra_id = p_compra
+   for update;
+  if not found then return false; end if;
+
+  -- Retry concorrente da mesma sessão é sucesso, mas nunca faz regredir "aguarda_pagamento".
+  if t.stripe_session_id is not null then return t.stripe_session_id = p_sessao; end if;
+  if t.estado <> 'criando' then return false; end if;
+
   update public.checkout_tentativas
      set stripe_session_id = p_sessao, estado = 'aberta',
          expira_em = p_expira, atualizado_em = now()
-   where id = p_tentativa and compra_id = p_compra
-     and (estado = 'criando' or stripe_session_id = p_sessao)
-   returning id into atualizada;
-
-  if atualizada is null then return false; end if;
+   where id = p_tentativa;
 
   update public.compras
      set stripe_session_id = p_sessao, expira_em = p_expira, estado = 'pendente'
@@ -182,7 +188,7 @@ begin
     update public.checkout_tentativas
        set estado = 'paga', atualizado_em = now()
      where id = tentativa.id;
-    if c.referencia is distinct from p_referencia then return 'pagamento_duplicado'; end if;
+    if p_referencia is not null and c.referencia is distinct from p_referencia then return 'pagamento_duplicado'; end if;
     return 'ja_pago';
   end if;
   if c.estado = 'reembolsado' then return 'reembolsado'; end if;
