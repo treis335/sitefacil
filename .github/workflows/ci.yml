@@ -36,6 +36,9 @@ jobs:
       - name: Audit template assets and contrast configuration
         run: npm run audit:templates
 
+      - name: Test DNS planner safety
+        run: npm run test:domains
+
       - name: Build application
         run: npm run build
         env:
