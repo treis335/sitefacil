@@ -1,4 +1,22 @@
-# SiteFácil (nome provisório)
+# SiteFácil
+
+> **Entrada principal da documentação:** antes de alterar código, consultar [docs/INDICE.md](docs/INDICE.md), [arquitetura global](docs/ARQUITETURA-GLOBAL.md), [guia operacional](docs/GUIA-DE-TRABALHO.md) e [roadmap](docs/ROADMAP.md). Estes documentos distinguem arquitetura pretendida de funcionalidades efetivamente implementadas.
+
+## Documentação e método de trabalho
+
+- [Índice de documentação](docs/INDICE.md)
+- [Arquitetura global e fluxogramas](docs/ARQUITETURA-GLOBAL.md)
+- [Guia operacional para contribuidores e agentes](docs/GUIA-DE-TRABALHO.md)
+- [Roadmap mestre, decisões e bloqueios](docs/ROADMAP.md)
+- [Domínios e DNS](docs/DOMINIOS.md)
+- [Conformidade Domain Name API](docs/DOMAIN-NAME-API-COMPLIANCE.md)
+- [Plano de testes DNA OTE](docs/DOMAIN-NAME-API-OTE-TEST-PLAN.md)
+- [API e integrações](docs/API-INTEGRACOES.md)
+- [Propostas](docs/PROPOSTAS.md)
+
+**Regra de leitura:** este README contém também notas históricas de implementação. Quando uma nota antiga divergir da arquitetura e do roadmap atuais, não a aplicar automaticamente; confirmar primeiro o código, as migrações e a documentação específica. Nunca presumir que um fluxo documentado está ativo em produção.
+
+---
 
 Loja simples: o cliente escolhe o tipo de negócio, vê o template, preenche os dados, "compra" (pagamento de teste) e o site fica online.
 
