@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   }
   const compra: any = tentativa?.compras;
   const k = Array.isArray(compra) ? compra[0] : compra;
-  if (!k || k.dono_id !== u.id) return NextResponse.json({ estado: "desconhecido" }, { headers: { "Cache-Control": "no-store" } });
+  if (!tentativa || !k || k.dono_id !== u.id) return NextResponse.json({ estado: "desconhecido" }, { headers: { "Cache-Control": "no-store" } });
   const site = Array.isArray(k.sites) ? k.sites[0] : k.sites;
 
   return NextResponse.json({
