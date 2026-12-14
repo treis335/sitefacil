@@ -81,7 +81,7 @@ export async function POST(req: Request) {
   } catch (e) {
     const mensagem = (e as Error).message;
     const status = mensagem === "Não foi possível criar a proposta." ? 503 : 400;
-    await sb.from("propostas_integracoes_logs").insert({ integracao_id: integracao.id, http_status: status }).then(() => {}).catch(() => {});
+    try { await sb.from("propostas_integracoes_logs").insert({ integracao_id: integracao.id, http_status: status }); } catch {}
     return resposta(mensagem, status);
   }
 }
