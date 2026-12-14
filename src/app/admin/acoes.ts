@@ -95,3 +95,21 @@ export async function mudarPapel(fd: FormData) {
   revalidatePath("/admin/clientes"); revalidatePath(`/admin/clientes/${id}`);
   redirect(com("ok=1"));
 }
+
+
+export async function cancelarProposta(fd: FormData) {
+  const adm = await exigirAdmin();
+  const id = t(fd, "id");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin/propostas?erro=id");
+  const { data, error } = await (await import("@/lib/db")).sbAdmin()
+    .from("propostas_sites")
+    .update({ estado: "cancelada", updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("estado", "ativa")
+    .select("id")
+    .maybeSingle();
+  if (error || !data) redirect("/admin/propostas?erro=" + encodeURIComponent("A proposta já não está disponível para cancelamento."));
+  try { await registar(quem(adm), "cancelar_proposta", id, {}); } catch {}
+  revalidatePath("/admin/propostas");
+  redirect("/admin/propostas?ok=1");
+}
