@@ -7,8 +7,10 @@ Este índice é a porta de entrada para qualquer pessoa ou agente que trabalhe n
 1. [README](../README.md) — visão curta, stack e limites de segurança.
 2. [Arquitetura global](ARQUITETURA-GLOBAL.md) — funcionamento, fluxos, serviços e destino arquitetural.
 3. [Mapa da implementação](MAPA-IMPLEMENTACAO.md) — ficheiros, APIs, pagamentos, domínios, testes e lacunas confirmadas.
-4. [Guia operacional](GUIA-DE-TRABALHO.md) — como trabalhar, testar, rever e entregar alterações.
-5. [Roadmap mestre](ROADMAP.md) — estado atual, bloqueios, decisões e próximos trabalhos.
+4. [Auditoria de segurança e fluxos](AUDITORIA-SEGURANCA-E-FLUXOS.md) — riscos observados e prioridades antes de produção.
+5. [Plano de fiabilidade Stripe](PLANO-FIABILIDADE-STRIPE.md) — desenho de idempotência, tentativas, webhooks e testes.
+6. [Guia operacional](GUIA-DE-TRABALHO.md) — como trabalhar, testar, rever e entregar alterações.
+7. [Roadmap mestre](ROADMAP.md) — estado atual, bloqueios, decisões e próximos trabalhos.
 
 ## Documentação por domínio
 
