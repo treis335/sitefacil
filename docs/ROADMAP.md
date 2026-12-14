@@ -26,7 +26,7 @@ Legenda:
 | SF-011 | Propostas e oportunidades | Em curso | Estruturas e APIs existentes; auditoria funcional pendente |
 | SF-012 | Parceiros e atribuição | Em curso | Estruturas existentes; validar permissões e fluxo |
 | SF-013 | Aquisição externa | Preparado | Separação de bots/scripts externos; validar legalidade/origem |
-| SF-014 | Segurança e privacidade | Em curso | Auditoria transversal pendente |
+| SF-014 | Segurança e privacidade | Em curso | Auditoria estática inicial documentada; revisão integral de rotas, RLS e testes ainda pendente |
 | SF-015 | Documentação e método | Em curso | README atual, índice, arquitetura, guia, mapa de implementação e arquivo histórico versionados no PR #77 |
 
 ## Próxima sequência de execução
@@ -85,7 +85,7 @@ Legenda:
 | 2026-12-14 | Gateway Hetzner + IPv4 fixo é o destino técnico | Sem custo até ser necessário |
 | 2026-12-14 | Vercel mantém alojamento principal | Gateway apenas para chamadas DNA |
 | 2026-12-14 | OTE antes de Live | Proibidas compras reais durante testes |
-| 2026-12-14 | Documentação versionada na repo | Cada lote atualiza arquitetura, guia e roadmap |\n| 2026-12-14 | README antigo preservado fora da entrada principal | Instruções históricas não devem ser confundidas com o estado atual |\n| 2026-12-14 | PR #77 baseado na branch do PR #76 | Mantém os dois conjuntos de alterações separados e facilita revisão sequencial |
+| 2026-12-14 | Documentação versionada na repo | Cada lote atualiza arquitetura, guia e roadmap |\n| 2026-12-14 | Auditoria estática inicial | Pontos de atenção SF-AUD-001 a SF-AUD-008 registados; alterações sensíveis ficam bloqueadas até aprovação |\n| 2026-12-14 | README antigo preservado fora da entrada principal | Instruções históricas não devem ser confundidas com o estado atual |\n| 2026-12-14 | PR #77 baseado na branch do PR #76 | Mantém os dois conjuntos de alterações separados e facilita revisão sequencial |
 
 ## Registo de trabalho
 
