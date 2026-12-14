@@ -8,7 +8,7 @@ const ZONAS_CONTA = ["/conta", "/parceiro", "/entrar", "/admin"];
 // Guarda a referência sem a expor ao JavaScript do browser.
 // A validade do parceiro é sempre confirmada no servidor no momento da compra.
 function guardarReferencia(req: NextRequest, res: NextResponse) {
-  const codigo = req.nextUrl.searchParams.get("ref")?.trim().toLowerCase() ?? "";
+  if (req.nextUrl.pathname.startsWith("/proposta/")) {\n    res.headers.set("Cache-Control", "private, no-store, max-age=0");\n    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");\n  }\n  const codigo = req.nextUrl.searchParams.get("ref")?.trim().toLowerCase() ?? "";
   if (codigoParceiroValido(codigo)) {
     res.cookies.set("sf_ref", codigo, {
       httpOnly: true,
