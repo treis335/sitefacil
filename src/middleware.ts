@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { RESERVADOS, subdominioValido } from "@/lib/subdominio";
-import { codigoParceiroValido } from "@/lib/referenciaParceiro";
 
 const ZONAS_CONTA = ["/conta", "/parceiro", "/entrar", "/admin"];
 
@@ -11,22 +10,12 @@ function guardarReferencia(req: NextRequest, res: NextResponse) {
     res.headers.set("Cache-Control", "private, no-store, max-age=0");
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   }
-  const codigo = req.nextUrl.searchParams.get("ref")?.trim().toLowerCase() ?? "";
-  if (codigoParceiroValido(codigo)) {
-    res.cookies.set("sf_ref", codigo, {
-      httpOnly: true,
-      secure: req.nextUrl.protocol === "https:",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 30 * 24 * 60 * 60,
-    });
-  }
   return res;
 }
 
 // 1) nome.teudominio.com -> /s/nome
 // 2) Nas páginas de conta, renova a sessão.
-// 3) Regista a referência de parceiro durante 30 dias.
+// 3) A referência de parceiro só é guardada depois de consentimento explícito.
 export async function middleware(req: NextRequest) {
   const root = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "").toLowerCase();
   if (root) {
