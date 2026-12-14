@@ -12,12 +12,12 @@ const estados: Record<string, string> = {
 };
 
 export default async function OportunidadesAdmin({ searchParams }: {
-  searchParams: Promise<{ ok?: string; erro?: string; q?: string; estado?: string; demo?: string }>
+  searchParams: Promise<{ ok?: string; erro?: string; q?: string; estado?: string }>
 }) {
   await exigirAdmin();
   const params = await searchParams;
   const { data, error } = await sbAdmin().from("prospeccao_leads")
-    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,origem_tipo,origem_integracao_id,estado,notas,criado_em")
+    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,origem_tipo,origem_integracao_id,estado,proposta_id,notas,criado_em")
     .order("criado_em", { ascending: false }).limit(300);
   const q = (params.q ?? "").trim().toLocaleLowerCase("pt-PT");
   const lista = (data ?? []).filter((l) => {
@@ -30,7 +30,6 @@ export default async function OportunidadesAdmin({ searchParams }: {
       <p className="nota">Registe apenas dados obtidos de fontes cuja utilização esteja autorizada. Esta área não envia mensagens nem aprova contactos automaticamente.</p>
       <p className="palerta">«Aprovado» significa apenas que os dados foram revistos para preparar uma demonstração. Não significa autorização para contactar o negócio. As demonstrações usam textos e serviços genéricos do modelo escolhido, que não devem ser apresentados como factos confirmados.</p>
       {params.ok && <p className="admin-ok">Oportunidade guardada.</p>}
-      {params.demo && <p className="admin-ok">Demonstração privada criada. O link foi gerado e a proposta está disponível no painel de propostas.</p>}
       {params.erro && <p className="erro">{params.erro}</p>}
       <section className="pcard">
         <h3>Registar oportunidade</h3>
