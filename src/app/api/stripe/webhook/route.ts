@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const corpo = await req.text(); // o corpo tem de ser o texto original, senão a assinatura não confere
   let ev: Stripe.Event;
   try { ev = stripe().webhooks.constructEvent(corpo, assinatura, segredo); }
-  catch { return NextResponse.json({ erro: "Assinatura inválida." }, { status: 400 }); }
+  catch { return NextResponse.json({ erro: "Assinatura inválida." }, { status: 400 }); }\n  if (ev.livemode) return NextResponse.json({ erro: "Este endpoint aceita apenas eventos Stripe de teste." }, { status: 400 });
 
   try {
     switch (ev.type) {
