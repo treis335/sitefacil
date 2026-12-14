@@ -98,6 +98,6 @@ export async function POST(req: Request) {
     sb.from("propostas_integracoes_logs").insert({integracao_id:integracao.id,http_status:status})
   ]);
   if (status === 409) return responder("Esta oportunidade já está registada.",409);
-  if (status !== 201) return responder("Não foi possível guardar a oportunidade.",503);
+  if (status !== 201 || !data) return responder("Não foi possível guardar a oportunidade.",503);
   return NextResponse.json({id:data.id,estado:"novo"}, {status:201,headers:{"Cache-Control":"no-store"}});
 }
