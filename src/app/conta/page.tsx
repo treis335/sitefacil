@@ -21,7 +21,7 @@ export default async function Resumo() {
   const nomeSite = (id: string) => sites.find((s) => s.id === id)?.dados.nome ?? "Site";
   const atividade = [
     ...compras.map((c: any) => ({ ic: "recibo", quando: c.criado_em, titulo: c.descricao, detalhe: `${eur(c.valor_cent)}${c.metodo === "teste" ? " · pagamento de teste" : ""}` })),
-    ...pedidos.map((p: any) => ({ ic: "chat", quando: p.criado_em, titulo: `Pedido de alteração: ${nomeSite(p.site_id)}`, detalhe: ESTADO_PEDIDO[p.estado] ?? p.estado })),
+    ...pedidos.map((p: any) => ({ ic: "chat", quando: p.criado_em, titulo: `Pedido de apoio: ${nomeSite(p.site_id)}`, detalhe: ESTADO_PEDIDO[p.estado] ?? p.estado })),
   ].sort((a, b) => +new Date(b.quando) - +new Date(a.quando)).slice(0, 6);
 
   if (erroSites) return <div className="pcard"><p>A área de cliente está a ser preparada. Volte a tentar daqui a pouco.</p></div>;
@@ -35,7 +35,7 @@ export default async function Resumo() {
       <span className="pboas-brilho" aria-hidden />
       <div><p className="pboas-eyebrow">A minha conta</p><h1>Olá, {primeiro}</h1><p>{mensagem}</p></div>
       <div className="linha">
-        {sites.length > 0 && <Link href="/conta/pedidos" className="btn"><Ico n="lapis" size={18} />Pedir uma alteração</Link>}
+        {sites.length > 0 && <Link href="/conta/pedidos" className="btn"><Ico n="lapis" size={18} />Pedir apoio</Link>}
         <Link href="/modelos" className={sites.length > 0 ? "btn btn-vidro" : "btn"}><Ico n="mais" size={18} />{sites.length > 0 ? "Criar outro site" : "Ver modelos"}</Link>
       </div>
     </section>

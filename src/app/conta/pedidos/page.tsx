@@ -12,12 +12,12 @@ export default async function Pedidos() {
   const nome = (id: string) => sites.find((s) => s.id === id);
   return (
     <>
-      <div className="pseccao"><h2>Pedidos de alteração</h2></div>
+      <div className="pseccao"><h2>Pedidos de apoio</h2></div>
       <div className="pgrid pgrid2">
         <PedidoNovo sites={sites.map((s) => ({ id: s.id, nome: s.dados.nome }))} />
         <section className="pcard">
           <h3>Os meus pedidos</h3>
-          {pedidos.length === 0 ? <p className="nota">Ainda não fez nenhum pedido. Quando quiser mudar um texto, o horário ou os serviços, peça aqui.</p> : (
+          {pedidos.length === 0 ? <p className="nota">Ainda não tem pedidos de apoio. Para alterar textos, contactos, serviços, cores ou fotografias, abra a opção «Personalizar site» na página do seu site. Use esta área quando precisar de ajuda com algo que não consegue resolver no editor.</p> : (
             <ul className="conta-pedidos">
               {pedidos.map((p: any) => {
                 const s = nome(p.site_id);

@@ -20,10 +20,10 @@ export default function PedidoForm({ siteId }: { siteId: string }) {
     setAEnviar(false);
   }
 
-  if (!aberto) return (<>{msg && <p className="nota ok">{msg}</p>}<button className="btn btn-sec btn-sm" onClick={() => { setAberto(true); setMsg(""); }}>Pedir uma alteração</button></>);
+  if (!aberto) return (<>{msg && <p className="nota ok">{msg}</p>}<button className="btn btn-sec btn-sm" onClick={() => { setAberto(true); setMsg(""); }}>Pedir apoio</button></>);
   return (
     <form className="form conta-pedido" onSubmit={enviar}>
-      <label>O que quer alterar?<textarea required rows={4} maxLength={1000} placeholder="Ex.: mudar o horário para Seg-Sáb 9h-19h" value={texto} onChange={(e) => setTexto(e.target.value)} /></label>
+      <label>Com que precisa de ajuda?<textarea required rows={4} maxLength={1000} placeholder="Ex.: mudar o horário para Seg-Sáb 9h-19h" value={texto} onChange={(e) => setTexto(e.target.value)} /></label>
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="linha">
         <button className="btn btn-sm" disabled={aEnviar}>{aEnviar ? "A enviar..." : "Enviar pedido"}</button>
