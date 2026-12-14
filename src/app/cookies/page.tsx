@@ -6,11 +6,11 @@ export const metadata = { title: `Política de Cookies | ${MARCA}` };
 
 const seccoes: Seccao[] = [
   ["O que são", ["Cookies e tecnologias semelhantes (como o armazenamento local do browser) são pequenos ficheiros ou dados guardados no seu dispositivo. Esta página explica o que usamos."]],
-  ["O que usamos", ["Não usamos cookies de publicidade, de análise de terceiros nem de seguimento entre sites. Os sites criados pelos nossos clientes não guardam nada no seu dispositivo."]],
+  ["O que usamos", ["Não usamos cookies de publicidade, de análise de terceiros nem de seguimento entre sites. A referência de parceiro só é guardada durante 30 dias depois de aceitar essa preferência. Se recusar, não atribuímos a visita a um parceiro. Os sites criados pelos nossos clientes não guardam nada no seu dispositivo."]],
 ];
 
 const linhas: [string, string, string, string][] = [
-  ["sf_consent", "Essencial", "Guarda a sua escolha sobre estas preferências", "Até a apagar"],
+  ["sf_consent", "Preferências", "Guarda a sua escolha sobre estas preferências", "1 ano"],
   ["sf_rascunho_*", "Essencial", "Guarda os dados que está a preencher, para não os perder", "Até fechar o separador"],
   ["sf_admin", "Essencial", "Sessão de administração (só utilizadores autorizados)", "7 dias"],
   ["sf_ref", "Com consentimento", "Lembra o parceiro que o recomendou, para lhe atribuir a venda", "30 dias"],
