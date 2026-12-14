@@ -33,6 +33,11 @@ export async function GET(req: Request) {
   if (dadosTitular.status === "rejected") {
     console.error("[cron] limpeza de dados temporários de titular falhou:", String(dadosTitular.reason?.message ?? dadosTitular.reason));
   }
+  if (propostas.status === "rejected") {
+    console.error("[cron] limpeza de propostas expiradas falhou:", String(propostas.reason?.message ?? propostas.reason));
+  }
+    console.error("[cron] limpeza de dados temporários de titular falhou:", String(dadosTitular.reason?.message ?? dadosTitular.reason));
+  }
 
   return NextResponse.json({
     rascunhos: rascunhos.status === "fulfilled" ? rascunhos.value : "falhou",
