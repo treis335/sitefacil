@@ -12,7 +12,9 @@ type ResultadoLista = {
   status?: string;
   comments?: string;
   activation_date?: string;
+  active_date?: string;
   expiration_date?: string;
+  expired_at?: string;
   renewal_date?: string;
 };
 
@@ -31,8 +33,8 @@ function normalizar(item: ResultadoLista | undefined): DadosRegistoOpenprovider 
   return {
     id: item.id,
     status,
-    ...(data(item.activation_date) ? { activation_date: data(item.activation_date) } : {}),
-    ...(data(item.expiration_date) ? { expiration_date: data(item.expiration_date) } : {}),
+    ...(data(item.activation_date ?? item.active_date) ? { activation_date: data(item.activation_date ?? item.active_date) } : {}),
+    ...(data(item.expiration_date ?? item.expired_at) ? { expiration_date: data(item.expiration_date ?? item.expired_at) } : {}),
     ...(data(item.renewal_date) ? { renewal_date: data(item.renewal_date) } : {}),
   };
 }
