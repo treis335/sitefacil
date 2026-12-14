@@ -295,3 +295,18 @@ O módulo `src/lib/dominios/openproviderRegistration.ts` prepara e valida o payl
 - Só aceita os estados `ACT` e `REQ`; estados desconhecidos ou respostas incompletas falham em modo fechado.
 
 **Limite de segurança:** esta etapa é apenas preparação técnica e testes do payload. Ainda não existe chamada de registo ligada ao cliente, checkout ou cron. Não é feita qualquer compra, não é debitado saldo e não se deve introduzir um pedido real. A integração de registo só será ligada depois de existir confirmação de pagamento e autorização final inequívoca, reconciliação remota testada e os handles .pt necessários configurados. A migração tem de ser executada manualmente no SQL Editor do Supabase antes de ativar o respetivo armazenamento.
+
+
+## Adaptador de registo idempotente (sandbox, não ativado no cliente)
+
+O módulo `src/lib/dominios/openproviderDomainOrder.ts` implementa a submissão e reconciliação técnica de um pedido de registo:
+- Só aceita a base URL exata da sandbox.
+- Pesquisa primeiro o portefólio do fornecedor por `comment_pattern` e confirma a correspondência exata do comentário técnico.
+- Se já existir um registo, recupera o identificador e estado sem criar outro.
+- Antes de um novo POST, exige que a operação persistente seja marcada como submetida.
+- Depois de um timeout ou resposta ambígua, volta a pesquisar a referência; se não encontrar confirmação, mantém a operação em reconciliação e nunca repete o POST.
+- Rejeita resultados múltiplos, identificadores inválidos e estados diferentes de `ACT` ou `REQ`.
+
+A função server-side `criarRegistoDominioSandbox()` liga este adaptador à reserva e confirmação atómicas no Supabase. Exige domínio pertencente ao utilizador, titular já confirmado, extensão suportada e configuração sandbox. Para `.pt`, exige ainda os handles administrativo e técnico Openprovider através das variáveis de servidor `OPENPROVIDER_PT_ADMIN_HANDLE` e `OPENPROVIDER_PT_TECH_HANDLE`.
+
+**Este código não está ligado a nenhuma rota pública, checkout, Stripe ou cron.** Não existe ainda autorização de compra, confirmação final de preço/pagamento, nem ativação comercial. O objetivo desta etapa é validar a camada técnica isoladamente antes de qualquer ligação ao fluxo do cliente. Os testes usam respostas simuladas e não contactam o fornecedor.
