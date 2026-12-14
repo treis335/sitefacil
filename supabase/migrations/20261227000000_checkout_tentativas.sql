@@ -118,7 +118,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $$
 declare
   v_id uuid;
 begin
@@ -154,7 +154,7 @@ begin
 
   return v_id;
 end;
-$;
+$$;
 
 -- Guarda o snapshot exato dos parâmetros Stripe. Retries e chamadas concorrentes usam sempre o mesmo payload.
 create or replace function public.parametros_checkout(
@@ -349,12 +349,14 @@ $$;
 -- Impede que versões antigas do servidor cumpram pagamentos sem provar a sessão.
 revoke all on function public.cumprir_compra(uuid, text, text, integer, text) from public, anon, authenticated, service_role;
 revoke all on function public.reservar_checkout(uuid) from public, anon, authenticated;
-revoke all on function public.obter_ou_criar_compra_renovacao(uuid, uuid, text, text, integer) from public, anon, authenticated;\nrevoke all on function public.parametros_checkout(uuid, uuid, jsonb) from public, anon, authenticated;
+revoke all on function public.obter_ou_criar_compra_renovacao(uuid, uuid, text, text, integer) from public, anon, authenticated;
+revoke all on function public.parametros_checkout(uuid, uuid, jsonb) from public, anon, authenticated;
 revoke all on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.atualizar_checkout_estado(uuid, text, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.cumprir_compra(uuid, text, text, integer, text, text) from public, anon, authenticated;
 grant execute on function public.reservar_checkout(uuid) to service_role;
-grant execute on function public.obter_ou_criar_compra_renovacao(uuid, uuid, text, text, integer) to service_role;\ngrant execute on function public.parametros_checkout(uuid, uuid, jsonb) to service_role;
+grant execute on function public.obter_ou_criar_compra_renovacao(uuid, uuid, text, text, integer) to service_role;
+grant execute on function public.parametros_checkout(uuid, uuid, jsonb) to service_role;
 grant execute on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) to service_role;
 grant execute on function public.atualizar_checkout_estado(uuid, text, text, timestamptz) to service_role;
 grant execute on function public.cumprir_compra(uuid, text, text, integer, text, text) to service_role;
