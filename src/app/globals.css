@@ -4350,3 +4350,23 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .psite-dominio-texto strong { overflow:hidden; color:var(--tinta); font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
 .psite-dominio-texto small { color:var(--suave); font-size:11px; }
 .psite-dominio-vazio { background:transparent; border-style:dashed; }
+
+
+/* Formulário seguro de titularidade do domínio */
+.dom-titular { margin-top:18px; padding:20px; border:1px solid var(--giz); border-radius:14px; background:#f8fafc; }
+.dom-titular h4 { margin:0 0 8px; font-size:18px; }
+.dom-titular-form { margin-top:16px; }
+.dom-titular-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.dom-titular-grid label { display:grid; gap:6px; min-width:0; font-size:13px; }
+.dom-titular-grid input,.dom-titular-form select { width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; background:#fff; color:#172b3d; font:inherit; }
+.dom-titular-grid input:focus,.dom-titular-form select:focus { outline:3px solid rgba(38,105,163,.18); border-color:#2869a3; }
+.dom-titular-largo { grid-column:1/-1; }
+.dom-titular-consentimento { display:flex; align-items:flex-start; gap:10px; margin:8px 0; font-size:13px; line-height:1.55; }
+.dom-titular-consentimento input { width:18px; height:18px; margin:2px 0 0; flex:none; }
+.dom-titular-form button:disabled { opacity:.55; cursor:not-allowed; }
+@media(max-width:600px) {
+  .dom-titular { padding:14px; }
+  .dom-titular-grid { grid-template-columns:minmax(0,1fr); }
+  .dom-titular-largo { grid-column:auto; }
+  .dom-titular-form button { width:100%; }
+}
