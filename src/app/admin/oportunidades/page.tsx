@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const estados: Record<string, string> = {
   novo: "Novo", em_revisao: "Em revisão", aprovado: "Aprovado para demonstração",
-  demo_criada: "Demonstração criada", sem_interesse: "Sem interesse",
+  demo_criada: "Demonstração criada", site_criado: "Site criado · aguarda pagamento", cliente: "Cliente", sem_interesse: "Sem interesse",
   oposicao: "Oposição / não contactar", rejeitado: "Rejeitado",
 };
 
@@ -17,9 +17,14 @@ export default async function OportunidadesAdmin({ searchParams }: {
   await exigirAdmin();
   const params = await searchParams;
   const { data, error } = await sbAdmin().from("prospeccao_leads")
-    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,origem_tipo,origem_integracao_id,estado,proposta_id,notas,criado_em")
+    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,origem_tipo,origem_integracao_id,estado,proposta_id,site_id,convertido_em,notas,criado_em")
     .order("criado_em", { ascending: false }).limit(300);
   const q = (params.q ?? "").trim().toLocaleLowerCase("pt-PT");
+  const idsSites = [...new Set((data ?? []).map((l) => l.site_id).filter(Boolean))] as string[];
+  const { data: sites } = idsSites.length
+    ? await sbAdmin().from("sites").select("id,slug,nome").in("id", idsSites)
+    : { data: [] as { id: string; slug: string; nome: string }[] };
+  const sitesPorId = new Map((sites ?? []).map((s) => [s.id, s]));
   const lista = (data ?? []).filter((l) => {
     const texto = [l.nome_negocio,l.tipo_negocio,l.cidade,l.origem_nome].join(" ").toLocaleLowerCase("pt-PT");
     return (!q || texto.includes(q)) && (!params.estado || l.estado === params.estado);
@@ -69,6 +74,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
             <small>{l.tipo_negocio} · {l.cidade} · {estados[l.estado] ?? l.estado}</small><br/>
             <small>Fonte: <a href={l.origem_url} target="_blank" rel="noreferrer">{l.origem_nome}</a> · Entrada: {l.origem_tipo === "api" ? "Integração" : "Manual"} · Entidade: {l.natureza_entidade === "pessoa_coletiva" ? "Pessoa coletiva" : l.natureza_entidade === "pessoa_singular" ? "Pessoa singular" : "Por confirmar"}</small><br/>
             <small>{l.telefone || "Sem telefone"} · {l.email || "Sem email"} · {l.website_url ? "Website indicado" : "Sem website indicado"}</small>
+            {l.site_id && sitesPorId.get(l.site_id) && <><br/><small>Site associado: <a href={`/s/${sitesPorId.get(l.site_id)!.slug}`} target="_blank" rel="noreferrer">{sitesPorId.get(l.site_id)!.nome}</a>{l.convertido_em ? ` · Cliente desde ${new Date(l.convertido_em).toLocaleDateString("pt-PT")}` : " · A aguardar pagamento"}</small></>}
             {l.estado === "aprovado" && !l.proposta_id && <form action={criarDemoDeLead} className="form" style={{marginTop:10}}>
               <input type="hidden" name="id" value={l.id}/>
               <label>Modelo para a demonstração<select name="tipoSite" required defaultValue={NEGOCIOS.find((n) => n.id === l.tipo_negocio || n.nome.toLocaleLowerCase("pt-PT") === l.tipo_negocio.toLocaleLowerCase("pt-PT"))?.id ?? ""}><option value="" disabled>Escolher modelo</option>{NEGOCIOS.map((n) => <option key={n.id} value={n.id}>{n.nome}</option>)}</select></label>
