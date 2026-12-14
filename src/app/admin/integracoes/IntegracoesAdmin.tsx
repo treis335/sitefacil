@@ -38,12 +38,12 @@ export default function IntegracoesAdmin({ integracoes }: { integracoes: Integra
           <label>Nome da integração<input name="nome" required minLength={2} maxLength={80} placeholder="Ex.: Bot de prospeção" /></label>
           <label>Parceiro associado (opcional)<input name="parceiroRef" maxLength={30} placeholder="Código de parceiro" /></label>
           <label>Pedidos máximos por hora<input name="limite" type="number" min={1} max={500} defaultValue={30} required /></label>
-          <label className="linha"><input name="prospeccao" type="checkbox" /> Identificar propostas como prospeção</label>
+          <label className="check-linha"><input name="prospeccao" type="checkbox" /> Identificar propostas como prospeção</label>
           <button className="btn" disabled={aCriar}>{aCriar ? "A criar…" : "Criar chave de API"}</button>
         </form>
         {resultado && !resultado.ok && <p className="erro">{resultado.erro}</p>}
         {resultado?.ok && (
-          <div className="palerta bom">
+          <div className="admin-ok">
             <b>Chave criada. Copie-a agora; não voltará a ser apresentada.</b>
             <p><code style={{ overflowWrap: "anywhere" }}>{resultado.chave}</code></p>
             <button type="button" className="btn btn-sec btn-sm" onClick={() => navigator.clipboard?.writeText(resultado.chave)}>Copiar chave</button>
