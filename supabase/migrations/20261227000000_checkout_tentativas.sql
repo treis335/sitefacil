@@ -114,18 +114,26 @@ language plpgsql
 security definer
 set search_path = pg_catalog, public
 as $$
-declare atualizada uuid;
+declare
+  t public.checkout_tentativas%rowtype;
 begin
   if p_estado not in ('aguarda_pagamento', 'falhada', 'expirada') then
     raise exception 'estado de checkout inválido';
   end if;
 
+  select * into t
+    from public.checkout_tentativas
+   where compra_id = p_compra and stripe_session_id = p_sessao
+   for update;
+  if not found then return false; end if;
+
+  -- Eventos repetidos ou atrasados nunca fazem uma tentativa regredir.
+  if t.estado in ('paga', 'falhada', 'expirada') then return true; end if;
+  if p_estado = 'expirada' and t.estado <> 'aberta' then return true; end if;
+
   update public.checkout_tentativas
      set estado = p_estado, expira_em = p_expira, atualizado_em = now()
-   where compra_id = p_compra and stripe_session_id = p_sessao and estado <> 'paga'
-   returning id into atualizada;
-
-  if atualizada is null then return false; end if;
+   where id = t.id;
 
   if p_estado = 'aguarda_pagamento' then
     update public.compras set expira_em = p_expira
