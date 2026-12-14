@@ -1,0 +1,181 @@
+# Auditoria técnica — segurança e fluxos críticos
+
+> Revisão estática do código na branch `main`, efetuada em 2026-12-14. Não foram executados testes adicionais, não foi consultada a base de dados remota e não foram feitas operações Stripe/Vercel. As observações abaixo são hipóteses técnicas a validar por testes e, quando necessário, por decisão de produto. Não representam prova de exploração em produção.
+
+## 1. Âmbito e evidência consultada
+
+Ficheiros revistos:
+
+- `src/lib/auth.ts`, `src/middleware.ts`, `src/lib/admin.ts`, `src/app/admin/acoes.ts`
+- `src/lib/db.ts`, `src/lib/rateLimit.ts`, `src/lib/checkout.ts`, `src/lib/pagamentos.ts`
+- `src/app/api/sites/route.ts`, `src/app/api/stripe/checkout/route.ts`, `src/app/api/stripe/renovar/route.ts`, `src/app/api/stripe/webhook/route.ts`
+- `src/app/api/conta/imagem/route.ts`, `src/app/api/propostas/route.ts`, `src/app/api/v1/propostas/route.ts`, `src/app/api/v1/oportunidades/route.ts`
+- `src/app/api/cron/diario/route.ts`, `src/lib/rascunhos.ts`
+- `supabase/migrations/20261209000000_contas.sql`, `20261210000000_compras.sql`, `20261214000000_stripe.sql`, `20261216000000_producao_seguranca.sql`
+- `package.json`, `.github/workflows/ci.yml`
+
+## 2. Fluxos confirmados
+
+### 2.1 Sessão e autorização
+
+1. `utilizador()` lê a sessão Supabase e extrai o identificador do token apenas para localizar o perfil.
+2. Confirma a sessão no servidor com `auth.getUser()` e exige que o identificador confirmado corresponda ao identificador extraído.
+3. Lê o perfil `perfis`; o papel não é editável pelo próprio utilizador nas políticas/migrações observadas.
+4. As páginas de conta renovam cookies no middleware, mas a autorização efetiva tem de continuar a ser aplicada por cada página, API ou Server Action.
+5. `origemValida()` exige cabeçalho Origin e correspondência com o host do pedido nas rotas que o chamam.
+
+**Conclusão:** a leitura do JWT não é usada isoladamente para autenticar; a confirmação final é feita pelo Supabase. O middleware não deve ser tratado como substituto da autorização por recurso.
+
+### 2.2 Criação de site
+
+`POST /api/sites`:
+- exige origem válida, rate limit e utilizador autenticado;
+- exige pagamentos configurados ou o modo simulado explicitamente configurado;
+- valida os dados do negócio, termos aceites e pedido de início imediato;
+- calcula a referência de parceiro no servidor e só a considera após consentimento;
+- cria site pendente, associa dono e cria compra pendente;
+- tenta desfazer o rascunho se a criação das relações falhar.
+
+O site pendente não é público. A publicação normal ocorre após confirmação do pagamento no webhook. A administração também dispõe de uma ação explícita para alterar o estado de um site; por isso, a publicação não é tecnicamente exclusiva do webhook.
+
+### 2.3 Pagamento e renovação
+
+- O checkout recebe o identificador do site; procura a compra pendente associada ao utilizador autenticado.
+- `sessaoParaCompra()` volta a confirmar que a compra pertence ao utilizador, lê o preço da base de dados e não aceita o montante enviado pelo browser.
+- O webhook valida a assinatura Stripe sobre o corpo original.
+- A função SQL `cumprir_compra` bloqueia a compra com `FOR UPDATE`, valida montante/moeda e trata a confirmação numa transação.
+- O índice único sobre `compras.referencia` impede reutilização da mesma referência de pagamento.
+- A renovação soma 12 meses à data mais tardia entre agora e a data de renovação existente.
+
+**Limite importante:** a confirmação de pagamento está melhor protegida do que o início de checkout; ver pontos de atenção na secção 4.
+
+### 2.4 Imagens
+
+A rota exige origem válida, sessão, rate limit, associação do site ao utilizador, limite de 1,5 MB e validação da assinatura binária do formato. O upload usa a chave de serviço depois de confirmar a propriedade com a sessão do utilizador.
+
+### 2.5 Propostas e oportunidades
+
+- Propostas manuais: apenas parceiro/admin autenticado.
+- Propostas por API: token individual, hash SHA-256, integração ativa, scope explícito e limite agregado por integração.
+- Oportunidades: scope `prospeccao:create`, fonte e licença declaradas, confirmação de ausência de website, verificação de duplicados e bloqueio de origens Google Maps conhecidas.
+- A API não envia mensagens nem autoriza contacto comercial.
+- Cron diário: exige `Authorization: Bearer CRON_SECRET` e executa as tarefas isoladas com `Promise.allSettled`.
+
+### 2.6 Rate limit
+
+O limitador é partilhado entre instâncias serverless através da função SQL `rate_limit_allow`. A tabela fica no schema privado, sem acesso direto dos papéis públicos, e a função só é executável por `service_role`. Se o serviço falhar, as rotas que usam o limitador recusam a operação.
+
+## 3. Proteções observadas
+
+| Área | Proteção observada |
+|---|---|
+| Autenticação | Supabase `getUser()` confirmado no servidor |
+| Perfil/papel | RLS de leitura do próprio perfil; escrita de papel reservada ao servidor |
+| Sites | Estados pendente/publicado/suspenso e políticas RLS de leitura |
+| Compras | RLS para o próprio dono; escrita administrativa no servidor |
+| Checkout | Preço e titularidade obtidos na base de dados |
+| Webhook | Assinatura Stripe validada sobre corpo original |
+| Cumprimento | Transação SQL, bloqueio da compra, validação de valor/moeda e referência única |
+| API de integração | Hash de token, scopes, revogação e quota por integração |
+| Cron | Segredo bearer obrigatório |
+| Imagens | Verificação de dono, tamanho e assinatura do ficheiro |
+| CI | Instalação, auditoria npm, auditoria de templates, testes de domínio e build |
+
+## 4. Pontos de atenção a resolver antes de produção
+
+Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos, autenticação ou SQL sem aprovação explícita do proprietário.
+
+### SF-AUD-001 — Checkout concorrente pode criar sessões Stripe duplicadas
+
+**Evidência:** `src/lib/checkout.ts` reutiliza uma sessão aberta se a encontrar, mas a criação de uma sessão nova não apresenta uma chave de idempotência Stripe. Duas chamadas simultâneas podem passar a verificação antes de qualquer uma guardar `stripe_session_id`. O erro ao guardar o ID é apenas registado e a URL é devolvida.
+
+**Risco:** mais do que uma sessão válida para a mesma compra e dificuldade de reconciliação.
+
+**Ação proposta:** desenhar idempotência de criação de sessão por compra/tentativa, serialização no servidor e recuperação quando o Stripe cria a sessão mas a persistência falha. Não aplicar uma chave fixa sem estratégia para sessões expiradas.
+
+**Prioridade:** P1 — antes de produção comercial.
+
+### SF-AUD-002 — Pagamento assíncrono falhado não parece permitir nova tentativa na compra atual
+
+**Evidência:** `falharSessao()` muda a compra de `pendente` para `falhado`. A rota `/api/stripe/checkout` só procura compras com `estado = pendente`. A página de detalhe continua a apresentar o botão de pagamento quando o site está pendente.
+
+**Risco:** após falha assíncrona (por exemplo, Multibanco), o cliente pode ver o botão mas a API não encontra a compra pendente.
+
+**Ação proposta:** decidir e implementar um fluxo explícito de nova tentativa: reabrir a compra falhada de forma segura ou criar nova compra, preservando histórico e impedindo duas sessões cobradas. Acrescentar teste de regressão.
+
+**Prioridade:** P1 — corrigir antes de ativar métodos assíncronos.
+
+### SF-AUD-003 — Reembolso total altera o estado da compra, mas não o estado do site
+
+**Evidência:** `reembolsar()` marca a compra como `reembolsado`; não suspende o site nem altera o período de alojamento. Reembolsos parciais não alteram o estado.
+
+**Risco/decisão:** o serviço pode continuar ativo após reembolso total. Pode ser a política comercial pretendida, mas não está expressa no fluxo técnico auditado.
+
+**Ação proposta:** decisão de produto/contabilidade sobre efeitos de reembolso total e parcial; depois implementar uma política consistente e auditável, com exceções para suporte/disputas.
+
+**Prioridade:** P1 — decisão necessária antes de produção.
+
+### SF-AUD-004 — Compras sem site não têm fluxo de cumprimento de domínio
+
+**Evidência:** a função SQL atual marca a compra como paga e depois devolve `pago_sem_site` quando `site_id` é nulo. O fluxo Stripe atual é orientado a sites/renovações.
+
+**Risco:** não se pode ligar compras de domínios a este webhook sem um ramo de cumprimento específico; caso contrário, pode haver pagamento registado sem registo do domínio.
+
+**Ação proposta:** antes de ativar checkout de domínio, criar um fluxo próprio de cumprimento e reconciliação, com idempotência e estado de operação. Não ativar compras reais.
+
+**Prioridade:** P0 para a futura integração de domínios; não bloqueia o checkout atual de sites.
+
+### SF-AUD-005 — Login administrativo por palavra-passe tem atraso, mas não foi identificado rate limit persistente
+
+**Evidência:** `entrar()` aplica um atraso de um segundo após palavra-passe incorreta. Nesta revisão não foi encontrado limitador partilhado nesta Server Action.
+
+**Risco:** o atraso reduz tentativas rápidas, mas não equivale a uma quota persistente por IP/conta.
+
+**Ação proposta:** rever a superfície de login e adicionar limitação partilhada e registo de tentativas sem guardar a palavra-passe. Confirmar também a configuração de MFA/conta admin antes de produção.
+
+**Prioridade:** P1.
+
+### SF-AUD-006 — Limite de imagens é verificado antes do upload, não de forma atómica
+
+**Evidência:** a rota lista os ficheiros existentes, compara com o limite de 30 e só depois faz upload. Pedidos concorrentes podem observar a mesma contagem.
+
+**Risco:** em concorrência, o limite pode ser ultrapassado.
+
+**Ação proposta:** impor quota atómica por site no servidor/base de dados ou usar reserva de slots idempotente. Manter a validação do conteúdo binário.
+
+**Prioridade:** P2.
+
+### SF-AUD-007 — Fallback de colunas ausentes pode ocultar migrações incompletas
+
+**Evidência:** `db.gravar()` tenta novamente removendo do payload colunas referidas na mensagem de erro, exceto `slug`.
+
+**Risco:** compatibilidade temporária pode esconder que o ambiente não recebeu uma migração esperada e produzir registos incompletos.
+
+**Ação proposta:** manter apenas para campos explicitamente opcionais/compatibilidade documentada; para campos obrigatórios, falhar com erro de configuração/migração claro e alerta operacional.
+
+**Prioridade:** P2.
+
+### SF-AUD-008 — Cobertura automatizada não acompanha ainda todos os fluxos críticos
+
+**Evidência:** `package.json` e CI mostram auditoria npm, auditoria de templates, testes de módulos de domínio e build. Não foi identificado um conjunto equivalente de testes automatizados para concorrência Stripe, reembolsos, autenticação/RLS, Server Actions admin ou ciclo completo de criação/publicação.
+
+**Ação proposta:** acrescentar testes unitários e de integração com serviços simulados; depois testes ponta a ponta num ambiente de staging. Nunca usar compras reais para testes.
+
+**Prioridade:** P1.
+
+## 5. Sequência recomendada
+
+1. Resolver SF-AUD-001 e SF-AUD-002 em conjunto, com testes de concorrência e de falha assíncrona.
+2. Decidir a política SF-AUD-003 para reembolsos.
+3. Reforçar o login administrativo (SF-AUD-005).
+4. Criar testes automatizados para autorização/RLS, checkout, webhook, cron e publicação.
+5. Só depois abrir a fase de implementação de compras de domínios (SF-AUD-004).
+6. Resolver as melhorias de quota de imagens e deteção de migrações incompletas.
+
+## 6. Limites desta auditoria
+
+- Não foi feita leitura exaustiva de todas as rotas, Server Actions, componentes, políticas RLS ou migrações.
+- Não se consultou o estado real do projeto Supabase; nenhuma migração é considerada executada por existir no Git.
+- Não se verificaram variáveis Vercel, configurações Stripe, eventos configurados, crons ativos, emails entregues ou DNS.
+- Não foram executados testes locais, testes visuais, testes de penetração ou pagamentos de teste.
+- Nenhuma alteração de runtime, pagamento, autenticação ou base de dados foi feita nesta auditoria.
