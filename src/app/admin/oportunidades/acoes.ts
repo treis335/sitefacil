@@ -25,12 +25,14 @@ export async function criarLead(fd: FormData) {
   const fonte = valor(fd,"fonte").slice(0,100);
   const fonteUrl = valor(fd,"fonteUrl");
   const licenca = valor(fd,"licenca").slice(0,300);
+  const fonteMaps = /google maps/i.test(fonte) || /(^|\\.)google\\./i.test((() => { try { return new URL(fonteUrl).hostname; } catch { return ""; } })()) && /maps/i.test(fonteUrl);
+  if (fonteMaps) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Google Maps não é uma fonte autorizada para esta recolha."));
+  if (licenca.length < 5) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Indique a licença ou as condições de utilização da fonte."));
   const natureza = valor(fd,"natureza");
   const notas = valor(fd,"notas").slice(0,1000);
   if (fd.get("fonteConfirmada") !== "sim" || nome.length < 2 || tipo.length < 2 || cidade.length < 2 || fonte.length < 2 || !urlValida(fonteUrl)) {
     redirect("/admin/oportunidades?erro=" + encodeURIComponent("Verifique os campos obrigatórios e confirme a legitimidade da fonte."));
   }
-  if (website && !urlValida(website)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("O endereço do website não é válido."));
   if (!["pessoa_coletiva","pessoa_singular","desconhecida"].includes(natureza)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Natureza da entidade inválida."));
   const sb = sbAdmin();
   const { data: existente, error: erroDuplicado } = await sb.from("prospeccao_leads").select("id")
