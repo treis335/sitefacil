@@ -46,6 +46,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
             <label style={{gridColumn:"1 / -1"}}>Licença / condições de utilização<input name="licenca" maxLength={300} placeholder="Referência da licença ou condições que permitem reutilizar os dados"/></label>
             <label style={{gridColumn:"1 / -1"}}>Notas internas<textarea name="notas" rows={3} maxLength={1000}/></label>
           </div>
+          <label className="check-linha"><input type="checkbox" name="semWebsiteConfirmado" value="sim" required/> Confirmei que o negócio não tem website próprio.</label>
           <label className="check-linha"><input type="checkbox" name="fonteConfirmada" value="sim" required/> Confirmo que consultei a fonte e que a recolha e utilização destes dados é permitida.</label>
           <button className="btn">Guardar oportunidade</button>
         </form>
