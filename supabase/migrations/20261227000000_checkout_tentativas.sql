@@ -90,6 +90,7 @@ set search_path = pg_catalog, public
 as $$
 declare
   t public.checkout_tentativas%rowtype;
+  v_parametros jsonb;
 begin
   perform 1 from public.compras where id = p_compra for update;
   if not found then return null; end if;
@@ -98,7 +99,7 @@ begin
    where id = p_tentativa and compra_id = p_compra
    for update;
   if not found or t.estado <> 'criando' then return null; end if;
-  if jsonb_typeof(p_parametros) <> 'object' then
+  if p_parametros is null or jsonb_typeof(p_parametros) <> 'object' then
     raise exception 'parâmetros Stripe inválidos';
   end if;
 
@@ -106,7 +107,8 @@ begin
     update public.checkout_tentativas
        set parametros = p_parametros, atualizado_em = now()
      where id = p_tentativa
-     returning parametros into t.parametros;
+     returning parametros into v_parametros;
+    return v_parametros;
   end if;
   return t.parametros;
 end;
