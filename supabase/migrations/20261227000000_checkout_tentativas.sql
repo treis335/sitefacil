@@ -89,6 +89,10 @@ set search_path = pg_catalog, public
 as $$
 declare atualizada uuid;
 begin
+  -- Todas as RPCs bloqueiam primeiro a compra e depois a tentativa (ordem única, sem deadlocks).
+  perform 1 from public.compras where id = p_compra for update;
+  if not found then return false; end if;
+
   update public.checkout_tentativas
      set stripe_session_id = p_sessao, estado = 'aberta',
          expira_em = p_expira, atualizado_em = now()
@@ -120,6 +124,10 @@ begin
   if p_estado not in ('aguarda_pagamento', 'falhada', 'expirada') then
     raise exception 'estado de checkout inválido';
   end if;
+
+  -- Mesma ordem de bloqueio que reservar_checkout e cumprir_compra.
+  perform 1 from public.compras where id = p_compra for update;
+  if not found then return false; end if;
 
   select * into t
     from public.checkout_tentativas
