@@ -27,7 +27,7 @@ async function revalidar(siteId: string | null) {
   revalidatePath("/conta", "layout");
 }
 
-export type Resultado = "ok" | "ja_pago" | "reembolsado" | "valor_errado" | "sem_compra" | "pago_sem_site" | "ignorado" | "pendente";
+export type Resultado = "ok" | "ja_pago" | "pagamento_duplicado" | "sessao_invalida" | "reembolsado" | "valor_errado" | "sem_compra" | "pago_sem_site" | "ignorado" | "pendente";
 
 // Cumpre uma sessão paga. Idempotente: a função SQL decide tudo numa só transação.
 export async function cumprirSessao(s: Stripe.Checkout.Session): Promise<Resultado> {
