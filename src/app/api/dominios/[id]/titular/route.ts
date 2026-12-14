@@ -6,7 +6,7 @@ import {
   obterDadosTitularTemporarios,
   removerDadosTitularTemporarios,
 } from "@/lib/dominios/dadosTitularStorage";
-import { criarCustomerTitularSandbox, fornecedorDominiosConfigurado } from "@/lib/dominios/openprovider";
+import { criarCustomerTitularSandbox, fornecedorDominiosSandboxConfigurado } from "@/lib/dominios/openprovider";
 import type { DadosTitularDominio } from "@/lib/dominios/dadosTitular";
 
 export const runtime = "nodejs";
@@ -65,7 +65,7 @@ export async function POST(
     return NextResponse.json({ erro: "Extensão de domínio não suportada." }, { status: 400 });
   }
 
-  if (!fornecedorDominiosConfigurado()) {
+  if (!fornecedorDominiosSandboxConfigurado()) {
     return NextResponse.json({ erro: "O serviço de registo de titulares ainda não está configurado." }, { status: 503 });
   }
 
