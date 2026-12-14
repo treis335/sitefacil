@@ -176,7 +176,8 @@ begin
   if not found then return false; end if;
 
   -- Eventos repetidos ou atrasados nunca fazem uma tentativa regredir.
-  if t.estado in ('paga', 'falhada', 'expirada') then return true; end if;\n  if t.estado = p_estado then return true; end if;
+  if t.estado in ('paga', 'falhada', 'expirada') then return true; end if;
+  if t.estado = p_estado then return true; end if;
   if p_estado = 'expirada' and t.estado <> 'aberta' then return true; end if;
 
   update public.checkout_tentativas
@@ -257,11 +258,13 @@ $$;
 -- Impede que versões antigas do servidor cumpram pagamentos sem provar a sessão.
 revoke all on function public.cumprir_compra(uuid, text, text, integer, text) from public, anon, authenticated, service_role;
 revoke all on function public.reservar_checkout(uuid) from public, anon, authenticated;
-revoke all on function public.parametros_checkout(uuid, uuid, jsonb) from public, anon, authenticated;\nrevoke all on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) from public, anon, authenticated;
+revoke all on function public.parametros_checkout(uuid, uuid, jsonb) from public, anon, authenticated;
+revoke all on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.atualizar_checkout_estado(uuid, text, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.cumprir_compra(uuid, text, text, integer, text, text) from public, anon, authenticated;
 grant execute on function public.reservar_checkout(uuid) to service_role;
-grant execute on function public.parametros_checkout(uuid, uuid, jsonb) to service_role;\ngrant execute on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) to service_role;
+grant execute on function public.parametros_checkout(uuid, uuid, jsonb) to service_role;
+grant execute on function public.associar_checkout_sessao(uuid, uuid, text, timestamptz) to service_role;
 grant execute on function public.atualizar_checkout_estado(uuid, text, text, timestamptz) to service_role;
 grant execute on function public.cumprir_compra(uuid, text, text, integer, text, text) to service_role;
 
