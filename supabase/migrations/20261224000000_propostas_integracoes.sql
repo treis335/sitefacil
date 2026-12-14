@@ -23,7 +23,7 @@ create index if not exists propostas_integracoes_ativas_idx
   on public.propostas_integracoes (ativo, criado_em desc);
 
 create table if not exists public.propostas_integracoes_logs (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   integracao_id uuid not null references public.propostas_integracoes(id) on delete cascade,
   http_status integer not null check (http_status between 100 and 599),
   criado_em timestamptz not null default now()
