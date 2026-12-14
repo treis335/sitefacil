@@ -71,7 +71,10 @@ export async function POST(req: Request) {
   if (b.website_ausente_confirmado !== true || texto(b.website_url,500)) {
     return responder("Só são aceites oportunidades com ausência de website próprio confirmada.", 422);
   }
-  if (b.fonte_confirmada !== true || nome.length < 2 || tipo.length < 2 || cidade.length < 2 || fonte.length < 2 || !urlHttp(fonteUrl)) {
+  const hostFonte = (() => { try { return new URL(fonteUrl).hostname.toLowerCase(); } catch { return ""; } })();
+  const fonteMaps = /(^|\\.)google\\./.test(hostFonte) && /maps/i.test(fonteUrl) || /google maps/i.test(fonte);
+  if (fonteMaps) return responder("Google Maps não é uma fonte autorizada para esta integração.", 400);
+  if (b.fonte_confirmada !== true || nome.length < 2 || tipo.length < 2 || cidade.length < 2 || fonte.length < 2 || licenca.length < 5 || !urlHttp(fonteUrl)) {
     return responder("Dados incompletos ou fonte não confirmada.", 400);
   }
   if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return responder("Email inválido.", 400);
