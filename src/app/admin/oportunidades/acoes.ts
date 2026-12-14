@@ -18,14 +18,14 @@ export async function criarLead(fd: FormData) {
   const cidade = valor(fd,"cidade").slice(0,100);
   const telefone = valor(fd,"telefone").slice(0,40);
   const email = valor(fd,"email").toLowerCase().slice(0,160);
-  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("O email indicado não é válido."));
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("O email indicado não é válido."));
   const website = valor(fd,"website");
   if (website) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta área é apenas para negócios sem website próprio."));
   if (fd.get("semWebsiteConfirmado") !== "sim") redirect("/admin/oportunidades?erro=" + encodeURIComponent("Confirme que o negócio não tem website próprio."));
   const fonte = valor(fd,"fonte").slice(0,100);
   const fonteUrl = valor(fd,"fonteUrl");
   const licenca = valor(fd,"licenca").slice(0,300);
-  const fonteMaps = /google maps/i.test(fonte) || /(^|\\.)google\\./i.test((() => { try { return new URL(fonteUrl).hostname; } catch { return ""; } })()) && /maps/i.test(fonteUrl);
+  const fonteMaps = /google maps/i.test(fonte) || /(^|\.)google\./i.test((() => { try { return new URL(fonteUrl).hostname; } catch { return ""; } })()) && /maps/i.test(fonteUrl);
   if (fonteMaps) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Google Maps não é uma fonte autorizada para esta recolha."));
   if (licenca.length < 5) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Indique a licença ou as condições de utilização da fonte."));
   const natureza = valor(fd,"natureza");
