@@ -134,6 +134,27 @@ test("não envia POST se a reserva persistente já não pertencer à execução"
   assert.equal(chamadas.some((chamada) => chamada.init.method === "POST"), false);
 });
 
+
+test("não cria outro titular quando a pesquisa encontra referência sem handle válido", async () => {
+  const chamadas = [];
+  await assert.rejects(
+    criarOuRecuperarCustomerOpenprovider(dados, referencia, "com", {
+      configuracao: config,
+      token: async () => "token",
+      pedido: async (url, init) => {
+        chamadas.push({ url, init });
+        return {
+          data: {
+            results: [{ comments: "sitefacil-domain:" + referencia, handle: "INVALID" }],
+          },
+        };
+      },
+    }),
+    /sem handle válido/i,
+  );
+  assert.equal(chamadas.some((chamada) => chamada.init.method === "POST"), false);
+});
+
 test("recusa referências que não sejam UUID", () => {
   assert.throws(() => construirPayloadClienteOpenprovider(dados, "dominio-123", "com"));
 });
