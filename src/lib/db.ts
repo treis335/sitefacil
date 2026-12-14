@@ -59,6 +59,29 @@ export const db = {
     const data = await gravar((p) => sbAdmin().from("sites").insert(p).select().single(), { slug, estado, ...d });
     return paraSite(data);
   },
+  // Um site reclamado de uma proposta mantém a ligação única para permitir retomar conversões interrompidas.
+  async createSiteFromProposal(slug: string, d: SiteData, propostaId: string): Promise<Site> {
+    const { data, error } = await sbAdmin().from("sites")
+      .insert({ slug, estado: "pendente", ...d, proposta_id: propostaId })
+      .select().single();
+    if (error || !data) throw new Error("site proposta: " + (error?.message ?? "sem resposta"));
+    return paraSite(data);
+  },
+  async sitePorProposta(propostaId: string): Promise<Site | null> {
+    const { data, error } = await sbAdmin().from("sites").select("*").eq("proposta_id", propostaId).maybeSingle();
+    if (error) throw new Error("site proposta: " + error.message);
+    return data ? paraSite(data) : null;
+  },
+  async donoRegistado(siteId: string): Promise<boolean> {
+    const { data, error } = await sbAdmin().from("sites_donos").select("site_id").eq("site_id", siteId).maybeSingle();
+    if (error) throw new Error("sites_donos: " + error.message);
+    return !!data;
+  },
+  async compraSiteRegistada(siteId: string): Promise<boolean> {
+    const { data, error } = await sbAdmin().from("compras").select("id").eq("site_id", siteId).eq("tipo", "site").limit(1);
+    if (error) throw new Error("compras: " + error.message);
+    return !!data?.length;
+  },
   // Quando termina o alojamento (só servidor). Serve para tirar do ar sites que não foram renovados.
   async renovaEmDe(siteId: string): Promise<string | null> {
     const { data, error } = await sbAdmin().from("sites_donos").select("renova_em").eq("site_id", siteId).maybeSingle();
