@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { stripe } from "@/lib/stripe";
+import { stripe, modoTeste } from "@/lib/stripe";
 import { cumprirSessao, sessaoAguardaPagamento, falharSessao, expirarSessao, reembolsar } from "@/lib/pagamentos";
 
 export const runtime = "nodejs";
@@ -10,8 +10,8 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const segredo = process.env.STRIPE_WEBHOOK_SECRET;
   const assinatura = req.headers.get("stripe-signature");
-  if (!process.env.STRIPE_SECRET_KEY || !segredo) {
-    console.error("[stripe] webhook sem STRIPE_SECRET_KEY ou STRIPE_WEBHOOK_SECRET");
+  if (!process.env.STRIPE_SECRET_KEY || !segredo || !modoTeste()) {
+    console.error("[stripe] webhook sem configuração Stripe de teste");
     return NextResponse.json({ erro: "Não configurado." }, { status: 500 });
   }
   if (!assinatura) return NextResponse.json({ erro: "Sem assinatura." }, { status: 400 });
