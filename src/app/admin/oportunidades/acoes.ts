@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirAdmin } from "@/lib/admin";
 import { sbAdmin } from "@/lib/db";
+import { getTipo } from "@/lib/negocios";
+import { criarPropostaPrivada } from "@/lib/propostas";
 
 const valor = (fd: FormData, nome: string) => String(fd.get(nome) ?? "").trim();
 const urlValida = (v: string) => {
@@ -57,15 +59,90 @@ export async function atualizarEstadoLead(fd: FormData) {
   if (!/^[0-9a-f-]{36}$/i.test(id) || !permitidos.includes(estado)) redirect("/admin/oportunidades");
   const sb = sbAdmin();
   const { data: atual, error: erroLeitura } = await sb.from("prospeccao_leads")
-    .select("estado").eq("id",id).maybeSingle();
+    .select("estado,proposta_id").eq("id",id).maybeSingle();
   if (erroLeitura || !atual) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível confirmar o estado atual."));
   if (atual.estado === "oposicao" && estado !== "oposicao") {
     redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta oportunidade tem oposição registada e não pode ser reativada."));
   }
+  if (atual.proposta_id && estado !== "oposicao" && estado !== "demo_criada") redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta oportunidade já tem uma demonstração associada."));
+
+  if (estado === "oposicao" && atual.proposta_id) {
+    const { error: cancelamentoErro } = await sb.from("propostas_sites")
+      .update({ estado: "cancelada", updated_at: new Date().toISOString() })
+      .eq("id", atual.proposta_id).eq("estado", "ativa");
+    if (cancelamentoErro) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível cancelar a demonstração ativa. A oposição não foi alterada; tente novamente."));
+  }
+
   const atualizacao: Record<string, unknown> = {estado,atualizado_em:new Date().toISOString()};
   if (estado === "oposicao") atualizacao.fundamento_contacto = "Oposição registada — não contactar.";
   const { error } = await sb.from("prospeccao_leads").update(atualizacao).eq("id",id);
   if (error) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível atualizar o estado."));
   revalidatePath("/admin/oportunidades");
+  revalidatePath("/admin/propostas");
   redirect("/admin/oportunidades?ok=1");
+}
+
+export async function criarDemoDeLead(fd: FormData) {
+  const admin = await exigirAdmin();
+  const id = valor(fd, "id");
+  const tipo = valor(fd, "tipoSite");
+  const telefone = valor(fd, "telefone").slice(0, 40);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Oportunidade inválida."));
+  const modelo = getTipo(tipo);
+  if (!modelo) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Escolha um modelo válido para a demonstração."));
+  const digitos = telefone.replace(/\D/g, "").length;
+  if (digitos < 9 || digitos > 15 || /[^\d\s+().-]/.test(telefone)) {
+    redirect("/admin/oportunidades?erro=" + encodeURIComponent("Para preparar a demonstração, indique um telefone válido. Não inventamos contactos."));
+  }
+
+  const sb = sbAdmin();
+  const { data: lead, error: leituraErro } = await sb.from("prospeccao_leads")
+    .select("id,nome_negocio,cidade,email,estado,proposta_id")
+    .eq("id", id).maybeSingle();
+  if (leituraErro || !lead) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível carregar a oportunidade."));
+  if (lead.estado === "oposicao") redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta oportunidade tem oposição registada e não pode gerar demonstrações."));
+  if (lead.estado !== "aprovado" || lead.proposta_id) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Só é possível criar uma demonstração para oportunidades aprovadas e ainda sem demonstração."));
+
+  const { data: reserva, error: reservaErro } = await sb.from("prospeccao_leads")
+    .update({ estado: "em_revisao", atualizado_em: new Date().toISOString() })
+    .eq("id", id).eq("estado", "aprovado").is("proposta_id", null)
+    .select("id").maybeSingle();
+  if (reservaErro || !reserva) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta oportunidade já está a ser processada. Atualize a página."));
+
+  let proposta: Awaited<ReturnType<typeof criarPropostaPrivada>>;
+  try {
+    proposta = await criarPropostaPrivada({
+      tipo,
+      nome: lead.nome_negocio,
+      cidade: lead.cidade,
+      telefone,
+      email: lead.email || "",
+      morada: "",
+      horario: "",
+      instagram: "",
+      facebook: "",
+      tiktok: "",
+      servicos: modelo.servicos,
+      estilo: "moderno",
+      descricao: "",
+      textos: {},
+      imagens: {},
+    }, { criadoPor: admin.id, origem: "prospeccao" });
+  } catch {
+    await sb.from("prospeccao_leads").update({ estado: "aprovado", atualizado_em: new Date().toISOString() })
+      .eq("id", id).eq("estado", "em_revisao").is("proposta_id", null);
+    redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível criar a demonstração. A oportunidade voltou a ficar aprovada para nova tentativa."));
+  }
+
+  const { data: associada, error: associacaoErro } = await sb.from("prospeccao_leads")
+    .update({ estado: "demo_criada", proposta_id: proposta.id, atualizado_em: new Date().toISOString() })
+    .eq("id", id).eq("estado", "em_revisao").is("proposta_id", null)
+    .select("id").maybeSingle();
+  if (associacaoErro || !associada) {
+    console.error("[prospeccao] proposta criada mas associação pendente:", id, proposta.id);
+    redirect("/admin/oportunidades?erro=" + encodeURIComponent("A demonstração foi criada, mas a associação ficou pendente. Consulte Propostas no painel."));
+  }
+  revalidatePath("/admin/oportunidades");
+  revalidatePath("/admin/propostas");
+  redirect(new URL(proposta.url).pathname);
 }

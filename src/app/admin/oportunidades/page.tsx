@@ -1,6 +1,7 @@
 import { exigirAdmin } from "@/lib/admin";
 import { sbAdmin } from "@/lib/db";
-import { criarLead, atualizarEstadoLead } from "./acoes";
+import { criarLead, atualizarEstadoLead, criarDemoDeLead } from "./acoes";
+import { NEGOCIOS } from "@/lib/negocios";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
   await exigirAdmin();
   const params = await searchParams;
   const { data, error } = await sbAdmin().from("prospeccao_leads")
-    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,origem_tipo,origem_integracao_id,estado,notas,criado_em")
+    .select("id,nome_negocio,tipo_negocio,cidade,telefone,email,website_url,natureza_entidade,origem_nome,origem_url,origem_licenca,origem_tipo,origem_integracao_id,estado,proposta_id,notas,criado_em")
     .order("criado_em", { ascending: false }).limit(300);
   const q = (params.q ?? "").trim().toLocaleLowerCase("pt-PT");
   const lista = (data ?? []).filter((l) => {
@@ -27,7 +28,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
     <>
       <div className="pseccao"><h2>Oportunidades comerciais</h2><span>{lista.length} registos</span></div>
       <p className="nota">Registe apenas dados obtidos de fontes cuja utilização esteja autorizada. Esta área não envia mensagens nem aprova contactos automaticamente.</p>
-      <p className="palerta">«Aprovado» significa apenas que os dados foram revistos para preparar uma demonstração. Não significa autorização para contactar o negócio.</p>
+      <p className="palerta">«Aprovado» significa apenas que os dados foram revistos para preparar uma demonstração. Não significa autorização para contactar o negócio. As demonstrações usam textos e serviços genéricos do modelo escolhido, que não devem ser apresentados como factos confirmados.</p>
       {params.ok && <p className="admin-ok">Oportunidade guardada.</p>}
       {params.erro && <p className="erro">{params.erro}</p>}
       <section className="pcard">
@@ -68,6 +69,12 @@ export default async function OportunidadesAdmin({ searchParams }: {
             <small>{l.tipo_negocio} · {l.cidade} · {estados[l.estado] ?? l.estado}</small><br/>
             <small>Fonte: <a href={l.origem_url} target="_blank" rel="noreferrer">{l.origem_nome}</a> · Entrada: {l.origem_tipo === "api" ? "Integração" : "Manual"} · Entidade: {l.natureza_entidade === "pessoa_coletiva" ? "Pessoa coletiva" : l.natureza_entidade === "pessoa_singular" ? "Pessoa singular" : "Por confirmar"}</small><br/>
             <small>{l.telefone || "Sem telefone"} · {l.email || "Sem email"} · {l.website_url ? "Website indicado" : "Sem website indicado"}</small>
+            {l.estado === "aprovado" && !l.proposta_id && <form action={criarDemoDeLead} className="form" style={{marginTop:10}}>
+              <input type="hidden" name="id" value={l.id}/>
+              <label>Modelo para a demonstração<select name="tipoSite" required defaultValue={NEGOCIOS.find((n) => n.id === l.tipo_negocio || n.nome.toLocaleLowerCase("pt-PT") === l.tipo_negocio.toLocaleLowerCase("pt-PT"))?.id ?? ""}><option value="" disabled>Escolher modelo</option>{NEGOCIOS.map((n) => <option key={n.id} value={n.id}>{n.nome}</option>)}</select></label>
+              <label>Telefone a apresentar<input name="telefone" required maxLength={40} defaultValue={l.telefone || ""} placeholder="Indique um telefone confirmado"/></label>
+              <button className="btn btn-sec btn-sm">Criar demonstração privada</button>
+            </form>}
           </span>
           <em>{new Date(l.criado_em).toLocaleDateString("pt-PT")}
             <form action={atualizarEstadoLead} className="form" style={{marginTop:8}}>
