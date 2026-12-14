@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { codigoParceiroValido } from "../src/lib/referenciaParceiro.ts";
 
-const codigoValido = (v) => typeof v === "string" && /^[a-z0-9-]{2,30}$/.test(v);
-
-test("código de parceiro só aceita formato normalizado", () => {
-  assert.equal(codigoValido("parceiro-2026"), true);
-  assert.equal(codigoValido("ab"), true);
-  assert.equal(codigoValido("AParceiro"), false);
-  assert.equal(codigoValido("a b"), false);
-  assert.equal(codigoValido("a"), false);
-  assert.equal(codigoValido("x".repeat(31)), false);
+test("valida códigos de parceiro normalizados", () => {
+  assert.equal(codigoParceiroValido("parceiro-2026"), true);
+  assert.equal(codigoParceiroValido("ab"), true);
+  assert.equal(codigoParceiroValido("AParceiro"), false);
+  assert.equal(codigoParceiroValido("a b"), false);
+  assert.equal(codigoParceiroValido("a"), false);
+  assert.equal(codigoParceiroValido("x".repeat(31)), false);
+  assert.equal(codigoParceiroValido(null), false);
 });
