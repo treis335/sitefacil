@@ -12,6 +12,18 @@ const urlValida = (v: string) => {
   try { const u = new URL(v); return u.protocol === "https:" || u.protocol === "http:"; }
   catch { return false; }
 };
+const urlGoogleMaps = (v: string) => {
+  try {
+    const u = new URL(v);
+    const host = u.hostname.toLowerCase();
+    const pathname = u.pathname.toLowerCase();
+    const googleHost = host.startsWith("google.") || host.includes(".google.");
+    const mapsPath = pathname === "/maps" || pathname.startsWith("/maps/");
+    return host === "maps.app.goo.gl" ||
+      (host === "goo.gl" && mapsPath) ||
+      (googleHost && mapsPath);
+  } catch { return false; }
+};
 
 export async function criarLead(fd: FormData) {
   const admin = await exigirAdmin();
@@ -27,8 +39,7 @@ export async function criarLead(fd: FormData) {
   const fonte = valor(fd,"fonte").slice(0,100);
   const fonteUrl = valor(fd,"fonteUrl");
   const licenca = valor(fd,"licenca").slice(0,300);
-  const fonteMaps = /google maps/i.test(fonte) || /(^|\.)google\./i.test((() => { try { return new URL(fonteUrl).hostname; } catch { return ""; } })()) && /maps/i.test(fonteUrl);
-  if (fonteMaps) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Google Maps não é uma fonte autorizada para esta recolha."));
+  if (/google maps/i.test(fonte) || urlGoogleMaps(fonteUrl)) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Google Maps não é uma fonte autorizada para esta recolha."));
   if (licenca.length < 5) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Indique a licença ou as condições de utilização da fonte."));
   const natureza = valor(fd,"natureza");
   const notas = valor(fd,"notas").slice(0,1000);
