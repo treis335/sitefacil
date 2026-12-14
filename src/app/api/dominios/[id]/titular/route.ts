@@ -69,8 +69,11 @@ export async function POST(
     return NextResponse.json({ erro: "O serviço de registo de titulares ainda não está configurado." }, { status: 503 });
   }
 
-  const body = await req.json().catch(() => null) as { dados?: unknown } | null;
-  if (!body || typeof body !== "object" || !body.dados || typeof body.dados !== "object" || Array.isArray(body.dados)) {
+  const body = await req.json().catch(() => null) as { dados?: unknown; consentimentoTitular?: unknown } | null;
+  if (!body || body.consentimentoTitular !== true) {
+    return NextResponse.json({ erro: "É necessário autorizar o envio dos dados ao fornecedor." }, { status: 400 });
+  }
+  if (!body.dados || typeof body.dados !== "object" || Array.isArray(body.dados)) {
     return NextResponse.json({ erro: "Preencha os dados do titular." }, { status: 400 });
   }
 
