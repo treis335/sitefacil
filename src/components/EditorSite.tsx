@@ -47,7 +47,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     return () => window.removeEventListener("beforeunload", f);
   }, [alterado]);
 
-  const set = (k: keyof DadosEditaveis) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setMsg(""); setErro(""); setC((a) => ({ ...a, [k]: e.target.value })); };
+  const set = (k: keyof DadosEditaveis) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { if (aGuardar) return; setMsg(""); setErro(""); setC((a) => ({ ...a, [k]: e.target.value })); };
 
   function mudarServicos(v: string) {
     setMsg(""); setErro("");
@@ -112,7 +112,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       <div className="ed-barra">
         <p className="ed-barra-txt" aria-live="polite" aria-atomic="true" aria-busy={aGuardar || aEnviar}>{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? "Tem alterações por guardar." : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
         <div className="linha">
-          {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
+          {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar || aEnviar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>
           <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
         </div>
@@ -142,7 +142,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
 
       <details className="ed-painel">
         <summary>Cor do site <small>a cor dos botões, destaques e ícones</small></summary>
-        <SeletorCor textos={textos} original={COR_BASE[dados.tipo] ?? "#0e7490"} onChange={(h) => { setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; }); }} />
+        <SeletorCor textos={textos} original={COR_BASE[dados.tipo] ?? "#0e7490"} onChange={(h) => { if (aGuardar) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; }); }} />
       </details>
 
       <details className="ed-painel">
@@ -180,7 +180,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       </details>
 
       <div className="moldura moldura-ed"><div className="moldura-in">
-        <EditorProvider versao={versao} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
+        <EditorProvider versao={versao} busy={aGuardar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
           <SiteView data={{ ...dados, ...atual, textos, imagens: im }} preview editavel />
         </EditorProvider>
       </div></div>
