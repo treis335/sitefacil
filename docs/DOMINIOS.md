@@ -328,72 +328,27 @@ A reserva exige que o domínio esteja em estado `registado`, com titular e ident
 
 **Limite desta etapa:** o adaptador só prepara o estado persistente. Não chama Openprovider ou Vercel, não escreve DNS e não está ligado a rotas, checkout ou cron. A migration deve ser executada manualmente no SQL Editor do Supabase depois de esta alteração ser integrada na `main`. Não executar antes da integração.
 
-## Preparar a conta Openprovider (passo seguinte antes dos testes reais)
+## Transição de fornecedor: Domain Name API
 
-A integração SiteFácil usa a REST API atual **v1**. Não configurar novas instalações com `/v1beta`: a documentação do fornecedor indica que essa versão será desligada em 30 de junho de 2027.
+**Fornecedor escolhido para a próxima integração:** Domain Name API (Atak Domain), sujeito à validação da conta de revendedor, dos termos aplicáveis e da API de teste.
 
-### 1. Criar primeiro uma conta de sandbox
+A implementação Openprovider existente fica como referência histórica e não deve receber novas credenciais nem ser ativada para produção. A próxima integração será feita por um adaptador independente, mantendo a interface de fornecedor e os serviços internos do SiteFácil sempre que forem compatíveis.
 
-- Abrir [registo da sandbox Openprovider](https://cp.sandbox.openprovider.nl/signup).
-- Criar uma conta nova. As credenciais da sandbox antiga não são reutilizadas.
-- Confirmar o acesso ao painel em [cp.sandbox.openprovider.nl](https://cp.sandbox.openprovider.nl).
-- A API sandbox é `https://api.sandbox.openprovider.nl/v1`.
+A documentação pública consultada da DNA REST API indica:
+- API base de produção: https://api.domainresellerapi.com/api/v1/.
+- Ambiente OTE: https://ote.domainresellerapi.com, com chave de teste separada; operações de registo são simuladas e não debitam saldo.
+- Autenticação por cabeçalhos X-API-KEY e __reseller.
+- Catálogo de TLDs obtido dinamicamente por GET /api/v1/products/tlds; não fixar uma lista de extensões no produto.
+- O catálogo consultado lista 731 extensões em 2026-11-02 e assinala, por extensão, períodos, campos adicionais, documentos e disponibilidade no ambiente de teste.
+- A documentação indica suporte de teste para .pt, com períodos de 1, 3 ou 5 anos e dois campos adicionais; os requisitos concretos devem ser lidos do catálogo e confirmados na conta.
 
-A sandbox é isolada e permite testar pedidos sem registar domínios reais nem debitar o saldo de produção. A disponibilidade de extensões depende do suporte de teste da respetiva registry.
+**Bloqueio antes de escrever o adaptador:** confirmar no painel de revendedor que a conta criada em dm.domainnameapi.com disponibiliza exatamente esta DNA REST API, o ID de revendedor, uma chave OTE separada e acesso ao endpoint OTE. A Domain Name API publica também documentação de outra API Atak Domain com autenticação HTTP Basic e outro endpoint. Não misturar as duas APIs, credenciais, contratos ou formatos.
 
-### 2. Ativar o acesso à API
+Não colocar credenciais no GitHub, no código, em tickets ou no chat. Configurar segredos apenas na Vercel depois de a integração e os testes estarem preparados. O ambiente OTE não suporta operações de gestão de registos DNS; esta limitação deve ser respeitada e a etapa DNS terá de ser validada por um plano de teste separado, sem operações reais não autorizadas.
 
-No painel sandbox:
-
-1. Abrir **Account overview → Contact persons**.
-2. Criar uma pessoa de contacto dedicada à integração, ou selecionar uma existente.
-3. Abrir o separador **API** e ativar **API access**.
-4. Guardar as alterações.
-5. Se existir uma whitelist/blacklist de IP, confirmar que não bloqueia as chamadas do SiteFácil.
-
-A API não fica ativa por defeito. As credenciais utilizadas pelo SiteFácil têm de pertencer a uma pessoa de contacto com esse acesso ativado.
-
-### 3. Guardar as credenciais na Vercel
-
-Depois de a conta estar criada e a API ativada, adicionar em **Vercel → projeto SiteFácil → Settings → Environment Variables**:
-
-| Variável | Valor |
-| --- | --- |
-| `OPENPROVIDER_MODE` | `sandbox` |
-| `OPENPROVIDER_USERNAME` | Utilizador da pessoa de contacto sandbox |
-| `OPENPROVIDER_PASSWORD` | Palavra-passe dessa pessoa de contacto |
-| `OPENPROVIDER_API_URL` | `https://api.sandbox.openprovider.nl/v1` |
-| `OPENPROVIDER_API_IP` | Opcional; deixar por definir inicialmente |
-
-Aplicar ao ambiente **Production** do projeto Vercel enquanto estivermos a testar, porque a aplicação principal usa o deployment de produção. Apesar do nome do ambiente Vercel, o modo Openprovider continua explicitamente em sandbox.
-
-**Nunca enviar a palavra-passe, tokens ou credenciais por mensagens ou incluí-los no GitHub.** Devem ser introduzidos diretamente nos campos protegidos da Vercel. Depois de guardar, fazer um redeploy para carregar as variáveis.
-
-### 4. Validar antes de avançar
-
-Quando as credenciais estiverem configuradas, vamos testar, por esta ordem:
-
-1. Autenticação e obtenção de token.
-2. Pesquisa de disponibilidade e preços.
-3. Criação e recuperação idempotente do titular de teste.
-4. Registo de domínio de teste, reconciliação de respostas incertas e estados `REQ`/`ACT`.
-5. Zona DNS e operações aditivas, sem apagar registos existentes.
-6. Integração Vercel, verificação do domínio e SSL.
-
-Não ativar compras reais nem mudar para produção nesta fase.
-
-### 5. Preparação para produção
-
-Só depois dos testes sandbox e da confirmação de preços, custos de renovação, impostos/faturação e titularidade legal:
-
-- Criar/ativar a conta reseller de produção em [Openprovider](https://www.openprovider.com/).
-- Ativar API access para uma pessoa de contacto dedicada.
-- Rever e assinar os contratos de registry necessários em **Account → Contracts**.
-- Confirmar saldo, métodos de pagamento, preços e condições para .pt e .com.
-- Configurar as credenciais de produção separadamente, sem reutilizar as credenciais sandbox.
-- Manter o SiteFácil em modo sandbox até existir autorização explícita para mudar.
-
-Referências oficiais:
-- [Guia de início e endpoints v1](https://developer.openprovider.com/get-started.html)
-- [Registo da sandbox](https://cp.sandbox.openprovider.nl/signup)
-- [Instruções para ativar API access](https://support.openprovider.eu/hc/en-us/articles/360015453220-How-to-enable-API-access)
+Documentação oficial consultada:
+- https://cdn.domainnameapi.com/docs/
+- https://cdn.domainnameapi.com/docs/getting-started/
+- https://cdn.domainnameapi.com/docs/tlds/
+- https://cdn.domainnameapi.com/docs/contacts/
+- https://cdn.domainnameapi.com/pt/juridico
