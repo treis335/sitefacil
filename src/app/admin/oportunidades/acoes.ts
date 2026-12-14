@@ -137,5 +137,5 @@ export async function criarDemoDeLead(fd: FormData) {
   }
   revalidatePath("/admin/oportunidades");
   revalidatePath("/admin/propostas");
-  redirect("/admin/oportunidades?demo=1");
+  redirect(new URL(proposta.url).pathname);
 }
