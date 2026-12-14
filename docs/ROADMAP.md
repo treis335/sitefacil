@@ -117,4 +117,4 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | Data | PR/branch | Âmbito | CI | Estado / próximo passo |
 |---|---|---|---|---|
 | 2026-12-14 | PR #76 — `docs/domainnameapi-compliance-prep` | Transição DNA e conformidade | Sucesso observado no commit `96d5635` | Aberto; aguarda revisão/merge |
-| 2026-12-14 | PR #78 — `docs/manual-operacional-independente` | Arquitetura, guia, mapa, auditoria, plano Stripe e README | Sucesso no commit `df08dc4`; repetir CI após novos commits | Aberto; sem merge |
+| 2026-12-14 | PR #78 — `docs/manual-operacional-independente` | Arquitetura, guia, mapa, auditoria, plano Stripe e README | Sucesso no commit `df08dc4`; repetir CI após novos commits | Aberto; sem merge |\n| 2026-12-14 | PR #79 — `fix/stripe-checkout-reliability` | Idempotência, histórico de tentativas, webhooks e modo Stripe Test | CI completa com sucesso no commit `7bbdccc` | Aberto; migração não executada; aguarda validação Supabase/Stripe de teste |
