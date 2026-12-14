@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ erro: "Dados inválidos." }, { status: 400 });
   }
 
-  const seguro = (req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol.replace(":", "")) === "https:";
+  const seguro = (req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol) === "https:";
   const resposta = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   if (body.consentimento !== true) {
     resposta.cookies.set("sf_ref", "", { httpOnly: true, secure: seguro, sameSite: "lax", path: "/", maxAge: 0 });
