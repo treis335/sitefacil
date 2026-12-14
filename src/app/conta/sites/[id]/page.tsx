@@ -11,6 +11,7 @@ import { getTipo, ESTILOS } from "@/lib/negocios";
 import { limparTextos } from "@/lib/textos";
 import { limparImagens } from "@/lib/imagens";
 import BotaoPagar from "@/components/BotaoPagar";
+import DadosTitularDominioForm from "@/components/DadosTitularDominioForm";
 import { RENOVACAO, PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
 export default async function SiteDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagamento?: string }> }) {
@@ -99,6 +100,12 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
                     {dominio.expiraEm && <div><dt>Válido até</dt><dd>{dataLonga(dominio.expiraEm)}</dd></div>}
                     <div><dt>Renovação automática</dt><dd>{dominio.renovaAutomaticamente ? "Ativada" : "Desativada"}</dd></div>
                   </dl>
+                  {estado === "a_registar" && !dominio.titularConfirmado && (
+                    <DadosTitularDominioForm dominioId={dominio.id} dominio={dominio.dominio} />
+                  )}
+                  {estado === "a_registar" && dominio.titularConfirmado && (
+                    <p className="nota" role="status">Titular confirmado no fornecedor de testes. O domínio ainda não foi registado nem comprado.</p>
+                  )}
                 </div>
               );
             })}
