@@ -1,6 +1,6 @@
 # Plano técnico — fiabilidade do checkout Stripe
 
-> Especificação para implementação futura. Não altera código, Stripe, Supabase ou pagamentos. Qualquer implementação que envolva checkout, webhook ou migrações exige aprovação explícita do proprietário e validação em modo de teste.
+> Plano de referência e registo da implementação integrada no PR #79. A aplicação continua limitada ao Stripe Test Mode; não foram efetuadas cobranças reais nem testes integrados com uma sessão Stripe nesta revisão.
 
 ## 1. Objetivo
 
@@ -176,20 +176,25 @@ Até estas decisões estarem fechadas, este documento é uma especificação e n
 
 **PR de implementação:** [#79 — Corrigir idempotência e recuperação do checkout Stripe](https://github.com/treis335/sitefacil/pull/79).
 
-- Código preparado num ramo separado de `main`; ainda não integrado.
-- CI do commit `7bbdccc9fccb4648210d878024a18b1ffa2e7e81`: instalação, auditoria de dependências, auditoria de templates, 58 testes e build concluídos com sucesso.
-- A migração `20261227000000_checkout_tentativas.sql` está preparada no PR #79, mas **não foi executada**.
-- Não foram realizadas chamadas de teste a uma conta Stripe nem a uma base Supabase real.
-- As proteções de checkout e webhook aceitam apenas uma chave/evento Stripe de teste. Live permanece bloqueado.
-- A migração faz backfill das sessões que ainda estão guardadas em `compras.stripe_session_id`. Sessões antigas que tenham sido substituídas e nunca guardadas não podem ser reconstruídas automaticamente; exigem reconciliação manual.
+- PR #79 integrado com squash em `main`; commit de merge `777c6dde1001d873322e8b3af60488915c8f4f02`.
+- CI do PR #79 concluiu com sucesso (instalação, auditoria de dependências, auditoria de templates, testes de domínio e build).
+- A CI do commit final da `main` (`7bec0cf6b4e4e4836400098eb384200242c0a6b0`) também concluiu com sucesso.
+- A migration `20261227000000_checkout_tentativas.sql` foi aplicada no Supabase ligado à aplicação, segundo confirmação explícita do proprietário ("Success").
+- A implementação inclui reserva serializada por compra, chave idempotente por tentativa, snapshot imutável dos parâmetros Stripe, histórico de sessões, recuperação de compras falhadas e webhooks associados à sessão correta.
+- A RPC de cumprimento exige que a Checkout Session exista no histórico da compra.
+- Checkout e webhook continuam bloqueados para Stripe Live; a aplicação só aceita configuração/eventos de teste.
+- A inspeção Vercel encontrou variáveis de ambiente de Stripe/Supabase configuradas por nome (sem leitura dos valores secretos). Não foi validado se as credenciais correspondem entre si nem se o endpoint Stripe está a entregar eventos.
+- O código atual inclui `tax_code` no produto Stripe (`STRIPE_TAX_CODE` ou fallback `txcd_10000000`). Os erros históricos de Managed Payments observados na Vercel pertencem a deployments anteriores; a correção ainda necessita de teste real em Stripe Test Mode.
+- Os erros históricos de RLS/schema cache e divergência de valor observados na Vercel pertencem a deployments anteriores à versão atual; não foram reproduzidos no deployment atual.
+- Os logs consultáveis do deployment atual não apresentaram erros/warnings nos últimos 30 minutos. No plano Hobby, a retenção de runtime logs é curta, pelo que isto não prova ausência de falhas fora dessa janela.
+- Sessões antigas substituídas e nunca persistidas não podem ser reconstruídas automaticamente; podem exigir reconciliação manual.
 - Pagamentos duplicados de sessões diferentes são assinalados para reconciliação; não existe reembolso automático.
 - A política de reembolso e o efeito do reembolso sobre a publicação do site permanecem fora deste lote (SF-AUD-003).
 
 ### Critérios ainda por cumprir
 
-1. Rever o PR #79 e manter a integração bloqueada até validação.
-2. Aplicar a migração apenas num projeto Supabase de desenvolvimento/teste.
-3. Executar cenários reais com Stripe Test Mode e confirmar concorrência, webhooks repetidos e eventos fora de ordem.
-4. Confirmar que os webhooks pendentes são reconciliados depois da migração.
-5. Só depois decidir a integração e preparar uma janela controlada de deploy.
-6. Não ativar Live sem nova aprovação explícita.
+1. Executar cenários reais de teste: duas chamadas concorrentes, timeout após criação de sessão, retry com payload imutável, sessão expirada, pagamento assíncrono e webhooks repetidos/fora de ordem.
+2. Confirmar a entrega de eventos no endpoint Stripe e reconciliar qualquer sessão antiga ainda relevante.
+3. Definir a política de reembolso total/parcial e o efeito sobre o acesso ao site.
+4. Adicionar testes de integração automatizados para as RPCs e para o webhook.
+5. Manter Stripe Live bloqueado até aprovação explícita e checklist de lançamento.
