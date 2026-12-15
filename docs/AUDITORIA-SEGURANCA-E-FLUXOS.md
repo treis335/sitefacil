@@ -275,3 +275,12 @@ Conclusão: não foi encontrada nesta verificação uma prova de que um utilizad
 A função atual `public.reivindicar_sites()` compara o email do JWT com `sites_donos.email_conta`. Foi preparada uma migration que passa a exigir que o utilizador autenticado tenha `auth.users.email_confirmed_at IS NOT NULL` e usa `lower(auth.users.email)` como fonte canónica. A função continua limitada a sites ainda sem `dono_id`, preserva `SECURITY DEFINER` com `search_path` fixo e restringe `EXECUTE` a `authenticated`.
 
 A migration e o teste estático estão no PR de segurança. Não foram aplicados no Supabase. O teste estático verifica a presença das condições no SQL; não substitui testes integrados com utilizadores confirmados/não confirmados, emails alterados, duplicados ou sites já reclamados.
+
+
+### 8.7 Entrega de emails — reserva abandonada e recuperação
+
+A implementação anterior de `src/lib/email.ts` inseria uma chave em `emails_enviados` antes de chamar a Resend. Em falhas capturadas tentava apagar a chave, mas uma interrupção abrupta do processo podia deixar a reserva permanente; chamadas futuras eram classificadas como duplicadas e o email não voltava a ser tentado.
+
+Foi preparada uma alteração com estados persistentes (`a_enviar`, `enviado`, `falhou`), reserva transacional via RPC e recuperação de reservas `a_enviar` com mais de 30 minutos. O envio reutiliza a mesma `Idempotency-Key` na Resend, e o registo histórico é preservado em vez de apagado. A migration restringe as RPCs a `service_role` e mantém `SECURITY DEFINER` com `search_path` fixo.
+
+**Limitações:** esta proteção ainda não está ativa no Supabase; depende da aplicação manual da migration. O tempo de recuperação e a idempotência do fornecedor reduzem duplicações, mas não substituem uma fila durável com reconciliação do estado do fornecedor. Não foi enviado qualquer email de teste. A inspeção das variáveis Vercel foi feita sem desencriptar valores e não encontrou `RESEND_API_KEY` nem `EMAIL_FROM`; por isso o envio real continua desativado/não configurado.
