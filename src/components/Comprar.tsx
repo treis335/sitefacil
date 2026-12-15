@@ -296,8 +296,8 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
             </label>
           </div>
           <label>Os seus serviços <small>Já sugerimos alguns para esta atividade. Edite ou apague os que não se aplicam.</small>
-            <textarea rows={5} maxLength={1200} placeholder={"Ex.:\nReparações\nManutenção\nOrçamentos gratuitos"} value={f.servicos} onChange={set("servicos")} />
-            <small>{f.servicos.length}/1200 caracteres</small>
+            <textarea rows={5} maxLength={1200} aria-describedby="servicos-info" placeholder={"Ex.:\nReparações\nManutenção\nOrçamentos gratuitos"} value={f.servicos} onChange={set("servicos")} />
+            <small id="servicos-info" aria-live="polite">{f.servicos.length}/1200 caracteres</small>
           </label>
           <details className="mais" open={maisAberto || temMais} onToggle={(e) => setMaisAberto(e.currentTarget.open)}>
             <summary>Mais detalhes <small>email, morada, horário e redes sociais (opcional)</small></summary>
@@ -314,8 +314,9 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
           </details>
           <div className="linha">
             <Link className="btn btn-sec" href={`/modelo/${tipo.id}?estilo=${estilo}`}>Voltar</Link>
-            <button className="btn btn-grande" disabled={!enderecoOk}>Ver o meu site</button>
+            <button className="btn btn-grande" disabled={!enderecoOk}>Pré-visualizar site</button>
           </div>
+          <p className="nota">Ainda não há pagamento nem publicação. Vai poder rever o resultado e corrigir tudo antes de finalizar.</p>
         </form>
       </main>
     </>
