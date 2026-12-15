@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SiteView from "./SiteView";
 import SeletorCor from "./SeletorCor";
 import { CHAVE_COR } from "@/lib/cor";
@@ -14,6 +14,7 @@ import type { SiteData } from "@/lib/types";
 const chave = (t: Record<string, string>) => JSON.stringify(Object.keys(t).sort().map((k) => [k, t[k]]));
 const campos = (d: SiteData): DadosEditaveis => ({ nome: d.nome, cidade: d.cidade, telefone: d.telefone, email: d.email, morada: d.morada, horario: d.horario, instagram: d.instagram, facebook: d.facebook, tiktok: d.tiktok, servicos: d.servicos, estilo: d.estilo ?? "moderno" });
 const linhas = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+const TIPOS_IMAGEM = "image/jpeg,image/png,image/webp";
 const resumoServicos = (s: string) => {
   const vistos = new Set<string>();
   let longos = 0;
@@ -38,6 +39,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const [im, setIm] = useState<Imagens>(imagens);
   const [guardadoIm, setGuardadoIm] = useState<Imagens>(imagens);
   const [ocupado, setOcupado] = useState<string | null>(null); // lugar da foto que está a ser enviada
+  const uploadLock = useRef(false);
   const aEnviar = ocupado !== null;
   const exemplos = fotosDe(dados.tipo)?.galeria; // fotos de série da galeria: ficam, a não ser que a pessoa as troque ou remova
   const nEx = exemplos?.length ?? 0;
@@ -83,6 +85,8 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
 
   // Chamado pelo próprio site (clicar numa foto) e pelo painel de fotos.
   async function trocar(slot: string, ficheiros: File[]) {
+    if (aGuardar || uploadLock.current) return;
+    uploadLock.current = true;
     setErroIm(""); setMsg(""); setOcupado(slot);
     try {
       let lista = ficheiros;
@@ -96,6 +100,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       setIm((a) => aplicarTroca(a, slot, urls, nEx));
     } catch (x) { setErroIm((x as Error).message); }
     setOcupado(null);
+    uploadLock.current = false;
   }
   const remover = (slot: string) => { setMsg(""); setErroIm(""); setIm((a) => aplicarRemocao(a, slot, nEx)); };
 
@@ -167,21 +172,21 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
               <h4>Logótipo <small>(opcional; fundo transparente fica melhor)</small></h4>
               <div className="foto-linha">
                 <div className="foto-mini logo">{im.logo ? <><img src={im.logo} alt="O seu logótipo" /><button type="button" aria-label="Remover o logótipo" disabled={aGuardar || aEnviar} onClick={() => setIm((a) => { const n = { ...a }; delete n.logo; return n; })}>×</button></> : "Sem logótipo"}</div>
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.logo ? "Trocar" : "Escolher ficheiro"}<input type="file" accept="image/*" disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "logo")} /></label>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.logo ? "Trocar" : "Escolher ficheiro"}<input type="file" accept={TIPOS_IMAGEM} disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "logo")} /></label>
               </div>
             </div>
             <div>
               <h4>Foto do topo <small>(fica por trás do título; use uma foto larga)</small></h4>
               <div className="foto-linha">
                 <div className="foto-mini">{im.hero ? <><img src={im.hero} alt="Foto do topo" /><button type="button" aria-label="Remover a foto do topo" disabled={aGuardar || aEnviar} onClick={() => setIm((a) => { const n = { ...a }; delete n.hero; return n; })}>×</button></> : "Sem foto"}</div>
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.hero ? "Trocar" : "Escolher foto"}<input type="file" accept="image/*" disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "hero")} /></label>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.hero ? "Trocar" : "Escolher foto"}<input type="file" accept={TIPOS_IMAGEM} disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "hero")} /></label>
               </div>
             </div>
             <div>
               <h4>Galeria <small>({itensGaleria(im, exemplos).length} de {MAX_GALERIA} fotos. As de exemplo ficam até as trocar ou remover)</small></h4>
               <div className="foto-grelha">
                 {itensGaleria(im, exemplos).map((it, k) => (<div className="foto-mini" key={it.url}><img src={it.url} alt={`Foto ${k + 1}`} /><button type="button" aria-label={`Remover a foto ${k + 1}`} disabled={aGuardar || aEnviar} onClick={() => remover(`g:${it.i}`)}>×</button></div>))}
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || cheia}>Adicionar fotos<input type="file" accept="image/*" multiple disabled={aEnviar || aGuardar || cheia} onChange={(e) => escolher(e, "galeria")} /></label>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || cheia}>Adicionar fotos<input type="file" accept={TIPOS_IMAGEM} multiple disabled={aEnviar || aGuardar || cheia} onChange={(e) => escolher(e, "galeria")} /></label>
               </div>
               {im.galeria && nEx > 0 && !im.semExemplos && <button type="button" className="btn btn-sec btn-sm" disabled={aEnviar || aGuardar} onClick={() => { setMsg(""); setErroIm(""); setIm((a) => { const n = { ...a }; delete n.galeria; return n; }); }}>Repor a galeria de exemplo</button>}
             </div>
@@ -194,7 +199,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       </details>
 
       <div className="moldura moldura-ed"><div className="moldura-in">
-        <EditorProvider versao={versao} busy={aGuardar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { if (aGuardar) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
+        <EditorProvider versao={versao} busy={aGuardar || aEnviar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { if (aGuardar) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
           <SiteView data={{ ...dados, ...atual, textos, imagens: im }} preview editavel />
         </EditorProvider>
       </div></div>
