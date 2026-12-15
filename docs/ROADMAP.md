@@ -135,6 +135,9 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-15 | PR #85 — `fix/email-delivery-retry-safety` | Reserva atómica e recuperação de envios | CI passou; integrado em `main` (`1904f6d`) | Migration ainda não aplicada; Resend por configurar |
 | 2026-12-15 | PR #86 — `docs/atualizar-estado-email-retries` | Sincronização documental | CI passou; integrado em `main` (`077851f`) | Integrado |
 | 2026-12-15 | PR #85 — `fix/email-delivery-retry-safety` | Reserva atómica, estados de entrega e recuperação de envios interrompidos | CI do PR passou; integrado em `main` (`1904f6d`) | Migration ainda não aplicada no Supabase; Resend continua por configurar |
+| 2026-12-15 | PR #88 — `ux/modelos-gallery-discovery` | Pesquisa e filtros acessíveis na galeria de modelos | CI passou; integrado em `main` (`5be7498`) | Integrado |
+| 2026-12-15 | PR #89 — `ux/creation-form-guidance` | Orientação do formulário de criação, campos opcionais e passo de pré-visualização | CI passou, incluindo build; integrado em `main` (`91c57ca`) | Integrado; os testes específicos do formulário foram adicionados ao comando CI no lote seguinte |
+| 2026-12-15 | PR #90 — `ux/preview-mobile-editing` | Clarificar edição em computador/telemóvel e incluir testes de UX de criação/pré-visualização no CI | Em validação | Aguardar CI completa antes de integrar |
 
 ### Segurança de recuperação de sites — integrada em `main`
 
