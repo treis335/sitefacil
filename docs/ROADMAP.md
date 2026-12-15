@@ -15,8 +15,8 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | ID | Área | Estado | Evidência / condição |
 |---|---|---|---|
 | SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment `main` `2375479` em produção com estado READY. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
-| SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Migrações versionadas; estado remoto deve ser confirmado pelo proprietário |
-| SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | PR #79 integrado; migration `20261227000000_checkout_tentativas.sql` aplicada segundo confirmação do proprietário; Test Mode obrigatório; sem teste real de ponta a ponta |
+| SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Projeto remoto acessível; tabelas e RPCs de checkout verificadas; a ligação não devolveu histórico de migrations. Não executar SQL para reconstruir o histórico sem plano seguro |
+| SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | Webhook Test Mode configurado com eventos tratados pelo código; sem produtos/preços pré-criados (preços dinâmicos); sem pagamento de teste executado |
 | SF-004 | Criação de sites e modelos | Implementado / em auditoria | Rotas e componentes existentes; cobertura ponta a ponta incompleta |
 | SF-005 | Publicação e resolução de sites | Implementado / em auditoria | Publicação no fluxo de pagamento; falta validar isolamento e ponta a ponta |
 | SF-006 | Domínios — arquitetura DNA | Preparado | Documentação DNA/compliance integrada nesta atualização; adaptador DNA e credenciais OTE ainda não implementados/configurados |
@@ -52,7 +52,9 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - [x] Mapear inicialmente auth, middleware, criação de sites, checkout, webhook, cron, integrações e rate limit.
 - [x] Mapear fluxo de checkout e falhas assíncronas com ficheiros concretos.
 - [ ] Inventariar todas as rotas, Server Actions e componentes.
-- [ ] Inventariar tabelas, funções, RLS e dependências das migrações.
+- [x] Inspecionar tabelas, RLS, grants e RPCs principais no Supabase remoto (15-12-2026).
+- [ ] Reconciliar o histórico de migrations ausente sem reaplicar DDL/DML.
+- [ ] Rever avisos SECURITY DEFINER, search_path e desempenho de políticas RLS.
 - [ ] Mapear geração, pré-visualização, edição e publicação de sites.
 - [ ] Produzir matriz completa requisito → ficheiro → teste → estado.
 
@@ -75,6 +77,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - [x] Preservar histórico e permitir recuperação de compras falhadas.
 - [x] Aplicar migration `20261227000000_checkout_tentativas.sql` (confirmado pelo proprietário).
 - [ ] Executar testes integrados de concorrência, timeouts e webhooks repetidos/fora de ordem no Stripe Test Mode.
+- [x] Confirmar configuração Stripe Test Mode e endpoint webhook/eventos (sem executar pagamentos).
 - [ ] Validar a configuração Stripe e Supabase no ambiente Vercel sem expor segredos.
 - [ ] Definir política SF-AUD-003 para reembolsos.
 
@@ -127,4 +130,4 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-14 | PR #80 — `docs/estado-real-verificado-2026-12-14` | Estado operacional, conformidade DNA, plano OTE e auditoria Stripe | Integrado em `main` (`f94ce7a`); CI do PR passou; deployment Vercel READY | Integrado |
 | 2026-12-15 | PR #81 — `security/admin-login-rate-limit` | Rate limit persistente no login administrativo e testes | Integrado em `main` (`1c6adf6`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado |
 | 2026-12-15 | PR #82 — `fix/db-schema-drift-fail-closed` | Escrita Supabase estrita, sem descartar colunas, com testes | Integrado em `main` (`2375479`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado; não alterou schema nem dados |
-| 2026-12-15 | Atualização Vercel | Deployment da main após PR #82 | `dpl_4AHLZknv1XZJz6KNnAap9oXttPbC` READY; sem erros agregados nas últimas 24h nem avisos/erros nos logs consultáveis dos últimos 30 minutos | Estado verificado; retenção Hobby limitada |
+| 2026-12-15 | Auditoria read-only Supabase/Stripe | Verificação de schema/RLS/grants/RPCs, configuração Stripe Test e webhook | Projeto Supabase acessível; checkout_tentativas e RPCs esperadas presentes; Stripe Test com endpoint e eventos | Sem writes, pagamentos ou alterações remotas; histórico de migrations não apresentado pelo conector; avisos de funções/policies em revisão |
