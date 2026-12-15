@@ -121,6 +121,7 @@ Para cada fornecedor:
 
 - Validar autorização em cada endpoint e Server Action.
 - Aplicar princípio do menor privilégio.
+- O login por palavra-passe do painel administrativo usa rate limit persistente partilhado por IP (8 tentativas/15 minutos); se o limitador falhar, o login recusa a tentativa.
 - Rever RLS e evitar confiar em IDs enviados pelo cliente.
 - Validar inputs e limitar uploads.
 - Não expor erros internos ou segredos.
