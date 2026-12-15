@@ -21,7 +21,7 @@ test("editor explica o limite aplicado pelo servidor", () => {
 test("editor limita os ficheiros aos formatos aceites e evita uploads concorrentes", () => {
   assert.ok(editor.includes('const TIPOS_IMAGEM = "image/jpeg,image/png,image/webp";'));
   assert.equal((editor.match(/accept=\{TIPOS_IMAGEM\}/g) ?? []).length, 3);
-  assert.ok(editor.includes("if (aGuardar || uploadLock.current) return;"));
+  assert.ok(editor.includes("if (aGuardar || uploadLock.current || saveLock.current) return;"));
   assert.ok(editor.includes("const uploadLock = useRef(false);"));
   assert.ok(editor.includes("uploadLock.current = true;"));
   assert.ok(editor.includes("uploadLock.current = false;"));
