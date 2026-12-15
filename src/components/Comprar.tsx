@@ -170,6 +170,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const enderecoOk = estEnd === "livre" || estEnd === "erro"; // se a verificação falhar, o servidor decide no fim
 
   async function comprar() {
+    if (aCriar || uploadLock.current) return;
     setErro(""); setACriar(true);
     try {
       const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, endereco: enderecoFinal, ref: lerRef(), aceito: true, pedidoImediato: imediato }) });
@@ -250,7 +251,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
             <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : pagamento === "simulado" ? `1.º ano incluído, depois ${RENOVACAO} €/ano` : `Pagamento seguro no Stripe · 1.º ano incluído, depois ${RENOVACAO} €`}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-              <button className="btn" onClick={comprar} disabled={aCriar || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : pagamento === "simulado" ? "Comprar (teste)" : `Pagar ${PRECO} €`}</button>
+              <button className="btn" onClick={comprar} disabled={aCriar || !!ocupado || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : ocupado ? "A enviar fotografias…" : pagamento === "simulado" ? "Comprar (teste)" : `Pagar ${PRECO} €`}</button>
             </div>
           </div>
         </div>
