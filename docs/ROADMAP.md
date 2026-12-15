@@ -180,3 +180,10 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 ### Atualização UX — pesquisa e filtros da área de sites (15-12-2026)
 
 - Em preparação no PR seguinte: pesquisa instantânea por nome, cidade, tipo, endereço SiteFácil e domínio próprio; filtros por todos, online, atenção e por pagar; contagem acessível de resultados; estado vazio com limpeza dos filtros. Sem alterações aos dados, pagamentos ou APIs.
+
+
+### Atualização UX — estados de domínios na área de cliente (15-12-2026)
+
+- PR #94 integrado em `main` (`a2cecbd`); CI completo passou e o check Vercel reportou sucesso.
+- Em preparação no branch `ux/domain-status-consistency`: centralizar os rótulos e tons visuais dos estados de domínio para que os cartões e a página de detalhe apresentem a mesma informação.
+- Alteração apenas de apresentação; sem chamadas externas, alterações a dados, pagamentos ou configuração de fornecedores.
