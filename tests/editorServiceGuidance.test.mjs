@@ -45,6 +45,8 @@ test("pré-compra e editor bloqueiam uploads concorrentes e controlos de fotogra
   assert.ok(compra.includes("uploadLock.current = true;"));
   assert.ok(compra.includes("finally { setOcupado(null); uploadLock.current = false; }"));
   assert.ok(compra.includes("busy={aCriar || !!ocupado}"));
+  assert.ok(compra.includes("if (aCriar || uploadLock.current) return;"));
+  assert.ok(compra.includes("disabled={aCriar || !!ocupado || prep"));
   assert.ok(fotoSlot.includes("const bloqueado = !!ocupado || !!c.busy;"));
   assert.ok(fotoSlot.includes("disabled={bloqueado}"));
   assert.ok(fotoSlot.includes("aria-disabled={bloqueado}"));
