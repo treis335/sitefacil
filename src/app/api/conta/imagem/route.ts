@@ -32,10 +32,14 @@ export async function POST(req: Request) {
   const t = tipoImagem(buf);
   if (!t) return NextResponse.json({ erro: "Só se aceitam imagens JPG, PNG ou WebP." }, { status: 400 });
 
+  let reserva: string | null = null;
   try {
-    const bucket = sbAdmin().storage.from("sites");
-    const { data: lista } = await bucket.list(siteId, { limit: MAX_FICHEIROS + 1 });
-    if ((lista?.length ?? 0) >= MAX_FICHEIROS) return NextResponse.json({ erro: "Chegou ao limite de imagens deste site. Remova algumas e guarde." }, { status: 400 });
+    const admin = sbAdmin();
+    const { data: idReserva, error: erroReserva } = await admin.rpc("reservar_imagem_site", { p_site_id: siteId, p_limite: MAX_FICHEIROS });
+    if (erroReserva) throw new Error(erroReserva.message);
+    if (!idReserva) return NextResponse.json({ erro: "Chegou ao limite de imagens deste site. Remova algumas e guarde." }, { status: 400 });
+    reserva = idReserva as string;
+    const bucket = admin.storage.from("sites");
     const nome = `${tipo}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.${t.ext}`;
     const caminho = `${siteId}/${nome}`;
     const { error } = await bucket.upload(caminho, buf, { contentType: t.mime, cacheControl: "31536000", upsert: false });
@@ -44,6 +48,15 @@ export async function POST(req: Request) {
   } catch (e) {
     const m = (e as Error).message;
     console.error(`[imagem] site ${siteId}:`, m);
-    return NextResponse.json({ erro: /bucket/i.test(m) ? "O armazenamento de imagens ainda não está ativo (falta correr o SQL das imagens)." : /SUPABASE_SERVICE_KEY/.test(m) ? "Não foi possível enviar. [falta a variável SUPABASE_SERVICE_KEY na Vercel]" : "Não foi possível enviar a imagem. Tente outra vez." }, { status: 500 });
+    return NextResponse.json({ erro: /bucket/i.test(m) ? "O armazenamento de imagens ainda não está ativo (falta correr o SQL das imagens)." : /SUPABASE_SERVICE_KEY/.test(m) ? "Não foi possível enviar. [falta a variável SUPABASE_SERVICE_KEY na Vercel]" : "Não foi possível enviar a imagem. Tente outra vez." }, { status: /reservar_imagem_site|SUPABASE_SERVICE_KEY/.test(m) ? 503 : 500 });
+  } finally {
+    if (reserva) {
+      try {
+        const { error } = await sbAdmin().rpc("libertar_reserva_imagem_site", { p_reserva_id: reserva });
+        if (error) console.error(`[imagem] reserva não libertada ${siteId}:`, error.message);
+      } catch (e) {
+        console.error(`[imagem] falha ao libertar reserva ${siteId}:`, (e as Error).message);
+      }
+    }
   }
 }
