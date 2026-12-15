@@ -147,7 +147,7 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 ### SF-AUD-007 — Fallback de colunas ausentes pode ocultar migrações incompletas
 
-**Estado: corrigido no código do PR #82; CI pendente.**
+**Estado: corrigido e integrado no PR #82; CI do PR e da main aprovadas.**
 
 **Evidência anterior:** `db.gravar()` tentava novamente removendo do payload colunas referidas na mensagem de erro, exceto `slug`.
 
@@ -155,7 +155,7 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 **Validação:** PR #82 integrado; CI do PR e CI da `main` concluíram com sucesso; deployment Vercel do commit `2375479` está READY. Não foi feita alteração ao schema ou a dados existentes e não foi executada uma operação de escrita real no Supabase para simular schema drift.
 
-**Prioridade:** P2 — corrigido no código; validação operacional pendente.
+**Prioridade:** P2 — corrigido no código; validação operacional real pendente.
 
 ### SF-AUD-008 — Cobertura automatizada não acompanha ainda todos os fluxos críticos
 
