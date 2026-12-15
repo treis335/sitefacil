@@ -53,7 +53,16 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const atual: DadosEditaveis = { ...c, servicos: linhas(servTxt) };
   const resumo = resumoServicos(servTxt);
   const numeroServicos = resumo.total;
-  const alterado = chave(textos) !== chave(guardado) || JSON.stringify(atual) !== JSON.stringify(guardadoC) || JSON.stringify(im) !== JSON.stringify(guardadoIm);
+  const textosAlterados = chave(textos) !== chave(guardado);
+  const dadosAlterados = JSON.stringify(atual) !== JSON.stringify(guardadoC);
+  const imagensAlteradas = JSON.stringify(im) !== JSON.stringify(guardadoIm);
+  const areasAlteradas = [
+    textosAlterados && "textos e cores",
+    dadosAlterados && "dados do negócio",
+    imagensAlteradas && "fotografias",
+  ].filter((x): x is string => Boolean(x));
+  const descricaoAlteracoes = areasAlteradas.join(", ");
+  const alterado = areasAlteradas.length > 0;
 
   useEffect(() => {
     if (!alterado) return;
@@ -129,7 +138,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   return (
     <>
       <div className="ed-barra">
-        <p className="ed-barra-txt" aria-live="polite" aria-atomic="true" aria-busy={aGuardar || aEnviar}>{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? "Tem alterações por guardar." : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
+        <p className="ed-barra-txt" aria-live="polite" aria-atomic="true" aria-busy={aGuardar || aEnviar}>{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : aGuardar ? <b className="ok">A guardar as alterações...</b> : aEnviar ? "A enviar fotografia..." : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? <>Tem alterações por guardar: <strong>{descricaoAlteracoes}</strong>.</> : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
         <div className="linha">
           {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar || aEnviar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>

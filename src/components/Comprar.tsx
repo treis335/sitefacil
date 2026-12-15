@@ -51,6 +51,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const blobs = useRef<Record<string, Blob>>({}); // endereço temporário (blob:) -> ficheiro
   const carregado = useRef(false);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const uploadLock = useRef(false);
   const [erroIm, setErroIm] = useState("");
   const [fase, setFase] = useState("");
   const [fotosFalhou, setFotosFalhou] = useState(false);
@@ -91,6 +92,8 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   }, [chave, im]);
 
   async function trocar(slot: string, ficheiros: File[]) {
+    if (aCriar || uploadLock.current) return;
+    uploadLock.current = true;
     setErroIm(""); setOcupado(slot);
     try {
       let lista = ficheiros;
@@ -109,7 +112,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       }
       setIm((a) => aplicarTroca(a, slot, urls, nEx));
     } catch (x) { setErroIm((x as Error).message); }
-    setOcupado(null);
+    finally { setOcupado(null); uploadLock.current = false; }
   }
   const remover = (slot: string) => { setErroIm(""); setIm((a) => aplicarRemocao(a, slot, nEx)); };
 
@@ -167,6 +170,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const enderecoOk = estEnd === "livre" || estEnd === "erro"; // se a verificação falhar, o servidor decide no fim
 
   async function comprar() {
+    if (aCriar || uploadLock.current) return;
     setErro(""); setACriar(true);
     try {
       const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, endereco: enderecoFinal, ref: lerRef(), aceito: true, pedidoImediato: imediato }) });
@@ -228,7 +232,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         </div>
         <DispositivoToggle src={`/embed/${tipo.id}?estilo=${estilo}&d=${encodeURIComponent(JSON.stringify(dados))}`}>
           <div className="moldura"><div className="moldura-in">
-            <EditorProvider versao={versao} imagens={{ trocar, remover, ocupado }} onTexto={(k, v) => setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; })}>
+            <EditorProvider versao={versao} busy={aCriar || !!ocupado} imagens={{ trocar, remover, ocupado }} onTexto={(k, v) => setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; })}>
               <SiteView data={dados} preview editavel />
             </EditorProvider>
           </div></div>
@@ -247,7 +251,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
             <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : pagamento === "simulado" ? `1.º ano incluído, depois ${RENOVACAO} €/ano` : `Pagamento seguro no Stripe · 1.º ano incluído, depois ${RENOVACAO} €`}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-              <button className="btn" onClick={comprar} disabled={aCriar || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : pagamento === "simulado" ? "Comprar (teste)" : `Pagar ${PRECO} €`}</button>
+              <button className="btn" onClick={comprar} disabled={aCriar || !!ocupado || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : ocupado ? "A enviar fotografias…" : pagamento === "simulado" ? "Comprar (teste)" : `Pagar ${PRECO} €`}</button>
             </div>
           </div>
         </div>

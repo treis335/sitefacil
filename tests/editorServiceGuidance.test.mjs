@@ -27,3 +27,29 @@ test("editor limita os ficheiros aos formatos aceites e evita uploads concorrent
   assert.ok(editor.includes("uploadLock.current = false;"));
   assert.ok(editor.includes("busy={aGuardar || aEnviar}"));
 });
+
+test("editor identifica as áreas alteradas e comunica operações em curso", () => {
+  assert.ok(editor.includes('textosAlterados && "textos e cores"'));
+  assert.ok(editor.includes('dadosAlterados && "dados do negócio"'));
+  assert.ok(editor.includes('imagensAlteradas && "fotografias"'));
+  assert.ok(editor.includes("Tem alterações por guardar:"));
+  assert.ok(editor.includes("A guardar as alterações..."));
+  assert.ok(editor.includes("A enviar fotografia..."));
+});
+
+test("pré-compra e editor bloqueiam uploads concorrentes e controlos de fotografia durante operações", () => {
+  const compra = readFileSync(new URL("../src/components/Comprar.tsx", import.meta.url), "utf8");
+  const fotoSlot = readFileSync(new URL("../src/components/FotoSlot.tsx", import.meta.url), "utf8");
+  assert.ok(compra.includes("const uploadLock = useRef(false);"));
+  assert.ok(compra.includes("if (aCriar || uploadLock.current) return;"));
+  assert.ok(compra.includes("uploadLock.current = true;"));
+  assert.ok(compra.includes("finally { setOcupado(null); uploadLock.current = false; }"));
+  assert.ok(compra.includes("busy={aCriar || !!ocupado}"));
+  assert.ok(compra.includes("if (aCriar || uploadLock.current) return;"));
+  assert.ok(compra.includes("disabled={aCriar || !!ocupado || prep"));
+  assert.ok(fotoSlot.includes("const bloqueado = !!ocupado || !!c.busy;"));
+  assert.ok(fotoSlot.includes("disabled={bloqueado}"));
+  assert.ok(fotoSlot.includes("aria-disabled={bloqueado}"));
+  assert.ok(fotoSlot.includes('const TIPOS_IMAGEM = "image/jpeg,image/png,image/webp";'));
+  assert.ok(fotoSlot.includes("accept={TIPOS_IMAGEM}"));
+});
