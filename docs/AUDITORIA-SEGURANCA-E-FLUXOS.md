@@ -147,13 +147,15 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 ### SF-AUD-007 — Fallback de colunas ausentes pode ocultar migrações incompletas
 
-**Evidência:** `db.gravar()` tenta novamente removendo do payload colunas referidas na mensagem de erro, exceto `slug`.
+<badge>Corrigido no PR #82</badge>
 
-**Risco:** compatibilidade temporária pode esconder que o ambiente não recebeu uma migração esperada e produzir registos incompletos.
+**Evidência anterior:** `db.gravar()` tentava novamente removendo do payload colunas referidas na mensagem de erro, exceto `slug`.
 
-**Ação proposta:** manter apenas para campos explicitamente opcionais/compatibilidade documentada; para campos obrigatórios, falhar com erro de configuração/migração claro e alerta operacional.
+**Alteração:** a escrita agora faz uma única tentativa com o payload integral e propaga o erro original do Supabase. Nenhum campo é descartado silenciosamente. Foram adicionados testes para confirmar que não há retry nem mutação do payload.
 
-**Prioridade:** P2.
+**Validação:** CI do PR #82 pendente. Depois do merge, verificar a CI da `main`; não foi feita alteração ao schema ou a dados existentes.
+
+**Prioridade:** P2 — corrigido no código; validação operacional pendente.
 
 ### SF-AUD-008 — Cobertura automatizada não acompanha ainda todos os fluxos críticos
 
