@@ -27,3 +27,12 @@ test("editor limita os ficheiros aos formatos aceites e evita uploads concorrent
   assert.ok(editor.includes("uploadLock.current = false;"));
   assert.ok(editor.includes("busy={aGuardar || aEnviar}"));
 });
+
+test("editor identifica as áreas alteradas e comunica operações em curso", () => {
+  assert.ok(editor.includes('textosAlterados && "textos e cores"'));
+  assert.ok(editor.includes('dadosAlterados && "dados do negócio"'));
+  assert.ok(editor.includes('imagensAlteradas && "fotografias"'));
+  assert.ok(editor.includes("Tem alterações por guardar:"));
+  assert.ok(editor.includes("A guardar as alterações..."));
+  assert.ok(editor.includes("A enviar fotografia..."));
+});
