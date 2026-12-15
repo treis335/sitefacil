@@ -53,3 +53,13 @@ test("pré-compra e editor bloqueiam uploads concorrentes e controlos de fotogra
   assert.ok(fotoSlot.includes('const TIPOS_IMAGEM = "image/jpeg,image/png,image/webp";'));
   assert.ok(fotoSlot.includes("accept={TIPOS_IMAGEM}"));
 });
+
+
+test("editor serializa gravações e impede conflito entre envio e gravação", () => {
+  assert.ok(editor.includes("const saveLock = useRef(false);"));
+  assert.ok(editor.includes("if (aGuardar || uploadLock.current || saveLock.current) return;"));
+  assert.ok(editor.includes("if (aEnviar || uploadLock.current || saveLock.current) return;"));
+  assert.ok(editor.includes("saveLock.current = true;"));
+  assert.ok(editor.includes("finally { setAGuardar(false); saveLock.current = false; }"));
+  assert.ok(editor.includes("aEnviar || uploadLock.current || saveLock.current"));
+});
