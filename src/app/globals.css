@@ -4399,3 +4399,6 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .prop-aviso,.prop-reclamar,.prop-criar { margin:14px 12px; padding:17px; }
   .prop-form-grid { grid-template-columns:1fr; gap:0; }
 }
+
+/* Orientação de limites no editor do cliente */
+.ed-contagem { display: block; margin-top: 5px; color: var(--suave); font-size: 13px; }
