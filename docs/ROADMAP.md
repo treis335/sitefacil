@@ -14,7 +14,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 | ID | Área | Estado | Evidência / condição |
 |---|---|---|---|
-| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment `main` `7bec0cf` em produção com estado READY. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
+| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment `main` `f94ce7a` em produção com estado READY. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
 | SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Migrações versionadas; estado remoto deve ser confirmado pelo proprietário |
 | SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | PR #79 integrado; migration `20261227000000_checkout_tentativas.sql` aplicada segundo confirmação do proprietário; Test Mode obrigatório; sem teste real de ponta a ponta |
 | SF-004 | Criação de sites e modelos | Implementado / em auditoria | Rotas e componentes existentes; cobertura ponta a ponta incompleta |
@@ -122,5 +122,5 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-14 | PR #78 — `docs/manual-operacional-independente` | Arquitetura, guia, mapa, auditoria, plano Stripe e README | Integrado em `main` (`7bec0cf`); deployment Vercel READY | Integrado |
 | 2026-12-14 | PR #79 — `fix/stripe-checkout-reliability` | Idempotência, histórico de tentativas, webhooks e modo Stripe Test | Integrado em `main` (`777c6dd`); CI do PR e CI final da main com sucesso | Migration aplicada segundo confirmação do proprietário; testes reais ainda pendentes |
 | 2026-12-14 | Atualização Vercel | Inspeção de projeto, deployment, variáveis (nomes apenas) e erros agregados | Deployment `dpl_29BspivWFDsnLtU34eZhzDb9eK4P` READY; sem erros/warnings nos logs consultáveis dos últimos 30 minutos | Plano Hobby; Pro necessário antes do lançamento comercial |
-| 2026-12-14 | PR #76 — `docs/domainnameapi-compliance-prep` | Transição DNA e conformidade | CI anterior observada; branch antiga/stale | Conteúdo será reapresentado numa branch atualizada baseada na main |
-| 2026-12-14 | `docs/estado-real-verificado-2026-12-14` | Atualizar estado real e integrar documentação DNA | Em revisão | Aguardar CI e revisão antes de integrar |
+| 2026-12-14 | PR #80 — `docs/estado-real-verificado-2026-12-14` | Estado operacional, conformidade DNA, plano OTE e auditoria Stripe | Integrado em `main` (`f94ce7a`); CI do PR passou; deployment Vercel READY | Integrado |
+| 2026-12-15 | PR #81 — `security/admin-login-rate-limit` | Rate limit persistente no login administrativo e testes | CI em execução | Aguardar resultado da CI e rever antes de integrar |
