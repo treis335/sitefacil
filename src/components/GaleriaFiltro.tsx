@@ -126,14 +126,8 @@ export default function GaleriaFiltro({
 
       <section className="sec mod-corpo">
         <div className="wrap">
-          <div
-            className="modelos-resultado"
-            id="modelos-resultados"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <span>
+          <div className="modelos-resultado">
+            <span role="status" aria-live="polite" aria-atomic="true">
               {cartoes.length} {cartoes.length === 1 ? "atividade encontrada" : "atividades encontradas"}
             </span>
             {temFiltros && (
@@ -141,31 +135,37 @@ export default function GaleriaFiltro({
                 {filtroAtivo ? ` · ${filtroAtivo}` : ""}
                 {pesquisa.trim() ? ` · “${pesquisa.trim()}”` : ""}
                 {" "}
-                <button type="button" onClick={limparFiltros}>
+                <button
+                  type="button"
+                  onClick={limparFiltros}
+                  style={{ border: 0, background: "transparent", color: "inherit", textDecoration: "underline", cursor: "pointer", font: "inherit", padding: 0 }}
+                >
                   Limpar filtros
                 </button>
               </span>
             )}
           </div>
 
-          {cartoes.length > 0 ? (
-            <div className="cartoes galeria">{cartoes}</div>
-          ) : (
-            <div className="modelos-vazio">
-              <strong>Não encontrámos essa atividade.</strong>
-              <p>
-                Experimente pesquisar por outra palavra ou escolha uma das
-                categorias disponíveis.
-              </p>
-              <button
-                type="button"
-                className="btn btn-sec"
-                onClick={limparFiltros}
-              >
-                Ver todos os modelos
-              </button>
-            </div>
-          )}
+          <div id="modelos-resultados">
+            {cartoes.length > 0 ? (
+              <div className="cartoes galeria">{cartoes}</div>
+            ) : (
+              <div className="modelos-vazio">
+                <strong>Não encontrámos essa atividade.</strong>
+                <p>
+                  Experimente pesquisar por outra palavra ou escolha uma das
+                  categorias disponíveis.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-sec"
+                  onClick={limparFiltros}
+                >
+                  Ver todos os modelos
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </>
