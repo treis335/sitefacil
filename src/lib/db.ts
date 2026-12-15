@@ -21,17 +21,11 @@ const paraSite = (r: any): Site => ({
   estilo: r.estilo ?? "moderno", textos: limparTextos(r.textos), imagens: limparImagens(r.imagens), ref: r.ref ?? "", estado: r.estado, criadoEm: r.criado_em,
 });
 
-// Se uma coluna ainda não existir (migração por correr), tira-a do pedido e tenta de novo.
+// Falha explicitamente perante drift de schema; nunca descarta campos silenciosamente.
 async function gravar(fn: (p: Record<string, unknown>) => PromiseLike<{ data: any; error: { message: string } | null }>, payload: Record<string, unknown>) {
-  const p = { ...payload };
-  for (let i = 0; i < 8; i++) {
-    const r = await fn(p);
-    if (!r.error) return r.data;
-    const m = /'([a-z_]+)' column/i.exec(r.error.message);
-    if (m && m[1] in p && m[1] !== "slug") { delete p[m[1]]; continue; }
-    throw new Error(r.error.message);
-  }
-  throw new Error("Não foi possível guardar.");
+  const r = await fn({ ...payload });
+  if (r.error) throw new Error(r.error.message);
+  return r.data;
 }
 
 export const db = {
