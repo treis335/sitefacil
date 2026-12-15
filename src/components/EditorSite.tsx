@@ -38,6 +38,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const [erro, setErro] = useState("");
 
   const atual: DadosEditaveis = { ...c, servicos: linhas(servTxt) };
+  const numeroServicos = linhas(servTxt).length;
   const alterado = chave(textos) !== chave(guardado) || JSON.stringify(atual) !== JSON.stringify(guardadoC) || JSON.stringify(im) !== JSON.stringify(guardadoIm);
 
   useEffect(() => {
@@ -135,7 +136,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
             <label>Facebook<input placeholder="facebook.com/onegocio" value={c.facebook} maxLength={160} onChange={set("facebook")} /></label>
             <label>TikTok<input placeholder="@onegocio" value={c.tiktok} maxLength={120} onChange={set("tiktok")} /></label>
           </fieldset>
-          <label>Os seus serviços <small>(um por linha, até 12)</small><textarea rows={6} value={servTxt} onChange={(e) => mudarServicos(e.target.value)} /></label>
+          <label>Os seus serviços <small>(um por linha, até 12)</small><textarea rows={6} value={servTxt} onChange={(e) => mudarServicos(e.target.value)} /><small className="ed-contagem" aria-live="polite">{numeroServicos} de 12 serviços{numeroServicos > 12 ? " — só os primeiros 12 serão guardados." : " · até 60 caracteres por serviço."}</small></label>
           <label>Estilo do site<select value={c.estilo} onChange={set("estilo")}>{ESTILOS.map((e) => <option key={e.id} value={e.id}>{e.nome}: {e.desc}</option>)}</select></label>
           <p className="nota">Se já alterou o título do topo (ou outro texto), ele não muda sozinho quando muda o nome ou a cidade: edite-o no site, mais abaixo.</p>
         </div>
