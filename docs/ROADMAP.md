@@ -131,3 +131,9 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-15 | PR #81 — `security/admin-login-rate-limit` | Rate limit persistente no login administrativo e testes | Integrado em `main` (`1c6adf6`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado |
 | 2026-12-15 | PR #82 — `fix/db-schema-drift-fail-closed` | Escrita Supabase estrita, sem descartar colunas, com testes | Integrado em `main` (`2375479`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado; não alterou schema nem dados |
 | 2026-12-15 | Auditoria read-only Supabase/Stripe | Verificação de schema/RLS/grants/RPCs, configuração Stripe Test e webhook | Projeto Supabase acessível; checkout_tentativas e RPCs esperadas presentes; Stripe Test com endpoint e eventos | Sem writes, pagamentos ou alterações remotas; histórico de migrations não apresentado pelo conector; avisos de funções/policies em revisão |
+
+### Segurança de recuperação de sites — preparada em PR
+
+- Migration `20261228000000_reivindicar_sites_email_confirmado.sql` criada para exigir `auth.users.email_confirmed_at` e usar o email canónico de `auth.users` ao associar sites sem dono.
+- Testes estáticos da migration adicionados a `tests/reivindicarSitesMigration.test.mjs` e ao comando `test:domains`.
+- **Estado:** preparada em branch/PR; ainda não aplicada no Supabase. Requer execução manual pelo proprietário e confirmação `Success` antes de considerar ativa no projeto remoto.

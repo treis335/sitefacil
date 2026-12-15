@@ -268,3 +268,10 @@ A inspeção direta de `pg_proc` e `has_function_privilege` refinou os avisos do
 - As políticas RLS observadas para `perfis`, `compras`, `sites`, `sites_donos` e `pedidos_alteracao` condicionam acesso por `auth.uid()` ou por estado publicado. As políticas com role `public` não revelam, por si só, linhas a sessões anónimas porque `auth.uid()` é null; a política de sites publicados é intencionalmente pública.
 
 Conclusão: não foi encontrada nesta verificação uma prova de que um utilizador autenticado possa promover o próprio papel para admin. O fluxo `reivindicar_sites()` permanece uma superfície que merece teste específico; não alterar grants ou políticas sem reproduzir primeiro o percurso e verificar as regras de confirmação de email.
+
+
+### 8.6 Mitigação preparada — reclamação de sites por email
+
+A função atual `public.reivindicar_sites()` compara o email do JWT com `sites_donos.email_conta`. Foi preparada uma migration que passa a exigir que o utilizador autenticado tenha `auth.users.email_confirmed_at IS NOT NULL` e usa `lower(auth.users.email)` como fonte canónica. A função continua limitada a sites ainda sem `dono_id`, preserva `SECURITY DEFINER` com `search_path` fixo e restringe `EXECUTE` a `authenticated`.
+
+A migration e o teste estático estão no PR de segurança. Não foram aplicados no Supabase. O teste estático verifica a presença das condições no SQL; não substitui testes integrados com utilizadores confirmados/não confirmados, emails alterados, duplicados ou sites já reclamados.
