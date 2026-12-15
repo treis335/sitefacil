@@ -49,7 +49,8 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const [erro, setErro] = useState("");
 
   const atual: DadosEditaveis = { ...c, servicos: linhas(servTxt) };
-  const resumo = resumoServicos(servTxt);\n  const numeroServicos = resumo.total;
+  const resumo = resumoServicos(servTxt);
+  const numeroServicos = resumo.total;
   const alterado = chave(textos) !== chave(guardado) || JSON.stringify(atual) !== JSON.stringify(guardadoC) || JSON.stringify(im) !== JSON.stringify(guardadoIm);
 
   useEffect(() => {
