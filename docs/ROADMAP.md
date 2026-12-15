@@ -175,3 +175,8 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 ### Atualização UX — validação preventiva dos serviços (15-12-2026)
 
 - Em preparação no PR #92: a contagem do editor passa a refletir os serviços únicos após normalização/truncagem, alinhada com a validação do servidor. Aviso explícito para linhas que excedam 60 caracteres e serão cortadas ao guardar.
+
+
+### Atualização UX — pesquisa e filtros da área de sites (15-12-2026)
+
+- Em preparação no PR seguinte: pesquisa instantânea por nome, cidade, tipo, endereço SiteFácil e domínio próprio; filtros por todos, online, atenção e por pagar; contagem acessível de resultados; estado vazio com limpeza dos filtros. Sem alterações aos dados, pagamentos ou APIs.
