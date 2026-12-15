@@ -14,6 +14,17 @@ import type { SiteData } from "@/lib/types";
 const chave = (t: Record<string, string>) => JSON.stringify(Object.keys(t).sort().map((k) => [k, t[k]]));
 const campos = (d: SiteData): DadosEditaveis => ({ nome: d.nome, cidade: d.cidade, telefone: d.telefone, email: d.email, morada: d.morada, horario: d.horario, instagram: d.instagram, facebook: d.facebook, tiktok: d.tiktok, servicos: d.servicos, estilo: d.estilo ?? "moderno" });
 const linhas = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+const resumoServicos = (s: string) => {
+  const vistos = new Set<string>();
+  let longos = 0;
+  for (const linha of s.split("\n")) {
+    const limpa = linha.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!limpa) continue;
+    if (limpa.length > 60) longos++;
+    vistos.add(limpa.slice(0, 60).toLowerCase());
+  }
+  return { total: vistos.size, longos };
+};
 
 // Editor de um site já comprado: dados do negócio num painel e textos clicando no próprio site. Tudo se guarda junto.
 const COR_BASE: Record<string, string> = Object.fromEntries(NEGOCIOS.map((n) => [n.id, n.cor]));
@@ -38,7 +49,8 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const [erro, setErro] = useState("");
 
   const atual: DadosEditaveis = { ...c, servicos: linhas(servTxt) };
-  const numeroServicos = linhas(servTxt).length;
+  const resumo = resumoServicos(servTxt);
+  const numeroServicos = resumo.total;
   const alterado = chave(textos) !== chave(guardado) || JSON.stringify(atual) !== JSON.stringify(guardadoC) || JSON.stringify(im) !== JSON.stringify(guardadoIm);
 
   useEffect(() => {
@@ -136,7 +148,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
             <label>Facebook<input placeholder="facebook.com/onegocio" value={c.facebook} maxLength={160} onChange={set("facebook")} /></label>
             <label>TikTok<input placeholder="@onegocio" value={c.tiktok} maxLength={120} onChange={set("tiktok")} /></label>
           </fieldset>
-          <label>Os seus serviços <small>(um por linha, até 12)</small><textarea rows={6} value={servTxt} onChange={(e) => mudarServicos(e.target.value)} /><small className="ed-contagem" aria-live="polite">{numeroServicos} de 12 serviços{numeroServicos > 12 ? " — só os primeiros 12 serão guardados." : " · até 60 caracteres por serviço."}</small></label>
+          <label>Os seus serviços <small>(um por linha, até 12)</small><textarea rows={6} value={servTxt} onChange={(e) => mudarServicos(e.target.value)} /><small className="ed-contagem" aria-live="polite">{numeroServicos} de 12 serviços únicos{numeroServicos > 12 ? " — só os primeiros 12 serão guardados." : " · linhas repetidas não contam."}{resumo.longos > 0 ? ` · ${resumo.longos} linha(s) excedem 60 caracteres e serão cortadas.` : " · até 60 caracteres por serviço."}</small></label>
           <label>Estilo do site<select value={c.estilo} onChange={set("estilo")}>{ESTILOS.map((e) => <option key={e.id} value={e.id}>{e.nome}: {e.desc}</option>)}</select></label>
           <p className="nota">Se já alterou o título do topo (ou outro texto), ele não muda sozinho quando muda o nome ou a cidade: edite-o no site, mais abaixo.</p>
         </div>

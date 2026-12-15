@@ -170,3 +170,8 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 ### Atualização UX — editor de sites (15-12-2026)
 
 - Em preparação no PR #91: tornar visível, junto ao campo de serviços, a contagem em tempo real face ao limite de 12 serviços e explicar o limite de 60 caracteres por serviço. Quando o utilizador ultrapassa o limite, avisar que apenas os primeiros 12 serão guardados (comportamento já aplicado pela validação do servidor).
+
+
+### Atualização UX — validação preventiva dos serviços (15-12-2026)
+
+- Em preparação no PR #92: a contagem do editor passa a refletir os serviços únicos após normalização/truncagem, alinhada com a validação do servidor. Aviso explícito para linhas que excedam 60 caracteres e serão cortadas ao guardar.
