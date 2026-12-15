@@ -13,12 +13,12 @@ import type { SiteData } from "@/lib/types";
 
 const chave = (t: Record<string, string>) => JSON.stringify(Object.keys(t).sort().map((k) => [k, t[k]]));
 const campos = (d: SiteData): DadosEditaveis => ({ nome: d.nome, cidade: d.cidade, telefone: d.telefone, email: d.email, morada: d.morada, horario: d.horario, instagram: d.instagram, facebook: d.facebook, tiktok: d.tiktok, servicos: d.servicos, estilo: d.estilo ?? "moderno" });
-const linhas = (s: string) => s.split("\\n").map((x) => x.trim()).filter(Boolean);
+const linhas = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 const resumoServicos = (s: string) => {
   const vistos = new Set<string>();
   let longos = 0;
-  for (const linha of s.split("\\n")) {
-    const limpa = linha.replace(/[\\u0000-\\u001f\\u007f]+/g, " ").replace(/\\s+/g, " ").trim();
+  for (const linha of s.split("\n")) {
+    const limpa = linha.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
     if (!limpa) continue;
     if (limpa.length > 60) longos++;
     vistos.add(limpa.slice(0, 60).toLowerCase());
