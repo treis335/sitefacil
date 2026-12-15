@@ -165,3 +165,8 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - PR #85 integrado em `main` (`1904f6d`): reserva atómica com estados `a_enviar`, `enviado` e `falhou`; reservas abandonadas podem ser retomadas após 30 minutos; a chave de idempotência é reutilizada na Resend.
 - Migration `20261229000000_email_delivery_retries.sql` ainda não aplicada.
 - Inspeção dos nomes das variáveis Vercel (sem ler valores) não encontrou `RESEND_API_KEY` nem `EMAIL_FROM`; envio real está por configurar.
+
+
+### Atualização UX — editor de sites (15-12-2026)
+
+- Em preparação no PR #91: tornar visível, junto ao campo de serviços, a contagem em tempo real face ao limite de 12 serviços e explicar o limite de 60 caracteres por serviço. Quando o utilizador ultrapassa o limite, avisar que apenas os primeiros 12 serão guardados (comportamento já aplicado pela validação do servidor).
