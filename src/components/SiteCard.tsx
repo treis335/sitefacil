@@ -5,7 +5,7 @@ import Ico from "./Icones";
 import BotaoPagar from "./BotaoPagar";
 import { PRECO } from "@/lib/config";
 import { getTipo } from "@/lib/negocios";
-import { estadoSite, dataLonga, type SiteConta } from "@/lib/conta";
+import { estadoSite, estadoDominio, dataLonga, type SiteConta } from "@/lib/conta";
 
 // Cartão de um site na área do cliente: miniatura real, estado e quanto falta para a renovação.
 export default function SiteCard({ s }: { s: SiteConta }) {
@@ -36,7 +36,7 @@ export default function SiteCard({ s }: { s: SiteConta }) {
             <span className="psite-dominio-icone" aria-hidden>www</span>
             <span className="psite-dominio-texto">
               <strong>{s.dominios[0].dominio}</strong>
-              <small>{s.dominios.length > 1 ? `+ ${s.dominios.length - 1} domínio(s)` : s.dominios[0].estado === "ativo" ? "Domínio ativo" : s.dominios[0].estado === "validacao_pendente" ? "Aguarda validação do titular" : s.dominios[0].estado === "expirado" ? "Domínio expirado" : "Domínio em preparação"}</small>
+              <small>{s.dominios.length > 1 ? `+ ${s.dominios.length - 1} domínio(s)` : estadoDominio(s.dominios[0].estado).rotulo}</small>
             </span>
           </div>
         ) : (
