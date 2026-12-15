@@ -279,22 +279,32 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       <PageHero titulo="Os dados do seu negócio" sub="Preencha o essencial. Só demora um minuto.">{progresso}</PageHero>
       <main className="wrap estreito form-wrap">
         <form className="form form-card" onSubmit={(e) => { e.preventDefault(); setPasso("ver"); }}>
-          <label>Nome do negócio<input required autoComplete="organization" value={f.nome} onChange={set("nome")} /></label>
-          <label>Endereço do seu site <small>(fica fixo depois de comprar)</small>
+          <p className="nota">Comece pelo essencial. Os dados podem ser ajustados na pré-visualização antes de avançar para a compra.</p>
+          <label>Nome do negócio
+            <input required autoComplete="organization" maxLength={80} placeholder="Ex.: Oficina do João" value={f.nome} onChange={set("nome")} />
+          </label>
+          <label>Endereço do seu site <small>Este será o endereço público do negócio. Pode ajustá-lo antes de comprar.</small>
             <input required value={endereco} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="end-info" onBlur={() => setEndereco((v) => slugify(v))} onChange={(e) => { setEnderecoEditado(true); setEndereco(e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ _]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-").replace(/^-+/, "").slice(0, 40)); }} />
             <small id="end-info" className={estEnd === "livre" ? "ok" : estEnd && estEnd !== "a ver" && estEnd !== "erro" ? "erro" : ""} aria-live="polite">{urlEndereco}{estEnd === "a ver" ? " · a verificar…" : estEnd === "erro" ? " · não foi possível verificar agora" : estEnd ? ` · ${MENSAGENS_ENDERECO[estEnd]}` : ""}</small>
           </label>
           <div className="duplo">
-            <label>Cidade<input required value={f.cidade} onChange={set("cidade")} /></label>
-            <label>Telefone<input required type="tel" autoComplete="tel" value={f.telefone} onChange={set("telefone")} /></label>
+            <label>Cidade
+              <input required autoComplete="address-level2" maxLength={80} placeholder="Ex.: Lisboa" value={f.cidade} onChange={set("cidade")} />
+            </label>
+            <label>Telefone
+              <input required type="tel" inputMode="tel" autoComplete="tel" maxLength={32} placeholder="Ex.: 912 345 678" value={f.telefone} onChange={set("telefone")} />
+            </label>
           </div>
-          <label>Os seus serviços <small>(um por linha)</small><textarea rows={6} value={f.servicos} onChange={set("servicos")} /></label>
+          <label>Os seus serviços <small>Já sugerimos alguns para esta atividade. Edite ou apague os que não se aplicam.</small>
+            <textarea rows={5} maxLength={1200} placeholder={"Ex.:\nReparações\nManutenção\nOrçamentos gratuitos"} value={f.servicos} onChange={set("servicos")} />
+            <small>{f.servicos.length}/1200 caracteres</small>
+          </label>
           <details className="mais" open={maisAberto || temMais} onToggle={(e) => setMaisAberto(e.currentTarget.open)}>
             <summary>Mais detalhes <small>email, morada, horário e redes sociais (opcional)</small></summary>
             <div className="mais-in">
-            <label>Email do negócio <small>(opcional, aparece no site)</small><input type="email" value={f.email} onChange={set("email")} /></label>
-            <label>Morada <small>(opcional)</small><input value={f.morada} onChange={set("morada")} /></label>
-            <label>Horário <small>(opcional)</small><input placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
+            <label>Email do negócio <small>Opcional · aparece no site</small><input type="email" autoComplete="email" maxLength={254} placeholder="geral@oseunegocio.pt" value={f.email} onChange={set("email")} /></label>
+            <label>Morada <small>Opcional · se quiser mostrar a localização</small><input autoComplete="street-address" maxLength={160} placeholder="Rua, número e localidade" value={f.morada} onChange={set("morada")} /></label>
+            <label>Horário <small>Opcional</small><input maxLength={120} placeholder="Seg-Sex 9h-18h" value={f.horario} onChange={set("horario")} /></label>
             <fieldset className="redes-campos"><legend>Redes sociais <small>(opcional)</small></legend>
               <label>Instagram<input placeholder="@onegocio" value={f.instagram} onChange={set("instagram")} /></label>
               <label>Facebook<input placeholder="facebook.com/onegocio" value={f.facebook} onChange={set("facebook")} /></label>
