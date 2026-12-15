@@ -179,14 +179,14 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
               <h4>Foto do topo <small>(fica por trás do título; use uma foto larga)</small></h4>
               <div className="foto-linha">
                 <div className="foto-mini">{im.hero ? <><img src={im.hero} alt="Foto do topo" /><button type="button" aria-label="Remover a foto do topo" disabled={aGuardar || aEnviar} onClick={() => setIm((a) => { const n = { ...a }; delete n.hero; return n; })}>×</button></> : "Sem foto"}</div>
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.hero ? "Trocar" : "Escolher foto"}<input type="file" accept="image/*" disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "hero")} /></label>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.hero ? "Trocar" : "Escolher foto"}<input type="file" accept={TIPOS_IMAGEM} disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "hero")} /></label>
               </div>
             </div>
             <div>
               <h4>Galeria <small>({itensGaleria(im, exemplos).length} de {MAX_GALERIA} fotos. As de exemplo ficam até as trocar ou remover)</small></h4>
               <div className="foto-grelha">
                 {itensGaleria(im, exemplos).map((it, k) => (<div className="foto-mini" key={it.url}><img src={it.url} alt={`Foto ${k + 1}`} /><button type="button" aria-label={`Remover a foto ${k + 1}`} disabled={aGuardar || aEnviar} onClick={() => remover(`g:${it.i}`)}>×</button></div>))}
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || cheia}>Adicionar fotos<input type="file" accept="image/*" multiple disabled={aEnviar || aGuardar || cheia} onChange={(e) => escolher(e, "galeria")} /></label>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || cheia}>Adicionar fotos<input type="file" accept={TIPOS_IMAGEM} multiple disabled={aEnviar || aGuardar || cheia} onChange={(e) => escolher(e, "galeria")} /></label>
               </div>
               {im.galeria && nEx > 0 && !im.semExemplos && <button type="button" className="btn btn-sec btn-sm" disabled={aEnviar || aGuardar} onClick={() => { setMsg(""); setErroIm(""); setIm((a) => { const n = { ...a }; delete n.galeria; return n; }); }}>Repor a galeria de exemplo</button>}
             </div>
