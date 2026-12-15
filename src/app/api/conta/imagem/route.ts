@@ -51,8 +51,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ erro: /bucket/i.test(m) ? "O armazenamento de imagens ainda não está ativo (falta correr o SQL das imagens)." : /SUPABASE_SERVICE_KEY/.test(m) ? "Não foi possível enviar. [falta a variável SUPABASE_SERVICE_KEY na Vercel]" : "Não foi possível enviar a imagem. Tente outra vez." }, { status: /reservar_imagem_site|SUPABASE_SERVICE_KEY/.test(m) ? 503 : 500 });
   } finally {
     if (reserva) {
-      const { error } = await sbAdmin().rpc("libertar_reserva_imagem_site", { p_reserva_id: reserva });
-      if (error) console.error(`[imagem] reserva não libertada ${siteId}:`, error.message);
+      try {
+        const { error } = await sbAdmin().rpc("libertar_reserva_imagem_site", { p_reserva_id: reserva });
+        if (error) console.error(`[imagem] reserva não libertada ${siteId}:`, error.message);
+      } catch (e) {
+        console.error(`[imagem] falha ao libertar reserva ${siteId}:`, (e as Error).message);
+      }
     }
   }
 }
