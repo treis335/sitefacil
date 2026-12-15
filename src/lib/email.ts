@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Envio de emails pelo Resend (API REST, sem pacote). Só servidor.
-// Cada email tem uma "chave" única: se já foi enviado, não se envia outra vez (o Stripe repete eventos, o cron pode correr duas vezes).
+// A reserva persistente e a chave idempotente do fornecedor protegem contra eventos/cron repetidos.
 import { sbAdmin } from "./db";
 import { MARCA, SITE_URL, siteUrl } from "./config";
 
@@ -14,17 +14,22 @@ export const urlAbsoluto = (slug: string) => { const u = siteUrl(slug); return u
 export type ResultadoEmail = "enviado" | "duplicado" | "desativado" | "falhou";
 
 export async function enviarEmail(o: { chave: string; tipo: string; para: string; assunto: string; html: string; texto: string }): Promise<ResultadoEmail> {
-  if (!o.para || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.para)) { log("destinatário inválido", { tipo: o.tipo, chave: o.chave }); return "falhou"; }
+  if (!o.para || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(o.para)) { log("destinatário inválido", { tipo: o.tipo, chave: o.chave }); return "falhou"; }
   if (!emailAtivo()) { log("desativado (falta RESEND_API_KEY)", { tipo: o.tipo, chave: o.chave }); return "desativado"; }
+
   const sb = sbAdmin();
-  // 1) Reservar a chave. Se já existir, o email já foi enviado.
-  const r = await sb.from("emails_enviados").insert({ chave: o.chave, tipo: o.tipo, para: o.para.toLowerCase() });
-  if (r.error) {
-    if ((r.error as any).code === "23505" || /duplicate|unique/i.test(r.error.message)) return "duplicado";
-    log("não foi possível reservar o envio", { chave: o.chave, erro: r.error.message });
-    return "falhou"; // sem registo não enviamos (podia repetir-se)
+  // Reserva atómica. Falhas e reservas antigas podem ser retomadas; envios concluídos ficam bloqueados.
+  const reserva = await sb.rpc("reservar_email", {
+    p_chave: o.chave,
+    p_tipo: o.tipo,
+    p_para: o.para.toLowerCase(),
+  });
+  if (reserva.error) {
+    log("não foi possível reservar o envio", { tipo: o.tipo, chave: o.chave, erro: reserva.error.message });
+    return "falhou";
   }
-  // 2) Enviar. Se falhar, liberta a chave para uma próxima tentativa.
+  if (reserva.data !== true) return "duplicado";
+
   try {
     const base = process.env.RESEND_API_BASE || "https://api.resend.com";
     const reply = process.env.EMAIL_RESPONDER_A;
@@ -32,14 +37,22 @@ export async function enviarEmail(o: { chave: string; tipo: string; para: string
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": o.chave.slice(0, 250) },
       body: JSON.stringify({ from: DE(), to: [o.para], subject: o.assunto, html: o.html, text: o.texto, ...(reply ? { reply_to: reply } : {}) }),
-      cache: "no-store", // o Next.js guarda pedidos repetidos em cache; um email nunca pode ser "enviado" a partir da cache
+      cache: "no-store",
       signal: AbortSignal.timeout(15000),
     });
-    if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    if (!res.ok) throw new Error(`Resend HTTP ${res.status}`);
+
+    // O pedido foi aceite. Se a finalização falhar, a próxima tentativa reutiliza a mesma chave idempotente.
+    const final = await sb.rpc("concluir_email", { p_chave: o.chave, p_sucesso: true, p_erro: null });
+    if (final.error || final.data !== true) {
+      log("email aceite pelo fornecedor; finalização pendente", { tipo: o.tipo, chave: o.chave });
+    }
     return "enviado";
   } catch (e) {
-    log("falha ao enviar", { tipo: o.tipo, chave: o.chave, erro: (e as Error).message });
-    await sb.from("emails_enviados").delete().eq("chave", o.chave);
+    const mensagem = e instanceof Error ? e.message.slice(0, 160) : "falha desconhecida";
+    log("falha ao enviar", { tipo: o.tipo, chave: o.chave, erro: mensagem });
+    const final = await sb.rpc("concluir_email", { p_chave: o.chave, p_sucesso: false, p_erro: mensagem });
+    if (final.error) log("não foi possível registar a falha", { tipo: o.tipo, chave: o.chave });
     return "falhou";
   }
 }
