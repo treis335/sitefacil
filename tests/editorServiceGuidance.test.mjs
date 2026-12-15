@@ -17,3 +17,10 @@ test("editor explica o limite aplicado pelo servidor", () => {
   assert.ok(editor.includes("excedem 60 caracteres e serão cortadas."));
   assert.ok(editor.includes('className="ed-contagem" aria-live="polite"'));
 });
+
+test("editor limita os ficheiros aos formatos aceites e evita uploads concorrentes", () => {
+  assert.ok(editor.includes('const TIPOS_IMAGEM = "image/jpeg,image/png,image/webp";'));
+  assert.equal((editor.match(/accept=\{TIPOS_IMAGEM\}/g) ?? []).length, 3);
+  assert.ok(editor.includes("if (aGuardar || aEnviar) return;"));
+  assert.ok(editor.includes("busy={aGuardar || aEnviar}"));
+});
