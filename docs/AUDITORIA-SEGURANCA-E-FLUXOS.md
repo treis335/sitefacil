@@ -141,9 +141,11 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 **Risco:** em concorrência, o limite pode ser ultrapassado.
 
-**Ação proposta:** impor quota atómica por site no servidor/base de dados ou usar reserva de slots idempotente. Manter a validação do conteúdo binário.
+**Implementação preparada no PR de quota atómica:** reserva temporária por site via RPC, advisory lock transacional, contagem de objetos existentes no bucket e reservas em curso. A rota liberta a reserva após o upload/falha; reservas abandonadas expiram em 20 minutos. Mantém validação de conteúdo binário, tamanho, origem e titularidade.
 
-**Prioridade:** P2.
+**Estado:** código e migration versionados no PR; migration ainda não aplicada no Supabase. Testes estáticos não substituem teste integrado com uploads concorrentes e remoção de imagens.
+
+**Prioridade:** P2 — mitigação preparada; ativação remota e teste integrado pendentes.
 
 ### SF-AUD-007 — Fallback de colunas ausentes pode ocultar migrações incompletas
 
@@ -284,3 +286,12 @@ A implementação anterior de `src/lib/email.ts` inseria uma chave em `emails_en
 A alteração foi integrada no PR #85 (`1904f6d`), com estados persistentes (`a_enviar`, `enviado`, `falhou`), reserva transacional via RPC e recuperação de reservas `a_enviar` com mais de 30 minutos. O envio reutiliza a mesma `Idempotency-Key` na Resend, e o registo histórico é preservado em vez de apagado. A migration restringe as RPCs a `service_role` e mantém `SECURITY DEFINER` com `search_path` fixo.
 
 **Limitações:** o código está integrado, mas esta proteção ainda não está ativa no Supabase; depende da aplicação manual da migration. O tempo de recuperação e a idempotência do fornecedor reduzem duplicações, mas não substituem uma fila durável com reconciliação do estado do fornecedor. Não foi enviado qualquer email de teste. A inspeção das variáveis Vercel foi feita sem desencriptar valores e não encontrou `RESEND_API_KEY` nem `EMAIL_FROM`; por isso o envio real continua desativado/não configurado.
+
+
+### 8.8 Quota atómica de imagens — implementação preparada
+
+A rota de upload passa a reservar um slot através de `public.reservar_imagem_site`. A função serializa reservas do mesmo site com advisory lock transacional, conta os objetos já existentes no bucket `sites` e as reservas ainda ativas, e só concede a reserva quando o total fica abaixo do limite. A reserva é libertada no `finally` após upload ou falha; reservas abandonadas expiram após 20 minutos.
+
+A tabela de reservas tem RLS ativo e sem grants diretos para `anon` ou `authenticated`; as RPCs são executáveis apenas por `service_role`. A migration `20261230000000_site_image_quota.sql` ainda não foi aplicada no Supabase. Até essa aplicação, a nova rota devolverá indisponibilidade ao tentar reservar, em vez de fazer upload sem quota atómica.
+
+Os testes adicionados são estáticos. Continua pendente testar concorrência real, falhas de rede, reservas expiradas e remoção de ficheiros num ambiente Supabase isolado.
