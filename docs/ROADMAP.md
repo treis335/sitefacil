@@ -27,7 +27,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | Auditoria estática inicial; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-003/005/006/007/008 continuam pendentes |
+| SF-014 | Segurança e privacidade | Em curso | PR de reforço de login admin em preparação; SF-AUD-001/002/009/010 tratados no PR #79; reembolsos, quotas, fallback de schema e testes E2E continuam pendentes |
 | SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
@@ -44,6 +44,8 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - [x] Especificar plano técnico de fiabilidade Stripe.
 
 ### Fase B — auditoria do estado real
+
+- [x] Adicionar rate limit persistente por IP ao login administrativo; falhar fechado quando o serviço de quotas não responde (branch `security/admin-login-rate-limit`, sujeito a CI/merge).
 
 - [x] Mapear inicialmente auth, middleware, criação de sites, checkout, webhook, cron, integrações e rate limit.
 - [x] Mapear fluxo de checkout e falhas assíncronas com ficheiros concretos.
