@@ -27,7 +27,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; recuperação por email confirmado preparada no PR #84 (migration ainda por aplicar); fiabilidade de entrega Resend em correção; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
+| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; recuperação por email confirmado preparada no PR #84 (migration ainda por aplicar); fiabilidade de entrega Resend integrada no PR #85; migration ainda por aplicar; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
 | SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
@@ -132,6 +132,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-15 | PR #82 — `fix/db-schema-drift-fail-closed` | Escrita Supabase estrita, sem descartar colunas, com testes | Integrado em `main` (`2375479`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado; não alterou schema nem dados |
 | 2026-12-15 | Auditoria read-only Supabase/Stripe | Verificação de schema/RLS/grants/RPCs, configuração Stripe Test e webhook | Projeto Supabase acessível; checkout_tentativas e RPCs esperadas presentes; Stripe Test com endpoint e eventos | Sem writes, pagamentos ou alterações remotas; histórico de migrations não apresentado pelo conector; avisos de funções/policies em revisão |
 | 2026-12-15 | PR #84 — `security/reclaim-sites-confirmed-email` | Exigir email confirmado e usar o email canónico do Auth ao reclamar sites | CI passou; integrado em `main` (`1684590`) | Migration ainda não aplicada no Supabase; aguarda `Success` do proprietário |
+| 2026-12-15 | PR #85 — `fix/email-delivery-retry-safety` | Reserva atómica, estados de entrega e recuperação de envios interrompidos | CI do PR passou; integrado em `main` (`1904f6d`) | Migration ainda não aplicada no Supabase; Resend continua por configurar |
 
 ### Segurança de recuperação de sites — integrada em `main`
 
@@ -144,6 +145,6 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 - A tabela remota `public.emails_enviados` foi inspecionada em modo read-only em 15-12-2026; contém a chave única, tipo, destinatário e data de criação.
 - Foi identificado que o código anterior reservava a chave antes de chamar a Resend e apagava a reserva em falhas conhecidas. Uma interrupção abrupta entre reserva e envio podia deixar a chave bloqueada sem forma de recuperação.
-- PR em preparação: reserva atómica com estados `a_enviar`, `enviado` e `falhou`; reservas abandonadas podem ser retomadas após 30 minutos; a chave de idempotência é reutilizada na Resend.
+- PR #85 integrado em `main` (`1904f6d`): reserva atómica com estados `a_enviar`, `enviado` e `falhou`; reservas abandonadas podem ser retomadas após 30 minutos; a chave de idempotência é reutilizada na Resend.
 - Migration `20261229000000_email_delivery_retries.sql` ainda não aplicada.
 - Inspeção dos nomes das variáveis Vercel (sem ler valores) não encontrou `RESEND_API_KEY` nem `EMAIL_FROM`; envio real está por configurar.
