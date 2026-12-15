@@ -14,7 +14,7 @@ export const urlAbsoluto = (slug: string) => { const u = siteUrl(slug); return u
 export type ResultadoEmail = "enviado" | "duplicado" | "desativado" | "falhou";
 
 export async function enviarEmail(o: { chave: string; tipo: string; para: string; assunto: string; html: string; texto: string }): Promise<ResultadoEmail> {
-  if (!o.para || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(o.para)) { log("destinatário inválido", { tipo: o.tipo, chave: o.chave }); return "falhou"; }
+  if (!o.para || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.para)) { log("destinatário inválido", { tipo: o.tipo, chave: o.chave }); return "falhou"; }
   if (!emailAtivo()) { log("desativado (falta RESEND_API_KEY)", { tipo: o.tipo, chave: o.chave }); return "desativado"; }
 
   const sb = sbAdmin();
