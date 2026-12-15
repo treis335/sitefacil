@@ -27,7 +27,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-007 corrigido e integrado no PR #82; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
+| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
 | SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
