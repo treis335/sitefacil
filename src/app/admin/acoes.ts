@@ -1,5 +1,5 @@
 "use server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sbSessao, authConfigurado } from "@/lib/auth";
@@ -8,11 +8,23 @@ import { definirPapel, registar, renovarSite, responderPedido as gravarResposta 
 import { diferencas, valoresEditaveis, versaoSite } from "@/lib/versaoSite";
 import { db, sbAdmin } from "@/lib/db";
 import { getEstilo } from "@/lib/negocios";
+import { permitirPedido } from "@/lib/rateLimit";
+import { verificarLimiteLoginAdmin } from "@/lib/adminLoginPolicy";
 
 export async function entrar(fd: FormData) {
   if (!adminConfigurado() || !senhaAtiva()) redirect("/admin");
+  const cabecalhos = await headers();
+  const pedido = new Request("https://sitefacil.invalid/admin", { headers: cabecalhos });
+  let permitido = false;
+  try {
+    permitido = await verificarLimiteLoginAdmin(pedido, permitirPedido);
+  } catch {
+    // Sem o limitador persistente não se aceita uma tentativa de autenticação.
+    redirect("/admin?erro=temporario");
+  }
+  if (!permitido) redirect("/admin?erro=1");
   if (!passwordCerta(String(fd.get("password") ?? ""))) {
-    await new Promise((r) => setTimeout(r, 1000)); // trava tentativas rápidas
+    await new Promise((r) => setTimeout(r, 1000));
     redirect("/admin?erro=1");
   }
   const cookieStore = await cookies();
