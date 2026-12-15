@@ -147,15 +147,15 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 ### SF-AUD-007 — Fallback de colunas ausentes pode ocultar migrações incompletas
 
-**Estado: corrigido no código do PR #82; CI pendente.**
+**Estado: corrigido e integrado no PR #82; CI do PR e da main aprovadas.**
 
 **Evidência anterior:** `db.gravar()` tentava novamente removendo do payload colunas referidas na mensagem de erro, exceto `slug`.
 
 **Alteração:** a escrita agora faz uma única tentativa com o payload integral e propaga o erro original do Supabase. Nenhum campo é descartado silenciosamente. Foram adicionados testes para confirmar que não há retry nem mutação do payload.
 
-**Validação:** CI do PR #82 pendente. Depois do merge, verificar a CI da `main`; não foi feita alteração ao schema ou a dados existentes.
+**Validação:** PR #82 integrado; CI do PR e CI da `main` concluíram com sucesso; deployment Vercel do commit `2375479` está READY. Não foi feita alteração ao schema ou a dados existentes e não foi executada uma operação de escrita real no Supabase para simular schema drift.
 
-**Prioridade:** P2 — corrigido no código; validação operacional pendente.
+**Prioridade:** P2 — corrigido no código; validação operacional real pendente.
 
 ### SF-AUD-008 — Cobertura automatizada não acompanha ainda todos os fluxos críticos
 
@@ -214,3 +214,57 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 - Não se verificaram variáveis Vercel, configurações Stripe, eventos configurados, crons ativos, emails entregues ou DNS.
 - Não foram executados testes locais, testes visuais, testes de penetração ou pagamentos de teste.
 - Nenhuma alteração de runtime, pagamento, autenticação ou base de dados foi feita nesta auditoria.
+
+## 8. Auditoria operacional read-only — Supabase e Stripe — 2026-12-15
+
+Esta secção regista apenas o que foi observado diretamente através das ligações autorizadas. Não foram executadas operações de escrita, RPCs mutáveis, migrações, pagamentos, reembolsos ou alterações de configuração.
+
+### 8.1 Supabase — estrutura e permissões
+
+- Projeto ligado acessível; PostgreSQL 17 e estado de saúde reportado como saudável.
+- A tabela `public.checkout_tentativas` existe com as colunas previstas na migration `20261227000000_checkout_tentativas.sql`, incluindo `chave_idempotencia`, `stripe_session_id` e `parametros`.
+- As RPCs de checkout observadas incluem `reservar_checkout`, `obter_ou_criar_compra_renovacao`, `parametros_checkout`, `associar_checkout_sessao`, `atualizar_checkout_estado` e `cumprir_compra` com assinatura de seis argumentos.
+- `checkout_tentativas` tem RLS ativo; `anon` e `authenticated` não têm privilégios diretos de leitura/escrita, enquanto `service_role` tem leitura.
+- A tabela `private.rate_limits` foi encontrada. A inspeção de grants indica ausência de acesso direto por `anon` e `authenticated`.
+- A consulta de inventário não encontrou tabela de histórico `supabase_migrations.schema_migrations` acessível e o conector não apresentou histórico de migrations. Isto não prova que todas as migrations estão ausentes nem que o schema está errado; significa que não há neste momento um registo remoto verificável para reconciliar automaticamente.
+- O analisador Supabase assinalou funções `SECURITY DEFINER` com execução por papéis autenticados, uma função sem `search_path` fixo e avisos de desempenho em políticas RLS. Os detalhes e o contexto de invocação têm de ser revistos antes de alterar grants ou políticas.
+- Algumas tabelas públicas apresentam grants SQL amplos a `anon` e `authenticated`; a segurança efetiva depende também de RLS e de cada política. Não assumir que os grants isolados representam exposição de linhas. Exige revisão por tabela/política, sobretudo para perfis, compras, emails e registo administrativo.
+- Não foram consultados nem exportados dados pessoais de clientes.
+
+### 8.2 Stripe — configuração de testes
+
+- Conta Stripe acessível em contexto de teste (`livemode=false`).
+- Foi encontrado um endpoint webhook de teste associado ao caminho `/api/stripe/webhook`.
+- Os eventos configurados incluem `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` e `charge.refunded`, tratados pelo webhook atual.
+- Não foram encontrados produtos nem preços pré-criados. Isto é compatível com o código atual, que constrói `price_data` dinamicamente na Checkout Session.
+- O código das rotas checkout/renovação e webhook rejeita a configuração Live e aceita apenas eventos de teste.
+- Não foi criado qualquer checkout, PaymentIntent, pagamento, reembolso ou evento de teste. A configuração encontrada não substitui um teste ponta a ponta.
+
+### 8.3 Ações de seguimento
+
+1. Obter uma forma fiável de listar/exportar migrations aplicadas e comparar com os ficheiros versionados, sem executar migrations automaticamente.
+2. Inspecionar a definição completa e os grants das funções `SECURITY DEFINER` sinalizadas; confirmar se a invocação por `authenticated` é intencional e se o `search_path` é fixo.
+3. Rever cada política RLS assinalada pelo analisador, verificando `auth.uid()`, subqueries, índices e plano de execução. Só propor alterações após confirmar os caminhos reais usados pela app.
+4. Preparar um conjunto isolado de testes Stripe Test Mode para criação, repetição, expiração, falha assíncrona, sucesso assíncrono e reembolso; não executar sem verificar primeiro que os dados são descartáveis.
+5. Manter Live, alterações de schema, DML e mudanças de permissões bloqueados até existir plano de execução e validação.
+
+### 8.4 Limites
+
+- A inspeção foi read-only e parcial; não constitui auditoria de penetração.
+- Não foi possível confirmar a lista completa de migrations aplicadas no remoto.
+- Não foi testada a integração entre Vercel, Supabase e Stripe através de uma compra real de teste.
+- Não foram alterados dados, schema, RLS, funções, grants, webhooks ou produtos.
+
+### 8.5 Esclarecimento sobre funções e grants
+
+A inspeção direta de `pg_proc` e `has_function_privilege` refinou os avisos do analisador:
+
+- As funções `SECURITY DEFINER` de checkout, domínio e rate limit consultadas têm `search_path` fixo e execução apenas por `service_role`.
+- `novo_perfil()` aparece com execução concedida a `anon` e `authenticated`, mas é uma função trigger (`RETURNS trigger`); não é uma RPC invocável diretamente como função normal. O trigger apenas cria o perfil associado ao novo utilizador.
+- `reivindicar_sites()` é uma RPC `SECURITY DEFINER` executável por `authenticated`. A implementação usa `auth.uid()` e o email do JWT para associar registos ainda sem dono cujo email coincide. É um fluxo sensível de recuperação/associação de conta e deve ser testado com email confirmado, colisões, alteração de email e utilizadores sem email verificado antes do lançamento.
+- A assinatura antiga de cinco argumentos de `cumprir_compra` não tem execução concedida a `anon`, `authenticated` ou `service_role`; a assinatura atual de seis argumentos é executável apenas por `service_role`.
+- A única função encontrada sem configuração explícita de `search_path` foi `dominios_atualizar_data()`, uma trigger `SECURITY INVOKER` que apenas atribui `now()` a `NEW.atualizado_em`. Não é `SECURITY DEFINER` e não faz referências a objetos por nome; o aviso é de hardening, não evidência de escalada de privilégios.
+- Na tabela `perfis`, o papel `authenticated` tem privilégio UPDATE apenas na coluna `nome`; não tem UPDATE na coluna `papel`. Embora existam grants INSERT de coluna, as políticas RLS atuais não concedem INSERT a `anon`/`authenticated`.
+- As políticas RLS observadas para `perfis`, `compras`, `sites`, `sites_donos` e `pedidos_alteracao` condicionam acesso por `auth.uid()` ou por estado publicado. As políticas com role `public` não revelam, por si só, linhas a sessões anónimas porque `auth.uid()` é null; a política de sites publicados é intencionalmente pública.
+
+Conclusão: não foi encontrada nesta verificação uma prova de que um utilizador autenticado possa promover o próprio papel para admin. O fluxo `reivindicar_sites()` permanece uma superfície que merece teste específico; não alterar grants ou políticas sem reproduzir primeiro o percurso e verificar as regras de confirmação de email.
