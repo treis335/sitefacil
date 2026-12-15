@@ -14,7 +14,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 | ID | Área | Estado | Evidência / condição |
 |---|---|---|---|
-| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment `main` `1c6adf6` em produção com estado READY. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
+| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment `main` `2375479` em produção com estado READY. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
 | SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Migrações versionadas; estado remoto deve ser confirmado pelo proprietário |
 | SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | PR #79 integrado; migration `20261227000000_checkout_tentativas.sql` aplicada segundo confirmação do proprietário; Test Mode obrigatório; sem teste real de ponta a ponta |
 | SF-004 | Criação de sites e modelos | Implementado / em auditoria | Rotas e componentes existentes; cobertura ponta a ponta incompleta |
@@ -27,7 +27,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-007 corrigido no código do PR #82, CI pendente; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
+| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-007 corrigido no código do PR #82 integrado; CI do PR e da main passaram; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
 | SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
@@ -126,3 +126,6 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-14 | Atualização Vercel | Inspeção de projeto, deployment, variáveis (nomes apenas) e erros agregados | Deployment `dpl_29BspivWFDsnLtU34eZhzDb9eK4P` READY; sem erros/warnings nos logs consultáveis dos últimos 30 minutos | Plano Hobby; Pro necessário antes do lançamento comercial |
 | 2026-12-14 | PR #80 — `docs/estado-real-verificado-2026-12-14` | Estado operacional, conformidade DNA, plano OTE e auditoria Stripe | Integrado em `main` (`f94ce7a`); CI do PR passou; deployment Vercel READY | Integrado |
 | 2026-12-15 | PR #81 — `security/admin-login-rate-limit` | Rate limit persistente no login administrativo e testes | Integrado em `main` (`1c6adf6`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado |
+
+| 2026-12-15 | PR #82 — `fix/db-schema-drift-fail-closed` | Escrita Supabase estrita, sem descartar colunas, com testes | Integrado em `main` (`2375479`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado; não alterou schema nem dados |
+| 2026-12-15 | Atualização Vercel | Deployment da main após PR #82 | `dpl_4AHLZknv1XZJz6KNnAap9oXttPbC` READY; sem erros agregados nas últimas 24h nem avisos/erros nos logs consultáveis dos últimos 30 minutos | Estado verificado; retenção Hobby limitada |
