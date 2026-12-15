@@ -51,6 +51,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   const blobs = useRef<Record<string, Blob>>({}); // endereço temporário (blob:) -> ficheiro
   const carregado = useRef(false);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const uploadLock = useRef(false);
   const [erroIm, setErroIm] = useState("");
   const [fase, setFase] = useState("");
   const [fotosFalhou, setFotosFalhou] = useState(false);
@@ -91,6 +92,8 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
   }, [chave, im]);
 
   async function trocar(slot: string, ficheiros: File[]) {
+    if (aCriar || uploadLock.current) return;
+    uploadLock.current = true;
     setErroIm(""); setOcupado(slot);
     try {
       let lista = ficheiros;
@@ -109,7 +112,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       }
       setIm((a) => aplicarTroca(a, slot, urls, nEx));
     } catch (x) { setErroIm((x as Error).message); }
-    setOcupado(null);
+    finally { setOcupado(null); uploadLock.current = false; }
   }
   const remover = (slot: string) => { setErroIm(""); setIm((a) => aplicarRemocao(a, slot, nEx)); };
 
@@ -228,7 +231,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         </div>
         <DispositivoToggle src={`/embed/${tipo.id}?estilo=${estilo}&d=${encodeURIComponent(JSON.stringify(dados))}`}>
           <div className="moldura"><div className="moldura-in">
-            <EditorProvider versao={versao} imagens={{ trocar, remover, ocupado }} onTexto={(k, v) => setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; })}>
+            <EditorProvider versao={versao} busy={aCriar || !!ocupado} imagens={{ trocar, remover, ocupado }} onTexto={(k, v) => setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; })}>
               <SiteView data={dados} preview editavel />
             </EditorProvider>
           </div></div>
