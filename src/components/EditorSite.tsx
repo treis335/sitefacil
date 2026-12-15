@@ -40,6 +40,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const [guardadoIm, setGuardadoIm] = useState<Imagens>(imagens);
   const [ocupado, setOcupado] = useState<string | null>(null); // lugar da foto que está a ser enviada
   const uploadLock = useRef(false);
+  const saveLock = useRef(false);
   const aEnviar = ocupado !== null;
   const exemplos = fotosDe(dados.tipo)?.galeria; // fotos de série da galeria: ficam, a não ser que a pessoa as troque ou remova
   const nEx = exemplos?.length ?? 0;
@@ -71,10 +72,10 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     return () => window.removeEventListener("beforeunload", f);
   }, [alterado]);
 
-  const set = (k: keyof DadosEditaveis) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { if (aGuardar) return; setMsg(""); setErro(""); setC((a) => ({ ...a, [k]: e.target.value })); };
+  const set = (k: keyof DadosEditaveis) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { if (aGuardar || saveLock.current) return; setMsg(""); setErro(""); setC((a) => ({ ...a, [k]: e.target.value })); };
 
   function mudarServicos(v: string) {
-    if (aGuardar) return;
+    if (aGuardar || saveLock.current) return;
     setMsg(""); setErro("");
     const antes = linhas(servTxt), depois = linhas(v);
     // Um serviço que mudou de sítio ou de nome deixa de ter o texto antigo (que estava ligado à posição).
@@ -94,7 +95,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
 
   // Chamado pelo próprio site (clicar numa foto) e pelo painel de fotos.
   async function trocar(slot: string, ficheiros: File[]) {
-    if (aGuardar || uploadLock.current) return;
+    if (aGuardar || uploadLock.current || saveLock.current) return;
     uploadLock.current = true;
     setErroIm(""); setMsg(""); setOcupado(slot);
     try {
@@ -111,7 +112,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     setOcupado(null);
     uploadLock.current = false;
   }
-  const remover = (slot: string) => { setMsg(""); setErroIm(""); setIm((a) => aplicarRemocao(a, slot, nEx)); };
+  const remover = (slot: string) => { if (aGuardar || aEnviar || uploadLock.current || saveLock.current) return; setMsg(""); setErroIm(""); setIm((a) => aplicarRemocao(a, slot, nEx)); };
 
   function escolher(e: React.ChangeEvent<HTMLInputElement>, tipo: "logo" | "hero" | "galeria") {
     const fs = Array.from(e.target.files ?? []);
@@ -120,6 +121,8 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   }
 
   async function guardar() {
+    if (aEnviar || uploadLock.current || saveLock.current) return;
+    saveLock.current = true;
     setErro(""); setMsg(""); setAGuardar(true);
     try {
       const r = await fetch("/api/conta/textos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId, textos, dados: atual, ...(imagensAtivas ? { imagens: im } : {}) }) });
@@ -132,7 +135,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       if (imagensAtivas) { const gi: Imagens = d.imagens ?? im; setIm(gi); setGuardadoIm(gi); }
       setMsg("Guardado. O seu site já mostra as alterações.");
     } catch (x) { setErro((x as Error).message); }
-    setAGuardar(false);
+    finally { setAGuardar(false); saveLock.current = false; }
   }
 
   return (
@@ -170,7 +173,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
 
       <details className="ed-painel">
         <summary>Cor do site <small>a cor dos botões, destaques e ícones</small></summary>
-        <SeletorCor textos={textos} original={COR_BASE[dados.tipo] ?? "#0e7490"} onChange={(h) => { if (aGuardar) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; }); }} />
+        <SeletorCor textos={textos} original={COR_BASE[dados.tipo] ?? "#0e7490"} onChange={(h) => { if (aGuardar || saveLock.current) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; }); }} />
       </details>
 
       <details className="ed-painel">
@@ -208,7 +211,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       </details>
 
       <div className="moldura moldura-ed"><div className="moldura-in">
-        <EditorProvider versao={versao} busy={aGuardar || aEnviar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { if (aGuardar) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
+        <EditorProvider versao={versao} busy={aGuardar || aEnviar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { if (aGuardar || saveLock.current) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
           <SiteView data={{ ...dados, ...atual, textos, imagens: im }} preview editavel />
         </EditorProvider>
       </div></div>
