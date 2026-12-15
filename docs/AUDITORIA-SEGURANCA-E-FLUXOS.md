@@ -214,3 +214,43 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 - Não se verificaram variáveis Vercel, configurações Stripe, eventos configurados, crons ativos, emails entregues ou DNS.
 - Não foram executados testes locais, testes visuais, testes de penetração ou pagamentos de teste.
 - Nenhuma alteração de runtime, pagamento, autenticação ou base de dados foi feita nesta auditoria.
+
+## 8. Auditoria operacional read-only — Supabase e Stripe — 2026-12-15
+
+Esta secção regista apenas o que foi observado diretamente através das ligações autorizadas. Não foram executadas operações de escrita, RPCs mutáveis, migrações, pagamentos, reembolsos ou alterações de configuração.
+
+### 8.1 Supabase — estrutura e permissões
+
+- Projeto ligado acessível; PostgreSQL 17 e estado de saúde reportado como saudável.
+- A tabela `public.checkout_tentativas` existe com as colunas previstas na migration `20261227000000_checkout_tentativas.sql`, incluindo `chave_idempotencia`, `stripe_session_id` e `parametros`.
+- As RPCs de checkout observadas incluem `reservar_checkout`, `obter_ou_criar_compra_renovacao`, `parametros_checkout`, `associar_checkout_sessao`, `atualizar_checkout_estado` e `cumprir_compra` com assinatura de seis argumentos.
+- `checkout_tentativas` tem RLS ativo; `anon` e `authenticated` não têm privilégios diretos de leitura/escrita, enquanto `service_role` tem leitura.
+- A tabela `private.rate_limits` foi encontrada. A inspeção de grants indica ausência de acesso direto por `anon` e `authenticated`.
+- A consulta de inventário não encontrou tabela de histórico `supabase_migrations.schema_migrations` acessível e o conector não apresentou histórico de migrations. Isto não prova que todas as migrations estão ausentes nem que o schema está errado; significa que não há neste momento um registo remoto verificável para reconciliar automaticamente.
+- O analisador Supabase assinalou funções `SECURITY DEFINER` com execução por papéis autenticados, uma função sem `search_path` fixo e avisos de desempenho em políticas RLS. Os detalhes e o contexto de invocação têm de ser revistos antes de alterar grants ou políticas.
+- Algumas tabelas públicas apresentam grants SQL amplos a `anon` e `authenticated`; a segurança efetiva depende também de RLS e de cada política. Não assumir que os grants isolados representam exposição de linhas. Exige revisão por tabela/política, sobretudo para perfis, compras, emails e registo administrativo.
+- Não foram consultados nem exportados dados pessoais de clientes.
+
+### 8.2 Stripe — configuração de testes
+
+- Conta Stripe acessível em contexto de teste (`livemode=false`).
+- Foi encontrado um endpoint webhook de teste associado ao caminho `/api/stripe/webhook`.
+- Os eventos configurados incluem `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` e `charge.refunded`, tratados pelo webhook atual.
+- Não foram encontrados produtos nem preços pré-criados. Isto é compatível com o código atual, que constrói `price_data` dinamicamente na Checkout Session.
+- O código das rotas checkout/renovação e webhook rejeita a configuração Live e aceita apenas eventos de teste.
+- Não foi criado qualquer checkout, PaymentIntent, pagamento, reembolso ou evento de teste. A configuração encontrada não substitui um teste ponta a ponta.
+
+### 8.3 Ações de seguimento
+
+1. Obter uma forma fiável de listar/exportar migrations aplicadas e comparar com os ficheiros versionados, sem executar migrations automaticamente.
+2. Inspecionar a definição completa e os grants das funções `SECURITY DEFINER` sinalizadas; confirmar se a invocação por `authenticated` é intencional e se o `search_path` é fixo.
+3. Rever cada política RLS assinalada pelo analisador, verificando `auth.uid()`, subqueries, índices e plano de execução. Só propor alterações após confirmar os caminhos reais usados pela app.
+4. Preparar um conjunto isolado de testes Stripe Test Mode para criação, repetição, expiração, falha assíncrona, sucesso assíncrono e reembolso; não executar sem verificar primeiro que os dados são descartáveis.
+5. Manter Live, alterações de schema, DML e mudanças de permissões bloqueados até existir plano de execução e validação.
+
+### 8.4 Limites
+
+- A inspeção foi read-only e parcial; não constitui auditoria de penetração.
+- Não foi possível confirmar a lista completa de migrations aplicadas no remoto.
+- Não foi testada a integração entre Vercel, Supabase e Stripe através de uma compra real de teste.
+- Não foram alterados dados, schema, RLS, funções, grants, webhooks ou produtos.
