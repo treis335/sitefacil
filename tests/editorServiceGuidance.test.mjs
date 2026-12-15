@@ -48,4 +48,6 @@ test("pré-compra e editor bloqueiam uploads concorrentes e controlos de fotogra
   assert.ok(fotoSlot.includes("const bloqueado = !!ocupado || !!c.busy;"));
   assert.ok(fotoSlot.includes("disabled={bloqueado}"));
   assert.ok(fotoSlot.includes("aria-disabled={bloqueado}"));
+  assert.ok(fotoSlot.includes('const TIPOS_IMAGEM = "image/jpeg,image/png,image/webp";'));
+  assert.ok(fotoSlot.includes("accept={TIPOS_IMAGEM}"));
 });
