@@ -6,15 +6,16 @@ export default function FotoSlot({ slot, rotulo, modo, tem, remover, visivel }: 
   const c = useEditor();
   if (!c?.imagens) return null;
   const { trocar, remover: rem, ocupado } = c.imagens;
+  const bloqueado = !!ocupado || !!c.busy;
   const botao = (
-    <label className={`ed-foto ed-foto-${modo}${visivel ? " visivel" : ""}`} aria-disabled={!!ocupado} title={rotulo}>
+    <label className={`ed-foto ed-foto-${modo}${visivel ? " visivel" : ""}`} aria-disabled={bloqueado} title={rotulo}>
       <span>{ocupado === slot ? "A enviar..." : rotulo}</span>
-      <input type="file" accept="image/*" multiple={slot === "g:novo"} disabled={!!ocupado} aria-label={rotulo}
+      <input type="file" accept="image/*" multiple={slot === "g:novo"} disabled={bloqueado} aria-label={rotulo}
         onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; if (fs.length) trocar(slot, fs); }} />
     </label>
   );
   const x = remover && tem
-    ? <button type="button" className={modo === "pilula" ? "ed-foto-rm" : "ed-foto-x"} disabled={!!ocupado} aria-label="Remover esta foto" onClick={() => rem(slot)}>{modo === "pilula" ? "Remover foto" : "×"}</button>
+    ? <button type="button" className={modo === "pilula" ? "ed-foto-rm" : "ed-foto-x"} disabled={bloqueado} aria-label="Remover esta foto" onClick={() => rem(slot)}>{modo === "pilula" ? "Remover foto" : "×"}</button>
     : null;
   return modo === "pilula" ? <div className="ed-foto-grupo">{botao}{x}</div> : <>{botao}{x}</>;
 }
