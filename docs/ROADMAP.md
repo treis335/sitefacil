@@ -27,7 +27,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
+| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; recuperação por email confirmado preparada no PR #84 (migration ainda por aplicar); fiabilidade de entrega Resend em correção; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
 | SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
@@ -137,3 +137,12 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - Migration `20261228000000_reivindicar_sites_email_confirmado.sql` criada para exigir `auth.users.email_confirmed_at` e usar o email canónico de `auth.users` ao associar sites sem dono.
 - Testes estáticos da migration adicionados a `tests/reivindicarSitesMigration.test.mjs` e ao comando `test:domains`.
 - **Estado:** preparada em branch/PR; ainda não aplicada no Supabase. Requer execução manual pelo proprietário e confirmação `Success` antes de considerar ativa no projeto remoto.
+
+
+### Entrega de emails — melhoria preparada
+
+- A tabela remota `public.emails_enviados` foi inspecionada em modo read-only em 15-12-2026; contém a chave única, tipo, destinatário e data de criação.
+- Foi identificado que o código anterior reservava a chave antes de chamar a Resend e apagava a reserva em falhas conhecidas. Uma interrupção abrupta entre reserva e envio podia deixar a chave bloqueada sem forma de recuperação.
+- PR em preparação: reserva atómica com estados `a_enviar`, `enviado` e `falhou`; reservas abandonadas podem ser retomadas após 30 minutos; a chave de idempotência é reutilizada na Resend.
+- Migration `20261229000000_email_delivery_retries.sql` ainda não aplicada.
+- Inspeção dos nomes das variáveis Vercel (sem ler valores) não encontrou `RESEND_API_KEY` nem `EMAIL_FROM`; envio real está por configurar.
