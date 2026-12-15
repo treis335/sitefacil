@@ -14,7 +14,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 | ID | Área | Estado | Evidência / condição |
 |---|---|---|---|
-| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment `main` `2375479` em produção com estado READY. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
+| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment em validação | Projeto ligado ao GitHub; deployment de produção do commit `83c3b34` (PR #96) em BUILDING na última verificação de 15-12-2026. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
 | SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Projeto remoto acessível; tabelas e RPCs de checkout verificadas; a ligação não devolveu histórico de migrations. Não executar SQL para reconstruir o histórico sem plano seguro |
 | SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | Webhook Test Mode configurado com eventos tratados pelo código; sem produtos/preços pré-criados (preços dinâmicos); sem pagamento de teste executado |
 | SF-004 | Criação de sites e modelos | Implementado / em auditoria | Rotas e componentes existentes; cobertura ponta a ponta incompleta |
@@ -137,7 +137,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-15 | PR #85 — `fix/email-delivery-retry-safety` | Reserva atómica, estados de entrega e recuperação de envios interrompidos | CI do PR passou; integrado em `main` (`1904f6d`) | Migration ainda não aplicada no Supabase; Resend continua por configurar |
 | 2026-12-15 | PR #88 — `ux/modelos-gallery-discovery` | Pesquisa e filtros acessíveis na galeria de modelos | CI passou; integrado em `main` (`5be7498`) | Integrado |
 | 2026-12-15 | PR #89 — `ux/creation-form-guidance` | Orientação do formulário de criação, campos opcionais e passo de pré-visualização | CI passou, incluindo build; integrado em `main` (`91c57ca`) | Integrado; os testes específicos do formulário foram adicionados ao comando CI no lote seguinte |
-| 2026-12-15 | PR #90 — `ux/preview-mobile-editing` | Clarificar edição em computador/telemóvel e incluir testes de UX de criação/pré-visualização no CI | Em validação | Aguardar CI completa antes de integrar |
+| 2026-12-15 | PR #90 — `ux/preview-mobile-editing` | Clarificar edição em computador/telemóvel e reforçar testes de criação/pré-visualização | CI passou; integrado em `main` | Integrado |\n| 2026-12-15 | PR #91–#92 — UX do editor | Contagem/validação dos serviços e orientação de edição | CI passou; integrados em `main` | Integrados |\n| 2026-12-15 | PR #93 — `ux/account-sites-discovery` | Pesquisa e filtros na área de sites | CI do PR e da main passaram; integrado em `main` (`cee8afa`) | Integrado |\n| 2026-12-15 | PR #94 — `ux/editor-image-upload-safety` | Bloqueio de uploads concorrentes e formatos de imagem consistentes no editor | CI completo passou; integrado em `main` (`a2cecbd`) | Integrado |\n| 2026-12-15 | PR #95 — `ux/domain-status-consistency` | Estados de domínio uniformes nos cartões e detalhe da conta | CI completo passou; integrado em `main` (`4b8d4fd`) | Integrado |\n| 2026-12-15 | PR #96 — `ux/editor-save-feedback` | Feedback de alterações por guardar e proteção de uploads/pré-compra | CI completo passou; integrado em `main` (`83c3b34`); deployment de produção em BUILDING na última verificação | Integrado; aguardar READY da Vercel
 
 ### Segurança de recuperação de sites — integrada em `main`
 
