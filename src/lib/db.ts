@@ -4,6 +4,7 @@ import type { Site, SiteData } from "./types";
 import { limparTextos } from "./textos";
 import { limparImagens, type Imagens } from "./imagens";
 import type { DadosEditaveis } from "./dadosSite";
+import { gravarEstrito } from "./dbWrite";
 
 const sb = () => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, { auth: { persistSession: false } });
 // Chave secreta (só no servidor): usada pelo painel de administração.
@@ -22,10 +23,8 @@ const paraSite = (r: any): Site => ({
 });
 
 // Falha explicitamente perante drift de schema; nunca descarta campos silenciosamente.
-async function gravar(fn: (p: Record<string, unknown>) => PromiseLike<{ data: any; error: { message: string } | null }>, payload: Record<string, unknown>) {
-  const r = await fn({ ...payload });
-  if (r.error) throw new Error(r.error.message);
-  return r.data;
+function gravar(fn: (p: Record<string, unknown>) => PromiseLike<{ data: any; error: { message: string } | null }>, payload: Record<string, unknown>) {
+  return gravarEstrito(fn, payload);
 }
 
 export const db = {
