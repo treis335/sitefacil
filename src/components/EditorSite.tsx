@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SiteView from "./SiteView";
 import SeletorCor from "./SeletorCor";
 import { CHAVE_COR } from "@/lib/cor";
@@ -39,6 +39,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const [im, setIm] = useState<Imagens>(imagens);
   const [guardadoIm, setGuardadoIm] = useState<Imagens>(imagens);
   const [ocupado, setOcupado] = useState<string | null>(null); // lugar da foto que está a ser enviada
+  const uploadLock = useRef(false);
   const aEnviar = ocupado !== null;
   const exemplos = fotosDe(dados.tipo)?.galeria; // fotos de série da galeria: ficam, a não ser que a pessoa as troque ou remova
   const nEx = exemplos?.length ?? 0;
@@ -84,7 +85,8 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
 
   // Chamado pelo próprio site (clicar numa foto) e pelo painel de fotos.
   async function trocar(slot: string, ficheiros: File[]) {
-    if (aGuardar || aEnviar) return;
+    if (aGuardar || uploadLock.current) return;
+    uploadLock.current = true;
     setErroIm(""); setMsg(""); setOcupado(slot);
     try {
       let lista = ficheiros;
@@ -98,6 +100,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       setIm((a) => aplicarTroca(a, slot, urls, nEx));
     } catch (x) { setErroIm((x as Error).message); }
     setOcupado(null);
+    uploadLock.current = false;
   }
   const remover = (slot: string) => { setMsg(""); setErroIm(""); setIm((a) => aplicarRemocao(a, slot, nEx)); };
 
