@@ -27,7 +27,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; recuperação por email confirmado preparada no PR #84 (migration ainda por aplicar); fiabilidade de entrega Resend integrada no PR #85; migration ainda por aplicar; reembolsos, quotas, testes E2E e validação integrada continuam pendentes |
+| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; recuperação por email confirmado preparada no PR #84 (migration ainda por aplicar); fiabilidade de entrega Resend integrada no PR #85; migration ainda por aplicar; reembolsos, testes E2E e validação integrada continuam pendentes; quota de imagens em implementação, migration por aplicar |
 | SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
@@ -142,6 +142,13 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - Testes estáticos da migration adicionados a `tests/reivindicarSitesMigration.test.mjs` e ao comando `test:domains`.
 - **Estado:** integrada no PR #84; ainda não aplicada no Supabase. Requer execução manual pelo proprietário e confirmação `Success` antes de considerar ativa no projeto remoto.
 
+
+### Quota de imagens — implementação em PR
+
+- A rota passa a reservar atomicamente um slot por site através de RPC, serializada por advisory lock e contando ficheiros existentes no bucket `sites` mais reservas ativas.
+- Reservas expiram após 20 minutos e são libertadas no `finally`; o limite continua em 30 imagens.
+- Migration `20261230000000_site_image_quota.sql` ainda não aplicada. A proteção só fica ativa no Supabase depois de execução manual e confirmação `Success`.
+- Testes estáticos verificam serialização, expiração, permissões e integração da rota; falta teste integrado de concorrência no Supabase.
 
 ### Entrega de emails — código integrado (PR #85)
 
