@@ -6,7 +6,7 @@ import SiteView from "@/components/SiteView";
 import PedidoForm from "@/components/PedidoForm";
 import CopiarLink from "@/components/CopiarLink";
 import { utilizador } from "@/lib/auth";
-import { carregarConta, estadoSite, dataLonga, dataCurta, eur, metodoDe, ESTADO_PEDIDO } from "@/lib/conta";
+import { carregarConta, estadoSite, estadoDominio, dataLonga, dataCurta, eur, metodoDe, ESTADO_PEDIDO } from "@/lib/conta";
 import { getTipo, ESTILOS } from "@/lib/negocios";
 import { limparTextos } from "@/lib/textos";
 import { limparImagens } from "@/lib/imagens";
@@ -89,8 +89,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
           <div className="dominio-site-lista">
             {s.dominios.map((dominio) => {
               const estado = dominio.estado;
-              const rotulo = estado === "ativo" ? "Ativo" : estado === "validacao_pendente" ? "Validação do titular pendente" : estado === "registado" ? "Registado" : estado === "a_configurar" ? "A configurar" : estado === "renovacao_pendente" ? "Renovação pendente" : estado === "expirado" ? "Expirado" : estado === "falhado" ? "Requer atenção" : estado === "a_registar" ? "A registar" : "Em processamento";
-              const tom = estado === "ativo" ? "bom" : estado === "expirado" || estado === "falhado" ? "mau" : "aviso";
+              const { rotulo, tom } = estadoDominio(estado);
               return (
                 <div className="dominio-site-item" key={dominio.id}>
                   <div className="dominio-site-nome">
