@@ -254,3 +254,17 @@ Esta secção regista apenas o que foi observado diretamente através das ligaç
 - Não foi possível confirmar a lista completa de migrations aplicadas no remoto.
 - Não foi testada a integração entre Vercel, Supabase e Stripe através de uma compra real de teste.
 - Não foram alterados dados, schema, RLS, funções, grants, webhooks ou produtos.
+
+### 8.5 Esclarecimento sobre funções e grants
+
+A inspeção direta de `pg_proc` e `has_function_privilege` refinou os avisos do analisador:
+
+- As funções `SECURITY DEFINER` de checkout, domínio e rate limit consultadas têm `search_path` fixo e execução apenas por `service_role`.
+- `novo_perfil()` aparece com execução concedida a `anon` e `authenticated`, mas é uma função trigger (`RETURNS trigger`); não é uma RPC invocável diretamente como função normal. O trigger apenas cria o perfil associado ao novo utilizador.
+- `reivindicar_sites()` é uma RPC `SECURITY DEFINER` executável por `authenticated`. A implementação usa `auth.uid()` e o email do JWT para associar registos ainda sem dono cujo email coincide. É um fluxo sensível de recuperação/associação de conta e deve ser testado com email confirmado, colisões, alteração de email e utilizadores sem email verificado antes do lançamento.
+- A assinatura antiga de cinco argumentos de `cumprir_compra` não tem execução concedida a `anon`, `authenticated` ou `service_role`; a assinatura atual de seis argumentos é executável apenas por `service_role`.
+- A única função encontrada sem configuração explícita de `search_path` foi `dominios_atualizar_data()`, uma trigger `SECURITY INVOKER` que apenas atribui `now()` a `NEW.atualizado_em`. Não é `SECURITY DEFINER` e não faz referências a objetos por nome; o aviso é de hardening, não evidência de escalada de privilégios.
+- Na tabela `perfis`, o papel `authenticated` tem privilégio UPDATE apenas na coluna `nome`; não tem UPDATE na coluna `papel`. Embora existam grants INSERT de coluna, as políticas RLS atuais não concedem INSERT a `anon`/`authenticated`.
+- As políticas RLS observadas para `perfis`, `compras`, `sites`, `sites_donos` e `pedidos_alteracao` condicionam acesso por `auth.uid()` ou por estado publicado. As políticas com role `public` não revelam, por si só, linhas a sessões anónimas porque `auth.uid()` é null; a política de sites publicados é intencionalmente pública.
+
+Conclusão: não foi encontrada nesta verificação uma prova de que um utilizador autenticado possa promover o próprio papel para admin. O fluxo `reivindicar_sites()` permanece uma superfície que merece teste específico; não alterar grants ou políticas sem reproduzir primeiro o percurso e verificar as regras de confirmação de email.
