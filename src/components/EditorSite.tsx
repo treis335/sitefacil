@@ -14,6 +14,7 @@ import type { SiteData } from "@/lib/types";
 const chave = (t: Record<string, string>) => JSON.stringify(Object.keys(t).sort().map((k) => [k, t[k]]));
 const campos = (d: SiteData): DadosEditaveis => ({ nome: d.nome, cidade: d.cidade, telefone: d.telefone, email: d.email, morada: d.morada, horario: d.horario, instagram: d.instagram, facebook: d.facebook, tiktok: d.tiktok, servicos: d.servicos, estilo: d.estilo ?? "moderno" });
 const linhas = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+const TIPOS_IMAGEM = "image/jpeg,image/png,image/webp";
 const resumoServicos = (s: string) => {
   const vistos = new Set<string>();
   let longos = 0;
@@ -83,6 +84,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
 
   // Chamado pelo próprio site (clicar numa foto) e pelo painel de fotos.
   async function trocar(slot: string, ficheiros: File[]) {
+    if (aGuardar || aEnviar) return;
     setErroIm(""); setMsg(""); setOcupado(slot);
     try {
       let lista = ficheiros;
@@ -167,7 +169,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
               <h4>Logótipo <small>(opcional; fundo transparente fica melhor)</small></h4>
               <div className="foto-linha">
                 <div className="foto-mini logo">{im.logo ? <><img src={im.logo} alt="O seu logótipo" /><button type="button" aria-label="Remover o logótipo" disabled={aGuardar || aEnviar} onClick={() => setIm((a) => { const n = { ...a }; delete n.logo; return n; })}>×</button></> : "Sem logótipo"}</div>
-                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.logo ? "Trocar" : "Escolher ficheiro"}<input type="file" accept="image/*" disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "logo")} /></label>
+                <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar}>{im.logo ? "Trocar" : "Escolher ficheiro"}<input type="file" accept={TIPOS_IMAGEM} disabled={aEnviar || aGuardar} onChange={(e) => escolher(e, "logo")} /></label>
               </div>
             </div>
             <div>
@@ -194,7 +196,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
       </details>
 
       <div className="moldura moldura-ed"><div className="moldura-in">
-        <EditorProvider versao={versao} busy={aGuardar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { if (aGuardar) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
+        <EditorProvider versao={versao} busy={aGuardar || aEnviar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { if (aGuardar) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
           <SiteView data={{ ...dados, ...atual, textos, imagens: im }} preview editavel />
         </EditorProvider>
       </div></div>
