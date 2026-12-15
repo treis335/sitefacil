@@ -147,7 +147,7 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 ### SF-AUD-007 — Fallback de colunas ausentes pode ocultar migrações incompletas
 
-<badge>Corrigido no PR #82</badge>
+**Estado: corrigido no código do PR #82; CI pendente.**
 
 **Evidência anterior:** `db.gravar()` tentava novamente removendo do payload colunas referidas na mensagem de erro, exceto `slug`.
 
