@@ -132,6 +132,8 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-15 | PR #82 — `fix/db-schema-drift-fail-closed` | Escrita Supabase estrita, sem descartar colunas, com testes | Integrado em `main` (`2375479`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado; não alterou schema nem dados |
 | 2026-12-15 | Auditoria read-only Supabase/Stripe | Verificação de schema/RLS/grants/RPCs, configuração Stripe Test e webhook | Projeto Supabase acessível; checkout_tentativas e RPCs esperadas presentes; Stripe Test com endpoint e eventos | Sem writes, pagamentos ou alterações remotas; histórico de migrations não apresentado pelo conector; avisos de funções/policies em revisão |
 | 2026-12-15 | PR #84 — `security/reclaim-sites-confirmed-email` | Exigir email confirmado e usar o email canónico do Auth ao reclamar sites | CI passou; integrado em `main` (`1684590`) | Migration ainda não aplicada no Supabase; aguarda `Success` do proprietário |
+| 2026-12-15 | PR #85 — `fix/email-delivery-retry-safety` | Reserva atómica e recuperação de envios | CI passou; integrado em `main` (`1904f6d`) | Migration ainda não aplicada; Resend por configurar |
+| 2026-12-15 | PR #86 — `docs/atualizar-estado-email-retries` | Sincronização documental | CI passou; integrado em `main` (`077851f`) | Integrado |
 | 2026-12-15 | PR #85 — `fix/email-delivery-retry-safety` | Reserva atómica, estados de entrega e recuperação de envios interrompidos | CI do PR passou; integrado em `main` (`1904f6d`) | Migration ainda não aplicada no Supabase; Resend continua por configurar |
 
 ### Segurança de recuperação de sites — integrada em `main`
@@ -140,6 +142,11 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - Testes estáticos da migration adicionados a `tests/reivindicarSitesMigration.test.mjs` e ao comando `test:domains`.
 - **Estado:** integrada no PR #84; ainda não aplicada no Supabase. Requer execução manual pelo proprietário e confirmação `Success` antes de considerar ativa no projeto remoto.
 
+
+### Entrega de emails — código integrado (PR #85)
+
+- PR #85 integrado em `main` (`1904f6d`): reservas atómicas, estados de envio e recuperação de reservas abandonadas.
+- Migration `20261229000000_email_delivery_retries.sql` ainda não aplicada; Resend continua por configurar.
 
 ### Entrega de emails — melhoria preparada
 
