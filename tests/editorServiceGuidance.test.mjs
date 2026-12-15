@@ -36,3 +36,15 @@ test("editor identifica as áreas alteradas e comunica operações em curso", ()
   assert.ok(editor.includes("A guardar as alterações..."));
   assert.ok(editor.includes("A enviar fotografia..."));
 });
+
+test("pré-compra e editor bloqueiam uploads concorrentes e controlos de fotografia durante operações", () => {
+  const compra = readFileSync(new URL("../src/components/Comprar.tsx", import.meta.url), "utf8");
+  const fotoSlot = readFileSync(new URL("../src/components/FotoSlot.tsx", import.meta.url), "utf8");
+  assert.ok(compra.includes("const uploadLock = useRef(false);"));
+  assert.ok(compra.includes("if (aCriar || uploadLock.current) return;"));
+  assert.ok(compra.includes("uploadLock.current = true;"));
+  assert.ok(compra.includes("finally { setOcupado(null); uploadLock.current = false; }"));
+  assert.ok(compra.includes("busy={aCriar || !!ocupado}"));
+  assert.ok(fotoSlot.includes("const bloqueado = !!ocupado || !!c.busy;"));
+  assert.ok(fotoSlot.includes("disabled={bloqueado}"));
+});
