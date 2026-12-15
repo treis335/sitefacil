@@ -192,6 +192,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 ## Atualização UX — feedback de gravação do editor (15-12-2026)
 
 - PR #96 — `ux/editor-save-feedback`: identifica as áreas alteradas (textos/cores, dados do negócio e fotografias) e mostra quando está a enviar imagens ou a guardar.
+- Protege também a pré-compra contra uploads concorrentes e bloqueia os controlos de fotografia enquanto decorrem operações de gravação/criação.
 - Mantém o feedback acessível e adiciona testes de regressão.
 - Alteração apenas de apresentação; sem mudanças a persistência, APIs, pagamentos ou serviços externos.
 - CI pendente; não integrar antes de todos os controlos passarem.
