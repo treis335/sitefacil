@@ -153,7 +153,7 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 **Alteração:** a escrita agora faz uma única tentativa com o payload integral e propaga o erro original do Supabase. Nenhum campo é descartado silenciosamente. Foram adicionados testes para confirmar que não há retry nem mutação do payload.
 
-**Validação:** CI do PR #82 pendente. Depois do merge, verificar a CI da `main`; não foi feita alteração ao schema ou a dados existentes.
+**Validação:** PR #82 integrado; CI do PR e CI da `main` concluíram com sucesso; deployment Vercel do commit `2375479` está READY. Não foi feita alteração ao schema ou a dados existentes e não foi executada uma operação de escrita real no Supabase para simular schema drift.
 
 **Prioridade:** P2 — corrigido no código; validação operacional pendente.
 
