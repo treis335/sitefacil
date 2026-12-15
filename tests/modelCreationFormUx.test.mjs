@@ -12,7 +12,7 @@ test("o formulário orienta o preenchimento dos dados essenciais", () => {
 });
 
 test("os serviços têm limite e contador acessível", () => {
-  assert.match(source, /maxLength={1200} aria-describedby="servicos-info"/);
+  assert.ok(source.includes('maxLength={1200} aria-describedby="servicos-info"'));
   assert.match(source, /id="servicos-info" aria-live="polite"/);
 });
 
