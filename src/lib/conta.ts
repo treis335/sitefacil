@@ -23,6 +23,20 @@ export function estadoSite(renovaEm: string, estado: string) {
   return { dias: pendente ? 0 : dias, expirado: pendente ? false : expirado, brevemente: pendente ? false : brevemente, suspenso, pendente, tom, rotulo, atencao: pendente || suspenso || expirado || brevemente };
 }
 
+export function estadoDominio(estado: string) {
+  const estados: Record<string, { rotulo: string; tom: "bom" | "aviso" | "mau" }> = {
+    ativo: { rotulo: "Ativo", tom: "bom" },
+    validacao_pendente: { rotulo: "Validação do titular pendente", tom: "aviso" },
+    registado: { rotulo: "Registado", tom: "aviso" },
+    a_configurar: { rotulo: "A configurar", tom: "aviso" },
+    renovacao_pendente: { rotulo: "Renovação pendente", tom: "aviso" },
+    expirado: { rotulo: "Expirado", tom: "mau" },
+    falhado: { rotulo: "Requer atenção", tom: "mau" },
+    a_registar: { rotulo: "A registar", tom: "aviso" },
+  };
+  return estados[estado] ?? { rotulo: "Em processamento", tom: "aviso" as const };
+}
+
 export interface DominioConta {
   id: string;
   dominio: string;
