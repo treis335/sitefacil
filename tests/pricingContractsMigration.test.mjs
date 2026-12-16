@@ -112,3 +112,17 @@ test("trigger interno de reserva não tem execução pública", () => {
   assert.ok(migration.includes("revoke all on function public.prolongar_reserva_contrato_ao_associar_checkout() from public, anon, authenticated"));
   assert.ok(migration.includes("grant execute on function public.prolongar_reserva_contrato_ao_associar_checkout() to service_role"));
 });
+
+test("preços de contratos ativos são imutáveis ao nível da BD", () => {
+  assert.ok(migration.includes("create or replace function public.impedir_alteracao_preco_contrato_ativo()"));
+  assert.ok(migration.includes("old.estado = 'ativo'"));
+  assert.ok(migration.includes("new.preco_primeiro_ano_total_cent is distinct from old.preco_primeiro_ano_total_cent"));
+  assert.ok(migration.includes("new.preco_renovacao_total_cent is distinct from old.preco_renovacao_total_cent"));
+  assert.ok(migration.includes("O preço de um contrato comercial ativo é imutável."));
+  assert.ok(migration.includes("create trigger contratos_comerciais_preco_ativo_immutavel"));
+});
+
+test("reserva de fundador existente prolonga também a reserva do lugar", () => {
+  assert.equal((migration.match(/reservado_ate = greatest\(coalesce\(public\.ofertas_fundador_lugares\.reservado_ate, now\(\)\), excluded\.reservado_ate\)/g) ?? []).length, 2);
+  assert.ok(migration.includes("estado in ('expirado', 'reservado')"));
+});
