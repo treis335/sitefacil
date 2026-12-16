@@ -26,10 +26,7 @@ import { MARCA, SITE_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: MARCA,
-    template: "%s | " + MARCA,
-  },
+  title: MARCA,
   description: "Crie o site profissional do seu negócio em minutos. Escolha um modelo, personalize os dados e publique sem programar.",
   applicationName: MARCA,
   openGraph: {
