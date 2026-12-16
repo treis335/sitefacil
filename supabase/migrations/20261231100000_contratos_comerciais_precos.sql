@@ -204,6 +204,22 @@ begin
        set reservado_ate = greatest(coalesce(reservado_ate, now()), new.expira_em + interval '1 hour')
      where contrato_comercial_id = new.contrato_comercial_id
        and estado = 'reservado';
+  elsif new.contrato_comercial_id is not null
+     and new.tipo = 'site'
+     and old.estado = 'pendente'
+     and old.stripe_session_id is not null
+     and new.stripe_session_id is null
+     and new.estado = 'pendente' then
+    -- Sessão expirada ou pagamento assíncrono falhado: libertar a vaga imediatamente.
+    update public.contratos_comerciais
+       set estado = 'expirado', reservado_ate = null, atualizado_em = now()
+     where id = new.contrato_comercial_id
+       and site_id = new.site_id
+       and estado = 'reservado';
+    update public.ofertas_fundador_lugares
+       set estado = 'expirado', reservado_ate = null
+     where contrato_comercial_id = new.contrato_comercial_id
+       and estado = 'reservado';
   end if;
   return new;
 end;
