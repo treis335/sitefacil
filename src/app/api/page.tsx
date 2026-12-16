@@ -57,6 +57,23 @@ response.raise_for_status()
 proposta = response.json()
 print(proposta["id"], proposta["url"])`;
 
+const consulta = `curl "$SITEFACIL_URL/api/v1/propostas/$PROPOSTA_ID" -H "Authorization: Bearer $SITEFACIL_API_KEY"`;
+
+const oportunidade = `curl -X POST "$SITEFACIL_URL/api/v1/oportunidades" \\
+  -H "Authorization: Bearer $SITEFACIL_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "nome": "Negócio Exemplo",
+    "tipo": "lavandaria",
+    "cidade": "Leiria",
+    "natureza_entidade": "pessoa_coletiva",
+    "website_ausente_confirmado": true,
+    "fonte_confirmada": true,
+    "origem_nome": "Diretório empresarial autorizado",
+    "origem_url": "https://exemplo.pt/empresas/negocio",
+    "origem_licenca": "Termos da fonte, versão e secção aplicável"
+  }'`;
+
 const endpoints = [
   { method: "POST", path: "/api/v1/propostas", scope: "propostas:create", desc: "Cria uma demonstração privada a partir dos dados de um negócio. Resposta 201 com id, url, expiraEm e diasValidade." },
   { method: "GET", path: "/api/v1/propostas/{id}", scope: "propostas:read", desc: "Consulta o estado de uma demonstração criada pela própria integração. Não devolve dados pessoais nem conteúdo do site." },
@@ -136,6 +153,10 @@ export default function ApiPage() {
             <div><h3 style={{ fontSize: 17 }}>cURL</h3><pre style={codeStyle}><code>{curl}</code></pre></div>
             <div><h3 style={{ fontSize: 17 }}>Node.js</h3><pre style={codeStyle}><code>{node}</code></pre></div>
             <div><h3 style={{ fontSize: 17 }}>Python</h3><pre style={codeStyle}><code>{python}</code></pre></div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 16, marginTop: 22 }}>
+            <div><h3 style={{ fontSize: 17 }}>Consultar uma proposta</h3><pre style={codeStyle}><code>{consulta}</code></pre></div>
+            <div><h3 style={{ fontSize: 17 }}>Registar uma oportunidade</h3><pre style={codeStyle}><code>{oportunidade}</code></pre></div>
           </div>
         </section>
 
