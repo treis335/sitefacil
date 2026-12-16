@@ -15,7 +15,7 @@ import DadosTitularDominioForm from "@/components/DadosTitularDominioForm";
 import { fornecedorDominiosSandboxConfigurado } from "@/lib/dominios/openprovider";
 import { dadosTitularCifragemConfigurada } from "@/lib/dominios/dadosTitular";
 import { operacoesCustomerConfiguradas } from "@/lib/dominios/customerOperationStorage";
-import { PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
+import { DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
 export default async function SiteDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagamento?: string }> }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -32,10 +32,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
   const d = { ...s.dados, textos: limparTextos(tx?.textos), imagens: limparImagens(im?.imagens, s.id) };
   const minhasCompras = compras.filter((c: any) => c.site_id === s.id);
   const meusPedidos = pedidos.filter((p: any) => p.site_id === s.id);
-  const compraInicialPendente = minhasCompras.find((compra: any) => compra.tipo === "site" && ["pendente", "falhado"].includes(compra.estado));
-  const precoInicialCent = Number.isSafeInteger(compraInicialPendente?.valor_cent)
-    ? compraInicialPendente.valor_cent
-    : s.contrato?.precoPrimeiroAnoTotalCent ?? null;
+  const precoInicialCent = s.contrato?.precoPrimeiroAnoTotalCent ?? null;
   const precoRenovacaoCent = s.contrato?.precoRenovacaoTotalCent ?? null;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
