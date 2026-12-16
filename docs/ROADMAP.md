@@ -14,7 +14,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 | ID | Área | Estado | Evidência / condição |
 |---|---|---|---|
-| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment de produção do commit `7297557` (PR #114) em READY e smoke tests HTTP 200 para `/api` e `/openapi.yaml` em 16-12-2026. Conta atualmente Hobby: upgrade para plano compatível obrigatório antes de uso comercial |
+| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment de produção do commit `a8253c0` (PR #120) em READY; `/api` e `/openapi.yaml` HTTP 200; runtime Node 22.x alinhado entre CI, package.json e Vercel. Conta atualmente Hobby e sem domínio customizado associado: upgrade/ligação de domínio antes de uso comercial |
 | SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Projeto remoto acessível; tabelas e RPCs de checkout verificadas; a ligação não devolveu histórico de migrations. Não executar SQL para reconstruir o histórico sem plano seguro |
 | SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | Webhook Test Mode configurado com eventos tratados pelo código; sem produtos/preços pré-criados (preços dinâmicos); sem pagamento de teste executado |
 | SF-004 | Criação de sites e modelos | Implementado / em auditoria | Rotas e componentes existentes; cobertura ponta a ponta incompleta |

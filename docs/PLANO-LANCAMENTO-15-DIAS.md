@@ -10,17 +10,17 @@
 
 | Área | Estado observado | Próximo critério |
 |---|---|---|
-| Next.js / CI | Build, auditoria npm, auditoria de templates e testes automatizados passam no PR #114 e na CI da main (run #516, success) | Confirmar CI da main e deployment READY |
+| Next.js / CI | Build, auditoria npm, auditoria de templates e testes automatizados passam na CI da main #535; deployment READY no commit a8253c0; runtime Node 22.x alinhado entre CI e Vercel | Manter CI verde em cada merge |
 | Editor de sites | Regressões de validação independente e comparação JSON corrigidas no PR #113; deployment anterior READY | Teste funcional real de texto, cor, imagem, preview e publicação |
 | API pública | Portal /api, quatro operações documentadas, exemplos cURL/Node/Python e OpenAPI 3.1 integrados no PR #114; normalização da URL nos exemplos corrigida no PR #115; /api e /openapi.yaml responderam HTTP 200 na produção | Smoke test HTTP na deployment de produção |
-| API de integrações | Hash de chave, scopes, revogação, quota e isolamento por integração implementados; GET sem credenciais devolve 401/no-store nas duas rotas | Teste autenticado de ponta a ponta com chave de teste dedicada |
+| API de integrações | Hash de chave, scopes, revogação, quota e isolamento por integração implementados; GET sem credenciais devolve 401/no-store nas duas rotas; os quatro endpoints têm exemplos cURL | Teste autenticado de ponta a ponta com chave de teste dedicada |
 | Operações | Centro de operações e resumo estruturado das seis tarefas do cron implementados | Validar execução real, alertas e recuperação sem ações destrutivas |
 | Stripe | Código limitado explicitamente a Test Mode; idempotência e tentativas versionadas implementadas | Executar matriz funcional em Test Mode; não ativar Live sem aprovação |
 | Supabase | PR #117 integrou migration de hardening para novo_perfil() e reivindicar_sites(); ainda não aplicada no Supabase remoto | Aprovação específica para DDL remoto e verificação posterior |
 | Identidade legal | src/lib/config.ts ainda contém placeholders para nome, NIF, morada e email da empresa | Substituir por dados legais verdadeiros antes de clientes ou lançamento público |
-| Hosting | Projeto Vercel ligado ao GitHub; plano da equipa verificado como Hobby | Upgrade para plano compatível com utilização comercial antes de vender |
+| Hosting | Projeto Vercel ligado ao GitHub; plano da equipa verificado como Hobby; runtime Node 22.x alinhado entre CI, package.json e Vercel | Upgrade para plano compatível com utilização comercial antes de vender |
 | Domínios | A implementação DNA/OTE está preparada documentalmente, mas o adaptador e credenciais OTE não estão confirmados | Manter registo de domínios fora do MVP até integração, testes e autorização |
-| Domínio da plataforma | O fallback de configuração não define ROOT_DOMAIN; o valor de produção não foi auditado nesta passagem | Confirmar domínio, DNS, TLS, redirects e URL canónico em Vercel |
+| Domínio da plataforma | O projeto Vercel não tem domínios customizados associados; produção usa o alias sitefacil-gamma.vercel.app | Escolher/registar domínio próprio e confirmar DNS, TLS, redirects e URL canónico |
 
 ## 2. Critérios de sucesso para a apresentação a investidores
 
@@ -46,7 +46,7 @@ A apresentação deve usar dados fictícios ou autorizados e nunca expor chaves,
 - [x] Corrigir regressões recentes do editor (PR #113).
 - [x] Criar portal público da API e especificação OpenAPI (PR #114).
 - [x] Confirmar deployment de produção READY no commit cc653a216d5a5886cd87851068bbe04d2d6003e9 e testar /api e /openapi.yaml (HTTP 200); exemplos Node/Python e origem exibida normalizados.
-- [x] CI da main #525 concluída com sucesso; endpoints GET da API sem credenciais devolvem 401 e Cache-Control: no-store; sem runtime error logs na deployment nos últimos 30 minutos.
+- [x] CI da main #535 concluída com sucesso; deployment READY no commit a8253c02af548a7f92dfcdcbc222ce2a450380ab; endpoints GET da API sem credenciais devolvem 401 e Cache-Control: no-store; sem runtime error logs na deployment nos últimos 30 minutos.
 - [ ] Fazer revisão funcional do percurso criar → pré-visualizar → editar → guardar.
 - [ ] Testar mobile, desktop, acessibilidade básica e mensagens de erro.
 - [ ] Corrigir bloqueios P0/P1 encontrados na utilização real.
