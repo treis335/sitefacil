@@ -8,13 +8,28 @@ import { sincronizarConversoesLeads } from "@/lib/prospeccaoConversoes";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Corre 1x por dia (vercel.json): limpa rascunhos e dados pessoais temporários expirados,
-// além de executar o ciclo diário de avisos. A Vercel envia "Authorization: Bearer CRON_SECRET".
+type ResultadoTarefa = PromiseSettledResult<unknown>;
+
+function estadoTarefa(resultado: ResultadoTarefa) {
+  return resultado.status === "fulfilled" ? "concluida" : "falhou";
+}
+
+function registarFalha(nome: string, resultado: ResultadoTarefa) {
+  if (resultado.status !== "rejected") return;
+  const erro = resultado.reason instanceof Error ? resultado.reason.message : String(resultado.reason);
+  console.error(JSON.stringify({ evento: "cron_tarefa_falhou", tarefa: nome, erro }));
+}
+
+// Corre 1x por dia (vercel.json). O resumo permite monitorização automática sem expor
+// segredos nem detalhes internos dos erros na resposta HTTP.
 export async function GET(req: Request) {
   const segredo = process.env.CRON_SECRET;
   if (!segredo || req.headers.get("authorization") !== `Bearer ${segredo}`) {
     return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   }
+
+  const executadoEm = new Date().toISOString();
+  const inicio = Date.now();
 
   const [rascunhos, ciclo, dadosTitular, propostas, logsIntegracoes, conversoesLeads] = await Promise.allSettled([
     limparRascunhos(),
@@ -25,28 +40,28 @@ export async function GET(req: Request) {
     sincronizarConversoesLeads(),
   ]);
 
-  const falhou = [rascunhos, ciclo, dadosTitular, propostas, logsIntegracoes, conversoesLeads].some((resultado) => resultado.status === "rejected");
+  const resultados = [
+    ["limparRascunhos", rascunhos],
+    ["cicloDiario", ciclo],
+    ["limparDadosTitularExpirados", dadosTitular],
+    ["limparPropostasExpiradas", propostas],
+    ["limparLogsPropostasIntegracoes", logsIntegracoes],
+    ["sincronizarConversoesLeads", conversoesLeads],
+  ] as const;
 
-  if (rascunhos.status === "rejected") {
-    console.error("[cron] limpeza de rascunhos falhou:", String(rascunhos.reason?.message ?? rascunhos.reason));
-  }
-  if (ciclo.status === "rejected") {
-    console.error("[cron] ciclo diário falhou:", String(ciclo.reason?.message ?? ciclo.reason));
-  }
-  if (dadosTitular.status === "rejected") {
-    console.error("[cron] limpeza de dados temporários de titular falhou:", String(dadosTitular.reason?.message ?? dadosTitular.reason));
-  }
-  if (logsIntegracoes.status === "rejected") {
-    console.error("[cron] limpeza de logs de integrações falhou:", String(logsIntegracoes.reason?.message ?? logsIntegracoes.reason));
-  }
-  if (conversoesLeads.status === "rejected") {
-    console.error("[cron] sincronização de conversões de oportunidades falhou:", String(conversoesLeads.reason?.message ?? conversoesLeads.reason));
-  }
-  if (propostas.status === "rejected") {
-    console.error("[cron] limpeza de propostas expiradas falhou:", String(propostas.reason?.message ?? propostas.reason));
-  }
+  for (const [nome, resultado] of resultados) registarFalha(nome, resultado);
+
+  const tarefas = Object.fromEntries(
+    resultados.map(([nome, resultado]) => [nome, { estado: estadoTarefa(resultado) }]),
+  );
+  const falhou = resultados.some(([, resultado]) => resultado.status === "rejected");
 
   return NextResponse.json({
+    ok: !falhou,
+    executadoEm,
+    duracaoMs: Date.now() - inicio,
+    tarefas,
+    // Mantém os campos existentes para não quebrar consumidores do endpoint.
     rascunhos: rascunhos.status === "fulfilled" ? rascunhos.value : "falhou",
     ciclo: ciclo.status === "fulfilled" ? ciclo.value : "falhou",
     dadosTitular: dadosTitular.status === "fulfilled" ? dadosTitular.value : "falhou",
