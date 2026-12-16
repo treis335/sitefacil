@@ -171,3 +171,18 @@ Documentos relacionados:
 - [Auditoria de segurança e fluxos](AUDITORIA-SEGURANCA-E-FLUXOS.md)
 - [Plano de fiabilidade Stripe](PLANO-FIABILIDADE-STRIPE.md)
 - [API e integrações](API-INTEGRACOES.md)
+
+
+## Adenda — decisões comerciais e domínios (16-12-2026)
+
+As regras de preço aprovadas estão registadas em `docs/DECISOES-PRECO-DOMINIOS.md`. A execução comercial não deve antecipar a migração técnica:
+
+- Preservar os contratos legados de 60 €/ano; não alterar preços de clientes existentes.
+- Preparar 99 € para os primeiros 50 clientes pagos e 150 € para novos clientes seguintes, ambos com renovação a 89 €/ano.
+- Reservar vagas founder de forma atómica e temporária; só confirmar a vaga no webhook de pagamento concluído.
+- Incluir domínio standard até 15 €/ano e cobrar apenas a diferença para domínios premium, com cotações confirmadas em EUR.
+- Não anunciar ainda o domínio como incluído: o adaptador só suporta pesquisa .pt/.com e o registo Live ainda não está validado.
+- Manter o Stripe em pagamentos anuais únicos nesta fase; automatizar avisos, criação de renovação e reconciliação, sem cobranças recorrentes automáticas não consentidas.
+- Não implementar tiers de produto nesta fase.
+
+O módulo `src/lib/precos.ts` contém apenas regras puras testadas; não está ligado ao checkout. A ativação depende da tabela/RPC de contratos, da migração de clientes legados, da integração do domínio e de aprovação específica para alterações remotas no Supabase.
