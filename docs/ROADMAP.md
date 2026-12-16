@@ -224,3 +224,12 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - Se o nome, cidade, telefone, email ou serviços não forem válidos, apresenta a mensagem devolvida pela validação partilhada e impede o envio.
 - Evita que o cliente só descubra um erro depois de carregar em Guardar; sem alterações a APIs, persistência, pagamentos ou domínios.
 - Inclui testes de regressão para a validação e para a mensagem acessível.
+
+
+### Criação e partilha de propostas no painel — 16-12-2026
+
+- Em preparação no branch `feature/admin-partner-proposal-creation`: o painel Administração > Propostas passa a incluir o formulário de criação direta, além da lista e cancelamento existentes.
+- O administrador pode atribuir opcionalmente a proposta a um parceiro ativo; o servidor valida o código e regista a referência para atribuição. Propostas diretas continuam possíveis.
+- Parceiros continuam a criar propostas na sua área, com atribuição automática à própria referência, sem poder escolher outra.
+- O formulário comum apresenta o link, permite copiar e partilhar por WhatsApp; não envia mensagens automaticamente.
+- Testes de regressão cobrem permissões, atribuição e partilha. Sem alterações à base de dados, pagamentos, autenticação ou fornecedores externos.
