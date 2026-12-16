@@ -304,6 +304,10 @@ begin
     raise exception 'o contrato existente pertence a outro cliente';
   end if;
 
+  if v_tem_contrato and v_contrato.ambiente_teste is distinct from coalesce(p_ambiente_teste, false) then
+    raise exception 'o ambiente do contrato não corresponde ao ambiente atual';
+  end if;
+
   if v_tem_contrato and v_contrato.estado = 'ativo' then
     return jsonb_build_object(
       'id', v_contrato.id,
@@ -321,11 +325,8 @@ begin
   end if;
 
   if v_tem_contrato and v_contrato.estado = 'reservado' and v_contrato.reservado_ate > now() then
-    update public.contratos_comerciais
-       set reservado_ate = greatest(reservado_ate, now() + interval '36 hours'),
-           atualizado_em = now()
-     where id = v_contrato.id
-     returning * into v_contrato;
+    -- A validade é controlada pelo prazo da reserva inicial ou pela expiração da sessão Stripe.
+    -- Não prolongar cegamente aqui: uma sessão aberta já tem prazo conhecido no fornecedor.
     if v_contrato.categoria = 'founder' and not v_contrato.ambiente_teste then
       insert into public.ofertas_fundador_lugares (cliente_id, contrato_comercial_id, estado, reservado_ate)
       values (p_cliente_id, v_contrato.id, 'reservado', v_contrato.reservado_ate)
@@ -335,6 +336,14 @@ begin
             consumido_em = null
         where public.ofertas_fundador_lugares.estado in ('expirado', 'reservado');
     end if;
+    update public.compras
+       set contrato_comercial_id = v_contrato.id,
+           valor_cent = v_contrato.preco_primeiro_ano_total_cent,
+           moeda = v_contrato.moeda
+     where site_id = p_site_id
+       and dono_id = p_cliente_id
+       and tipo = 'site'
+       and estado in ('pendente', 'falhado');
     return jsonb_build_object(
       'id', v_contrato.id,
       'categoria', v_contrato.categoria,
@@ -421,6 +430,15 @@ begin
           consumido_em = null
       where public.ofertas_fundador_lugares.estado in ('expirado', 'reservado');
   end if;
+
+  update public.compras
+     set contrato_comercial_id = v_contrato.id,
+         valor_cent = v_contrato.preco_primeiro_ano_total_cent,
+         moeda = v_contrato.moeda
+   where site_id = p_site_id
+     and dono_id = p_cliente_id
+     and tipo = 'site'
+     and estado in ('pendente', 'falhado');
 
   return jsonb_build_object(
     'id', v_contrato.id,
