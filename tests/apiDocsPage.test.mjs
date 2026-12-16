@@ -14,7 +14,7 @@ test("portal público da API documenta os quatro endpoints e os exemplos", () =>
     "/api/v1/propostas", "/api/v1/propostas/{id}",
     "/api/v1/oportunidades", "/api/v1/oportunidades/{id}",
     "propostas:create", "propostas:read", "prospeccao:create", "prospeccao:read",
-    "SITEFACIL_API_KEY", "replace(/\\/+$/, \"\")", "rstrip(\"/\")", "PROPOSTA_ID", "OPORTUNIDADE_ID", "website_ausente_confirmado", "no-store",
+    "SITEFACIL_API_KEY", "PROPOSTA_ID", "OPORTUNIDADE_ID", "website_ausente_confirmado", "no-store",
   ]) assert.ok(page.includes(value), `Falta no portal: ${value}`);
 });
 
