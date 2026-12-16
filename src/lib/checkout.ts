@@ -64,6 +64,59 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
   const st = site as any;
   if (k.tipo !== "renovacao" && st.estado === "suspenso") throw new ErroPagamento("Este site está suspenso. Fale connosco.", 409);
 
+  // Em cada tentativa de pagamento, o servidor volta a confirmar a reserva e o preço.
+  // Se uma sessão anterior expirou, a vaga pode ter sido libertada e o preço pode mudar.
+  const atualizarPrecoDaReserva = async () => {
+    if (k.tipo !== "site") return;
+    const { data, error: erroReserva } = await sb.rpc("reservar_contrato_comercial", {
+      p_site_id: st.id,
+      p_cliente_id: u.id,
+      p_ambiente_teste: modoTeste(),
+      p_confirmar_teste: false,
+    });
+    if (erroReserva) throw new ErroPagamento("Não foi possível confirmar novamente a vaga e o preço deste site. Tente mais tarde.", 503);
+    const reserva = (Array.isArray(data) ? data[0] : data) as any;
+    const inteiro = (valor: unknown) => Number.isSafeInteger(valor) && Number(valor) >= 0;
+    if (
+      !reserva ||
+      reserva.id !== k.contrato_comercial_id ||
+      !["founder", "regular"].includes(reserva.categoria) ||
+      !inteiro(reserva.preco_primeiro_ano_base_cent) ||
+      !inteiro(reserva.suplemento_dominio_primeiro_ano_cent) ||
+      !inteiro(reserva.preco_primeiro_ano_total_cent) ||
+      !inteiro(reserva.preco_renovacao_base_cent) ||
+      !inteiro(reserva.suplemento_dominio_renovacao_cent) ||
+      !inteiro(reserva.preco_renovacao_total_cent) ||
+      reserva.preco_primeiro_ano_total_cent !== reserva.preco_primeiro_ano_base_cent + reserva.suplemento_dominio_primeiro_ano_cent ||
+      reserva.preco_renovacao_total_cent !== reserva.preco_renovacao_base_cent + reserva.suplemento_dominio_renovacao_cent ||
+      reserva.moeda !== "EUR" ||
+      reserva.estado !== "reservado" ||
+      reserva.ambiente_teste !== modoTeste()
+    ) {
+      throw new ErroPagamento("A reserva comercial deste site não ficou válida. Não foi aberto qualquer pagamento.", 409);
+    }
+
+    const { data: compraAtual, error: erroCompraAtual } = await sb.from("compras")
+      .select("valor_cent, moeda, contrato_comercial_id, estado")
+      .eq("id", k.id)
+      .eq("dono_id", u.id)
+      .maybeSingle();
+    if (erroCompraAtual || !compraAtual) {
+      throw new ErroPagamento("Não foi possível confirmar o valor atualizado da compra. Tente novamente.", 503);
+    }
+    if (
+      compraAtual.contrato_comercial_id !== reserva.id ||
+      compraAtual.valor_cent !== reserva.preco_primeiro_ano_total_cent ||
+      String(compraAtual.moeda ?? "").toUpperCase() !== reserva.moeda ||
+      !["pendente", "falhado"].includes(compraAtual.estado)
+    ) {
+      throw new ErroPagamento("O valor da compra ainda não está sincronizado com o contrato. Atualize a página antes de tentar novamente.", 409);
+    }
+    k.valor_cent = compraAtual.valor_cent;
+    k.moeda = compraAtual.moeda;
+  };
+
+  await atualizarPrecoDaReserva();
   let tentativa = await reservar(k.id);
   if (tentativa.estado === "aguarda_pagamento") {
     throw new ErroPagamento("O pagamento anterior ainda está a ser processado. Não inicie outro pagamento enquanto a referência estiver válida.", 409);
@@ -81,6 +134,7 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
       // Sessões antigas ou com outro snapshot nunca são reutilizadas para cobrar um contrato novo.
       await stripe().checkout.sessions.expire(sessao.id);
       await expirarTentativa(k.id, sessao.id);
+      await atualizarPrecoDaReserva();
       tentativa = await reservar(k.id);
     } else if (!sessaoCompativel && sessao.status !== "expired") {
       // Uma sessão complete pode ainda concluir um pagamento assíncrono; não se cria outra cobrança.
@@ -107,6 +161,7 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     }
     if (acao === "expirar") {
       await expirarTentativa(k.id, tentativa.stripe_session_id);
+      await atualizarPrecoDaReserva();
       tentativa = await reservar(k.id);
       } else {
         throw new ErroPagamento("Não foi possível confirmar o estado da tentativa anterior. Contacte o suporte antes de repetir o pagamento.", 503);
