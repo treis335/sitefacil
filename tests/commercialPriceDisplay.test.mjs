@@ -106,3 +106,17 @@ test("webhook não confirma um pagamento com contrato inválido", () => {
   assert.ok(webhook.includes('if (r === "contrato_invalido") throw new Error('));
   assert.ok(webhook.includes("reconciliação é obrigatória antes de publicar o site"));
 });
+
+test("checkout rejeita compras sem contrato antes de reutilizar qualquer sessão Stripe", () => {
+  const guard = stripeCheckout.indexOf('if (["site", "renovacao"].includes(k.tipo) && !k.contrato_comercial_id)');
+  const reservar = stripeCheckout.indexOf("let tentativa = await reservar(k.id)");
+  assert.ok(guard >= 0);
+  assert.ok(reservar > guard);
+});
+
+test("checkout não reutiliza uma sessão antiga com metadata ou montante diferente", () => {
+  assert.ok(stripeCheckout.includes("sessao.metadata?.contrato_comercial_id === k.contrato_comercial_id"));
+  assert.ok(stripeCheckout.includes("sessao.amount_total === k.valor_cent"));
+  assert.ok(stripeCheckout.includes('stripe().checkout.sessions.expire(sessao.id)'));
+  assert.ok(stripeCheckout.includes("O estado tem de ser reconciliado antes de iniciar uma nova tentativa."));
+});
