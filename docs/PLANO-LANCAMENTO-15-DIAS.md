@@ -10,9 +10,9 @@
 
 | Área | Estado observado | Próximo critério |
 |---|---|---|
-| Next.js / CI | Build, auditoria npm, auditoria de templates e testes automatizados passam no PR #114; CI da main a executar após merge | Confirmar CI da main e deployment READY |
+| Next.js / CI | Build, auditoria npm, auditoria de templates e testes automatizados passam no PR #114 e na CI da main (run #516, success) | Confirmar CI da main e deployment READY |
 | Editor de sites | Regressões de validação independente e comparação JSON corrigidas no PR #113; deployment anterior READY | Teste funcional real de texto, cor, imagem, preview e publicação |
-| API pública | Portal /api, quatro operações documentadas, exemplos cURL/Node/Python e OpenAPI 3.1 integrados no PR #114 | Smoke test HTTP na deployment de produção |
+| API pública | Portal /api, quatro operações documentadas, exemplos cURL/Node/Python e OpenAPI 3.1 integrados no PR #114; /api e /openapi.yaml responderam HTTP 200 na produção | Smoke test HTTP na deployment de produção |
 | API de integrações | Hash de chave, scopes, revogação, quota e isolamento por integração implementados | Teste autenticado de ponta a ponta com chave de teste dedicada |
 | Operações | Centro de operações e resumo estruturado das seis tarefas do cron implementados | Validar execução real, alertas e recuperação sem ações destrutivas |
 | Stripe | Código limitado explicitamente a Test Mode; idempotência e tentativas versionadas implementadas | Executar matriz funcional em Test Mode; não ativar Live sem aprovação |
@@ -45,7 +45,7 @@ A apresentação deve usar dados fictícios ou autorizados e nunca expor chaves,
 
 - [x] Corrigir regressões recentes do editor (PR #113).
 - [x] Criar portal público da API e especificação OpenAPI (PR #114).
-- [ ] Confirmar deployment de produção e testar /api e /openapi.yaml.
+- [x] Confirmar deployment de produção READY no commit 7297557a32e486ee32096c079aa3a958f9b9bef7 e testar /api e /openapi.yaml (HTTP 200).
 - [ ] Fazer revisão funcional do percurso criar → pré-visualizar → editar → guardar.
 - [ ] Testar mobile, desktop, acessibilidade básica e mensagens de erro.
 - [ ] Corrigir bloqueios P0/P1 encontrados na utilização real.
