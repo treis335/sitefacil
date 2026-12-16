@@ -14,7 +14,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 | ID | Área | Estado | Evidência / condição |
 |---|---|---|---|
-| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment `main` `2375479` em produção com estado READY. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
+| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment de produção do commit `83c3b34` (PR #96) em READY na última verificação de 15-12-2026. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
 | SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Projeto remoto acessível; tabelas e RPCs de checkout verificadas; a ligação não devolveu histórico de migrations. Não executar SQL para reconstruir o histórico sem plano seguro |
 | SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | Webhook Test Mode configurado com eventos tratados pelo código; sem produtos/preços pré-criados (preços dinâmicos); sem pagamento de teste executado |
 | SF-004 | Criação de sites e modelos | Implementado / em auditoria | Rotas e componentes existentes; cobertura ponta a ponta incompleta |
@@ -132,12 +132,16 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-15 | PR #82 — `fix/db-schema-drift-fail-closed` | Escrita Supabase estrita, sem descartar colunas, com testes | Integrado em `main` (`2375479`); CI do PR e CI da main passaram; deployment Vercel READY | Integrado; não alterou schema nem dados |
 | 2026-12-15 | Auditoria read-only Supabase/Stripe | Verificação de schema/RLS/grants/RPCs, configuração Stripe Test e webhook | Projeto Supabase acessível; checkout_tentativas e RPCs esperadas presentes; Stripe Test com endpoint e eventos | Sem writes, pagamentos ou alterações remotas; histórico de migrations não apresentado pelo conector; avisos de funções/policies em revisão |
 | 2026-12-15 | PR #84 — `security/reclaim-sites-confirmed-email` | Exigir email confirmado e usar o email canónico do Auth ao reclamar sites | CI passou; integrado em `main` (`1684590`) | Migration ainda não aplicada no Supabase; aguarda `Success` do proprietário |
-| 2026-12-15 | PR #85 — `fix/email-delivery-retry-safety` | Reserva atómica e recuperação de envios | CI passou; integrado em `main` (`1904f6d`) | Migration ainda não aplicada; Resend por configurar |
 | 2026-12-15 | PR #86 — `docs/atualizar-estado-email-retries` | Sincronização documental | CI passou; integrado em `main` (`077851f`) | Integrado |
 | 2026-12-15 | PR #85 — `fix/email-delivery-retry-safety` | Reserva atómica, estados de entrega e recuperação de envios interrompidos | CI do PR passou; integrado em `main` (`1904f6d`) | Migration ainda não aplicada no Supabase; Resend continua por configurar |
 | 2026-12-15 | PR #88 — `ux/modelos-gallery-discovery` | Pesquisa e filtros acessíveis na galeria de modelos | CI passou; integrado em `main` (`5be7498`) | Integrado |
 | 2026-12-15 | PR #89 — `ux/creation-form-guidance` | Orientação do formulário de criação, campos opcionais e passo de pré-visualização | CI passou, incluindo build; integrado em `main` (`91c57ca`) | Integrado; os testes específicos do formulário foram adicionados ao comando CI no lote seguinte |
-| 2026-12-15 | PR #90 — `ux/preview-mobile-editing` | Clarificar edição em computador/telemóvel e incluir testes de UX de criação/pré-visualização no CI | Em validação | Aguardar CI completa antes de integrar |
+| 2026-12-15 | PR #90 — `ux/preview-mobile-editing` | Clarificar edição em computador/telemóvel e reforçar testes de criação/pré-visualização | CI passou; integrado em `main` | Integrado |
+| 2026-12-15 | PR #91–#92 — UX do editor | Contagem/validação dos serviços e orientação de edição | CI passou; integrados em `main` | Integrados |
+| 2026-12-15 | PR #93 — `ux/account-sites-discovery` | Pesquisa e filtros na área de sites | CI do PR e da main passaram; integrado em `main` (`cee8afa`) | Integrado |
+| 2026-12-15 | PR #94 — `ux/editor-image-upload-safety` | Bloqueio de uploads concorrentes e formatos consistentes no editor | CI completo passou; integrado em `main` (`a2cecbd`) | Integrado |
+| 2026-12-15 | PR #95 — `ux/domain-status-consistency` | Estados de domínio uniformes nos cartões e detalhe da conta | CI completo passou; integrado em `main` (`4b8d4fd`) | Integrado |
+| 2026-12-15 | PR #96 — `ux/editor-save-feedback` | Feedback de alterações por guardar e proteção de uploads/pré-compra | CI completo passou; integrado em `main` (`83c3b34`); deployment READY | Integrado |
 
 ### Segurança de recuperação de sites — integrada em `main`
 
@@ -169,30 +173,23 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 ### Atualização UX — editor de sites (15-12-2026)
 
-- Em preparação no PR #91: tornar visível, junto ao campo de serviços, a contagem em tempo real face ao limite de 12 serviços e explicar o limite de 60 caracteres por serviço. Quando o utilizador ultrapassa o limite, avisar que apenas os primeiros 12 serão guardados (comportamento já aplicado pela validação do servidor).
-
+- PR #91 integrado: contagem em tempo real de serviços e orientação dos limites no editor.
 
 ### Atualização UX — validação preventiva dos serviços (15-12-2026)
 
-- Em preparação no PR #92: a contagem do editor passa a refletir os serviços únicos após normalização/truncagem, alinhada com a validação do servidor. Aviso explícito para linhas que excedam 60 caracteres e serão cortadas ao guardar.
-
+- PR #92 integrado: contagem alinhada com a normalização do servidor, aviso de linhas longas e correção da edição dos serviços.
 
 ### Atualização UX — pesquisa e filtros da área de sites (15-12-2026)
 
-- Em preparação no PR seguinte: pesquisa instantânea por nome, cidade, tipo, endereço SiteFácil e domínio próprio; filtros por todos, online, atenção e por pagar; contagem acessível de resultados; estado vazio com limpeza dos filtros. Sem alterações aos dados, pagamentos ou APIs.
-
+- PR #93 integrado: pesquisa por nome, cidade, tipo e domínios; filtros de estado, contagem acessível e estados vazios.
 
 ### Atualização UX — estados de domínios na área de cliente (15-12-2026)
 
-- PR #94 integrado em `main` (`a2cecbd`); CI completo passou e o check Vercel reportou sucesso.
-- Em preparação no branch `ux/domain-status-consistency`: centralizar os rótulos e tons visuais dos estados de domínio para que os cartões e a página de detalhe apresentem a mesma informação.
-- Alteração apenas de apresentação; sem chamadas externas, alterações a dados, pagamentos ou configuração de fornecedores.
+- PR #95 integrado em `main` (`4b8d4fd`): centraliza rótulos e tons visuais nos cartões e na página de detalhe. Estados desconhecidos são apresentados prudentemente como “Em processamento”. CI completo passou e deployment Vercel READY foi verificado antes do PR #96.
 
 
 ## Atualização UX — feedback de gravação do editor (15-12-2026)
 
-- PR #96 — `ux/editor-save-feedback`: identifica as áreas alteradas (textos/cores, dados do negócio e fotografias) e mostra quando está a enviar imagens ou a guardar.
-- Protege também a pré-compra contra uploads concorrentes e bloqueia os controlos de fotografia enquanto decorrem operações de gravação/criação.
-- Mantém o feedback acessível e adiciona testes de regressão.
-- Alteração apenas de apresentação; sem mudanças a persistência, APIs, pagamentos ou serviços externos.
-- CI pendente; não integrar antes de todos os controlos passarem.
+- PR #96 integrado em `main` (`83c3b34`): identifica as áreas alteradas e comunica o envio de fotografias e a gravação. Protege a pré-compra contra uploads concorrentes e bloqueia os controlos de fotografia durante operações em curso.
+- CI completo passou; deployment de produção confirmado READY.
+- PR #97 em validação: lock síncrono para serializar gravações e uploads no editor da conta, com testes de regressão. A primeira execução detetou uma asserção de teste desatualizada; corrigida para refletir o novo lock. Sem alterações a persistência, APIs, pagamentos ou serviços externos.
