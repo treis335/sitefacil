@@ -29,7 +29,7 @@ export default function TopoConta() {
     if (consentido) {
       try { cache = JSON.parse(localStorage.getItem(CHAVE) ?? "null"); } catch {}
     } else {
-      esquecerSessaoLocal();
+      try { localStorage.removeItem(CHAVE); } catch {}
     }
     if (cache && Date.now() - cache.t < 120_000) {
       cacheMemoria.current = { eu: { nome: cache.nome, email: cache.email, papel: cache.papel }, t: cache.t };
