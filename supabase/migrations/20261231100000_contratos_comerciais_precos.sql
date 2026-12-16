@@ -542,6 +542,17 @@ begin
 end;
 $$;
 
+-- Chave de idempotência interna separada da referência de pagamento Stripe.
+create table if not exists public.renovacoes_admin_idempotencia (
+  pedido_id uuid primary key,
+  site_id uuid not null,
+  compra_id uuid not null references public.compras(id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+alter table public.renovacoes_admin_idempotencia enable row level security;
+revoke all on public.renovacoes_admin_idempotencia from public, anon, authenticated;
+grant select, insert, update, delete on public.renovacoes_admin_idempotencia to service_role;
+
 -- Renovação manual pelo painel: valor bloqueado, extensão e compra na mesma transação.
 -- O identificador de pedido torna os retries do formulário idempotentes.
 create or replace function public.registar_renovacao_manual(
@@ -561,7 +572,6 @@ declare
   v_compra uuid;
   v_valor integer;
   v_moeda text;
-  v_referencia text;
 begin
   if p_site_id is null or p_pedido_id is null then
     raise exception 'site e pedido de renovação são obrigatórios';
@@ -570,18 +580,22 @@ begin
     raise exception 'método de pagamento inválido';
   end if;
 
-  v_referencia := 'admin-renovacao:' || p_pedido_id::text;
-  perform pg_advisory_xact_lock(hashtextextended(v_referencia, 0));
+  perform pg_advisory_xact_lock(hashtextextended(p_pedido_id::text, 0));
 
-  select id, valor_cent, moeda into v_compra, v_valor, v_moeda
-    from public.compras
-   where referencia = v_referencia
+  select compra_id into v_compra
+    from public.renovacoes_admin_idempotencia
+   where pedido_id = p_pedido_id
      and site_id = p_site_id
    for update;
   if found then
+    select valor_cent, moeda into v_valor, v_moeda
+      from public.compras
+     where id = v_compra
+     for update;
+    if not found then raise exception 'a compra associada à operação idempotente não existe'; end if;
     return jsonb_build_object('compra_id', v_compra, 'valor_cent', v_valor, 'moeda', v_moeda, 'repetida', true);
   end if;
-  if exists (select 1 from public.compras where referencia = v_referencia) then
+  if exists (select 1 from public.renovacoes_admin_idempotencia where pedido_id = p_pedido_id) then
     raise exception 'o identificador desta renovação já foi utilizado noutro site';
   end if;
 
@@ -606,13 +620,16 @@ begin
   select nome into s_nome from public.sites where id = p_site_id;
   insert into public.compras (
     site_id, dono_id, contrato_comercial_id, email_conta,
-    tipo, estado, metodo, descricao, valor_cent, moeda, referencia
+    tipo, estado, metodo, descricao, valor_cent, moeda
   ) values (
     p_site_id, d.dono_id, cc.id, lower(d.email_conta),
     'renovacao', 'pago', p_metodo,
     'Renovação ' || coalesce(s_nome, 'do site') || ' (12 meses)',
-    cc.preco_renovacao_total_cent, cc.moeda, v_referencia
+    cc.preco_renovacao_total_cent, cc.moeda
   ) returning id, valor_cent, moeda into v_compra, v_valor, v_moeda;
+
+  insert into public.renovacoes_admin_idempotencia (pedido_id, site_id, compra_id)
+  values (p_pedido_id, p_site_id, v_compra);
 
   update public.sites_donos
      set renova_em = greatest(now(), d.renova_em) + interval '12 months'
