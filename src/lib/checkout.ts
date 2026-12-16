@@ -126,9 +126,6 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     ? `${origem}/conta/sites/${st.id}?pagamento=cancelado`
     : `${origem}/comprar/${encodeURIComponent(st.tipo)}?estilo=${encodeURIComponent(st.estilo ?? "moderno")}&pagamento=cancelado`;
   let descricaoCheckout: string | undefined;
-  if (["site", "renovacao"].includes(k.tipo) && !k.contrato_comercial_id) {
-    throw new ErroPagamento("Esta compra ainda não tem um preço comercial confirmado. Não foi aberto qualquer pagamento. Crie um novo pedido ou contacte o apoio.", 409);
-  }
   const metadata: Stripe.MetadataParam = {
     site_id: st.id,
     compra_id: k.id,
