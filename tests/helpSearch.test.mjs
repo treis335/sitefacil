@@ -12,8 +12,8 @@ function guiaEncontrado(consulta) {
       titulo: guia.titulo,
       pontos: pontuarAjudaPesquisa(
         consulta,
-        [guia.titulo, guia.resumo, guia.categoria, ...guia.palavrasChave, ...guia.passos.map((p) => p.titulo + " " + p.descricao), ...(guia.verificacoes ?? [])].join(" "),
-      ),
+        [guia.resumo, guia.categoria, ...guia.palavrasChave, ...guia.passos.map((p) => p.titulo + " " + p.descricao), ...(guia.verificacoes ?? [])].join(" "),
+      ) + pontuarAjudaPesquisa(consulta, guia.titulo) * 4,
     }))
     .filter((resultado) => resultado.pontos > 0)
     .sort((a, b) => b.pontos - a.pontos);
@@ -60,7 +60,7 @@ test("os novos guias usam apenas capacidades presentes no produto", () => {
     "Enviar um pedido de apoio e acompanhar a resposta",
     "Consultar compras e perceber a faturação",
   ]) assert.ok(guias.includes(titulo), "Falta guia: " + titulo);
-  const imagens = AJUDA_GUIAS.find((guia) => guia.titulo.includes("fotografias"));
+  const imagens = AJUDA_GUIAS.find((guia) => guia.titulo === "Enviar fotografias e resolver falhas de carregamento");
   assert.ok(imagens?.passos.some((passo) => passo.descricao.includes("1,5 MB")));
   assert.ok(imagens?.verificacoes?.some((item) => item.includes("JPG, PNG ou WebP")));
 });
