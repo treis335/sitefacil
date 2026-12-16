@@ -27,5 +27,8 @@ test("centro de operações exige autenticação administrativa e apresenta exec
     assert.ok(page.includes(tarefa));
   }
   assert.match(page, /Histórico de execuções/);
+  assert.match(page, /Configuração do ambiente/);
+  assert.match(page, /process\.env\.STRIPE_SECRET_KEY/);
+  assert.match(page, /Não representam um teste de disponibilidade/);
   assert.match(layout, /"\/admin\/operacoes", "Operações"/);
 });
