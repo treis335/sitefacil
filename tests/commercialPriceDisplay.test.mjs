@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const ler = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const config = ler("src/lib/config.ts");
+const availability = ler("src/lib/precos.ts");
 const home = ler("src/app/page.tsx");
 const checkoutUi = ler("src/components/Comprar.tsx");
 const faq = ler("src/lib/ajuda.ts");
@@ -84,4 +85,16 @@ test("painel administrativo usa renovação transacional e idempotente", () => {
   assert.ok(adminPage.includes("pedidoId"));
   assert.doesNotMatch(adminDb, /RENOVACAO \* 100/);
   assert.doesNotMatch(adminPage, /RENOVACAO/);
+});
+
+test("a oferta de fundador é mostrada apenas enquanto existem vagas confirmadas", () => {
+  assert.ok(availability.includes('from("ofertas_fundador_lugares")'));
+  assert.ok(availability.includes('item.estado === "consumido"'));
+  assert.ok(availability.includes('Date.parse(item.reservado_ate) > agora'));
+  assert.ok(availability.includes("return 0;"));
+  assert.ok(home.includes("vagasFundadorDisponiveis"));
+  assert.ok(home.includes("vagasFundador > 0"));
+  assert.ok(checkoutUi.includes("fundadoresDisponiveis"));
+  assert.ok(checkoutUi.includes("ofertaFundadorDisponivel"));
+  assert.ok(checkoutUi.includes("Preço regular"));
 });
