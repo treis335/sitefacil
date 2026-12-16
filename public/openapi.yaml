@@ -142,6 +142,11 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro: { type: string }
     CriarProposta:
       type: object
       required: [tipo, nome, cidade, telefone, servicos]
@@ -248,8 +253,3 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Erro' }
-    Erro:
-      type: object
-      required: [erro]
-      properties:
-        erro: { type: string }
