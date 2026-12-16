@@ -10,6 +10,32 @@ const CHAVE = "sf_u";
 const temSessao = () => document.cookie.split("; ").some((c) => /^sb-[^=]*-auth-token/.test(c));
 const marcar = (on: boolean) => document.documentElement.classList.toggle("sf-in", on);
 const preferenciasAceites = () => document.cookie.split(";").some((c) => c.trim() === "sf_consent=all");
+function lerCachePerfil(): (Eu & { t: number }) | null {
+  if (!preferenciasAceites()) {
+    try { localStorage.removeItem(CHAVE); } catch {}
+    return null;
+  }
+  try {
+    const raw = JSON.parse(localStorage.getItem(CHAVE) ?? "null") as Partial<Eu & { t: number }> | null;
+    const idade = typeof raw?.t === "number" ? Date.now() - raw.t : Infinity;
+    if (
+      !raw ||
+      typeof raw.nome !== "string" ||
+      typeof raw.email !== "string" ||
+      !["cliente", "parceiro", "admin"].includes(String(raw.papel)) ||
+      !Number.isSafeInteger(raw.t) ||
+      idade < 0 ||
+      idade >= 120_000
+    ) {
+      localStorage.removeItem(CHAVE);
+      return null;
+    }
+    return raw as Eu & { t: number };
+  } catch {
+    try { localStorage.removeItem(CHAVE); } catch {}
+    return null;
+  }
+}
 export const esquecerSessaoLocal = () => { try { localStorage.removeItem(CHAVE); } catch {} marcar(false); };
 
 // Substitui o botão "Entrar" por um avatar com menu quando a pessoa tem sessão iniciada.
@@ -25,13 +51,8 @@ export default function TopoConta() {
     if (!temSessao()) { esquecerSessaoLocal(); cacheMemoria.current = null; setEu(null); return; }
     marcar(true);
     const consentido = preferenciasAceites();
-    let cache: (Eu & { t: number }) | null = null;
-    if (consentido) {
-      try { cache = JSON.parse(localStorage.getItem(CHAVE) ?? "null"); } catch {}
-    } else {
-      try { localStorage.removeItem(CHAVE); } catch {}
-    }
-    if (cache && Date.now() - cache.t < 120_000) {
+    const cache = lerCachePerfil();
+    if (cache) {
       cacheMemoria.current = { eu: { nome: cache.nome, email: cache.email, papel: cache.papel }, t: cache.t };
       setEu(cache);
       return;
