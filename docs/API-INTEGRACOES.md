@@ -85,6 +85,15 @@ console.log(resultado.id, resultado.url);
 - Respostas de autenticação inválida não revelam se uma chave existe.
 - Revogar uma chave bloqueia imediatamente novos pedidos.
 
+## Consultar o estado de registos
+
+As permissões de leitura são independentes das permissões de criação. Uma chave só pode consultar registos que a própria integração criou ou que foram gerados a partir de uma oportunidade dessa integração.
+
+- `GET /api/v1/propostas/{id}` — requer `propostas:read`. Devolve o identificador, estado, datas de criação/expiração e se a demonstração já foi convertida. Não devolve os dados pessoais nem o conteúdo do site.
+- `GET /api/v1/oportunidades/{id}` — requer `prospeccao:read`. Devolve o estado da oportunidade e, quando existe, o estado/datas da demonstração associada. Não devolve contactos, notas internas ou dados da fonte.
+
+Ambos os pedidos usam o mesmo cabeçalho `Authorization: Bearer`, respeitam o limite horário da integração, são registados nas métricas e respondem com `Cache-Control: no-store`. Um identificador pertencente a outra integração é tratado como inexistente (`404`), para não revelar registos de terceiros.
+
 ## Respostas HTTP e repetição
 
 | Código | Significado | Ação recomendada |
