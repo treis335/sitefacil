@@ -6,6 +6,7 @@ const ler = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8
 const page = ler("src/app/admin/lancamento/page.tsx");
 const layout = ler("src/app/admin/layout.tsx");
 const checkout = ler("src/app/api/stripe/checkout/route.ts");
+const stripeLib = ler("src/lib/stripe.ts");
 const domains = ler("src/app/conta/dominios/page.tsx");
 const config = ler("src/lib/config.ts");
 
@@ -24,7 +25,7 @@ test("o painel separa dependências pagas de tarefas sem custos", () => {
 });
 
 test("a prontidão Stripe nunca apresenta Live como autorizado", () => {
-  assert.ok(page.includes('chaveStripe.startsWith("sk_test_")'));
+  assert.ok(stripeLib.includes('startsWith("sk_test_")'));
   assert.ok(page.includes("stripeTeste"));
   assert.ok(checkout.includes("!stripeAtivo() || !modoTeste()"));
   assert.ok(page.includes("Stripe Live não está autorizado"));
@@ -50,7 +51,7 @@ test("o plano de lançamento reflete as últimas validações e não reabre cust
   assert.ok(plano.includes("PR #136"));
   assert.ok(plano.includes("PR #138"));
   assert.ok(plano.includes("PR #139"));
-  assert.ok(plano.includes("Em espera por custos"));
+  assert.ok(plano.includes("Custos em espera"));
   assert.ok(plano.includes("Não executar DDL remoto sem aprovação específica"));
   assert.ok(!plano.includes("CI da main #543 concluída com sucesso"));
 });
