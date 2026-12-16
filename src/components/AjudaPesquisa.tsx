@@ -18,11 +18,14 @@ export default function AjudaPesquisa() {
     const guias = AJUDA_GUIAS
       .map((item) => ({
         item,
-        pontos: pontuarAjudaPesquisa(termo, item.titulo) * 4 + pontuarAjudaPesquisa(termo, [
-          item.resumo, item.categoria, ...item.palavrasChave,
-          ...item.passos.map((p) => p.titulo + " " + p.descricao),
-          ...(item.verificacoes ?? []),
-        ].join(" ")),
+        pontos:
+          pontuarAjudaPesquisa(termo, item.titulo) * 4 +
+          pontuarAjudaPesquisa(termo, item.palavrasChave.join(" ")) * 3 +
+          pontuarAjudaPesquisa(termo, [
+            item.resumo, item.categoria,
+            ...item.passos.map((p) => p.titulo + " " + p.descricao),
+            ...(item.verificacoes ?? []),
+          ].join(" ")),
       }))
       .filter(({ item, pontos }) => categoriaOk(item) && pontos > 0)
       .sort((a, b) => b.pontos - a.pontos)
