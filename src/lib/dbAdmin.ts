@@ -101,10 +101,10 @@ export async function definirPapel(id: string, papel: string, codigo: string) {
   return { antes: { papel: (antes as any)?.papel ?? "cliente", codigo: (antes as any)?.codigo_ref ?? "" }, depois: { papel, codigo: cod } };
 }
 
-export async function contratoComercialPorSite(siteId: string): Promise<{ categoria: "founder" | "regular"; precoPrimeiroAnoTotalCent: number; precoRenovacaoTotalCent: number; moeda: "EUR" } | null> {
+export async function contratoComercialPorSite(siteId: string): Promise<{ categoria: "founder" | "regular"; precoPrimeiroAnoTotalCent: number; precoRenovacaoTotalCent: number; moeda: "EUR"; ambienteTeste: boolean } | null> {
   const { data, error } = await sbAdmin()
     .from("contratos_comerciais")
-    .select("categoria, preco_primeiro_ano_total_cent, preco_renovacao_total_cent, moeda")
+    .select("categoria, preco_primeiro_ano_total_cent, preco_renovacao_total_cent, moeda, ambiente_teste")
     .eq("site_id", siteId)
     .eq("estado", "ativo")
     .maybeSingle();
@@ -124,6 +124,7 @@ export async function contratoComercialPorSite(siteId: string): Promise<{ catego
     precoPrimeiroAnoTotalCent: x.preco_primeiro_ano_total_cent,
     precoRenovacaoTotalCent: x.preco_renovacao_total_cent,
     moeda: "EUR",
+    ambienteTeste: x.ambiente_teste === true,
   };
 }
 
