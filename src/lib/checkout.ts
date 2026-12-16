@@ -110,6 +110,7 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
   const cancelar = k.tipo === "renovacao"
     ? `${origem}/conta/sites/${st.id}?pagamento=cancelado`
     : `${origem}/comprar/${encodeURIComponent(st.tipo)}?estilo=${encodeURIComponent(st.estilo ?? "moderno")}&pagamento=cancelado`;
+  let descricaoCheckout: string | undefined;
   const metadata: Stripe.MetadataParam = {
     site_id: st.id,
     compra_id: k.id,
@@ -136,6 +137,13 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     if ((k.tipo === "renovacao" && contrato.estado !== "ativo") || (k.tipo === "site" && contrato.estado !== "reservado")) {
       throw new ErroPagamento("O contrato não está no estado esperado para este pagamento. Volte a tentar.", 409);
     }
+    const renovacaoFormatada = new Intl.NumberFormat("pt-PT", {
+      style: "currency",
+      currency: contrato.moeda,
+    }).format(contrato.preco_renovacao_total_cent / 100);
+    descricaoCheckout = k.tipo === "site"
+      ? `Primeiro ano de serviço. Renovação anual contratada: ${renovacaoFormatada}, num pagamento único após aviso; sem débito automático.`
+      : `Renovação do serviço por 12 meses. O preço anual está bloqueado no contrato.`;
     Object.assign(metadata, {
       contrato_comercial_id: contrato.id,
       categoria_preco: contrato.categoria,
@@ -150,7 +158,7 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     locale: "pt",
     customer_email: u.email,
     client_reference_id: st.id,
-    line_items: [{ quantity: 1, price_data: { currency: String(k.moeda ?? "EUR").toLowerCase(), unit_amount: k.valor_cent, tax_behavior: "inclusive", product_data: { name: String(k.descricao).slice(0, 250), tax_code: process.env.STRIPE_TAX_CODE || "txcd_10000000" } } }],
+    line_items: [{ quantity: 1, price_data: { currency: String(k.moeda ?? "EUR").toLowerCase(), unit_amount: k.valor_cent, tax_behavior: "inclusive", product_data: { name: String(k.descricao).slice(0, 250), ...(descricaoCheckout ? { description: descricaoCheckout.slice(0, 500) } : {}), tax_code: process.env.STRIPE_TAX_CODE || "txcd_10000000" } } }],
     metadata,
     payment_intent_data: { metadata },
     success_url: `${origem}/comprar/sucesso?s={CHECKOUT_SESSION_ID}`,
