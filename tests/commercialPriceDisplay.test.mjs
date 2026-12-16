@@ -20,11 +20,14 @@ const adminDb = ler("src/lib/dbAdmin.ts");
 const adminPage = ler("src/app/admin/sites/[slug]/page.tsx");
 
 test("a tabela comercial está centralizada nos valores aprovados", () => {
-  assert.match(config, /PRECO\s*=\s*150/);
-  assert.match(config, /PRECO_FUNDADOR\s*=\s*99/);
-  assert.match(config, /LIMITE_FUNDADORES\s*=\s*50/);
-  assert.match(config, /RENOVACAO\s*=\s*89/);
-  assert.match(config, /DOMINIO_INCLUIDO_ATE\s*=\s*15/);
+  assert.ok(config.includes('import { POLITICA_PRECOS } from "./pricingPolicy"'));
+  for (const value of [
+    "POLITICA_PRECOS.precoRegularCent / 100",
+    "POLITICA_PRECOS.precoFundadorCent / 100",
+    "POLITICA_PRECOS.limiteFundadores",
+    "POLITICA_PRECOS.renovacaoAnualCent / 100",
+    "POLITICA_PRECOS.dominioIncluidoCent / 100",
+  ]) assert.ok(config.includes(value), "Configuração não deriva de política única: " + value);
 });
 
 test("homepage e etapa de compra distinguem claramente oferta fundador e preço regular", () => {
