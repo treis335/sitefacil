@@ -185,6 +185,9 @@ when (
 )
 execute function public.prolongar_reserva_contrato_ao_associar_checkout();
 
+revoke all on function public.prolongar_reserva_contrato_ao_associar_checkout() from public, anon, authenticated;
+grant execute on function public.prolongar_reserva_contrato_ao_associar_checkout() to service_role;
+
 -- Reserva o preço dos primeiros 50 clientes de forma serializada.
 -- Uma vaga só é consumida definitivamente quando o webhook ativa o contrato.
 create or replace function public.reservar_contrato_comercial(
