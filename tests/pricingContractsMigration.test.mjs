@@ -52,10 +52,11 @@ test("o checkout compara o montante da compra com o contrato antes de chamar Str
 });
 
 test("o webhook valida o preço do contrato antes de publicar ou renovar", () => {
-  assert.ok(migration.includes("cc.preco_primeiro_ano_total_cent <> c.valor_cent"));
-  assert.ok(migration.includes("cc.preco_renovacao_total_cent <> c.valor_cent"));
-  assert.ok(migration.indexOf("cc.preco_primeiro_ano_total_cent <> c.valor_cent") < migration.indexOf("update public.compras"));
-  assert.ok(migration.includes("set estado = 'ativo', reservado_ate = null"));
+  const cumprimento = migration.slice(migration.indexOf("create or replace function public.cumprir_compra"));
+  assert.ok(cumprimento.includes("cc.preco_primeiro_ano_total_cent <> c.valor_cent"));
+  assert.ok(cumprimento.includes("cc.preco_renovacao_total_cent <> c.valor_cent"));
+  assert.ok(cumprimento.indexOf("cc.preco_primeiro_ano_total_cent <> c.valor_cent") < cumprimento.indexOf("update public.compras"));
+  assert.ok(cumprimento.includes("set estado = 'ativo', reservado_ate = null"));
 });
 
 test("a renovação obtém o preço anual do contrato sem receber um preço do browser", () => {
