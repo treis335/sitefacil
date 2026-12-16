@@ -44,6 +44,7 @@ test("a pesquisa encontra orientação específica sobre faturas e formatos de i
 test("consultas vazias não escondem conteúdo e termos sem relação não devolvem falsos resultados", () => {
   assert.equal(pontuarAjudaPesquisa("", "qualquer conteúdo"), 1);
   assert.equal(pontuarAjudaPesquisa("criptomoeda mineração", "Como editar fotografias no site"), 0);
+  assert.equal(pontuarAjudaPesquisa("como que"), 0);
 });
 
 test("o Centro de Ajuda ordena guias e respostas pela relevância da pesquisa", () => {
