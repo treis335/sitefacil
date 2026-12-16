@@ -67,11 +67,10 @@ export function normalizarTextoAjuda(valor: string): string {
 export function pontuarAjudaPesquisa(consulta: string, conteudo: string): number {
   const q = normalizarTextoAjuda(consulta);
   if (!q) return 1;
-  const texto = normalizarTextoAjuda(conteudo);
-  if (texto.includes(q)) return 1000 + q.length;
-
   const palavras = [...new Set(q.split(" ").filter((palavra) => palavra.length > 1 && !STOP_WORDS.has(palavra)))];
   if (!palavras.length) return 0;
+  const texto = normalizarTextoAjuda(conteudo);
+  if (texto.includes(q)) return 1000 + q.length;
 
   let correspondencias = 0;
   let diretas = 0;
