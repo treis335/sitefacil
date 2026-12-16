@@ -6,7 +6,7 @@ import { POLITICA_PRECOS } from "./pricingPolicy";
  * Reservas temporárias só contam enquanto não expirarem; lugares consumidos nunca são libertados.
  * Usa COUNT no servidor para não descarregar o histórico de reservas expiradas.
  */
-export async function vagasFundadorDisponiveis(agora = Date.now()): Promise<number> {
+export async function vagasFundadorDisponiveis(agora = Date.now()): Promise<number | null> {
   try {
     const sb = sbAdmin();
     const [consumidos, reservados] = await Promise.all([
@@ -24,6 +24,6 @@ export async function vagasFundadorDisponiveis(agora = Date.now()): Promise<numb
     return Math.max(0, POLITICA_PRECOS.limiteFundadores - ocupadas);
   } catch (error) {
     console.error("[precos] não foi possível confirmar vagas de fundador:", error instanceof Error ? error.message : "erro desconhecido");
-    return 0;
+    return null;
   }
 }
