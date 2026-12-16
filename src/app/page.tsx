@@ -36,7 +36,7 @@ const perguntas: [string, string][] = [
   ["Quanto tempo demora?", "Poucos minutos. Assim que concluir a compra, o site fica online."],
   ["E depois do primeiro ano?", `Os ${PRECO} € incluem o primeiro ano de alojamento. A partir do segundo ano, a renovação custa ${RENOVACAO} € por ano. Se não quiser renovar, o site deixa de estar publicado.`],
   ["Posso ver antes de comprar?", "Sim. Vê o site com os seus dados antes de finalizar a compra."],
-  ["E se quiser mudar alguma coisa?", "Diga-nos o que pretende alterar e tratamos disso por si."],
+  ["E se quiser mudar alguma coisa?", "Depois de publicado, pode entrar na sua conta e editar os textos, dados do negócio, serviços e fotografias diretamente no seu site."],
 ];
 
 const dominioDoPedido = cache(async () => {
