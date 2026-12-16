@@ -51,3 +51,27 @@ export async function revogarIntegracao(fd: FormData) {
     .eq("id", id).eq("ativo", true);
   revalidatePath("/admin/integracoes");
 }
+
+
+export type ResultadoPermissoesIntegracao = { ok: true } | { ok: false; erro: string };
+
+export async function atualizarScopesIntegracao(fd: FormData): Promise<ResultadoPermissoesIntegracao> {
+  await exigirAdmin();
+  const id = String(fd.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, erro: "Integração inválida." };
+  const scopes = [
+    fd.get("propostasCreate") === "on" ? "propostas:create" : null,
+    fd.get("propostasRead") === "on" ? "propostas:read" : null,
+    fd.get("prospeccaoCreate") === "on" ? "prospeccao:create" : null,
+    fd.get("prospeccaoRead") === "on" ? "prospeccao:read" : null,
+  ].filter((scope): scope is string => Boolean(scope));
+  if (scopes.length === 0) return { ok: false, erro: "Selecione pelo menos uma permissão." };
+
+  const { data, error } = await sbAdmin().from("propostas_integracoes")
+    .update({ scopes, atualizado_em: new Date().toISOString() })
+    .eq("id", id).eq("ativo", true)
+    .select("id").maybeSingle();
+  if (error || !data) return { ok: false, erro: "Não foi possível atualizar as permissões desta chave ativa." };
+  revalidatePath("/admin/integracoes");
+  return { ok: true };
+}
