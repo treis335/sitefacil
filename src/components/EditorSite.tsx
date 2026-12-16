@@ -129,7 +129,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     saveLock.current = true;
     setErro(""); setMsg(""); setAGuardar(true);
     try {
-      const r = await fetch("/api/conta/textos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId, textos, dados: atual, ...(imagensAtivas ? { imagens: im } : {}) }) });
+      const r = await fetch("/api/conta/textos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ siteId, textos, ...(dadosAlterados ? { dados: atual } : {}), ...(imagensAtivas && imagensAlteradas ? { imagens: im } : {}) }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.erro || "Não foi possível guardar.");
       setGuardado(d.textos ?? textos);
@@ -145,11 +145,11 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   return (
     <>
       <div className="ed-barra">
-        <p className="ed-barra-txt" aria-live="polite" aria-atomic="true" aria-busy={aGuardar || aEnviar}>{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : aGuardar ? <b className="ok">A guardar as alterações...</b> : aEnviar ? "A enviar fotografia..." : alterado && !dadosValidos ? <b className="erro" role="alert">{erroDados}</b> : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? <>Tem alterações por guardar: <strong>{descricaoAlteracoes}</strong>.</> : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
+        <p className="ed-barra-txt" aria-live="polite" aria-atomic="true" aria-busy={aGuardar || aEnviar}>{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : aGuardar ? <b className="ok">A guardar as alterações...</b> : aEnviar ? "A enviar fotografia..." : dadosAlterados && !dadosValidos ? <b className="erro" role="alert">{erroDados}</b> : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? <>Tem alterações por guardar: <strong>{descricaoAlteracoes}</strong>.</> : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
         <div className="linha">
           {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar || aEnviar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>
-          <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar || !servicosValidos || !dadosValidos} title={!dadosValidos ? erroDados : !servicosValidos ? "Corrija a lista de serviços antes de guardar." : undefined} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
+          <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar || (dadosAlterados && (!servicosValidos || !dadosValidos))} title={dadosAlterados && !dadosValidos ? erroDados : dadosAlterados && !servicosValidos ? "Corrija a lista de serviços antes de guardar." : undefined} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
         </div>
       </div>
 
