@@ -216,3 +216,11 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - Mantém-se o hero claro, a galeria de modelos e a secção de preço; a alternância cria hierarquia sem transformar a página inteira num tema escuro.
 - Inclui teste de regressão para estrutura, contraste textual e breakpoint mobile.
 - Sem alterações a preços, conteúdo comercial, autenticação, dados, pagamentos ou integrações.
+
+
+### Validação preventiva dos dados do negócio no editor — 16-12-2026
+
+- Em preparação no branch `ux/editor-business-data-validation`: o editor reutiliza a mesma validação de dados do servidor antes de ativar a gravação.
+- Se o nome, cidade, telefone, email ou serviços não forem válidos, apresenta a mensagem devolvida pela validação partilhada e impede o envio.
+- Evita que o cliente só descubra um erro depois de carregar em Guardar; sem alterações a APIs, persistência, pagamentos ou domínios.
+- Inclui testes de regressão para a validação e para a mensagem acessível.
