@@ -9,7 +9,7 @@
 | Preço de tabela, primeiro ano | 150 € |
 | Oferta fundador, primeiros 50 clientes pagos | 99 € |
 | Renovação anual, todos os clientes | 89 € |
-| Domínio standard incluído | até 15 €/ano |
+| Domínio standard, após ativação do registo próprio | até 15 €/ano |
 | Domínio acima do teto | paga apenas a diferença |
 
 Os lugares de fundador devem ser reservados de forma atómica e temporária; só passam a definitivos após confirmação do pagamento pelo webhook. Reservas expiradas são libertadas. O preço inicial e o preço de renovação ficam registados como snapshot no contrato e nas compras, não são recalculados a partir da tabela atual.
