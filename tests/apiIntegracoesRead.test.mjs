@@ -9,6 +9,11 @@ const migration = readFileSync(new URL("../supabase/migrations/20261216130854_ap
 const createProposal = readFileSync(new URL("../src/app/api/v1/propostas/route.ts", import.meta.url), "utf8");
 const proposalLibrary = readFileSync(new URL("../src/lib/propostas.ts", import.meta.url), "utf8");
 
+const adminAction = readFileSync(new URL("../src/app/admin/integracoes/acoes.ts", import.meta.url), "utf8");
+const adminUi = readFileSync(new URL("../src/app/admin/integracoes/IntegracoesAdmin.tsx", import.meta.url), "utf8");
+const leadAction = readFileSync(new URL("../src/app/admin/oportunidades/acoes.ts", import.meta.url), "utf8");
+
+
 test("endpoints de leitura exigem autenticação ativa, scope e rate limit", () => {
   assert.match(auth, /formatoChaveIntegracao\(token\)/);
   assert.match(auth, /hashChaveIntegracao\(token\)/);
@@ -43,4 +48,17 @@ test("migração permite scopes mínimos e associa propostas às integrações",
 test("propostas criadas por API guardam a integração proprietária", () => {
   assert.match(createProposal, /integracaoId: integracao\.id/);
   assert.match(proposalLibrary, /integracao_id: opcoes\.integracaoId \?\? null/);
+});
+
+test("painel só cria chaves com permissões explícitas e permite os quatro scopes", () => {
+  for (const field of ["propostasCreate", "propostasRead", "prospeccaoCreate", "prospeccaoRead"]) {
+    assert.ok(adminAction.includes(field));
+    assert.ok(adminUi.includes(`name="${field}"`));
+  }
+  assert.match(adminAction, /scopes\.length === 0/);
+});
+
+test("demonstrações criadas a partir de oportunidades mantêm a integração de origem", () => {
+  assert.match(leadAction, /origem_integracao_id/);
+  assert.match(leadAction, /integracaoId: lead\.origem_integracao_id/);
 });
