@@ -14,7 +14,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 | ID | Área | Estado | Evidência / condição |
 |---|---|---|---|
-| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment de produção do commit `83c3b34` (PR #96) em READY na última verificação de 15-12-2026. Conta atualmente Hobby: upgrade Pro obrigatório antes de uso comercial |
+| SF-001 | Aplicação Next.js / Vercel | Implementado; deployment verificado | Projeto ligado ao GitHub; deployment de produção do commit `7297557` (PR #114) em READY e smoke tests HTTP 200 para `/api` e `/openapi.yaml` em 16-12-2026. Conta atualmente Hobby: upgrade para plano compatível obrigatório antes de uso comercial |
 | SF-002 | Supabase e modelo de dados | Implementado / em auditoria | Projeto remoto acessível; tabelas e RPCs de checkout verificadas; a ligação não devolveu histórico de migrations. Não executar SQL para reconstruir o histórico sem plano seguro |
 | SF-003 | Stripe e ciclo de pagamento | Implementado em código; validação integrada pendente | Webhook Test Mode configurado com eventos tratados pelo código; sem produtos/preços pré-criados (preços dinâmicos); sem pagamento de teste executado |
 | SF-004 | Criação de sites e modelos | Implementado / em auditoria | Rotas e componentes existentes; cobertura ponta a ponta incompleta |
@@ -27,7 +27,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; recuperação por email confirmado preparada no PR #84 (migration ainda por aplicar); fiabilidade de entrega Resend integrada no PR #85; migration ainda por aplicar; reembolsos, testes E2E e validação integrada continuam pendentes; quota de imagens em implementação, migration por aplicar |
+| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; recuperação por email confirmado preparada no PR #84 (migration ainda por aplicar); hardening de `novo_perfil()` e `reivindicar_sites()` preparado no PR #117 (migration ainda por aplicar); fiabilidade de entrega Resend integrada no PR #85; migration ainda por aplicar; reembolsos, testes E2E e validação integrada continuam pendentes; quota de imagens em implementação, migration por aplicar |
 | SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
@@ -143,11 +143,13 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | 2026-12-15 | PR #95 — `ux/domain-status-consistency` | Estados de domínio uniformes nos cartões e detalhe da conta | CI completo passou; integrado em `main` (`4b8d4fd`) | Integrado |
 | 2026-12-15 | PR #96 — `ux/editor-save-feedback` | Feedback de alterações por guardar e proteção de uploads/pré-compra | CI completo passou; integrado em `main` (`83c3b34`); deployment READY | Integrado |
 
-### Segurança de recuperação de sites — integrada em `main`
+### Segurança de recuperação de sites e funções de identidade — preparada, migrations pendentes
 
 - Migration `20261228000000_reivindicar_sites_email_confirmado.sql` criada para exigir `auth.users.email_confirmed_at` e usar o email canónico de `auth.users` ao associar sites sem dono.
 - Testes estáticos da migration adicionados a `tests/reivindicarSitesMigration.test.mjs` e ao comando `test:domains`.
-- **Estado:** integrada no PR #84; ainda não aplicada no Supabase. Requer execução manual pelo proprietário e confirmação `Success` antes de considerar ativa no projeto remoto.
+- **Estado:** migration integrada no PR #84; ainda não aplicada no Supabase. Requer execução manual pelo proprietário e confirmação `Success` antes de considerar ativa no projeto remoto.
+- PR #117 prepara uma migration adicional para endurecer `novo_perfil()` e `reivindicar_sites()`: fixa `search_path`, revoga EXECUTE da trigger para papéis cliente e exige email confirmado no Auth para reclamar sites.
+- **Estado do PR #117:** migration e testes estáticos preparados; sem execução remota. Aplicação no Supabase depende de autorização explícita separada e verificação posterior de ACL, definição e trigger.
 
 
 ### Quota de imagens — implementação em PR
