@@ -14,23 +14,48 @@ type Integracao = {
   ultimo_uso_em: string | null;
   criado_em: string;
 };
+type Estatistica = { pedidos24h: number; erros24h: number; pedidos7d: number; erros7d: number };
 
 const data = (valor: string | null) => valor ? new Date(valor).toLocaleString("pt-PT", { dateStyle: "medium", timeStyle: "short" }) : "Nunca utilizada";
 
-export default function IntegracoesAdmin({ integracoes }: { integracoes: Integracao[] }) {
+export default function IntegracoesAdmin({
+  integracoes,
+  estatisticas = {},
+  logsIndisponiveis = false,
+}: {
+  integracoes: Integracao[];
+  estatisticas?: Record<string, Estatistica>;
+  logsIndisponiveis?: boolean;
+}) {
   const [resultado, setResultado] = useState<ResultadoCriacaoIntegracao | null>(null);
   const [aCriar, setACriar] = useState(false);
+  const total24h = Object.values(estatisticas).reduce((total, item) => total + item.pedidos24h, 0);
+  const erros24h = Object.values(estatisticas).reduce((total, item) => total + item.erros24h, 0);
 
   async function submeter(fd: FormData) {
     setACriar(true);
     setResultado(null);
-    const r = await criarIntegracao(fd);
-    setResultado(r);
-    setACriar(false);
+    try {
+      const r = await criarIntegracao(fd);
+      setResultado(r);
+    } catch {
+      setResultado({ ok: false, erro: "Não foi possível concluir o pedido. Tente novamente." });
+    } finally {
+      setACriar(false);
+    }
   }
 
   return (
     <>
+      <section className="pcard">
+        <h3>Atividade da API</h3>
+        <p className="nota">Pedidos registados nas últimas 24 horas. Os detalhes por integração incluem também os últimos 7 dias.</p>
+        <div className="pgrid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: 12 }}>
+          <div className="pstat"><b>{total24h}</b><span>Pedidos · 24 h</span></div>
+          <div className="pstat"><b>{erros24h}</b><span>Respostas de erro · 24 h</span></div>
+        </div>
+        {logsIndisponiveis && <p className="nota" role="status">As métricas estão temporariamente indisponíveis. A gestão das chaves continua funcional.</p>}
+      </section>
       <section className="pcard">
         <h3>Nova integração</h3>
         <p className="nota">Crie uma chave individual para um bot ou serviço externo. A chave completa só aparece uma vez.</p>
@@ -41,7 +66,7 @@ export default function IntegracoesAdmin({ integracoes }: { integracoes: Integra
           <label className="check-linha"><input name="prospeccao" type="checkbox" /> Identificar propostas como prospeção</label>
           <button className="btn" disabled={aCriar}>{aCriar ? "A criar…" : "Criar chave de API"}</button>
         </form>
-        {resultado && !resultado.ok && <p className="erro">{resultado.erro}</p>}
+        {resultado && !resultado.ok && <p className="erro" role="alert">{resultado.erro}</p>}
         {resultado?.ok && (
           <div className="admin-ok">
             <b>Chave criada. Copie-a agora; não voltará a ser apresentada.</b>
@@ -52,14 +77,23 @@ export default function IntegracoesAdmin({ integracoes }: { integracoes: Integra
       </section>
       <div className="pseccao"><h2>Integrações existentes</h2><span>{integracoes.length} registos</span></div>
       {integracoes.length === 0 ? <div className="pcard"><p className="nota">Ainda não existem integrações.</p></div> : (
-        <div className="pcard"><ul className="conta-pedidos">{integracoes.map((i) => (
-          <li key={i.id}>
-            <span><b>{i.nome}</b><br /><small><code>{i.key_prefixo}…</code> · {i.ativo ? "Ativa" : "Revogada"}</small><br /><small>Permissões: {i.scopes.join(", ")} · Limite: {i.limite_hora}/h</small><br /><small>Parceiro: {i.parceiro_ref || "Nenhum"} · Último uso: {data(i.ultimo_uso_em)}</small></span>
-            <em>Criada {data(i.criado_em)}
-              {i.ativo && <form action={revogarIntegracao} style={{ marginTop: 8 }}><input type="hidden" name="id" value={i.id} /><button className="btn btn-sec btn-sm">Revogar chave</button></form>}
-            </em>
-          </li>
-        ))}</ul></div>
+        <div className="pcard"><ul className="conta-pedidos">{integracoes.map((i) => {
+          const stats = estatisticas[i.id] ?? { pedidos24h: 0, erros24h: 0, pedidos7d: 0, erros7d: 0 };
+          return (
+            <li key={i.id}>
+              <span>
+                <b>{i.nome}</b><br />
+                <small><code>{i.key_prefixo}…</code> · {i.ativo ? "Ativa" : "Revogada"}</small><br />
+                <small>Permissões: {i.scopes.join(", ")} · Limite: {i.limite_hora}/h</small><br />
+                <small>Parceiro: {i.parceiro_ref || "Nenhum"} · Último uso: {data(i.ultimo_uso_em)}</small><br />
+                <small>Atividade: {stats.pedidos24h} pedidos / 24 h ({stats.erros24h} erros) · {stats.pedidos7d} pedidos / 7 dias ({stats.erros7d} erros)</small>
+              </span>
+              <em>Criada {data(i.criado_em)}
+                {i.ativo && <form action={revogarIntegracao} style={{ marginTop: 8 }}><input type="hidden" name="id" value={i.id} /><button className="btn btn-sec btn-sm">Revogar chave</button></form>}
+              </em>
+            </li>
+          );
+        })}</ul></div>
       )}
     </>
   );
