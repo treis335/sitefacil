@@ -58,6 +58,12 @@ const errors = [
 
 const API_BASE_URL = SITE_URL.replace(/\/+$/, "");
 
+const codeStyle: React.CSSProperties = {
+  margin: 0, padding: "20px", overflowX: "auto", borderRadius: 16,
+  background: "#0b1724", color: "#e5edf5", fontSize: 13, lineHeight: 1.7,
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+};
+
 export default function ApiPage() {
   return (
     <>
