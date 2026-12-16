@@ -40,7 +40,7 @@ test("a referência de parceiro só é persistida e enviada com consentimento ex
   assert.ok(middleware.includes("A referência de parceiro só é guardada depois de consentimento explícito"));
 });
 
-test("a referência local expirada ou inválida é apagada antes de ser usada", () => {
+test("a referência de parceiro não é duplicada em armazenamento local", () => {
   assert.ok(!buy.includes("localStorage"));
   assert.ok(buy.includes("ref: lerRef") === false);
   assert.ok(!consent.includes('localStorage.setItem("sf_ref"'));
@@ -49,7 +49,10 @@ test("a referência local expirada ou inválida é apagada antes de ser usada", 
 
 test("cache do perfil, preferência de instalação e sessão de administração têm finalidade/duração documentadas", () => {
   assert.ok(profileCache.includes('const CHAVE = "sf_u"'));
-  assert.ok(profileCache.includes("Date.now() - cache.t < 120_000"));
+  assert.ok(profileCache.includes("function lerCachePerfil()"));
+  assert.ok(profileCache.includes("typeof raw.nome !== \"string\""));
+  assert.ok(profileCache.includes("!Number.isSafeInteger(raw.t)"));
+  assert.ok(profileCache.includes("idade >= 120_000"));
   assert.ok(profileCache.includes("const consentido = preferenciasAceites()"));
   assert.ok(profileCache.includes("if (consentido) { try { localStorage.setItem(CHAVE"));
   assert.ok(installPrompt.includes("if (preferenciasAceites()) { try { localStorage.setItem(CHAVE"));
