@@ -16,3 +16,7 @@ test("account export fails closed if any source query fails", () => {
   assert.match(source, /status: 503/);
   assert.match(source, /Cache-Control.*private, no-store/);
 });
+
+test("unauthenticated account export response is never cacheable", () => {
+  assert.match(source, /if \(!u\)[\s\S]*?status: 401, headers: \{ "Cache-Control": "private, no-store" \}/);
+});
