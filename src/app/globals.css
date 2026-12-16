@@ -4597,3 +4597,47 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .prop-aviso, .prop-reclamar, .prop-criar { margin-left: 0; margin-right: 0; padding: 15px; }
   .pcard { padding: 14px; }
 }
+
+
+/* Oportunidades — cartões de gestão adaptados a toque e ecrãs estreitos. */
+.admin-oportunidades,
+.admin-oportunidades > * { min-width: 0; }
+.admin-oportunidades .admin-oportunidades-filtros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, .7fr) auto; gap: 10px; align-items: center; margin: 18px 0; }
+.admin-oportunidades .admin-oportunidades-filtros input,
+.admin-oportunidades .admin-oportunidades-filtros select { min-width: 0; }
+.admin-oportunidades-lista { min-width: 0; padding: 14px; }
+.admin-oportunidade-item { min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(170px, .45fr) !important; gap: 14px !important; align-items: start; overflow-wrap: anywhere; }
+.admin-oportunidade-item > span,
+.admin-oportunidade-item > em { min-width: 0; }
+.admin-oportunidade-item > em { display: grid; align-content: start; gap: 8px; }
+.admin-oportunidade-item form { min-width: 0; }
+.admin-oportunidade-item form label { min-width: 0; }
+.admin-oportunidade-item form input,
+.admin-oportunidade-item form select,
+.admin-oportunidade-item form textarea { min-width: 0; }
+.admin-oportunidade-item .btn { white-space: normal; }
+@media (max-width: 979px) {
+  .admin-oportunidades .admin-oportunidades-filtros { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .admin-oportunidades .admin-oportunidades-filtros input,
+  .admin-oportunidades .admin-oportunidades-filtros select,
+  .admin-oportunidades .admin-oportunidades-filtros .btn { width: 100%; min-width: 0; min-height: 46px; }
+  .admin-oportunidades-lista { padding: 10px; }
+  .admin-oportunidade-item { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; padding: 14px 12px !important; }
+  .admin-oportunidade-item > span { overflow-wrap: anywhere; }
+  .admin-oportunidade-item > em { display: grid; justify-items: stretch; gap: 8px; }
+  .admin-oportunidade-item form .btn,
+  .admin-oportunidade-item > em > form .btn { width: 100%; min-height: 44px; justify-content: center; }
+  .admin-oportunidade-item .admin-oportunidade-demo { gap: 12px; padding: 12px; margin-top: 12px !important; border: 1px solid var(--giz); border-radius: 12px; background: var(--papel); }
+  .admin-oportunidade-item .admin-oportunidade-estado { gap: 8px; }
+  .admin-oportunidade-item form select,
+  .admin-oportunidade-item form input { min-height: 44px; }
+}
+@media (min-width: 720px) and (max-width: 979px) {
+  .admin-oportunidades .admin-oportunidades-filtros { grid-template-columns: minmax(0, 1fr) minmax(180px, .7fr) auto; }
+  .admin-oportunidades .admin-oportunidades-filtros .btn { width: auto; }
+}
+@media (max-width: 420px) {
+  .admin-oportunidades-lista { padding: 8px; }
+  .admin-oportunidade-item { padding: 12px 10px !important; }
+  .admin-oportunidade-item small { line-height: 1.55; }
+}
