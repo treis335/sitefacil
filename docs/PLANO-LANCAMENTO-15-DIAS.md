@@ -13,7 +13,8 @@
 | Next.js / CI | CI da main #543 concluída com sucesso; deployment READY no commit c27a1ade; runtime Node 22.x alinhado entre CI e Vercel | Manter CI verde em cada merge |
 | Editor de sites | Regressões de validação independente e comparação JSON corrigidas no PR #113; build atual continua verde | Teste funcional real de texto, cor, imagem, preview e publicação |
 | API pública | Portal /api, quatro operações documentadas, exemplos cURL/Node/Python e OpenAPI 3.1 integrados no PR #114; normalização da URL nos exemplos corrigida no PR #115; /api e /openapi.yaml responderam HTTP 200 na produção | Smoke test HTTP na deployment de produção |
-| API de integrações | Hash de chave, scopes, revogação, quota e isolamento por integração implementados; GET sem credenciais devolve 401/no-store nas duas rotas; os quatro endpoints têm exemplos cURL | Teste autenticado de ponta a ponta com chave de teste dedicada |\n| Área do cliente / privacidade | PRs #122–124: exportação RGPD limitada explicitamente ao utilizador, respostas privadas/no-store e estados de erro distintos para sites, compras e pedidos; CI #543 e deployment READY | Teste funcional com duas contas e falhas simuladas do Supabase |
+| API de integrações | Hash de chave, scopes, revogação, quota e isolamento por integração implementados; GET sem credenciais devolve 401/no-store nas duas rotas; os quatro endpoints têm exemplos cURL | Teste autenticado de ponta a ponta com chave de teste dedicada |
+| Área do cliente / privacidade | PRs #122–124: exportação RGPD limitada explicitamente ao utilizador, respostas privadas/no-store e estados de erro distintos para sites, compras e pedidos; CI #543 e deployment READY | Teste funcional com duas contas e falhas simuladas do Supabase |
 | Operações | Centro de operações e resumo estruturado das seis tarefas do cron implementados | Validar execução real, alertas e recuperação sem ações destrutivas |
 | Stripe | Código limitado explicitamente a Test Mode; idempotência e tentativas versionadas implementadas | Executar matriz funcional em Test Mode; não ativar Live sem aprovação |
 | Supabase | PR #117 integrou migration de hardening para novo_perfil() e reivindicar_sites(); ainda não aplicada no Supabase remoto | Aprovação específica para DDL remoto e verificação posterior |
@@ -47,7 +48,8 @@ A apresentação deve usar dados fictícios ou autorizados e nunca expor chaves,
 - [x] Criar portal público da API e especificação OpenAPI (PR #114).
 - [x] Confirmar deployment de produção READY no commit cc653a216d5a5886cd87851068bbe04d2d6003e9 e testar /api e /openapi.yaml (HTTP 200); exemplos Node/Python e origem exibida normalizados.
 - [x] CI da main #535 concluída com sucesso; deployment READY no commit a8253c02af548a7f92dfcdcbc222ce2a450380ab; endpoints GET da API sem credenciais devolvem 401 e Cache-Control: no-store; sem runtime error logs na deployment nos últimos 30 minutos.
-- [x] Reforçar exportação RGPD e estados de erro da área de cliente (PRs #122–124; CI #543; deployment READY em c27a1ade).\n- [ ] Fazer revisão funcional do percurso criar → pré-visualizar → editar → guardar.
+- [x] Reforçar exportação RGPD e estados de erro da área de cliente (PRs #122–124; CI #543; deployment READY em c27a1ade).
+- [ ] Fazer revisão funcional do percurso criar → pré-visualizar → editar → guardar.
 - [ ] Testar mobile, desktop, acessibilidade básica e mensagens de erro.
 - [ ] Corrigir bloqueios P0/P1 encontrados na utilização real.
 
@@ -71,7 +73,8 @@ A apresentação deve usar dados fictícios ou autorizados e nunca expor chaves,
 - [x] Preparar, rever e integrar a migration de novo_perfil() e reivindicar_sites() (PR #117).
 - [ ] Aplicar a migration no Supabase apenas após autorização explícita e plano de rollback.
 - [ ] Aplicar alterações remotas apenas após autorização explícita e plano de rollback.
-- [x] Reforçar limites explícitos por utilizador na exportação de dados e respostas no-store (PRs #122–123).\n- [ ] Testar isolamento entre utilizadores, parceiros e integrações.
+- [x] Reforçar limites explícitos por utilizador na exportação de dados e respostas no-store (PRs #122–123).
+- [ ] Testar isolamento entre utilizadores, parceiros e integrações.
 - [ ] Testar upload, limites de imagem, remoção e recuperação de erros.
 
 **Saída:** matriz de permissões e resultados de testes de isolamento.
