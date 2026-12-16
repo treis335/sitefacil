@@ -21,7 +21,8 @@ test("o painel separa dependências pagas de tarefas sem custos", () => {
   assert.ok(page.includes("Dependências com custos — em espera"));
   assert.ok(page.includes("Trabalho sem custos adicionais"));
   assert.ok(page.includes("não altera subscrições"));
-  assert.ok(page.includes("Qualquer outro custo ficam em espera") || page.includes("qualquer outro custo ficam em espera"));
+  assert.ok(page.includes("Pro/Enterprise fica em espera por custos"));
+  assert.ok(page.includes("uso pessoal/não comercial"));
 });
 
 test("a prontidão Stripe nunca apresenta Live como autorizado", () => {
