@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import APIUseCases from "./APIUseCases";
