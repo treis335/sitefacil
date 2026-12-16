@@ -23,6 +23,8 @@ test("admin pode atribuir uma proposta a um parceiro ativo", () => {
 
 test("parceiro e admin reutilizam o mesmo formulário de criação", () => {
   assert.match(partner, /CriarPropostaForm/);
+  assert.match(partner, /parceiro_ref/);
+  assert.match(partner, /atribuídas/);
   assert.match(form, /Gerar link da proposta/);
 });
 
