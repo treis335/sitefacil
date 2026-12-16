@@ -553,7 +553,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $$
 declare
   d public.sites_donos%rowtype;
   cc public.contratos_comerciais%rowtype;
@@ -620,7 +620,7 @@ begin
 
   return jsonb_build_object('compra_id', v_compra, 'valor_cent', v_valor, 'moeda', v_moeda, 'repetida', false);
 end;
-$;
+$$;
 
 -- As RPCs de contrato só podem ser usadas pelo servidor.
 revoke all on function public.reservar_contrato_comercial(uuid, uuid, boolean, boolean) from public, anon, authenticated;
