@@ -2756,7 +2756,9 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .modelos-pesquisa input { min-width:0; flex:1; padding:13px 0; border:0; outline:0; background:transparent; color:#fff; font:500 16px "Public Sans",sans-serif; }
 .modelos-pesquisa input::placeholder { color:#c3cedb; opacity:1; }
 .modelos-pesquisa input:focus { outline:0; }
-.modelos-pesquisa:focus-within { outline:3px solid var(--sinal); outline-offset:3px; }
+.modelos-pesquisa:focus-within { outline:0; border-color:rgba(255,255,255,.62); box-shadow:0 0 0 2px rgba(255,255,255,.14); }
+.modelos-pesquisa input:focus-visible { outline:0; box-shadow:none; }
+.modelos-pesquisa input::-webkit-search-cancel-button { -webkit-appearance:none; appearance:none; }
 .limpar-pesquisa { border:0; background:transparent; color:#fff; font-size:25px; cursor:pointer; }
 .ph .chips-filtro { flex-wrap:nowrap; overflow-x:auto; margin-top:16px; padding:4px 2px 12px; }
 .ph .chips-filtro button { min-height:42px; }

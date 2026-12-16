@@ -30,3 +30,11 @@ test("a homepage alterna superfícies claras com uma secção de benefícios esc
   assert.ok(css.includes("background: rgba(255,255,255,.065);"));
   assert.ok(css.includes("@media (max-width: 719px)"));
 });
+
+
+test("a pesquisa de modelos tem foco discreto sem moldura amarela", () => {
+  assert.ok(css.includes(".modelos-pesquisa:focus-within { outline:0;"));
+  assert.ok(css.includes("border-color:rgba(255,255,255,.62);"));
+  assert.ok(css.includes("box-shadow:0 0 0 2px rgba(255,255,255,.14);"));
+  assert.ok(!css.includes(".modelos-pesquisa:focus-within { outline:3px solid var(--sinal)"));
+});
