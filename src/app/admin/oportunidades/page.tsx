@@ -67,7 +67,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
           <button className="btn">Guardar oportunidade</button>
         </form>
       </section>
-      <form className="linha" style={{margin:"18px 0"}}>
+      <form className="linha admin-oportunidades-filtros">
         <input name="q" defaultValue={params.q} placeholder="Pesquisar negócio, setor ou cidade…"/>
         <select name="estado" defaultValue={params.estado ?? ""}>
           <option value="">Todos os estados</option>
