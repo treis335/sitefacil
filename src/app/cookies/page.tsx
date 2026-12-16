@@ -6,14 +6,18 @@ export const metadata = { title: `Política de Cookies | ${MARCA}`, robots: LEGA
 
 const seccoes: Seccao[] = [
   ["O que são", ["Cookies e tecnologias semelhantes (como o armazenamento local do browser) são pequenos ficheiros ou dados guardados no seu dispositivo. Esta página explica o que usamos."]],
-  ["O que usamos", ["Não usamos cookies de publicidade, de análise de terceiros nem de seguimento entre sites. A referência de parceiro só é guardada durante 30 dias depois de aceitar essa preferência. Se recusar, não atribuímos a visita a um parceiro. Os sites criados pelos nossos clientes não guardam nada no seu dispositivo."]],
+  ["O que usamos", ["Usamos cookies de sessão e armazenamento local essenciais para autenticação, segurança e recuperação de rascunhos. Guardamos também algumas preferências locais da interface, como a cache temporária do perfil e a opção de ocultar a sugestão de instalação da app. A referência de parceiro só é guardada e enviada ao servidor depois de consentimento explícito. Não usamos cookies de publicidade, ferramentas de análise de terceiros nem seguimento entre sites. Os sites dos clientes não carregam estes itens da plataforma."]],
 ];
 
 const linhas: [string, string, string, string][] = [
-  ["sf_consent", "Preferências", "Guarda a sua escolha sobre estas preferências", "1 ano"],
-  ["sf_rascunho_*", "Essencial", "Guarda os dados que está a preencher, para não os perder", "Até fechar o separador"],
-  ["sf_admin", "Essencial", "Sessão de administração (só utilizadores autorizados)", "7 dias"],
-  ["sf_ref", "Com consentimento", "Lembra o parceiro que o recomendou, para lhe atribuir a venda", "30 dias"],
+  ["sb-*-auth-token", "Essencial · cookie", "Sessão de autenticação Supabase. Permite entrar e manter a sessão de forma segura.", "Gerida pelo Supabase; renovação e expiração seguem as definições de sessão."],
+  ["sf_consent", "Preferências · cookie + localStorage", "Guarda a escolha entre só essenciais e aceitar a referência de parceiro.", "1 ano"],
+  ["sf_admin", "Essencial · cookie HttpOnly", "Sessão de administração por palavra-passe (apenas quando esse método está configurado).", "7 dias"],
+  ["sf_ref", "Com consentimento · cookie HttpOnly + localStorage", "Código de parceiro usado para atribuir uma eventual venda. Só é enviado ao servidor depois de consentimento explícito.", "Cookie: 30 dias. Cópia local: validada antes de uso e removida quando expirada ou inválida."],
+  ["sf_u", "Funcional · localStorage", "Cache curta do nome, email e perfil para apresentar o menu da conta sem esperar pela rede. A sessão continua a ser validada no servidor.", "Revalidada após 2 minutos; removida ao terminar ou perder a sessão."],
+  ["sf_instalar_dispensado", "Funcional · localStorage", "Guarda a preferência «Agora não» para não voltar a mostrar a sugestão de instalar a app.", "Até os dados do browser serem limpos."],
+  ["sf_rascunho_<tipo>", "Essencial · sessionStorage", "Guarda temporariamente os dados e textos preenchidos na etapa de criação do site, sem guardar a palavra-passe.", "Até fechar o separador; removido também após compra confirmada."],
+  ["sf_rascunho (IndexedDB)", "Essencial · IndexedDB", "Guarda localmente as fotografias escolhidas antes da compra para evitar que se percam durante a criação.", "Até a compra ficar concluída e o rascunho ser removido, ou até os dados do browser serem limpos."],
 ];
 
 export default function Cookies() {
