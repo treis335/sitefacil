@@ -35,6 +35,8 @@
 | `POST /api/stripe/webhook` | Confirma eventos Stripe assinados e chama as rotinas de pagamento | Código lido em `src/app/api/stripe/webhook/route.ts` |
 | `POST /api/v1/propostas` | Cria demonstração privada através de integração autorizada | Implementação em `src/app/api/v1/propostas/route.ts`; autenticação por hash, scope, limite agregado e logs; contrato estático coberto por `tests/apiIntegracoesContract.test.mjs` |
 | `POST /api/v1/oportunidades` | Regista oportunidade com origem declarada e permissões de integração | Implementação em `src/app/api/v1/oportunidades/route.ts`; autenticação por hash, scope, limite agregado, validação de origem e duplicados; contrato estático coberto por `tests/apiIntegracoesContract.test.mjs` |
+| `GET /api/v1/propostas/[id]` | Consulta o estado de uma demonstração criada pela própria integração | Scope `propostas:read`, propriedade por `integracao_id`, rate limit, logs e resposta sem dados pessoais; teste em `tests/apiIntegracoesRead.test.mjs` |
+| `GET /api/v1/oportunidades/[id]` | Consulta o estado de uma oportunidade criada pela própria integração e da demonstração associada | Scope `prospeccao:read`, propriedade por `origem_integracao_id` e `integracao_id`, resposta mínima sem contactos; teste em `tests/apiIntegracoesRead.test.mjs` |
 | `POST /api/dominios/disponibilidade` | Consulta disponibilidade de domínios com sessão e rate limit | Documentado em `docs/DOMINIOS.md`; fornecedor atual a reconciliar |
 | `GET /api/dominios/[id]/diagnostico` | Diagnóstico DNS/Vercel exclusivamente de leitura | Documentado em `docs/DOMINIOS.md` |
 
@@ -83,9 +85,9 @@ A CI em `.github/workflows/ci.yml` usa Node 22 e executa:
 - As migrações vivem em `supabase/migrations/`.
 - O código depende de tabelas e funções Supabase, incluindo `sites`, `compras`, `sites_donos`, `perfis` e RPC `cumprir_compra`.
 - Há migrações para domínios, operações idempotentes, propostas, integrações e prospeção.
-- A existência de uma migração no Git não prova que foi aplicada no projeto remoto.
+- A migração `20261216130854_api_integracoes_consulta` foi aplicada ao projeto Supabase associado e a coluna `propostas_sites.integracao_id`, o índice e a constraint de scopes foram verificados.
+- A aplicação desta migração não altera dados existentes; a nova coluna é nullable e as propostas antigas mantêm-se sem integração associada.
 - Antes de propor SQL, verificar migrações anteriores, constraints, funções, grants e RLS.
-- Nenhuma migração é executada por este processo; o proprietário confirma a aplicação.
 
 **Auditoria pendente:** inventário integral de tabelas, colunas, políticas RLS, triggers, funções, buckets e dependências entre migrações.
 
