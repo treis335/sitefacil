@@ -97,7 +97,10 @@ test("o trigger alinha a validade da reserva com a sessão Stripe", () => {
 
 test("renovação administrativa usa preço bloqueado, regista compra e é idempotente", () => {
   assert.ok(migration.includes("create or replace function public.registar_renovacao_manual"));
-  assert.ok(migration.includes("admin-renovacao:"));
+  assert.ok(migration.includes("create table if not exists public.renovacoes_admin_idempotencia"));
+  assert.ok(migration.includes("pedido_id uuid primary key"));
+  assert.ok(migration.includes("insert into public.renovacoes_admin_idempotencia (pedido_id, site_id, compra_id)"));
+  assert.ok(!migration.includes("admin-renovacao:"));
   assert.ok(migration.includes("cc.preco_renovacao_total_cent"));
   assert.ok(migration.includes("p_pedido_id uuid"));
   assert.ok(migration.includes("registar_renovacao_manual(uuid, text, uuid)"));
