@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { stripeAtivo, pagamentoSimulado, modoTeste } from "@/lib/stripe";
 import { apagarRascunho } from "@/lib/rascunhos";
 import { getTipo, getEstilo } from "@/lib/negocios";
-import { TERMOS_VERSAO, PRECO } from "@/lib/config";
+import { TERMOS_VERSAO } from "@/lib/config";
 import { utilizador, origemValida } from "@/lib/auth";
 import { limparTextos } from "@/lib/textos";
 import { RESERVADOS, slugify, estadoLocal, MENSAGENS_ENDERECO, slugAlternativo, erroSlugDuplicado } from "@/lib/subdominio";
