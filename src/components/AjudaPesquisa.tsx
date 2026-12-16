@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AJUDA_FAQ, AJUDA_GUIAS } from "@/lib/ajuda";
+import { pontuarAjudaPesquisa } from "@/lib/ajudaPesquisa";
 
 const categorias = ["Todas", ...Array.from(new Set([
   ...AJUDA_FAQ.map((item) => item.categoria),
@@ -13,16 +14,27 @@ export default function AjudaPesquisa() {
   const [termo, setTermo] = useState("");
   const [categoria, setCategoria] = useState("Todas");
   const resultados = useMemo(() => {
-    const q = termo.trim().toLocaleLowerCase("pt-PT");
     const categoriaOk = (item: { categoria: string }) => categoria === "Todas" || item.categoria === categoria;
-    const guias = AJUDA_GUIAS.filter((item) => {
-      const texto = [item.titulo, item.resumo, item.categoria, ...item.palavrasChave, ...item.passos.map((p) => p.titulo + " " + p.descricao), ...(item.verificacoes ?? [])].join(" ");
-      return categoriaOk(item) && (!q || texto.toLocaleLowerCase("pt-PT").includes(q));
-    });
-    const respostas = AJUDA_FAQ.filter((item) => {
-      const texto = item.pergunta + " " + item.resposta + " " + item.categoria;
-      return categoriaOk(item) && (!q || texto.toLocaleLowerCase("pt-PT").includes(q));
-    });
+    const guias = AJUDA_GUIAS
+      .map((item) => ({
+        item,
+        pontos: pontuarAjudaPesquisa(termo, [
+          item.titulo, item.resumo, item.categoria, ...item.palavrasChave,
+          ...item.passos.map((p) => p.titulo + " " + p.descricao),
+          ...(item.verificacoes ?? []),
+        ].join(" ")),
+      }))
+      .filter(({ item, pontos }) => categoriaOk(item) && pontos > 0)
+      .sort((a, b) => b.pontos - a.pontos)
+      .map(({ item }) => item);
+    const respostas = AJUDA_FAQ
+      .map((item) => ({
+        item,
+        pontos: pontuarAjudaPesquisa(termo, [item.pergunta, item.resposta, item.categoria].join(" ")),
+      }))
+      .filter(({ item, pontos }) => categoriaOk(item) && pontos > 0)
+      .sort((a, b) => b.pontos - a.pontos)
+      .map(({ item }) => item);
     return { guias, respostas };
   }, [termo, categoria]);
   const total = resultados.guias.length + resultados.respostas.length;
@@ -32,9 +44,10 @@ export default function AjudaPesquisa() {
       <label htmlFor="ajuda-pesquisa" style={{ display: "block", color: "#17334b", fontSize: 13, fontWeight: 800, marginBottom: 8 }}>O que precisa de resolver?</label>
       <div style={{ display: "flex", alignItems: "center", gap: 10, border: "1px solid #dce5ec", borderRadius: 14, padding: "0 15px", background: "#fff", boxShadow: "0 8px 26px #17334b0b" }}>
         <span aria-hidden style={{ color: "#7890a2", fontSize: 19 }}>⌕</span>
-        <input id="ajuda-pesquisa" type="search" value={termo} onChange={(event) => setTermo(event.target.value)} placeholder="Ex.: domínio, pagamento pendente, fotografia, API..." style={{ width: "100%", minWidth: 0, border: 0, outline: 0, padding: "16px 0", background: "transparent", color: "#17334b", font: "inherit", fontSize: 15 }} />
+        <input id="ajuda-pesquisa" type="search" value={termo} onChange={(event) => setTermo(event.target.value)} placeholder="Ex.: não consigo entrar, foto não carrega, pagar..." style={{ width: "100%", minWidth: 0, border: 0, outline: 0, padding: "16px 0", background: "transparent", color: "#17334b", font: "inherit", fontSize: 15 }} />
         {termo && <button type="button" onClick={() => setTermo("")} aria-label="Limpar pesquisa" style={{ border: 0, background: "transparent", color: "#607487", cursor: "pointer", fontSize: 18 }}>×</button>}
       </div>
+      <p style={{ color: "#718395", fontSize: 12, margin: "8px 0 0" }}>Também encontra resultados sem acentos e com termos equivalentes: login ou acesso, foto ou imagem, pagar ou pagamento.</p>
       <div aria-label="Filtrar por categoria" style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "16px 0 24px" }}>
         {categorias.map((item) => {
           const ativo = categoria === item;
