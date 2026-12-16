@@ -15,7 +15,8 @@ export default async function EditarTextos({ params }: { params: Promise<{ id: s
   const u = await utilizador();
   if (!u) redirect("/entrar");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { sites } = await carregarConta(u.sb, { compras: false, pedidos: false });
+  const { sites, erroSites } = await carregarConta(u.sb, { compras: false, pedidos: false });
+  if (erroSites) return <div className="pcard"><p role="alert">Não foi possível carregar este site para edição. Atualize a página dentro de momentos.</p><Link href="/conta/sites">Voltar aos meus sites</Link></div>;
   const s = sites.find((x) => x.id === id);
   if (!s) notFound();
   // Lido à parte: se a coluna ainda não existir, o resto da conta continua a funcionar.
