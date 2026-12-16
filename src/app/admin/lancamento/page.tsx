@@ -38,7 +38,6 @@ export default async function Lancamento() {
   const chaveStripe = process.env.STRIPE_SECRET_KEY ?? "";
   const stripeConfigurado = stripeAtivo();
   const stripeTeste = stripeConfigurado && modoTeste();
-  const stripeLiveOuDesconhecido = stripeConfigurado && !stripeTeste;
 
   const pagamentos = !stripeConfigurado
     ? { estado: "pendente" as Estado, titulo: "Stripe não configurado", detalhe: "Não existe uma chave Stripe utilizável neste ambiente. O checkout permanece indisponível." }
