@@ -71,24 +71,14 @@ A RPC recebe o ID da compra, referência PaymentIntent, método, valor e moeda, 
 
 ## 4. Modelo de dados implementado
 
-A opção de tabela própria foi implementada no PR #79 e aplicada no Supabase com confirmação explícita do proprietário. A migration cria `checkout_tentativas`, restrições de unicidade e RPCs para reserva, snapshot de parâmetros, associação de sessão, transições e cumprimento. A migration aplicada foi `20261227000000_checkout_tentativas.sql`.
+A implementação usa a opção de tabela própria, integrada no PR #79 e aplicada no Supabase com confirmação explícita do proprietário.
 
-### Opção A — estado da tentativa na linha da compra
+A migration `20261227000000_checkout_tentativas.sql` cria:
+- `checkout_tentativas`, com FK para compra, número sequencial, chave idempotente, ID de sessão, snapshot imutável dos parâmetros, estado, expiração e timestamps;
+- índice único parcial para impedir mais de uma tentativa ativa por compra;
+- RPCs transacionais para reservar tentativas, guardar parâmetros, associar sessão, atualizar estado e cumprir compras.
 
-Adicionar campos versionados para:
-- número da tentativa;
-- estado da tentativa (`a_criar`, `aberta`, `aguarda_pagamento`, `falhada`, `expirada`);
-- sessão Stripe atual;
-- instante de reserva/lease;
-- último erro técnico categorizado.
-
-Uma RPC transacional reserva uma tentativa e incrementa a versão. A aplicação usa uma chave de idempotência Stripe derivada do ID da compra e da versão. A mesma versão repete a mesma criação; uma nova versão só é permitida depois de a anterior estar terminal.
-
-### Opção B — tabela própria de tentativas
-
-Criar `checkout_tentativas` com FK para compra, número sequencial, chave de idempotência, ID de sessão, estado, expiração e timestamps. Restrições únicas impedem duas tentativas ativas por compra. A tabela permite histórico auditável e reconciliação.
-
-**Recomendação de desenho:** preferir a tabela própria se for necessário preservar várias sessões e analisar incidentes; a Opção A é mais simples, mas perde detalhe histórico se for sobrescrita. A decisão final deve considerar as migrações existentes e as consultas administrativas.
+A tabela tem RLS ativa e acesso direto revogado aos papéis cliente. As operações de servidor usam as RPCs com a chave de serviço. A migration foi aplicada e confirmada no projeto Supabase ligado à aplicação.
 
 ## 5. Sequência de checkout implementada
 
