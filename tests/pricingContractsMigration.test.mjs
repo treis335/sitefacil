@@ -70,3 +70,27 @@ test("as funções comerciais estão limitadas a service_role e a leitura ao don
   assert.ok(migration.includes("to service_role"));
   assert.ok(migration.includes("d.dono_id = auth.uid()"));
 });
+
+test("lugares de fundador sobrevivem ao cancelamento ou eliminação do site", () => {
+  assert.ok(migration.includes("create table if not exists public.ofertas_fundador_lugares"));
+  assert.ok(migration.includes("estado in ('reservado', 'consumido', 'expirado')"));
+  assert.ok(migration.includes("on public.ofertas_fundador_lugares (cliente_id)"));
+  assert.ok(migration.includes("where estado in ('reservado', 'consumido')"));
+  assert.ok(migration.includes("from public.ofertas_fundador_lugares"));
+  assert.ok(migration.includes("set estado = 'consumido', reservado_ate = null, consumido_em = now()"));
+  assert.ok(migration.includes("on conflict (contrato_comercial_id) do update"));
+});
+
+test("expiração de uma reserva liberta a vaga, mas um lugar consumido não expira", () => {
+  assert.ok(migration.includes("set estado = 'expirado', reservado_ate = null"));
+  assert.ok(migration.includes("where estado = 'reservado'"));
+  assert.ok(migration.includes("estado in ('reservado', 'consumido')"));
+  assert.ok(!/update public\.ofertas_fundador_lugares[\s\S]{0,400}where estado in \('reservado', 'consumido'\)/.test(migration));
+});
+
+test("o trigger alinha a validade da reserva com a sessão Stripe", () => {
+  assert.ok(migration.includes("as $$\nbegin\n  if new.contrato_comercial_id"));
+  assert.ok(migration.includes("new.expira_em + interval '1 hour'"));
+  assert.ok(migration.includes("update public.ofertas_fundador_lugares"));
+  assert.ok(migration.includes("$$;\n\ndrop trigger if exists compras_prolongar_reserva_contrato"));
+});
