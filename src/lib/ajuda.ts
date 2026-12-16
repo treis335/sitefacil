@@ -232,7 +232,7 @@ export const AJUDA_GUIAS: AjudaGuia[] = [
     ],
     href: "/conta/compras",
     linkTexto: "Consultar as minhas compras",
-    palavrasChave: ["pagamento", "pendente", "stripe", "cartão", "multibanco", "mbway", "compra", "duplicado", "renovar"],
+    palavrasChave: ["pagar", "pagamento", "pendente", "stripe", "cartão", "multibanco", "mbway", "compra", "duplicado", "renovar"],
   },
   {
     categoria: "Preços e pagamentos",
