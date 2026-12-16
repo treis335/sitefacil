@@ -55,3 +55,18 @@ test("o plano de lançamento reflete as últimas validações e não reabre cust
   assert.ok(plano.includes("Não executar DDL remoto sem aprovação específica"));
   assert.ok(!plano.includes("CI da main #543 concluída com sucesso"));
 });
+
+test("o painel avisa que Hobby não permite uso comercial e mantém o upgrade em espera", () => {
+  assert.ok(page.includes("uso pessoal/não comercial"));
+  assert.ok(page.includes("benefício financeiro"));
+  assert.ok(page.includes("trabalho pago de desenvolvimento"));
+  assert.ok(page.includes("Pro/Enterprise fica em espera por custos"));
+});
+
+test("o plano não reduz o bloqueio Hobby a uma regra do primeiro pagamento", () => {
+  const plano = ler("docs/PLANO-LANCAMENTO-15-DIAS.md");
+  assert.ok(plano.includes("não é apenas “antes do primeiro pagamento”"));
+  assert.ok(plano.includes("https://vercel.com/legal/terms"));
+  assert.ok(plano.includes("https://vercel.com/docs/limits/fair-use-guidelines"));
+  assert.ok(plano.includes("não usar a deployment Hobby para uma demonstração comercial"));
+});
