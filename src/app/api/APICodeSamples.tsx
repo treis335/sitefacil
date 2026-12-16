@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 
 const examples = {
   cURL: `curl -X POST "$SITEFACIL_URL/api/v1/propostas" \\\
@@ -59,9 +60,9 @@ proposta = response.json()
 print(proposta["id"], proposta["url"])`,
 };
 
-const styles = {
+const styles: { shell: CSSProperties; tab: CSSProperties; code: CSSProperties } = {
   shell: { borderRadius: 16, overflow: "hidden", background: "#0b1724", border: "1px solid #26394b" },
-  tab: { border: 0, borderRadius: 8, padding: "8px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" as const },
+  tab: { border: 0, borderRadius: 8, padding: "8px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" },
   code: { margin: 0, padding: 20, overflowX: "auto" as const, color: "#e5edf5", fontSize: 12, lineHeight: 1.75, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", minHeight: 290 },
 };
 
