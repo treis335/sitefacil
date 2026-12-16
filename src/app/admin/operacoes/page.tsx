@@ -41,7 +41,7 @@ export default async function OperacoesAdmin() {
           <article className="pcard reg" key={item.id}>
             <div className="psite-topo">
               <h3>{item.nome}</h3>
-              <span className={`conta-badge ${item.estado === "ok" ? "bom" : item.estado === "aviso" ? "medio" : "mau"}`}>
+              <span className={`conta-badge ${item.estado === "aviso" ? "aviso" : item.estado === "erro" ? "mau" : ""}`}>
                 {iconeEstado(item.estado)} {item.estadoTexto}
               </span>
             </div>
