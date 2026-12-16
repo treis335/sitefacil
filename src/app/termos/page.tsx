@@ -1,10 +1,10 @@
 import PaginaLegal, { Seccao } from "@/components/PaginaLegal";
-import { EMPRESA, MARCA, PRECO, RENOVACAO } from "@/lib/config";
+import { EMPRESA, MARCA, PRECO, RENOVACAO, LEGAL_PENDENTE } from "@/lib/config";
 
-export const metadata = { title: `Termos e Condições | ${MARCA}` };
+export const metadata = { title: `Termos e Condições | ${MARCA}`, robots: LEGAL_PENDENTE ? { index: false, follow: false } : { index: true, follow: true } };
 
 const seccoes: Seccao[] = [
-  ["Quem somos", [`O serviço ${MARCA} é prestado por ${EMPRESA.nome}, NIF ${EMPRESA.nif}, com sede em ${EMPRESA.morada}. Contacto: ${EMPRESA.email}.`]],
+  ["Quem somos", [LEGAL_PENDENTE ? `A entidade responsável pela prestação do serviço ${MARCA}, incluindo denominação legal, NIF, sede e contacto, ainda não está identificada neste documento. Estes Termos permanecem em rascunho e não devem ser considerados a versão final.` : `O serviço ${MARCA} é prestado por ${EMPRESA.nome}, NIF ${EMPRESA.nif}, com sede em ${EMPRESA.morada}. Contacto: ${EMPRESA.email}.`]],
   ["O serviço", ["Permite criar e publicar um site para um negócio, a partir de modelos pré-definidos, com alojamento e um endereço (subdomínio) incluídos. O cliente escolhe o modelo, o estilo e fornece os dados do negócio.", "O site é criado e publicado pelo próprio cliente através da plataforma. Não garantimos resultados comerciais, como mais visitas, contactos ou vendas."]],
   ["Preço e renovação", [`O preço do site é de ${PRECO} € e inclui o primeiro ano de alojamento. A partir do segundo ano, a renovação custa ${RENOVACAO} € por ano. Os preços incluem IVA à taxa legal em vigor, quando aplicável.`, "Antes de cada renovação avisamos o cliente por email, com antecedência razoável, para que possa decidir renovar ou cancelar."]],
   ["Pagamento", ["Os meios de pagamento disponíveis são apresentados no momento da compra. A publicação do site ocorre depois de o pagamento estar confirmado.", "Enquanto a plataforma estiver em fase de testes, os pagamentos podem ser simulados e nenhum valor é cobrado."]],
