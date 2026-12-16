@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE_URL, priority: 1 },
     { url: `${SITE_URL}/modelos`, priority: 0.9 },
     { url: `${SITE_URL}/parceiros`, priority: 0.5 },
+    { url: `${SITE_URL}/api`, priority: 0.5 },
     { url: `${SITE_URL}/termos`, priority: 0.2 },
     { url: `${SITE_URL}/privacidade`, priority: 0.2 },
     { url: `${SITE_URL}/cookies`, priority: 0.2 },
