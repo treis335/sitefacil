@@ -4641,3 +4641,187 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .admin-oportunidade-item { padding: 12px 10px !important; }
   .admin-oportunidade-item small { line-height: 1.55; }
 }
+
+
+/* Pré-visualizações da galeria: composição adaptada ao cartão, sem reduzir uma página desktop inteira. */
+.mini-thumb {
+  container-type: inline-size;
+  container-name: site-thumb;
+}
+.mini-thumb .mini-in,
+.galeria .cart-preview .mini-thumb .mini-in,
+.galeria .cart-neg .mini-thumb .mini-in,
+.modelos-estilo-preview .mini-thumb .mini-in {
+  width: 100% !important;
+  min-width: 0 !important;
+  zoom: 1 !important;
+}
+.mini-thumb .mini-in > .site[data-thumb="true"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  overflow: hidden;
+  font-size: 12px;
+}
+.mini-thumb .site[data-thumb="true"] .st-w {
+  width: 100%;
+  max-width: none;
+  padding-inline: 12px !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-topo {
+  position: relative !important;
+  top: auto !important;
+  backdrop-filter: none;
+}
+.mini-thumb .site[data-thumb="true"] .st-topo-in {
+  height: 48px !important;
+  min-height: 48px !important;
+  gap: 7px !important;
+  padding-inline: 12px !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-logo {
+  width: 27px !important;
+  height: 27px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-nome {
+  max-width: 118px;
+  font-size: 13px !important;
+  line-height: 1.1;
+}
+.mini-thumb .site[data-thumb="true"] .st-nav,
+.mini-thumb .site[data-thumb="true"] .st-nav-mobile {
+  display: none !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-topo .st-btn-peq {
+  min-height: 27px !important;
+  padding: 4px 8px !important;
+  border-width: 1px !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  gap: 4px !important;
+  font-size: 10px !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-topo .st-btn-peq svg {
+  width: 12px;
+  height: 12px;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero {
+  min-height: 0 !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero-in {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr) !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 13px 12px 27px !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero-txt {
+  min-width: 0;
+}
+.mini-thumb .site[data-thumb="true"] .st-chip {
+  margin-bottom: 6px !important;
+  padding: 3px 7px !important;
+  gap: 4px !important;
+  font-size: 9px !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-chip svg {
+  width: 10px;
+  height: 10px;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero h1 {
+  max-width: none !important;
+  margin-bottom: 6px !important;
+  font-size: clamp(16px, 5.5cqw, 21px) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.025em;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero p {
+  display: -webkit-box !important;
+  max-width: none !important;
+  margin: 0 0 7px !important;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: clamp(8px, 2.8cqw, 10px) !important;
+  line-height: 1.25 !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero .st-hora {
+  display: none !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero .st-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero .st-botoes .st-btn {
+  min-height: 25px !important;
+  padding: 4px 7px !important;
+  border-width: 1px !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  gap: 4px !important;
+  font-size: clamp(8px, 2.5cqw, 10px) !important;
+  line-height: 1.1;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero .st-botoes .st-btn svg {
+  width: 12px;
+  height: 12px;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero-arte {
+  display: block;
+  width: 100%;
+  max-width: 150px !important;
+  filter: none !important;
+  animation: none !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-hero-arte svg {
+  width: 100%;
+  height: auto;
+}
+.mini-thumb .site[data-thumb="true"] .st-onda {
+  height: 15px !important;
+}
+.mini-thumb .site[data-thumb="true"] .st-vant {
+  display: none !important;
+}
+@container site-thumb (max-width: 250px) {
+  .mini-thumb .site[data-thumb="true"] .st-topo-in {
+    height: 42px !important;
+    min-height: 42px !important;
+  }
+  .mini-thumb .site[data-thumb="true"] .st-logo {
+    width: 23px !important;
+    height: 23px !important;
+    font-size: 11px !important;
+  }
+  .mini-thumb .site[data-thumb="true"] .st-nome {
+    max-width: 100px;
+    font-size: 11px !important;
+  }
+  .mini-thumb .site[data-thumb="true"] .st-topo .st-btn-peq {
+    display: none !important;
+  }
+  .mini-thumb .site[data-thumb="true"] .st-hero-in {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 10px 12px 24px !important;
+  }
+  .mini-thumb .site[data-thumb="true"] .st-hero-arte,
+  .mini-thumb .site[data-thumb="true"] .st-hero p,
+  .mini-thumb .site[data-thumb="true"] .st-hero .st-botoes .st-btn-vazio {
+    display: none !important;
+  }
+  .mini-thumb .site[data-thumb="true"] .st-hero h1 {
+    font-size: clamp(15px, 7cqw, 18px) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-thumb .site[data-thumb="true"] *,
+  .mini-thumb .site[data-thumb="true"] *::before,
+  .mini-thumb .site[data-thumb="true"] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
