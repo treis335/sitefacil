@@ -17,6 +17,7 @@ export default function Rodape() {
           <Link href="/#como">Como funciona</Link>
           <Link href="/parceiros">Programa de parceiros</Link>
           <Link href="/api">API e integrações</Link>
+          <Link href="/ajuda">Centro de ajuda</Link>
         </nav>
         <nav aria-label="Setores">
           <h4>Sites para</h4>
