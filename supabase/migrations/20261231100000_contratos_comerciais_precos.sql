@@ -54,6 +54,35 @@ create unique index if not exists contratos_comerciais_um_founder_cliente_uk
     and ambiente_teste = false
     and estado in ('reservado', 'ativo');
 
+-- O lugar de fundador é independente do ciclo de vida do site/contrato.
+-- Um cliente que pagou continua a contar entre os primeiros 50 mesmo que cancele ou apague o site.
+create table if not exists public.ofertas_fundador_lugares (
+  id uuid primary key default gen_random_uuid(),
+  cliente_id uuid not null,
+  contrato_comercial_id uuid not null,
+  estado text not null check (estado in ('reservado', 'consumido', 'expirado')),
+  reservado_ate timestamptz,
+  consumido_em timestamptz,
+  criado_em timestamptz not null default now(),
+  check (
+    (estado = 'reservado' and reservado_ate is not null and consumido_em is null)
+    or (estado = 'consumido' and reservado_ate is null and consumido_em is not null)
+    or (estado = 'expirado' and reservado_ate is null and consumido_em is null)
+  )
+);
+
+create unique index if not exists ofertas_fundador_um_lugar_por_cliente_uk
+  on public.ofertas_fundador_lugares (cliente_id)
+  where estado in ('reservado', 'consumido');
+create unique index if not exists ofertas_fundador_um_lugar_por_contrato_uk
+  on public.ofertas_fundador_lugares (contrato_comercial_id);
+create index if not exists ofertas_fundador_lugares_estado_idx
+  on public.ofertas_fundador_lugares (estado, reservado_ate);
+
+alter table public.ofertas_fundador_lugares enable row level security;
+revoke all on public.ofertas_fundador_lugares from public, anon, authenticated;
+grant select, insert, update, delete on public.ofertas_fundador_lugares to service_role;
+
 alter table public.contratos_comerciais enable row level security;
 revoke all on public.contratos_comerciais from public, anon, authenticated;
 grant select on public.contratos_comerciais to authenticated;
@@ -191,6 +220,11 @@ begin
    where estado = 'reservado'
      and reservado_ate <= now();
 
+  update public.ofertas_fundador_lugares
+     set estado = 'expirado', reservado_ate = null
+   where estado = 'reservado'
+     and reservado_ate <= now();
+
   select s.estado, d.dono_id
     into v_site_estado, v_dono
     from public.sites s
@@ -235,6 +269,13 @@ begin
            atualizado_em = now()
      where id = v_contrato.id
      returning * into v_contrato;
+    if v_contrato.categoria = 'founder' and not v_contrato.ambiente_teste then
+      insert into public.ofertas_fundador_lugares (cliente_id, contrato_comercial_id, estado, reservado_ate)
+      values (p_cliente_id, v_contrato.id, 'reservado', v_contrato.reservado_ate)
+      on conflict (contrato_comercial_id) do update
+        set estado = 'reservado', reservado_ate = excluded.reservado_ate, consumido_em = null
+        where public.ofertas_fundador_lugares.estado = 'expirado';
+    end if;
     return jsonb_build_object(
       'id', v_contrato.id,
       'categoria', v_contrato.categoria,
@@ -256,23 +297,16 @@ begin
   end if;
 
   select count(*) into v_fundadores
-    from public.contratos_comerciais
-   where categoria = 'founder'
-     and ambiente_teste = false
-     and (
-       estado = 'ativo'
-       or (estado = 'reservado' and reservado_ate > now())
-     );
+    from public.ofertas_fundador_lugares
+   where estado in ('reservado', 'consumido');
 
   if v_fundadores < 50
      and (
        p_ambiente_teste
        or not exists (
-         select 1 from public.contratos_comerciais c
+         select 1 from public.ofertas_fundador_lugares c
           where c.cliente_id = p_cliente_id
-            and c.categoria = 'founder'
-            and c.ambiente_teste = false
-            and c.estado in ('reservado', 'ativo')
+            and c.estado in ('reservado', 'consumido')
        )
      ) then
     v_categoria := 'founder';
@@ -317,6 +351,14 @@ begin
       case when p_confirmar_teste then now() else null end,
       coalesce(p_ambiente_teste, false), 'precos-2026-12-v1'
     ) returning * into v_contrato;
+  end if;
+
+  if v_contrato.categoria = 'founder' and not v_contrato.ambiente_teste and v_contrato.estado = 'reservado' then
+    insert into public.ofertas_fundador_lugares (cliente_id, contrato_comercial_id, estado, reservado_ate)
+    values (p_cliente_id, v_contrato.id, 'reservado', v_contrato.reservado_ate)
+    on conflict (contrato_comercial_id) do update
+      set estado = 'reservado', reservado_ate = excluded.reservado_ate, consumido_em = null
+      where public.ofertas_fundador_lugares.estado = 'expirado';
   end if;
 
   return jsonb_build_object(
@@ -484,6 +526,11 @@ begin
          set estado = 'ativo', reservado_ate = null,
              ativado_em = now(), atualizado_em = now()
        where id = c.contrato_comercial_id and estado = 'reservado';
+
+      update public.ofertas_fundador_lugares
+         set estado = 'consumido', reservado_ate = null, consumido_em = now()
+       where contrato_comercial_id = c.contrato_comercial_id
+         and estado = 'reservado';
     end if;
   end if;
   return 'ok';
