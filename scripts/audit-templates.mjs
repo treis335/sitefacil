@@ -9,6 +9,7 @@ const heroPhoto = readFileSync("src/components/HeroPhoto.tsx", "utf8");
 const modelosPage = readFileSync("src/app/modelos/page.tsx", "utf8");
 const galeriaFiltro = readFileSync("src/components/GaleriaFiltro.tsx", "utf8");
 const estilosPorAtividade = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
+const miniatura = readFileSync("src/components/Miniatura.tsx", "utf8");
 const layout = readFileSync("src/app/layout.tsx", "utf8");
 
 const start = negocios.indexOf("export const NEGOCIOS");
@@ -312,8 +313,10 @@ const professionalPresentationChecks = [
   [estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Comparador de estilos sem moldura de browser."],
   [css.includes(".site .st-hero.st-com-foto > .st-foto.st-kb"), "Fotografia de hero sem composição mobile dedicada."],
   [css.includes("object-position: center 45%"), "Enquadramento mobile das fotografias de hero em falta."],
-  [css.includes(".galeria .cart-preview .mini-in"), "Escala dos previews da galeria não definida."],
-  [css.includes(".modelos-estilo-preview .mini-in"), "Escala dos previews do comparador não definida."],
+  [miniatura.includes('className="mini-thumb"'), "Miniaturas não usam o modo de pré-visualização adaptado ao cartão."],
+  [siteView.includes('data-thumb={thumb ? "true" : undefined}'), "SiteView não identifica a composição de miniatura."],
+  [css.includes(".mini-thumb .mini-in") && css.includes("zoom: 1 !important"), "Miniaturas continuam a ser reduzidas em vez de refluírem ao cartão."],
+  [css.includes("@container site-thumb (max-width: 250px)"), "Miniaturas estreitas não têm composição própria."],
 ];
 const failedPresentationChecks = professionalPresentationChecks.filter(([ok]) => !ok).map(([, message]) => message);
 if (failedPresentationChecks.length) {

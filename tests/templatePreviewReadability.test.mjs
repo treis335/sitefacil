@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const ler = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const miniatura = ler("src/components/Miniatura.tsx");
+const view = ler("src/components/SiteView.tsx");
+const css = ler("src/app/globals.css");
+const audit = ler("scripts/audit-templates.mjs");
+
+test("os cartões usam um modo de miniatura dedicado e isolado do editor", () => {
+  assert.ok(miniatura.includes('<MiniLazy className="mini-thumb">'));
+  assert.ok(view.includes('data-thumb={thumb ? "true" : undefined}'));
+  assert.ok(view.includes("{thumb ? secoes.vantagens : ordemSecoes[estilo].map((secao) => secoes[secao])}"));
+});
+
+test("os previews deixam de encolher uma página desktop de 1000px", () => {
+  const block = css.slice(css.lastIndexOf("/* Pré-visualizações da galeria:"));
+  assert.ok(block.includes("container-type: inline-size"));
+  assert.ok(block.includes("width: 100% !important"));
+  assert.ok(block.includes("zoom: 1 !important"));
+  assert.ok(!block.includes("width: 1000px"));
+  assert.ok(block.includes("@container site-thumb (max-width: 250px)"));
+});
+
+test("título e proposta mantêm tamanhos legíveis e são adaptados ao cartão", () => {
+  const block = css.slice(css.lastIndexOf("/* Pré-visualizações da galeria:"));
+  assert.ok(block.includes("font-size: clamp(16px, 5.5cqw, 21px)"));
+  assert.ok(block.includes("font-size: clamp(8px, 2.8cqw, 10px)"));
+  assert.ok(block.includes("-webkit-line-clamp: 2"));
+  assert.ok(block.includes("st-hero-arte"));
+});
+
+test("o audit de templates protege a legibilidade das miniaturas", () => {
+  assert.ok(audit.includes("Miniaturas continuam a ser reduzidas"));
+  assert.ok(audit.includes("Miniaturas estreitas não têm composição própria."));
+});
