@@ -1,0 +1,255 @@
+openapi: 3.1.0
+info:
+  title: SiteFácil API
+  version: 1.0.0
+  description: >-
+    API para integrações autorizadas criarem demonstrações privadas,
+    registarem oportunidades e consultarem o estado dos seus próprios registos.
+servers:
+  - url: https://sitefacil.pt
+    description: Produção
+security:
+  - bearerAuth: []
+tags:
+  - name: Propostas
+  - name: Oportunidades
+paths:
+  /api/v1/propostas:
+    post:
+      tags: [Propostas]
+      summary: Criar demonstração privada
+      operationId: criarProposta
+      description: Requer o scope propostas:create. Não publica o site nem contacta o negócio.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarProposta'
+            example:
+              tipo: lavandaria
+              nome: Lavandaria Exemplo
+              cidade: Leiria
+              telefone: "912 345 678"
+              servicos: [Lavagem e secagem]
+      responses:
+        '201':
+          description: Demonstração criada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropostaCriada'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/propostas/{id}:
+    get:
+      tags: [Propostas]
+      summary: Consultar demonstração
+      operationId: consultarProposta
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Estado da demonstração.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstadoProposta'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/oportunidades:
+    post:
+      tags: [Oportunidades]
+      summary: Registar oportunidade
+      operationId: registarOportunidade
+      description: Requer prospeccao:create. Não inicia contacto comercial nem cria uma demonstração.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarOportunidade'
+            example:
+              nome: Negócio Exemplo
+              tipo: lavandaria
+              cidade: Leiria
+              natureza_entidade: pessoa_coletiva
+              website_ausente_confirmado: true
+              fonte_confirmada: true
+              origem_nome: Diretório empresarial autorizado
+              origem_url: https://exemplo.pt/empresas/negocio
+              origem_licenca: Termos da fonte, versão e secção aplicável
+      responses:
+        '201':
+          description: Oportunidade registada.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, estado]
+                properties:
+                  id: { type: string, format: uuid }
+                  estado: { type: string, example: novo }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: Oportunidade duplicada.
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '422':
+          description: Não foi confirmada a ausência de website próprio.
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/oportunidades/{id}:
+    get:
+      tags: [Oportunidades]
+      summary: Consultar oportunidade
+      operationId: consultarOportunidade
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Estado da oportunidade e demonstração associada, se existir.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstadoOportunidade'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: sf_live_<secret>
+      description: Chave criada em Administração > Integrações. Guardar apenas no servidor.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    CriarProposta:
+      type: object
+      required: [tipo, nome, cidade, telefone, servicos]
+      properties:
+        tipo: { type: string, description: Identificador de atividade existente no catálogo. }
+        nome: { type: string, minLength: 2, maxLength: 120 }
+        cidade: { type: string, minLength: 2, maxLength: 100 }
+        telefone: { type: string, minLength: 1, maxLength: 40 }
+        email: { type: string, format: email }
+        morada: { type: string, maxLength: 180 }
+        horario: { type: string, maxLength: 300 }
+        servicos:
+          type: array
+          minItems: 1
+          items: { type: string, maxLength: 100 }
+        estilo: { type: string, example: moderno }
+        descricao: { type: string, maxLength: 1000 }
+    PropostaCriada:
+      type: object
+      required: [id, url, expiraEm, diasValidade]
+      properties:
+        id: { type: string, format: uuid }
+        url: { type: string, format: uri }
+        expiraEm: { type: string, format: date-time }
+        diasValidade: { type: integer, example: 7 }
+    EstadoProposta:
+      type: object
+      required: [id, estado, criadaEm, expiraEm, convertida, siteCriado]
+      properties:
+        id: { type: string, format: uuid }
+        estado: { type: string }
+        criadaEm: { type: string, format: date-time }
+        expiraEm: { type: string, format: date-time }
+        convertida: { type: boolean }
+        siteCriado: { type: boolean }
+    CriarOportunidade:
+      type: object
+      required: [nome, tipo, cidade, origem_nome, origem_url, origem_licenca, website_ausente_confirmado, fonte_confirmada]
+      properties:
+        nome: { type: string, maxLength: 120 }
+        tipo: { type: string, maxLength: 60 }
+        cidade: { type: string, maxLength: 100 }
+        telefone: { type: string, maxLength: 40 }
+        email: { type: string, format: email }
+        natureza_entidade:
+          type: string
+          enum: [pessoa_coletiva, pessoa_singular, desconhecida]
+        website_ausente_confirmado: { type: boolean, const: true }
+        fonte_confirmada: { type: boolean, const: true }
+        origem_nome: { type: string, maxLength: 100 }
+        origem_url: { type: string, format: uri }
+        origem_licenca: { type: string, minLength: 5, maxLength: 300 }
+        notas: { type: string, maxLength: 1000 }
+    EstadoOportunidade:
+      type: object
+      required: [id, estado, criadaEm, atualizadaEm, demonstracao]
+      properties:
+        id: { type: string, format: uuid }
+        estado: { type: string }
+        criadaEm: { type: string, format: date-time }
+        atualizadaEm: { type: string, format: date-time }
+        demonstracao:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [estado, criadaEm, expiraEm]
+              properties:
+                estado: { type: string }
+                criadaEm: { type: string, format: date-time }
+                expiraEm: { type: string, format: date-time }
+  responses:
+    BadRequest:
+      description: JSON, campos ou fonte inválidos.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    Unauthorized:
+      description: Chave ausente, inválida, inativa ou revogada.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    Forbidden:
+      description: Scope em falta ou parceiro associado inativo.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    NotFound:
+      description: Registo inexistente ou pertencente a outra integração.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    PayloadTooLarge:
+      description: Corpo acima do limite permitido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    RateLimited:
+      description: Limite horário da integração atingido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    Unavailable:
+      description: Serviço temporariamente indisponível.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro: { type: string }
