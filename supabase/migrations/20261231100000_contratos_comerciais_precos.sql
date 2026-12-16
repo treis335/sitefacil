@@ -118,6 +118,40 @@ update public.compras c
    and c.estado = 'pago'
    and c.contrato_comercial_id is null;
 
+-- Um checkout aberto mantém a vaga reservada até pouco depois da expiração real da sessão Stripe.
+create or replace function public.prolongar_reserva_contrato_ao_associar_checkout()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+begin
+  if new.contrato_comercial_id is not null
+     and new.tipo = 'site'
+     and new.estado = 'pendente'
+     and new.stripe_session_id is not null
+     and new.expira_em is not null then
+    update public.contratos_comerciais
+       set reservado_ate = greatest(coalesce(reservado_ate, now()), new.expira_em + interval '1 hour'),
+           atualizado_em = now()
+     where id = new.contrato_comercial_id
+       and site_id = new.site_id
+       and estado = 'reservado';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists compras_prolongar_reserva_contrato on public.compras;
+create trigger compras_prolongar_reserva_contrato
+after update of stripe_session_id, expira_em on public.compras
+for each row
+when (
+  new.stripe_session_id is distinct from old.stripe_session_id
+  or new.expira_em is distinct from old.expira_em
+)
+execute function public.prolongar_reserva_contrato_ao_associar_checkout();
+
 -- Reserva o preço dos primeiros 50 clientes de forma serializada.
 -- Uma vaga só é consumida definitivamente quando o webhook ativa o contrato.
 create or replace function public.reservar_contrato_comercial(
@@ -196,6 +230,11 @@ begin
   end if;
 
   if v_tem_contrato and v_contrato.estado = 'reservado' and v_contrato.reservado_ate > now() then
+    update public.contratos_comerciais
+       set reservado_ate = greatest(reservado_ate, now() + interval '36 hours'),
+           atualizado_em = now()
+     where id = v_contrato.id
+     returning * into v_contrato;
     return jsonb_build_object(
       'id', v_contrato.id,
       'categoria', v_contrato.categoria,
@@ -235,10 +274,6 @@ begin
             and c.ambiente_teste = false
             and c.estado in ('reservado', 'ativo')
        )
-     )
-     and (
-       p_ambiente_teste
-       or v_fundadores < 50
      ) then
     v_categoria := 'founder';
     v_preco_inicial := 9900;
