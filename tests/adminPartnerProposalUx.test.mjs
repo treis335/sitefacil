@@ -17,6 +17,8 @@ test("admin pode atribuir uma proposta a um parceiro ativo", () => {
   assert.match(admin, /from\("perfis"\).*eq\("papel", "parceiro"\)/s);
   assert.match(form, /parceiroRef/);
   assert.match(api, /parceiroPorCodigo/);
+  assert.match(api, /adminAtual/);
+  assert.match(api, /adminAutorizado/);
 });
 
 test("parceiro e admin reutilizam o mesmo formulário de criação", () => {
