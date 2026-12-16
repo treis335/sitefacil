@@ -22,6 +22,7 @@ export async function criarPropostaPrivada(raw: unknown, opcoes: {
   parceiroRef?: string;
   criadoPor?: string | null;
   origem: "manual" | "api" | "prospeccao";
+  integracaoId?: string | null;
 }) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Dados inválidos.");
   const b = raw as Record<string, unknown>;
@@ -48,6 +49,7 @@ export async function criarPropostaPrivada(raw: unknown, opcoes: {
     origem: opcoes.origem,
     estado: "ativa",
     expira_em: expiraEm,
+    integracao_id: opcoes.integracaoId ?? null,
   }).select("id,expira_em").single();
   if (error || !data) {
     console.error("[propostas] criação falhou:", error?.message ?? "sem resposta");

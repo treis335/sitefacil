@@ -72,6 +72,7 @@ export async function POST(req: Request) {
       parceiroRef,
       criadoPor: null,
       origem,
+      integracaoId: integracao.id,
     });
     await Promise.allSettled([
       sb.from("propostas_integracoes").update({ ultimo_uso_em: new Date().toISOString() }).eq("id", integracao.id),

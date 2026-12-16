@@ -79,11 +79,22 @@ console.log(resultado.id, resultado.url);
 ## Permissões e limites
 
 - `propostas:create`: criar demonstrações.
-- `prospeccao:create`: permite registar oportunidades; não concede autorização para contactar negócios.
+- `propostas:read`: consultar o estado das demonstrações pertencentes à integração.
+- `prospeccao:create`: registar oportunidades; não concede autorização para contactar negócios.
+- `prospeccao:read`: consultar o estado das oportunidades registadas pela integração.
 - Limite por integração configurado no painel (por defeito 30 pedidos por hora).
 - Corpo máximo: 30 KB para propostas e 12 KB para oportunidades.
 - Respostas de autenticação inválida não revelam se uma chave existe.
 - Revogar uma chave bloqueia imediatamente novos pedidos.
+
+## Consultar o estado de registos
+
+As permissões de leitura são independentes das permissões de criação. Uma chave só pode consultar registos que a própria integração criou ou que foram gerados a partir de uma oportunidade dessa integração.
+
+- `GET /api/v1/propostas/{id}` — requer `propostas:read`. Devolve o identificador, estado, datas de criação/expiração e se a demonstração já foi convertida. Não devolve os dados pessoais nem o conteúdo do site.
+- `GET /api/v1/oportunidades/{id}` — requer `prospeccao:read`. Devolve o estado da oportunidade e, quando existe, o estado/datas da demonstração associada. Não devolve contactos, notas internas ou dados da fonte.
+
+Ambos os pedidos usam o mesmo cabeçalho `Authorization: Bearer`, respeitam o limite horário da integração, são registados nas métricas e respondem com `Cache-Control: no-store`. Um identificador pertencente a outra integração é tratado como inexistente (`404`), para não revelar registos de terceiros. As demonstrações criadas antes da ativação desta associação não ficam retroativamente ligadas a uma chave e, por isso, não são consultáveis por estes endpoints.
 
 ## Respostas HTTP e repetição
 
