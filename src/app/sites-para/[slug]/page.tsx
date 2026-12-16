@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NICHOS, getNicho } from "@/lib/nichos";
 import { getTipo } from "@/lib/negocios";
-import { MARCA, PRECO, PRECO_FUNDADOR, LIMITE_FUNDADORES, RENOVACAO } from "@/lib/config";
+import { MARCA, PRECO, LIMITE_FUNDADORES, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import Revelar from "@/components/Revelar";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const n = getNicho(slug);
   if (!n) return {};
   const titulo = `Site para ${n.plural} | ${MARCA}`;
-  const descricao = `Crie um site para ${n.plural} em minutos. Oferta fundador: ${PRECO_FUNDADOR} € para os primeiros ${LIMITE_FUNDADORES}; preço regular ${PRECO} €. Renovação ${RENOVACAO} €/ano.`;
+  const descricao = `Crie um site para ${n.plural} em minutos. Oferta de fundador limitada aos primeiros ${LIMITE_FUNDADORES} clientes pagos. Preço regular ${PRECO} €. Renovação ${RENOVACAO} €/ano.`;
   return { title: titulo, description: descricao, openGraph: { title: titulo, description: descricao } };
 }
 
@@ -49,7 +49,7 @@ export default async function SitesPara({ params }: { params: Promise<{ slug: st
               </div>
               <ul className="f-trust">
                 <li><Ico n="visto" size={18} />Veja o site antes de comprar</li>
-                <li><Ico n="visto" size={18} />Desde {PRECO_FUNDADOR} € na oferta fundador</li>
+                <li><Ico n="visto" size={18} />Oferta fundador limitada aos primeiros {LIMITE_FUNDADORES} clientes pagos</li>
               </ul>
             </div>
             <div className="f-demo" aria-hidden>
@@ -88,7 +88,7 @@ export default async function SitesPara({ params }: { params: Promise<{ slug: st
         </section>
       </main>
       <Rodape />
-      <BarraCta texto={`Criar o meu site · desde ${PRECO_FUNDADOR} €`} />
+      <BarraCta texto="Criar o meu site · consultar preço" />
     </>
   );
 }
