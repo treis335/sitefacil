@@ -10,23 +10,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/api" },
 };
 
-const curl = `curl -X POST "$SITEFACIL_URL/api/v1/propostas" \\\
-  -H "Authorization: Bearer $SITEFACIL_API_KEY" \\\
-  -H "Content-Type: application/json" \\\
-  -d '{
-    "tipo": "lavandaria",
-    "nome": "Lavandaria Exemplo",
-    "cidade": "Leiria",
-    "telefone": "912 345 678",
-    "servicos": ["Lavagem e secagem"]
-  }'`;
+const curl = `curl -X POST "$SITEFACIL_URL/api/v1/propostas" -H "Authorization: Bearer $SITEFACIL_API_KEY" -H "Content-Type: application/json" -d '{"tipo":"lavandaria","nome":"Lavandaria Exemplo","cidade":"Leiria","telefone":"912 345 678","servicos":["Lavagem e secagem"]}'`
 
 const node = `const response = await fetch(
-  \`${process.env.SITEFACIL_URL}/api/v1/propostas\`,
+  \`\${process.env.SITEFACIL_URL}/api/v1/propostas\`,
   {
     method: "POST",
     headers: {
-      Authorization: \`Bearer ${process.env.SITEFACIL_API_KEY}\`,
+      Authorization: \`Bearer \${process.env.SITEFACIL_API_KEY}\`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -40,7 +31,7 @@ const node = `const response = await fetch(
 );
 
 const data = await response.json();
-if (!response.ok) throw new Error(data.erro ?? \`HTTP ${response.status}\`);
+if (!response.ok) throw new Error(data.erro ?? \`HTTP \${response.status}\`);
 console.log(data.id, data.url);`;
 
 const python = `import os
