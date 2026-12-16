@@ -27,7 +27,8 @@ import { guardarRascunho, lerRascunho } from "@/lib/rascunhoImagens";
 
 export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "", pagamento = "stripe", modoTeste = false, fundadoresDisponiveis = 0 }: { tipoId: string; estiloInicial?: string; emailInicial?: string; pagamento?: "stripe" | "simulado" | "preparacao"; modoTeste?: boolean; fundadoresDisponiveis?: number }) {
   const tipo = getTipo(tipoId)!;
-  const ofertaFundadorDisponivel = fundadoresDisponiveis > 0;\n  const nEx = fotosDe(tipo.id)?.galeria.length ?? 0; // fotos de série da galeria (ficam até serem trocadas ou removidas)
+  const ofertaFundadorDisponivel = fundadoresDisponiveis > 0;
+  const nEx = fotosDe(tipo.id)?.galeria.length ?? 0; // fotos de série da galeria (ficam até serem trocadas ou removidas)
   const [passo, setPasso] = useState<"form" | "ver">("form");
   const logado = !!emailInicial;
   const [semSessao, setSemSessao] = useState(false);
