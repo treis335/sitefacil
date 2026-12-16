@@ -45,7 +45,7 @@ async function expirarTentativa(compraId: string, sessaoId: string) {
 export async function sessaoParaCompra(compraId: string, u: { id: string; email: string }, origem: string): Promise<{ url: string }> {
   const sb = sbAdmin();
   const { data: c, error } = await sb.from("compras")
-    .select("id, site_id, dono_id, tipo, estado, descricao, valor_cent, moeda")
+    .select("id, site_id, dono_id, tipo, estado, descricao, valor_cent, moeda, contrato_comercial_id")
     .eq("id", compraId).maybeSingle();
   if (error) throw new Error("bd: " + error.message);
   if (!c || (c as any).dono_id !== u.id) throw new ErroPagamento("Compra não encontrada nesta conta.", 404);
@@ -110,14 +110,49 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
   const cancelar = k.tipo === "renovacao"
     ? `${origem}/conta/sites/${st.id}?pagamento=cancelado`
     : `${origem}/comprar/${encodeURIComponent(st.tipo)}?estilo=${encodeURIComponent(st.estilo ?? "moderno")}&pagamento=cancelado`;
+  const metadata: Stripe.MetadataParam = {
+    site_id: st.id,
+    compra_id: k.id,
+    tipo: k.tipo,
+    user_id: u.id,
+  };
+  if (k.contrato_comercial_id) {
+    const { data: contrato, error: erroContrato } = await sb
+      .from("contratos_comerciais")
+      .select("id, cliente_id, categoria, preco_primeiro_ano_total_cent, preco_renovacao_total_cent, moeda, estado, versao_politica")
+      .eq("id", k.contrato_comercial_id)
+      .eq("site_id", st.id)
+      .eq("cliente_id", u.id)
+      .maybeSingle();
+    if (erroContrato || !contrato) {
+      throw new ErroPagamento("Não foi possível confirmar o preço associado a este site. Atualize a página ou contacte o apoio.", 503);
+    }
+    const precoBloqueado = k.tipo === "renovacao"
+      ? contrato.preco_renovacao_total_cent
+      : contrato.preco_primeiro_ano_total_cent;
+    if (precoBloqueado !== k.valor_cent || contrato.moeda !== String(k.moeda ?? "EUR").toUpperCase()) {
+      throw new ErroPagamento("O valor da compra não corresponde ao contrato comercial. Não foi aberto qualquer pagamento.", 409);
+    }
+    if ((k.tipo === "renovacao" && contrato.estado !== "ativo") || (k.tipo === "site" && contrato.estado !== "reservado")) {
+      throw new ErroPagamento("O contrato não está no estado esperado para este pagamento. Volte a tentar.", 409);
+    }
+    Object.assign(metadata, {
+      contrato_comercial_id: contrato.id,
+      categoria_preco: contrato.categoria,
+      preco_primeiro_ano_cent: String(contrato.preco_primeiro_ano_total_cent),
+      preco_renovacao_anual_cent: String(contrato.preco_renovacao_total_cent),
+      moeda_preco: contrato.moeda,
+      versao_politica_preco: contrato.versao_politica,
+    });
+  }
   const base: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
     locale: "pt",
     customer_email: u.email,
     client_reference_id: st.id,
     line_items: [{ quantity: 1, price_data: { currency: String(k.moeda ?? "EUR").toLowerCase(), unit_amount: k.valor_cent, tax_behavior: "inclusive", product_data: { name: String(k.descricao).slice(0, 250), tax_code: process.env.STRIPE_TAX_CODE || "txcd_10000000" } } }],
-    metadata: { site_id: st.id, compra_id: k.id, tipo: k.tipo, user_id: u.id },
-    payment_intent_data: { metadata: { site_id: st.id, compra_id: k.id, tipo: k.tipo } },
+    metadata,
+    payment_intent_data: { metadata },
     success_url: `${origem}/comprar/sucesso?s={CHECKOUT_SESSION_ID}`,
     cancel_url: cancelar,
   };
