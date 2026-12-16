@@ -17,7 +17,7 @@ export async function POST(req: Request) {
 
   const [u, admin] = await Promise.all([utilizador(), adminAtual()]);
   const adminAutorizado = !!admin;
-  const parceiroAutorizado = u?.papel === "parceiro";
+  const parceiroAutorizado = !adminAutorizado && u?.papel === "parceiro";
   if (!adminAutorizado && !parceiroAutorizado) {
     return NextResponse.json({ erro: u ? "Apenas parceiros e administradores podem criar propostas." : "Entre na sua conta." }, { status: u ? 403 : 401 });
   }
