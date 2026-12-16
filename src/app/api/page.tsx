@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
-import { MARCA } from "@/lib/config";
+import { MARCA, SITE_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "API para integrações | " + MARCA,
@@ -103,7 +103,7 @@ export default function ApiPage() {
               <a href="#quickstart" className="btn btn-grande" style={{ background: "#e8a84a", color: "#142b40", border: 0 }}>Começar a integrar</a>
               <a href="/openapi.yaml" className="btn btn-sec btn-grande" style={{ color: "white", borderColor: "#ffffff66" }} download>OpenAPI 3.1 ↓</a>
             </div>
-            <p style={{ color: "#a9bdcc", fontSize: 13, marginTop: 22 }}>Base URL: <code style={{ color: "white" }}>https://sitefacil.pt</code> · HTTPS obrigatório · JSON</p>
+            <p style={{ color: "#a9bdcc", fontSize: 13, marginTop: 22 }}>Base URL: <code style={{ color: "white" }}>{SITE_URL}</code> · HTTPS obrigatório · JSON</p>
           </div>
         </section>
 
