@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { criarIntegracao, revogarIntegracao, type ResultadoCriacaoIntegracao } from "./acoes";
+import { criarIntegracao, revogarIntegracao, atualizarScopesIntegracao, type ResultadoCriacaoIntegracao, type ResultadoPermissoesIntegracao } from "./acoes";
 
 type Integracao = {
   id: string;
@@ -31,6 +31,7 @@ export default function IntegracoesAdmin({
 }) {
   const [resultado, setResultado] = useState<ResultadoCriacaoIntegracao | null>(null);
   const [aCriar, setACriar] = useState(false);
+  const [resultadosScopes, setResultadosScopes] = useState<Record<string, ResultadoPermissoesIntegracao>>({});
   const total24h = Object.values(estatisticas).reduce((total, item) => total + item.pedidos24h, 0);
   const erros24h = Object.values(estatisticas).reduce((total, item) => total + item.erros24h, 0);
 
@@ -44,6 +45,16 @@ export default function IntegracoesAdmin({
       setResultado({ ok: false, erro: "Não foi possível concluir o pedido. Tente novamente." });
     } finally {
       setACriar(false);
+    }
+  }
+
+  async function guardarScopes(fd: FormData) {
+    const id = String(fd.get("id") ?? "");
+    try {
+      const resultado = await atualizarScopesIntegracao(fd);
+      setResultadosScopes((atuais) => ({ ...atuais, [id]: resultado }));
+    } catch {
+      setResultadosScopes((atuais) => ({ ...atuais, [id]: { ok: false, erro: "Não foi possível atualizar as permissões." } }));
     }
   }
 
@@ -100,6 +111,20 @@ export default function IntegracoesAdmin({
               <em>Criada {data(i.criado_em)}
                 {i.ativo && <form action={revogarIntegracao} style={{ marginTop: 8 }}><input type="hidden" name="id" value={i.id} /><button className="btn btn-sec btn-sm">Revogar chave</button></form>}
               </em>
+              {i.ativo && <details style={{ marginTop: 12 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 600 }}>Gerir permissões</summary>
+                <form action={guardarScopes} className="form" style={{ marginTop: 10 }}>
+                  <input type="hidden" name="id" value={i.id} />
+                  <label className="check-linha"><input name="propostasCreate" type="checkbox" defaultChecked={i.scopes.includes("propostas:create")} /> Criar demonstrações</label>
+                  <label className="check-linha"><input name="propostasRead" type="checkbox" defaultChecked={i.scopes.includes("propostas:read")} /> Consultar demonstrações</label>
+                  <label className="check-linha"><input name="prospeccaoCreate" type="checkbox" defaultChecked={i.scopes.includes("prospeccao:create")} /> Registar oportunidades</label>
+                  <label className="check-linha"><input name="prospeccaoRead" type="checkbox" defaultChecked={i.scopes.includes("prospeccao:read")} /> Consultar oportunidades</label>
+                  <button className="btn btn-sec btn-sm">Guardar permissões</button>
+                  {resultadosScopes[i.id] && (resultadosScopes[i.id].ok
+                    ? <small role="status">Permissões atualizadas.</small>
+                    : <small role="alert" className="erro">{resultadosScopes[i.id].erro}</small>)}
+                </form>
+              </details>}
             </li>
           );
         })}</ul></div>
