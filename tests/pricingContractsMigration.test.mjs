@@ -106,3 +106,8 @@ test("renovação administrativa usa preço bloqueado, regista compra e é idemp
   assert.ok(migration.includes("registar_renovacao_manual(uuid, text, uuid)"));
   assert.ok(migration.includes("grant execute on function public.registar_renovacao_manual"));
 });
+
+test("trigger interno de reserva não tem execução pública", () => {
+  assert.ok(migration.includes("revoke all on function public.prolongar_reserva_contrato_ao_associar_checkout() from public, anon, authenticated"));
+  assert.ok(migration.includes("grant execute on function public.prolongar_reserva_contrato_ao_associar_checkout() to service_role"));
+});
