@@ -27,7 +27,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 | SF-011 | Propostas e oportunidades | Implementado / em auditoria | APIs e modelos existentes; auditoria funcional integral pendente |
 | SF-012 | Parceiros e atribuição | Implementado / em auditoria | Estruturas existentes; validar permissões e percurso completo |
 | SF-013 | Aquisição externa | Preparado | Motor externo separado; origem, licença e contacto exigem validação |
-| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; recuperação por email confirmado preparada no PR #84 (migration ainda por aplicar); hardening de `novo_perfil()` e `reivindicar_sites()` preparado no PR #117 (migration ainda por aplicar); fiabilidade de entrega Resend integrada no PR #85; migration ainda por aplicar; reembolsos, testes E2E e validação integrada continuam pendentes; quota de imagens em implementação, migration por aplicar |
+| SF-014 | Segurança e privacidade | Em curso | PR #81 integrado; SF-AUD-001/002/009/010 tratados no PR #79; SF-AUD-007 corrigido no PR #82; hardening de `novo_perfil()` e `reivindicar_sites()` preparado no PR #117 (migration ainda por aplicar); PRs #122–123 reforçam isolamento e cache da exportação RGPD; PR #124 evita apresentar falhas de leitura como dados vazios; fiabilidade Resend e quotas de imagens ainda dependem de migrations; testes E2E, isolamento entre contas e validação integrada continuam pendentes |
 | SF-015 | Documentação e método | Implementado / manutenção contínua | Arquitetura, guia, mapa, auditoria, plano Stripe, índice, compliance DNA e roadmap versionados |
 
 ## Próxima sequência de execução
@@ -235,3 +235,12 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - Parceiros continuam a criar propostas na sua área, com atribuição automática à própria referência, sem poder escolher outra.
 - O formulário comum apresenta o link, permite copiar e partilhar por WhatsApp; não envia mensagens automaticamente.
 - Testes de regressão cobrem permissões, atribuição e partilha. Sem alterações à base de dados, pagamentos, autenticação ou fornecedores externos.
+
+
+### Autonomia da área do cliente e privacidade — 16-12-2026
+
+- PR #122 integrado: exportação RGPD filtra explicitamente perfil, sites, compras e pedidos pelo utilizador autenticado; qualquer consulta falhada resulta em 503/no-store, sem ficheiro parcial.
+- PR #123 integrado: resposta 401 de exportação também usa `Cache-Control: private, no-store`; smoke test de produção confirmou 401 e no-store.
+- PR #124 integrado: a área de cliente distingue falhas de leitura de listas vazias e de sites inexistentes; compras, pedidos, resumo e edição mostram estados de indisponibilidade claros.
+- CI da main #543 passou e deployment Vercel do commit `c27a1ade` ficou READY. Sem alterações de esquema ou escritas remotas.
+- Próxima validação: testar com duas contas distintas e simular falhas de consulta no Supabase.
