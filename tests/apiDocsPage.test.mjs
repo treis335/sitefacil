@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const page = readFileSync(new URL("../src/app/api/page.tsx", import.meta.url), "utf8");
 const spec = readFileSync(new URL("../public/openapi.yaml", import.meta.url), "utf8");
 const useCases = readFileSync(new URL("../src/app/api/APIUseCases.tsx", import.meta.url), "utf8");
+const codeSamples = readFileSync(new URL("../src/app/api/APICodeSamples.tsx", import.meta.url), "utf8");
 const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -13,7 +14,7 @@ test("portal público da API documenta os quatro endpoints e os exemplos", () =>
     "/api/v1/propostas", "/api/v1/propostas/{id}",
     "/api/v1/oportunidades", "/api/v1/oportunidades/{id}",
     "propostas:create", "propostas:read", "prospeccao:create", "prospeccao:read",
-    "Node.js", "Python", "cURL", "SITEFACIL_API_KEY", "replace(/\\/+$/, \"\")", "rstrip(\"/\")", "PROPOSTA_ID", "OPORTUNIDADE_ID", "website_ausente_confirmado", "no-store",
+    "SITEFACIL_API_KEY", "replace(/\\/+$/, \"\")", "rstrip(\"/\")", "PROPOSTA_ID", "OPORTUNIDADE_ID", "website_ausente_confirmado", "no-store",
   ]) assert.ok(page.includes(value), `Falta no portal: ${value}`);
 });
 
@@ -51,4 +52,11 @@ test("portal API explica casos de uso e arquitetura sem enviar para documentaç�
   assert.ok(page.includes('<APIUseCases />'));
   assert.ok(page.includes('href="#endpoints"'));
   assert.ok(!page.includes("github.com/treis335/sitefacil/blob/main/docs/API-INTEGRACOES.md"));
+});
+
+test("quickstart permite alternar linguagem e copiar exemplos sem expor chaves", () => {
+  for (const value of ["cURL", "Node.js", "Python", "Copiar código", "navigator.clipboard.writeText", "SITEFACIL_API_KEY", "process.env.SITEFACIL_API_KEY", "os.environ"]) {
+    assert.ok(codeSamples.includes(value), "Falta no exemplo interativo: " + value);
+  }
+  assert.ok(page.includes("<APICodeSamples />"));
 });
