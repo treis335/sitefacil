@@ -5,6 +5,7 @@ import { limparTextos } from "./textos";
 import { limparImagens, type Imagens } from "./imagens";
 import type { DadosEditaveis } from "./dadosSite";
 import { gravarEstrito } from "./dbWrite";
+import { jsonIgual } from "./igualdadeJson";
 
 const sb = () => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!, { auth: { persistSession: false } });
 // Chave secreta (só no servidor): usada pelo painel de administração.
@@ -153,11 +154,11 @@ export const db = {
     // Sem erro mas sem linha alterada = não gravou (ex.: chave sem permissão). Não pode dizer "guardado".
     if (!data || data.length !== 1) throw new Error("NENHUMA_LINHA_ALTERADA");
     const r = data[0];
-    const igual = JSON.stringify(limparTextos(r.textos)) === JSON.stringify(patch.textos)
+    const igual = jsonIgual(limparTextos(r.textos), patch.textos)
       && (patch.nome === undefined || r.nome === patch.nome)
       && (patch.servicos === undefined || JSON.stringify(r.servicos) === JSON.stringify(patch.servicos))
       && (patch.estilo === undefined || r.estilo === patch.estilo)
-      && (patch.imagens === undefined || JSON.stringify(limparImagens(r.imagens)) === JSON.stringify(patch.imagens));
+      && (patch.imagens === undefined || jsonIgual(limparImagens(r.imagens), patch.imagens));
     if (!igual) throw new Error("NAO_CONFERE");
   },
   async atualizar(slug: string, patch: Record<string, unknown>) {
