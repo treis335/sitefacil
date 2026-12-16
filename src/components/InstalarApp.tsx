@@ -5,6 +5,7 @@ import Ico from "./Icones";
 
 type EventoInstalar = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 const CHAVE = "sf_instalar_dispensado";
+const preferenciasAceites = () => document.cookie.split(";").some((c) => c.trim() === "sf_consent=all");
 
 // Cartão "Instalar a app" na página inicial da conta. Android e computador: botão que abre a instalação.
 // iPhone/iPad: o Safari não permite botão, por isso explica os dois toques. Some se já estiver instalada ou for dispensado.
@@ -16,7 +17,11 @@ export default function InstalarApp() {
   const [ajuda, setAjuda] = useState(false);
 
   useEffect(() => {
-    try { if (localStorage.getItem(CHAVE)) return; } catch {}
+    if (preferenciasAceites()) {
+      try { if (localStorage.getItem(CHAVE)) return; } catch {}
+    } else {
+      try { localStorage.removeItem(CHAVE); } catch {}
+    }
     const instalada = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (instalada) return;
     const ua = navigator.userAgent;
@@ -31,7 +36,10 @@ export default function InstalarApp() {
   }, []);
 
   if (rota !== "/conta" || escondido || (!evento && !ios)) return null;
-  const dispensar = () => { setEscondido(true); try { localStorage.setItem(CHAVE, "1"); } catch {} };
+  const dispensar = () => {
+    setEscondido(true);
+    if (preferenciasAceites()) { try { localStorage.setItem(CHAVE, "1"); } catch {} }
+  };
   async function instalar() {
     if (!evento) return;
     await evento.prompt();

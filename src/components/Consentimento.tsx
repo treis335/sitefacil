@@ -4,10 +4,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const RAIZ = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "";
-const guardarRef = (c: string) => { try { localStorage.setItem("sf_ref", JSON.stringify({ c, t: Date.now() })); } catch {} };
+type ConsentimentoValor = "all" | "essencial";
+const consentimentoAtual = (): ConsentimentoValor | null => {
+  try {
+    const item = document.cookie.split(";").map((x) => x.trim()).find((x) => x.startsWith("sf_consent="));
+    const valor = item?.slice("sf_consent=".length);
+    return valor === "all" || valor === "essencial" ? valor : null;
+  } catch { return null; }
+};
 const cookieConsentimento = (valor: "all" | "essencial") => {
   const seguro = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `sf_consent=${valor}; Path=/; Max-Age=31536000; SameSite=Lax${seguro}`;
+  try { document.cookie = `sf_consent=${valor}; Path=/; Max-Age=31536000; SameSite=Lax${seguro}`; } catch {}
+};
+const limparPreferenciasOpcionais = () => {
+  try {
+    localStorage.removeItem("sf_u");
+    localStorage.removeItem("sf_instalar_dispensado");
+  } catch {}
 };
 async function sincronizarReferencia(ref: string) {
   try {
@@ -32,11 +45,14 @@ export default function Consentimento() {
     try {
       const r = new URLSearchParams(window.location.search).get("ref");
       const ref = r && /^[a-z0-9_-]{2,30}$/i.test(r) ? r.toLowerCase() : "";
-      const c = localStorage.getItem("sf_consent");
+      const c = consentimentoAtual();
       if (c === "all") {
         cookieConsentimento("all");
-        if (ref) { guardarRef(ref); void sincronizarReferencia(ref); }
-      } else if (ref) setPendente(ref);
+        if (ref) void sincronizarReferencia(ref);
+      } else {
+        limparPreferenciasOpcionais();
+        if (ref) setPendente(ref);
+      }
       if (!c) setVer(true);
     } catch {}
     const abrir = () => setVer(true);
@@ -45,29 +61,25 @@ export default function Consentimento() {
   }, [path]);
 
   async function escolher(tudo: boolean) {
-    try {
-      localStorage.setItem("sf_consent", tudo ? "all" : "essencial");
-      cookieConsentimento(tudo ? "all" : "essencial");
-      if (tudo && pendente) {
-        guardarRef(pendente);
-        await sincronizarReferencia(pendente);
-      }
-      if (!tudo) {
-        localStorage.removeItem("sf_ref");
-        await fetch("/api/parceiro/referencia", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ consentimento: false }),
-        }).catch(() => {});
-      }
-    } catch {}
+    cookieConsentimento(tudo ? "all" : "essencial");
+    if (tudo && pendente) {
+      await sincronizarReferencia(pendente);
+    }
+    if (!tudo) {
+      limparPreferenciasOpcionais();
+      await fetch("/api/parceiro/referencia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ consentimento: false }),
+      }).catch(() => {});
+    }
     setVer(false);
   }
 
   if (!ver) return null;
   return (
     <div className="cookies" role="dialog" aria-label="Preferências de cookies">
-      <p><strong>A sua privacidade.</strong> Usamos apenas armazenamento essencial para o site funcionar. Com a sua autorização, guardamos também o código de parceiro de quem o recomendou. Não usamos publicidade nem análises de terceiros. <Link href="/cookies">Saber mais</Link></p>
+      <p><strong>A sua privacidade.</strong> Usamos armazenamento essencial para a sessão e para recuperar rascunhos. Com «Aceitar», guardamos também preferências locais da interface (cache do perfil e opção de ocultar a instalação) e, se existir, o código de parceiro que o recomendou. Não usamos publicidade nem ferramentas de análise de terceiros. <Link href="/cookies">Saber mais</Link></p>
       <div className="linha">
         <button className="btn btn-sec btn-sm" onClick={() => escolher(false)}>Só essenciais</button>
         <button className="btn btn-sm" onClick={() => escolher(true)}>Aceitar</button>

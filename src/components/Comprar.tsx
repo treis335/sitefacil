@@ -7,13 +7,6 @@ import { getTipo } from "@/lib/negocios";
 import { PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL, siteUrl } from "@/lib/config";
 import { slugify, estadoLocal, MENSAGENS_ENDERECO, type EstadoEndereco } from "@/lib/subdominio";
 
-const lerRef = () => {
-  try {
-    if (localStorage.getItem("sf_consent") !== "all") return "";
-    const r = JSON.parse(localStorage.getItem("sf_ref") ?? "null");
-    return r && Date.now() - r.t < 30 * 864e5 ? String(r.c) : "";
-  } catch { return ""; }
-};
 import SiteView from "./SiteView";
 import Topo from "./Topo";
 import PageHero from "./PageHero";
@@ -173,7 +166,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     if (aCriar || uploadLock.current) return;
     setErro(""); setACriar(true);
     try {
-      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, endereco: enderecoFinal, ref: lerRef(), aceito: true, pedidoImediato: imediato }) });
+      const r = await fetch("/api/sites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...base, endereco: enderecoFinal, aceito: true, pedidoImediato: imediato }) });
       const d = await r.json();
       if (r.status === 401) setSemSessao(true);
       if (r.status === 503 && d.emPreparacao) setPrep(true);

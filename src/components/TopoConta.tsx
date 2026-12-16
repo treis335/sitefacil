@@ -9,6 +9,33 @@ type Eu = { nome: string; email: string; papel: string };
 const CHAVE = "sf_u";
 const temSessao = () => document.cookie.split("; ").some((c) => /^sb-[^=]*-auth-token/.test(c));
 const marcar = (on: boolean) => document.documentElement.classList.toggle("sf-in", on);
+const preferenciasAceites = () => document.cookie.split(";").some((c) => c.trim() === "sf_consent=all");
+function lerCachePerfil(): (Eu & { t: number }) | null {
+  if (!preferenciasAceites()) {
+    try { localStorage.removeItem(CHAVE); } catch {}
+    return null;
+  }
+  try {
+    const raw = JSON.parse(localStorage.getItem(CHAVE) ?? "null") as Partial<Eu & { t: number }> | null;
+    const idade = typeof raw?.t === "number" ? Date.now() - raw.t : Infinity;
+    if (
+      !raw ||
+      typeof raw.nome !== "string" ||
+      typeof raw.email !== "string" ||
+      !["cliente", "parceiro", "admin"].includes(String(raw.papel)) ||
+      !Number.isSafeInteger(raw.t) ||
+      idade < 0 ||
+      idade >= 120_000
+    ) {
+      localStorage.removeItem(CHAVE);
+      return null;
+    }
+    return raw as Eu & { t: number };
+  } catch {
+    try { localStorage.removeItem(CHAVE); } catch {}
+    return null;
+  }
+}
 export const esquecerSessaoLocal = () => { try { localStorage.removeItem(CHAVE); } catch {} marcar(false); };
 
 // Substitui o botão "Entrar" por um avatar com menu quando a pessoa tem sessão iniciada.
@@ -17,18 +44,37 @@ export default function TopoConta() {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
+  const cacheMemoria = useRef<{ eu: Eu; t: number } | null>(null);
   const rota = usePathname();
 
   useEffect(() => {
-    if (!temSessao()) { esquecerSessaoLocal(); setEu(null); return; }
+    if (!temSessao()) { esquecerSessaoLocal(); cacheMemoria.current = null; setEu(null); return; }
     marcar(true);
-    let cache: (Eu & { t: number }) | null = null;
-    try { cache = JSON.parse(localStorage.getItem(CHAVE) ?? "null"); } catch {}
-    if (cache) setEu(cache);
-    if (cache && Date.now() - cache.t < 120_000) return;
+    const consentido = preferenciasAceites();
+    const cache = lerCachePerfil();
+    if (cache) {
+      cacheMemoria.current = { eu: { nome: cache.nome, email: cache.email, papel: cache.papel }, t: cache.t };
+      setEu(cache);
+      return;
+    }
+    const memoria = cacheMemoria.current;
+    if (memoria && Date.now() - memoria.t < 120_000) {
+      setEu(memoria.eu);
+      if (consentido && preferenciasAceites()) {
+        try { localStorage.setItem(CHAVE, JSON.stringify({ ...memoria.eu, t: memoria.t })); } catch {}
+      }
+      return;
+    }
     fetch("/api/auth/eu", { cache: "no-store" }).then((r) => r.json()).then((d) => {
-      if (d.logado) { const v = { nome: d.nome ?? "", email: d.email, papel: d.papel }; setEu(v); try { localStorage.setItem(CHAVE, JSON.stringify({ ...v, t: Date.now() })); } catch {} }
-      else { esquecerSessaoLocal(); setEu(null); }
+      if (d.logado) {
+        const v = { nome: d.nome ?? "", email: d.email, papel: d.papel };
+        const t = Date.now();
+        cacheMemoria.current = { eu: v, t };
+        setEu(v);
+        if (consentido && preferenciasAceites()) { try { localStorage.setItem(CHAVE, JSON.stringify({ ...v, t })); } catch {} }
+      } else {
+        esquecerSessaoLocal(); cacheMemoria.current = null; setEu(null);
+      }
     }).catch(() => {});
   }, [rota]);
 
