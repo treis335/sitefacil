@@ -3,7 +3,7 @@ import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import AjudaPesquisa from "@/components/AjudaPesquisa";
 import { AJUDA_FAQ } from "@/lib/ajuda";
-import { MARCA, SITE_URL } from "@/lib/config";
+import { MARCA } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Centro de ajuda | " + MARCA,
