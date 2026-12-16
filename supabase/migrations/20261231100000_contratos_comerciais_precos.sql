@@ -289,7 +289,7 @@ begin
    where s.id = p_site_id
    for update of s, d;
 
-  if not found or v_dono <> p_cliente_id then
+  if not found or v_dono is distinct from p_cliente_id then
     raise exception 'site não pertence ao cliente';
   end if;
 
