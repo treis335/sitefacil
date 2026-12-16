@@ -12,8 +12,8 @@ function guiaEncontrado(consulta) {
       titulo: guia.titulo,
       pontos: pontuarAjudaPesquisa(
         consulta,
-        [guia.resumo, guia.categoria, ...guia.palavrasChave, ...guia.passos.map((p) => p.titulo + " " + p.descricao), ...(guia.verificacoes ?? [])].join(" "),
-      ) + pontuarAjudaPesquisa(consulta, guia.titulo) * 4,
+        [guia.resumo, guia.categoria, ...guia.passos.map((p) => p.titulo + " " + p.descricao), ...(guia.verificacoes ?? [])].join(" "),
+      ) + pontuarAjudaPesquisa(consulta, guia.palavrasChave.join(" ")) * 3 + pontuarAjudaPesquisa(consulta, guia.titulo) * 4,
     }))
     .filter((resultado) => resultado.pontos > 0)
     .sort((a, b) => b.pontos - a.pontos);
