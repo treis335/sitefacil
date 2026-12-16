@@ -12,12 +12,13 @@ export const metadata: Metadata = {
 
 const curl = `curl -X POST "$SITEFACIL_URL/api/v1/propostas" -H "Authorization: Bearer $SITEFACIL_API_KEY" -H "Content-Type: application/json" -d '{"tipo":"lavandaria","nome":"Lavandaria Exemplo","cidade":"Leiria","telefone":"912 345 678","servicos":["Lavagem e secagem"]}'`
 
-const node = `const response = await fetch(
-  \`\${process.env.SITEFACIL_URL}/api/v1/propostas\`,
+const node = `const baseUrl = process.env.SITEFACIL_URL.replace(/\\/+$/, "");
+const response = await fetch(
+  `${baseUrl}/api/v1/propostas`,
   {
     method: "POST",
     headers: {
-      Authorization: \`Bearer \${process.env.SITEFACIL_API_KEY}\`,
+      Authorization: `Bearer ${process.env.SITEFACIL_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -31,14 +32,15 @@ const node = `const response = await fetch(
 );
 
 const data = await response.json();
-if (!response.ok) throw new Error(data.erro ?? \`HTTP \${response.status}\`);
+if (!response.ok) throw new Error(data.erro ?? `HTTP ${response.status}`);
 console.log(data.id, data.url);`;
 
 const python = `import os
 import requests
 
+base_url = os.environ["SITEFACIL_URL"].rstrip("/")
 response = requests.post(
-    f"{os.environ['SITEFACIL_URL']}/api/v1/propostas",
+    f"{base_url}/api/v1/propostas",
     headers={
         "Authorization": f"Bearer {os.environ['SITEFACIL_API_KEY']}",
         "Content-Type": "application/json",
@@ -100,6 +102,8 @@ const errors = [
   ["503", "Indisponibilidade temporária", "Repetir com espera progressiva e limite de tentativas."],
 ];
 
+const API_BASE_URL = SITE_URL.replace(/\\/+$/, "");
+
 const codeStyle: React.CSSProperties = {
   margin: 0, padding: "20px", overflowX: "auto", borderRadius: 16,
   background: "#0b1724", color: "#e5edf5", fontSize: 13, lineHeight: 1.7,
@@ -120,7 +124,7 @@ export default function ApiPage() {
               <a href="#quickstart" className="btn btn-grande" style={{ background: "#e8a84a", color: "#142b40", border: 0 }}>Começar a integrar</a>
               <a href="/openapi.yaml" className="btn btn-sec btn-grande" style={{ color: "white", borderColor: "#ffffff66" }} download>OpenAPI 3.1 ↓</a>
             </div>
-            <p style={{ color: "#a9bdcc", fontSize: 13, marginTop: 22 }}>Base URL: <code style={{ color: "white" }}>{SITE_URL}</code> · HTTPS obrigatório · JSON</p>
+            <p style={{ color: "#a9bdcc", fontSize: 13, marginTop: 22 }}>Base URL: <code style={{ color: "white" }}>{API_BASE_URL}</code> · HTTPS obrigatório · JSON</p>
           </div>
         </section>
 
@@ -145,7 +149,7 @@ export default function ApiPage() {
             <h2 style={{ fontSize: 34, letterSpacing: "-.035em", margin: "8px 0 12px" }}>A primeira integração em 3 passos</h2>
             <ol style={{ paddingLeft: 22, color: "#536a7c", lineHeight: 1.9 }}>
               <li>Na Administração, abra <strong>Integrações</strong> e crie uma chave com os scopes estritamente necessários.</li>
-              <li>Guarde a chave num segredo do servidor como <code>SITEFACIL_API_KEY</code>. Nunca a exponha no browser ou num repositório.</li>
+              <li>Guarde a chave num segredo do servidor como <code>SITEFACIL_API_KEY</code>. Defina <code>SITEFACIL_URL</code> como a origem HTTPS sem barra final. Nunca exponha a chave no browser ou num repositório.</li>
               <li>Envie um pedido HTTPS para um dos endpoints abaixo e guarde o identificador devolvido.</li>
             </ol>
           </div>
