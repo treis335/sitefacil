@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NICHOS, getNicho } from "@/lib/nichos";
 import { getTipo } from "@/lib/negocios";
-import { MARCA, PRECO, RENOVACAO } from "@/lib/config";
+import { MARCA, PRECO, PRECO_FUNDADOR, LIMITE_FUNDADORES, RENOVACAO } from "@/lib/config";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import Revelar from "@/components/Revelar";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const n = getNicho(slug);
   if (!n) return {};
   const titulo = `Site para ${n.plural} | ${MARCA}`;
-  const descricao = `Crie um site para ${n.plural} em minutos. Veja o modelo antes de comprar: ${PRECO} € com o 1.º ano de alojamento incluído.`;
+  const descricao = `Crie um site para ${n.plural} em minutos. Oferta fundador: ${PRECO_FUNDADOR} € para os primeiros ${LIMITE_FUNDADORES}; preço regular ${PRECO} €. Renovação ${RENOVACAO} €/ano.`;
   return { title: titulo, description: descricao, openGraph: { title: titulo, description: descricao } };
 }
 
@@ -29,7 +29,7 @@ export default async function SitesPara({ params }: { params: Promise<{ slug: st
   const t = getTipo(n.tipo)!;
   const faq: [string, string][] = [
     ...n.faq,
-    ["Quanto custa?", `${PRECO} € com o primeiro ano de alojamento incluído. A partir do segundo ano, a renovação custa ${RENOVACAO} € por ano.`],
+    ["Quanto custa?", `A oferta fundador é ${PRECO_FUNDADOR} € para os primeiros ${LIMITE_FUNDADORES} clientes pagos. Depois, o preço regular do primeiro ano é ${PRECO} €. A renovação anual custa ${RENOVACAO} €, num pagamento único.`],
     ["Posso ver o site antes de comprar?", "Sim. Vê o modelo e o site com os seus dados antes de finalizar a compra."],
   ];
   return (
@@ -49,7 +49,7 @@ export default async function SitesPara({ params }: { params: Promise<{ slug: st
               </div>
               <ul className="f-trust">
                 <li><Ico n="visto" size={18} />Veja o site antes de comprar</li>
-                <li><Ico n="visto" size={18} />{PRECO} € com o 1.º ano incluído</li>
+                <li><Ico n="visto" size={18} />Desde {PRECO_FUNDADOR} € na oferta fundador</li>
               </ul>
             </div>
             <div className="f-demo" aria-hidden>
@@ -88,7 +88,7 @@ export default async function SitesPara({ params }: { params: Promise<{ slug: st
         </section>
       </main>
       <Rodape />
-      <BarraCta texto={`Criar o meu site · ${PRECO} €`} />
+      <BarraCta texto={`Criar o meu site · desde ${PRECO_FUNDADOR} €`} />
     </>
   );
 }
