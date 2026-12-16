@@ -62,3 +62,10 @@ test("demonstrações criadas a partir de oportunidades mantêm a integração d
   assert.match(leadAction, /origem_integracao_id/);
   assert.match(leadAction, /integracaoId: lead\.origem_integracao_id/);
 });
+
+test("admin pode atualizar scopes numa chave existente sem alterar a identidade da integração", () => {
+  assert.match(adminAction, /export async function atualizarScopesIntegracao/);
+  assert.match(adminAction, /\.update\(\{ scopes, atualizado_em:/);
+  assert.match(adminAction, /\.eq\("id", id\)\.eq\("ativo", true\)/);
+  assert.match(adminUi, /Gerir permissões/);
+});
