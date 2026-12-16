@@ -49,6 +49,6 @@ test("centro de ajuda inclui guias de tarefas, pesquisa integrada e resolução 
     "Renovar o site e manter o serviço ativo",
     "Ligar a API a um CRM, bot ou automação",
     "a compra e o registo de domínios ainda não estão ativos",
-    "O domínio deve ficar em nome da pessoa ou empresa cliente",
+    "Quando o registo estiver ativo, o domínio ficará em nome da pessoa ou empresa cliente",
   ]) assert.ok(faq.toLocaleLowerCase("pt-PT").includes(value.toLocaleLowerCase("pt-PT")), "Falta conteúdo de guia: " + value);
 });
