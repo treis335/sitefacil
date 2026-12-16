@@ -69,7 +69,21 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
   if (tentativa.stripe_session_id) {
     // Uma falha de rede ao consultar a sessão nunca autoriza criar outra cobrança.
     const sessao = await stripe().checkout.sessions.retrieve(tentativa.stripe_session_id);
-    const acao = decidirCheckout({
+    const sessaoCompativel = k.contrato_comercial_id
+      ? sessao.metadata?.contrato_comercial_id === k.contrato_comercial_id
+        && sessao.amount_total === k.valor_cent
+        && String(sessao.currency ?? "").toUpperCase() === String(k.moeda ?? "EUR").toUpperCase()
+      : true;
+    if (!sessaoCompativel && sessao.status === "open") {
+      // Sessões antigas ou com outro snapshot nunca são reutilizadas para cobrar um contrato novo.
+      await stripe().checkout.sessions.expire(sessao.id);
+      await expirarTentativa(k.id, sessao.id);
+      tentativa = await reservar(k.id);
+    } else if (!sessaoCompativel && sessao.status !== "expired") {
+      // Uma sessão complete pode ainda concluir um pagamento assíncrono; não se cria outra cobrança.
+      throw new ErroPagamento("Existe um pagamento anterior associado a outro preço. O estado tem de ser reconciliado antes de iniciar uma nova tentativa.", 503);
+    } else {
+      const acao = decidirCheckout({
       estado: tentativa.estado,
       sessaoId: tentativa.stripe_session_id,
       sessaoEstado: sessao.status,
@@ -91,8 +105,9 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     if (acao === "expirar") {
       await expirarTentativa(k.id, tentativa.stripe_session_id);
       tentativa = await reservar(k.id);
-    } else {
-      throw new ErroPagamento("Não foi possível confirmar o estado da tentativa anterior. Contacte o suporte antes de repetir o pagamento.", 503);
+      } else {
+        throw new ErroPagamento("Não foi possível confirmar o estado da tentativa anterior. Contacte o suporte antes de repetir o pagamento.", 503);
+      }
     }
   }
 
