@@ -4734,6 +4734,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .mini-thumb .site[data-thumb="true"] .st-hero h1 {
   max-width: none !important;
   margin-bottom: 6px !important;
+  font-size: 19px !important;
   font-size: clamp(16px, 5.5cqw, 21px) !important;
   line-height: 1.06 !important;
   letter-spacing: -.025em;
@@ -4745,6 +4746,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  font-size: 9px !important;
   font-size: clamp(8px, 2.8cqw, 10px) !important;
   line-height: 1.25 !important;
 }
@@ -4763,6 +4765,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
   border-radius: 7px !important;
   box-shadow: none !important;
   gap: 4px !important;
+  font-size: 9px !important;
   font-size: clamp(8px, 2.5cqw, 10px) !important;
   line-height: 1.1;
 }
@@ -4814,6 +4817,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
     display: none !important;
   }
   .mini-thumb .site[data-thumb="true"] .st-hero h1 {
+    font-size: 16px !important;
     font-size: clamp(15px, 7cqw, 18px) !important;
   }
 }
