@@ -25,7 +25,7 @@ test("cron diário executa todas as tarefas independentemente de falhas isoladas
 test("cron devolve estado global, duração e estado individual sem expor detalhes de erro", () => {
   assert.match(route, /ok: !falhou/);
   assert.match(route, /executadoEm/);
-  assert.match(route, /duracaoMs: Date\.now\(\) - inicio/);
+  assert.match(route, /const duracaoMs = Date\.now\(\) - inicio/);
   assert.match(route, /const tarefas = Object\.fromEntries/);
   assert.match(route, /estado: estadoTarefa\(resultado\)/);
   assert.match(route, /status: falhou \? 500 : 200/);

@@ -49,7 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
   let novos = 0;
   try { novos = (await contarPedidos()).novo; } catch {}
-  const itens: ItemNav[] = [["/admin", "Resumo", "casa"], ["/admin/pedidos", "Pedidos", "chat", novos], ["/admin/clientes", "Clientes", "utilizador"], ["/admin/sites", "Sites", "globo"], ["/admin/propostas", "Propostas", "lapis"], ["/admin/oportunidades", "Oportunidades", "globo"], ["/admin/integracoes", "Integrações", "escudo"], ["/admin/compras", "Compras", "recibo"], ["/admin/registo", "Registo", "escudo"]];
+  const itens: ItemNav[] = [["/admin", "Resumo", "casa"], ["/admin/operacoes", "Operações", "relogio"], ["/admin/pedidos", "Pedidos", "chat", novos], ["/admin/clientes", "Clientes", "utilizador"], ["/admin/sites", "Sites", "globo"], ["/admin/propostas", "Propostas", "lapis"], ["/admin/oportunidades", "Oportunidades", "globo"], ["/admin/integracoes", "Integrações", "escudo"], ["/admin/compras", "Compras", "recibo"], ["/admin/registo", "Registo", "escudo"]];
   return (
     <>
       <Topo escuro />
