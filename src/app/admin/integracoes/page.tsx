@@ -40,6 +40,7 @@ export default async function IntegracoesPage() {
           integracoes={integracoesResult.data ?? []}
           estatisticas={estatisticas}
           logsIndisponiveis={Boolean(logsResult.error)}
+          logsLimitados={(logsResult.data?.length ?? 0) >= 5000}
         />
       )}
     </>
