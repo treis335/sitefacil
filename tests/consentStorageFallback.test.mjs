@@ -2,38 +2,55 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const consent = readFileSync(new URL("../src/components/Consentimento.tsx", import.meta.url), "utf8");
-const referralApi = readFileSync(new URL("../src/app/api/parceiro/referencia/route.ts", import.meta.url), "utf8");
+const ler = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const consent = ler("src/components/Consentimento.tsx");
+const referralApi = ler("src/app/api/parceiro/referencia/route.ts");
+const profileCache = ler("src/components/TopoConta.tsx");
+const installPrompt = ler("src/components/InstalarApp.tsx");
+const createSite = ler("src/app/api/sites/route.ts");
 
-test("o cookie válido prevalece sobre uma preferência local antiga", () => {
+test("o cookie é a única fonte persistente da escolha de consentimento", () => {
   const helper = consent.slice(
     consent.indexOf("const consentimentoAtual"),
-    consent.indexOf("const limparRefLocal"),
+    consent.indexOf("const cookieConsentimento"),
   );
-  assert.ok(helper.indexOf("document.cookie") >= 0);
-  assert.ok(helper.indexOf("localStorage.getItem(\"sf_consent\")") > helper.indexOf("document.cookie"));
-  assert.ok(helper.includes('valor === "all" || valor === "essencial"'));
+  assert.ok(helper.includes("document.cookie"));
+  assert.ok(!helper.includes("localStorage"));
+  assert.ok(consent.includes("cookieConsentimento(tudo ? \"all\" : \"essencial\")"));
+  assert.ok(!consent.includes('localStorage.setItem("sf_consent"'));
 });
 
-test("o banner é mostrado quando não existe uma preferência válida, mesmo sem localStorage", () => {
+test("se não existir cookie válido, o banner aparece; a escolha grava o cookie mesmo sem localStorage", () => {
   const helper = consent.slice(
     consent.indexOf("const consentimentoAtual"),
-    consent.indexOf("const limparRefLocal"),
+    consent.indexOf("const cookieConsentimento"),
   );
   assert.ok(helper.includes("catch { return null; }"));
   assert.ok(consent.includes("if (!c) setVer(true)"));
-  assert.ok(consent.includes("cookieConsentimento(tudo ? \"all\" : \"essencial\")"));
-  assert.ok(consent.indexOf("cookieConsentimento(tudo ?") > consent.indexOf("try { localStorage.setItem"));
+  const escolher = consent.slice(consent.indexOf("async function escolher"), consent.indexOf("if (!ver) return null"));
+  assert.ok(escolher.indexOf("cookieConsentimento(tudo ?") >= 0);
+  assert.ok(!escolher.includes("localStorage"));
 });
 
-test("a cópia local da referência é removida quando inválida ou expirada", () => {
-  assert.ok(consent.includes("const limparRefExpirada"));
-  assert.ok(consent.includes("idade >= 30 * 864e5"));
-  assert.ok(consent.includes("limparRefExpirada();"));
-  assert.ok(consent.includes("limparRefLocal();"));
+test("preferências locais opcionais só são persistidas com consentimento all", () => {
+  assert.ok(profileCache.includes("const consentido = preferenciasAceites()"));
+  assert.ok(profileCache.includes("if (consentido)"));
+  assert.ok(installPrompt.includes("if (preferenciasAceites())"));
+  assert.ok(installPrompt.includes('localStorage.setItem(CHAVE, "1")'));
 });
 
-test("o servidor só aceita referência se o cookie de consentimento for all", () => {
+test("escolher só essenciais elimina imediatamente as preferências locais opcionais", () => {
+  assert.ok(consent.includes("const limparPreferenciasOpcionais"));
+  const escolher = consent.slice(consent.indexOf("async function escolher"), consent.indexOf("if (!ver) return null"));
+  assert.ok(escolher.includes("limparPreferenciasOpcionais()"));
+  assert.ok(consent.includes('localStorage.removeItem("sf_u")'));
+  assert.ok(consent.includes('localStorage.removeItem("sf_instalar_dispensado")'));
+});
+
+test("a referência de parceiro é guardada exclusivamente no cookie HttpOnly após consentimento", () => {
   assert.ok(referralApi.includes('cookieStore.get("sf_consent")?.value !== "all"'));
-  assert.ok(referralApi.includes("É necessário autorizar esta preferência."));
+  assert.ok(referralApi.includes("30 * 24 * 60 * 60"));
+  assert.ok(createSite.includes('cookieStore.get("sf_ref")?.value ?? ""'));
+  assert.ok(!createSite.includes("b.ref"));
+  assert.ok(!consent.includes('localStorage.setItem("sf_ref"'));
 });
