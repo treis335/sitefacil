@@ -20,7 +20,7 @@ const adminDb = ler("src/lib/dbAdmin.ts");
 const adminPage = ler("src/app/admin/sites/[slug]/page.tsx");
 
 test("a tabela comercial está centralizada nos valores aprovados", () => {
-  assert.ok(config.includes('import { POLITICA_PRECOS } from "./pricingPolicy"'));
+  assert.match(config, /^import \\{ POLITICA_PRECOS \\} from "\.\\/pricingPolicy";$/m);
   for (const value of [
     "POLITICA_PRECOS.precoRegularCent / 100",
     "POLITICA_PRECOS.precoFundadorCent / 100",
