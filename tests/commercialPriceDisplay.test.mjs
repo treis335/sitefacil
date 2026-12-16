@@ -1,0 +1,87 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const ler = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const config = ler("src/lib/config.ts");
+const home = ler("src/app/page.tsx");
+const checkoutUi = ler("src/components/Comprar.tsx");
+const faq = ler("src/lib/ajuda.ts");
+const terms = ler("src/app/termos/page.tsx");
+const account = ler("src/lib/conta.ts");
+const accountDetail = ler("src/app/conta/sites/[id]/page.tsx");
+const siteCard = ler("src/components/SiteCard.tsx");
+const cycle = ler("src/lib/ciclo.ts");
+const emails = ler("src/lib/emailTemplates.ts");
+const stripeCheckout = ler("src/lib/checkout.ts");
+const adminDb = ler("src/lib/dbAdmin.ts");
+const adminPage = ler("src/app/admin/sites/[slug]/page.tsx");
+
+test("a tabela comercial está centralizada nos valores aprovados", () => {
+  assert.match(config, /PRECO\s*=\s*150/);
+  assert.match(config, /PRECO_FUNDADOR\s*=\s*99/);
+  assert.match(config, /LIMITE_FUNDADORES\s*=\s*50/);
+  assert.match(config, /RENOVACAO\s*=\s*89/);
+  assert.match(config, /DOMINIO_INCLUIDO_ATE\s*=\s*15/);
+});
+
+test("homepage e etapa de compra distinguem claramente oferta fundador e preço regular", () => {
+  for (const source of [home, checkoutUi]) {
+    assert.ok(source.includes("PRECO_FUNDADOR"));
+    assert.ok(source.includes("LIMITE_FUNDADORES"));
+    assert.ok(source.includes("PRECO"));
+    assert.ok(source.includes("RENOVACAO"));
+    assert.ok(source.includes("pagamento único"));
+  }
+  assert.ok(home.includes("registo automático de domínios próprios ainda está em validação"));
+  assert.ok(checkoutUi.includes("não é cobrado qualquer domínio"));
+});
+
+test("termos e Centro de Ajuda já não comunicam os preços antigos", () => {
+  for (const source of [terms, faq]) {
+    assert.ok(source.includes("PRECO_FUNDADOR") || source.includes("99 €"));
+    assert.ok(source.includes("PRECO") || source.includes("150 €"));
+    assert.ok(source.includes("RENOVACAO") || source.includes("89 €"));
+    assert.doesNotMatch(source, /60 € por ano/);
+  }
+  assert.ok(terms.includes("domínio é registado em nome legal do cliente"));
+  assert.ok(terms.includes("paga apenas a diferença"));
+});
+
+test("a área do cliente lê o contrato por site e falha fechada quando não consegue confirmar o preço", () => {
+  assert.ok(account.includes('from("contratos_comerciais")'));
+  assert.ok(account.includes("precoRenovacaoTotalCent"));
+  assert.ok(account.includes("erroContratos"));
+  assert.ok(accountDetail.includes("precoInicialCent !== null && !erroContratos"));
+  assert.ok(accountDetail.includes("precoRenovacaoCent !== null && !erroContratos"));
+  assert.ok(siteCard.includes("s.contrato ?"));
+  assert.ok(siteCard.includes("Preço por confirmar"));
+});
+
+test("avisos automáticos de renovação usam o preço anual guardado no contrato", () => {
+  assert.ok(cycle.includes('from("contratos_comerciais")'));
+  assert.ok(cycle.includes("preco_renovacao_total_cent"));
+  assert.ok(cycle.includes("renovacaoCent"));
+  assert.ok(cycle.includes("Nunca enviar uma quantia estimada"));
+  for (const name of ["lembrete", "expirou", "despublicado"]) {
+    assert.match(emails, new RegExp(`function ${name}\\(o: \\{[^}]*renovacaoCent: number`));
+  }
+  assert.doesNotMatch(emails, /RENOVACAO/);
+});
+
+test("Stripe recebe metadata do contrato e apresenta a renovação anual bloqueada", () => {
+  assert.ok(stripeCheckout.includes("preco_primeiro_ano_cent"));
+  assert.ok(stripeCheckout.includes("preco_renovacao_anual_cent"));
+  assert.ok(stripeCheckout.includes("Renovação anual contratada"));
+  assert.ok(stripeCheckout.includes("sem débito automático"));
+  assert.ok(stripeCheckout.includes("não tem um preço comercial confirmado"));
+});
+
+test("painel administrativo usa renovação transacional e idempotente", () => {
+  assert.ok(adminDb.includes('rpc("registar_renovacao_manual"'));
+  assert.ok(adminDb.includes("pedidoId"));
+  assert.ok(adminPage.includes("contratoComercialPorSite"));
+  assert.ok(adminPage.includes("pedidoId"));
+  assert.doesNotMatch(adminDb, /RENOVACAO \* 100/);
+  assert.doesNotMatch(adminPage, /RENOVACAO/);
+});
