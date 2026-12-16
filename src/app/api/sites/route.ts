@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   const cookieStore = await cookies();
   const consentido = cookieStore.get("sf_consent")?.value === "all";
   const codigoCookie = consentido
-    ? (cookieStore.get("sf_ref")?.value ?? (typeof b.ref === "string" ? b.ref : ""))
+    ? (cookieStore.get("sf_ref")?.value ?? "")
     : "";
   let refValidada = "";
   if (codigoParceiroValido(codigoCookie)) {
