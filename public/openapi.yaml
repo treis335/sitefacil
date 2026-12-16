@@ -6,7 +6,7 @@ info:
     API para integrações autorizadas criarem demonstrações privadas,
     registarem oportunidades e consultarem o estado dos seus próprios registos.
 servers:
-  - url: https://sitefacil.pt
+  - url: https://sitefacil-gamma.vercel.app
     description: Produção
 security:
   - bearerAuth: []
