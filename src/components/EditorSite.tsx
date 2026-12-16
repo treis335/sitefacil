@@ -54,6 +54,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const atual: DadosEditaveis = { ...c, servicos: linhas(servTxt) };
   const resumo = resumoServicos(servTxt);
   const numeroServicos = resumo.total;
+  const servicosValidos = numeroServicos >= 1 && numeroServicos <= 12 && resumo.longos === 0;
   const textosAlterados = chave(textos) !== chave(guardado);
   const dadosAlterados = JSON.stringify(atual) !== JSON.stringify(guardadoC);
   const imagensAlteradas = JSON.stringify(im) !== JSON.stringify(guardadoIm);
@@ -145,7 +146,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
         <div className="linha">
           {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar || aEnviar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>
-          <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
+          <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar || !servicosValidos} title={!servicosValidos ? "Corrija a lista de serviços antes de guardar." : undefined} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
         </div>
       </div>
 
@@ -165,7 +166,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
             <label>Facebook<input placeholder="facebook.com/onegocio" value={c.facebook} maxLength={160} onChange={set("facebook")} /></label>
             <label>TikTok<input placeholder="@onegocio" value={c.tiktok} maxLength={120} onChange={set("tiktok")} /></label>
           </fieldset>
-          <label>Os seus serviços <small>(um por linha, até 12)</small><textarea rows={6} value={servTxt} onChange={(e) => mudarServicos(e.target.value)} /><small className="ed-contagem" aria-live="polite">{numeroServicos} de 12 serviços únicos{numeroServicos > 12 ? " — só os primeiros 12 serão guardados." : " · linhas repetidas não contam."}{resumo.longos > 0 ? ` · ${resumo.longos} linha(s) excedem 60 caracteres e serão cortadas.` : " · até 60 caracteres por serviço."}</small></label>
+          <label>Os seus serviços <small>(um por linha, até 12)</small><textarea rows={6} value={servTxt} aria-invalid={!servicosValidos} aria-describedby="ed-servicos-ajuda" onChange={(e) => mudarServicos(e.target.value)} /><small id="ed-servicos-ajuda" className="ed-contagem" aria-live="polite">{numeroServicos} de 12 serviços únicos{numeroServicos > 12 ? " — reduza a lista para poder guardar." : " · linhas repetidas não contam."}{numeroServicos === 0 ? " · indique pelo menos um serviço." : ""}{resumo.longos > 0 ? ` · ${resumo.longos} linha(s) excedem 60 caracteres; encurte-as para guardar.` : " · até 60 caracteres por serviço."}</small></label>
           <label>Estilo do site<select value={c.estilo} onChange={set("estilo")}>{ESTILOS.map((e) => <option key={e.id} value={e.id}>{e.nome}: {e.desc}</option>)}</select></label>
           <p className="nota">Se já alterou o título do topo (ou outro texto), ele não muda sozinho quando muda o nome ou a cidade: edite-o no site, mais abaixo.</p>
         </div>
