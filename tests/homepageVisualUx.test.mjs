@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const home = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+
+test("a página inicial usa navegação clara e mantém o fluxo de criação", () => {
+  assert.ok(home.includes("<Topo />"));
+  assert.ok(!home.includes("<Topo escuro />"));
+  assert.ok(home.includes('href="/modelos" className="btn btn-grande">Criar o meu site</Link>'));
+  assert.ok(home.includes("<HeroDemo />"));
+  assert.ok(home.includes("f-escolha"));
+});
+
+test("a direção visual clara tem adaptação mobile e respeita movimento reduzido", () => {
+  assert.ok(css.includes("/* Home v4 — direção editorial clara"));
+  assert.ok(css.includes("background: #f7f8f6;"));
+  assert.ok(css.includes("@media (max-width: 719px)"));
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(css.includes(".f-glow { animation: none; }"));
+});
