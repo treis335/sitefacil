@@ -11,55 +11,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/api" },
 };
 
-const curl = `curl -X POST "$SITEFACIL_URL/api/v1/propostas" -H "Authorization: Bearer $SITEFACIL_API_KEY" -H "Content-Type: application/json" -d '{"tipo":"lavandaria","nome":"Lavandaria Exemplo","cidade":"Leiria","telefone":"912 345 678","servicos":["Lavagem e secagem"]}'`
-
-const node = `const baseUrl = process.env.SITEFACIL_URL.replace(/\\/+$/, "");
-const response = await fetch(
-  \`\${baseUrl}/api/v1/propostas\`,
-  {
-    method: "POST",
-    headers: {
-      Authorization: \`Bearer \${process.env.SITEFACIL_API_KEY}\`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      tipo: "lavandaria",
-      nome: "Lavandaria Exemplo",
-      cidade: "Leiria",
-      telefone: "912 345 678",
-      servicos: ["Lavagem e secagem"],
-    }),
-  }
-);
-
-const data = await response.json();
-if (!response.ok) throw new Error(data.erro ?? \`HTTP \${response.status}\`);
-console.log(data.id, data.url);`;
-
-const python = `import os
-import requests
-
-base_url = os.environ["SITEFACIL_URL"].rstrip("/")
-response = requests.post(
-    f"{base_url}/api/v1/propostas",
-    headers={
-        "Authorization": f"Bearer {os.environ['SITEFACIL_API_KEY']}",
-        "Content-Type": "application/json",
-    },
-    json={
-        "tipo": "lavandaria",
-        "nome": "Lavandaria Exemplo",
-        "cidade": "Leiria",
-        "telefone": "912 345 678",
-        "servicos": ["Lavagem e secagem"],
-    },
-    timeout=20,
-)
-
-response.raise_for_status()
-proposta = response.json()
-print(proposta["id"], proposta["url"])`;
-
 const consulta = `curl "$SITEFACIL_URL/api/v1/propostas/$PROPOSTA_ID" -H "Authorization: Bearer $SITEFACIL_API_KEY"`;
 
 const consultaOportunidade = `curl "$SITEFACIL_URL/api/v1/oportunidades/$OPORTUNIDADE_ID" -H "Authorization: Bearer $SITEFACIL_API_KEY"`;
@@ -106,12 +57,6 @@ const errors = [
 ];
 
 const API_BASE_URL = SITE_URL.replace(/\/+$/, "");
-
-const codeStyle: React.CSSProperties = {
-  margin: 0, padding: "20px", overflowX: "auto", borderRadius: 16,
-  background: "#0b1724", color: "#e5edf5", fontSize: 13, lineHeight: 1.7,
-  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-};
 
 export default function ApiPage() {
   return (
