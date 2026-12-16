@@ -14,8 +14,8 @@ const linhas: [string, string, string, string][] = [
   ["sf_consent", "Preferências · cookie", "Guarda a escolha entre só essenciais e aceitar preferências opcionais.", "1 ano"],
   ["sf_admin", "Essencial · cookie HttpOnly", "Sessão de administração por palavra-passe (apenas quando esse método está configurado).", "7 dias"],
   ["sf_ref", "Com consentimento · cookie HttpOnly", "Código de parceiro usado para atribuir uma eventual venda. Só é guardado pelo servidor depois de consentimento explícito.", "30 dias"],
-  ["sf_u", "Funcional · localStorage (só com «Aceitar»)", "Cache curta do nome, email e perfil para apresentar o menu da conta sem esperar pela rede. A sessão continua a ser validada no servidor.", "Revalidada após 2 minutos; removida ao terminar ou perder a sessão."],
-  ["sf_instalar_dispensado", "Funcional · localStorage (só com «Aceitar»)", "Guarda a preferência «Agora não» para não voltar a mostrar a sugestão de instalar a app.", "Até os dados do browser serem limpos."],
+  ["sf_u", "Funcional · localStorage (só com «Aceitar»)", "Cache curta do nome, email e perfil para apresentar o menu da conta sem esperar pela rede. A sessão continua a ser validada no servidor.", "Revalidada após 2 minutos; removida ao terminar/perder a sessão ou ao escolher «Só essenciais»."],
+  ["sf_instalar_dispensado", "Funcional · localStorage (só com «Aceitar»)", "Guarda a preferência «Agora não» para não voltar a mostrar a sugestão de instalar a app.", "Até os dados do browser serem limpos ou ao escolher «Só essenciais»."],
   ["sf_rascunho_<tipo>", "Essencial · sessionStorage", "Guarda temporariamente os dados e textos preenchidos na etapa de criação do site.", "Até fechar o separador; removido também após compra confirmada."],
   ["sf_rascunho (IndexedDB)", "Essencial · IndexedDB", "Guarda localmente as fotografias escolhidas antes da compra para evitar que se percam durante a criação.", "Até a compra ficar concluída e o rascunho ser removido, ou até os dados do browser serem limpos."],
 ];
