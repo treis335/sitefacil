@@ -2,7 +2,7 @@
 // Checkout idempotente: uma reserva SQL por compra e uma chave Stripe estável por tentativa.
 import type Stripe from "stripe";
 import { sbAdmin } from "./db";
-import { stripe } from "./stripe";
+import { stripe, modoTeste } from "./stripe";
 import { decidirCheckout } from "./checkoutPolicy";
 
 export function codigoErro(e: unknown): string {
@@ -123,7 +123,7 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
   if (k.contrato_comercial_id) {
     const { data: contrato, error: erroContrato } = await sb
       .from("contratos_comerciais")
-      .select("id, cliente_id, categoria, preco_primeiro_ano_total_cent, preco_renovacao_total_cent, moeda, estado, versao_politica")
+      .select("id, cliente_id, categoria, preco_primeiro_ano_total_cent, preco_renovacao_total_cent, moeda, estado, versao_politica, ambiente_teste")
       .eq("id", k.contrato_comercial_id)
       .eq("site_id", st.id)
       .eq("cliente_id", u.id)
@@ -136,6 +136,9 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
       : contrato.preco_primeiro_ano_total_cent;
     if (precoBloqueado !== k.valor_cent || contrato.moeda !== String(k.moeda ?? "EUR").toUpperCase()) {
       throw new ErroPagamento("O valor da compra não corresponde ao contrato comercial. Não foi aberto qualquer pagamento.", 409);
+    }
+    if (contrato.ambiente_teste === true && !modoTeste()) {
+      throw new ErroPagamento("Este registo pertence ao ambiente de testes e não pode ser pago em produção. Crie um novo pedido.", 409);
     }
     if ((k.tipo === "renovacao" && contrato.estado !== "ativo") || (k.tipo === "site" && contrato.estado !== "reservado")) {
       throw new ErroPagamento("O contrato não está no estado esperado para este pagamento. Volte a tentar.", 409);
