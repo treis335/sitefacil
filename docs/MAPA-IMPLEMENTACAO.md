@@ -33,8 +33,8 @@
 | Endpoint | Função | Evidência / estado |
 |---|---|---|
 | `POST /api/stripe/webhook` | Confirma eventos Stripe assinados e chama as rotinas de pagamento | Código lido em `src/app/api/stripe/webhook/route.ts` |
-| `POST /api/v1/propostas` | Cria demonstração privada através de integração autorizada | Documentado em `docs/API-INTEGRACOES.md`; rever implementação e testes |
-| `POST /api/v1/oportunidades` | Regista oportunidade com origem declarada e permissões de integração | Documentado em `docs/API-INTEGRACOES.md`; não autoriza contacto |
+| `POST /api/v1/propostas` | Cria demonstração privada através de integração autorizada | Implementação em `src/app/api/v1/propostas/route.ts`; autenticação por hash, scope, limite agregado e logs; contrato estático coberto por `tests/apiIntegracoesContract.test.mjs` |
+| `POST /api/v1/oportunidades` | Regista oportunidade com origem declarada e permissões de integração | Implementação em `src/app/api/v1/oportunidades/route.ts`; autenticação por hash, scope, limite agregado, validação de origem e duplicados; contrato estático coberto por `tests/apiIntegracoesContract.test.mjs` |
 | `POST /api/dominios/disponibilidade` | Consulta disponibilidade de domínios com sessão e rate limit | Documentado em `docs/DOMINIOS.md`; fornecedor atual a reconciliar |
 | `GET /api/dominios/[id]/diagnostico` | Diagnóstico DNS/Vercel exclusivamente de leitura | Documentado em `docs/DOMINIOS.md` |
 

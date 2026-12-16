@@ -11,7 +11,7 @@ Authorization: Bearer sf_live_<chave>
 Content-Type: application/json
 ```
 
-A chave só é apresentada uma vez. A base de dados guarda apenas o hash SHA-256. Se a perder, revogue-a e crie outra.
+A chave só é apresentada uma vez. A base de dados guarda apenas o hash SHA-256 e um prefixo não secreto para identificação no painel. Se a perder, revogue-a e crie outra. Use uma chave diferente por bot/ambiente (desenvolvimento e produção) e nunca a inclua no frontend, em repositórios, logs ou pedidos de suporte.
 
 ## Criar demonstração diretamente
 
@@ -49,6 +49,33 @@ Resposta `201`:
 
 A URL é secreta: partilhe-a apenas com quem tem legitimidade para a receber. Expira ao fim de 7 dias. A demonstração está marcada como proposta, não é um site oficial e não deve ser apresentada como aprovada pelo negócio.
 
+## Exemplo de chamada (Node.js)
+
+Guarde a chave num segredo do servidor, por exemplo na variável `SITEFACIL_API_KEY`. Não a exponha com prefixos `NEXT_PUBLIC_` nem a envie a partir do browser.
+
+```js
+const response = await fetch(`${process.env.SITEFACIL_URL}/api/v1/propostas`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.SITEFACIL_API_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    tipo: "lavandaria",
+    nome: "Lavandaria Exemplo",
+    cidade: "Leiria",
+    telefone: "912 345 678",
+    servicos: ["Lavagem e secagem"],
+  }),
+});
+
+const resultado = await response.json();
+if (!response.ok) throw new Error(resultado.erro ?? `HTTP ${response.status}`);
+console.log(resultado.id, resultado.url);
+```
+
+`SITEFACIL_URL` deve ser a origem HTTPS oficial do projeto, sem barra final. O exemplo é executado num servidor ou função backend, nunca num componente cliente.
+
 ## Permissões e limites
 
 - `propostas:create`: criar demonstrações.
@@ -57,6 +84,22 @@ A URL é secreta: partilhe-a apenas com quem tem legitimidade para a receber. Ex
 - Corpo máximo: 30 KB para propostas e 12 KB para oportunidades.
 - Respostas de autenticação inválida não revelam se uma chave existe.
 - Revogar uma chave bloqueia imediatamente novos pedidos.
+
+## Respostas HTTP e repetição
+
+| Código | Significado | Ação recomendada |
+|---|---|---|
+| `201` | Registo criado | Guardar o identificador e não reenviar sem necessidade. |
+| `400` | JSON ou campos inválidos, ou fonte não aceite | Corrigir os dados antes de repetir. |
+| `401` | Chave ausente, inválida, inativa ou revogada | Confirmar o segredo no servidor; se necessário criar uma nova chave. |
+| `403` | A chave não tem o scope necessário ou o parceiro associado não está ativo | Rever permissões no painel. |
+| `409` | Oportunidade duplicada | Não repetir automaticamente; rever o registo existente. |
+| `413` | Corpo acima do limite | Reduzir os dados enviados. |
+| `422` | A oportunidade não cumpre a condição de ausência de website próprio | Rever a confirmação e o URL do negócio. |
+| `429` | Limite horário atingido | Aplicar espera progressiva e voltar a tentar mais tarde, sem ciclos agressivos. |
+| `503` | Serviço ou dependência temporariamente indisponível | Repetir com espera progressiva e limite de tentativas. |
+
+As respostas de erro usam JSON com a propriedade `erro`. Não assumir que um pedido sem resposta falhou antes de verificar se foi criado: a API não disponibiliza atualmente uma chave de idempotência para o cliente.
 
 ## Registar oportunidades de prospeção
 
@@ -83,6 +126,8 @@ Exemplo:
 }
 ```
 
+Campos obrigatórios: `nome`, `tipo`, `cidade`, `origem_nome`, `origem_url` HTTP/HTTPS, `origem_licenca` (descrição da licença/termos) e as confirmações booleanas `website_ausente_confirmado` e `fonte_confirmada`. `natureza_entidade` aceita `pessoa_coletiva`, `pessoa_singular` ou `desconhecida`. `email` é opcional, mas quando preenchido tem de ser válido.
+
 A API rejeita negócios com website indicado, fontes não confirmadas e Google Maps, incluindo os seus links curtos conhecidos. Verifica duplicados por nome/cidade, aplica o limite horário da chave e regista a integração de origem. A resposta `201` devolve apenas o identificador e o estado inicial. Não cria demonstrações, não envia mensagens e não inicia contacto comercial.
 
 ## Arquitetura recomendada: aquisição externa
@@ -103,3 +148,13 @@ Esta separação permite substituir ou executar vários motores externos sem alt
 ## Utilização responsável
 
 A integração tem de usar fontes de dados autorizadas e respeitar licenças, termos de utilização, RGPD e regras de comunicações comerciais. Não recolher dados por scraping de serviços que o proíbam. Não enviar emails, SMS ou mensagens automaticamente através desta API. Rever a informação e obter aprovação humana antes de contactar o negócio. Não inventar serviços, horários, contactos, avaliações, imagens ou factos.
+
+
+## Rotação e operação segura
+
+- Para rodar uma chave: criar uma nova integração, atualizar o segredo no serviço externo, confirmar pedidos com a nova chave e só depois revogar a antiga.
+- Se uma chave for exposta, revogá-la imediatamente e emitir outra; não tentar reutilizar o segredo comprometido.
+- Não registar o cabeçalho `Authorization`, a chave completa, URLs privadas de propostas ou dados pessoais nos logs do bot.
+- Definir timeout no cliente e limitar concorrência. Para `429` e `503`, usar espera progressiva com jitter e máximo de tentativas; não repetir cegamente erros `400`, `401`, `403`, `409`, `413` ou `422`.
+- Os limites são agregados por integração e partilhados entre instâncias através do Postgres. A API falha fechada se o limitador não estiver disponível.
+- Os registos de utilização e o último uso são dados operacionais; não constituem prova de consentimento, legitimidade da fonte ou autorização para contacto.
