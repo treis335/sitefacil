@@ -12,6 +12,12 @@ Este índice é a porta de entrada para qualquer pessoa ou agente que trabalhe n
 6. [Guia operacional](GUIA-DE-TRABALHO.md) — como trabalhar, testar, rever e entregar alterações.
 7. [Roadmap mestre](ROADMAP.md) — estado atual, bloqueios, decisões e próximos trabalhos.
 
+## Plano de lançamento e preparação
+
+| Documento | Conteúdo |
+|---|---|
+| [Plano de lançamento — 15 dias](PLANO-LANCAMENTO-15-DIAS.md) | Critérios para demonstração a investidores, lançamento comercial, bloqueios e sequência de validação |
+
 ## Documentação por domínio
 
 | Documento | Conteúdo |
