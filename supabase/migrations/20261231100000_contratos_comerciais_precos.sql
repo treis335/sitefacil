@@ -82,9 +82,9 @@ select
   d.site_id,
   d.dono_id,
   'regular',
-  coalesce(p.valor_cent, 15000),
+  coalesce(nullif(p.valor_cent, 0), 15000),
   0,
-  coalesce(p.valor_cent, 15000),
+  coalesce(nullif(p.valor_cent, 0), 15000),
   8900,
   0,
   8900,
@@ -140,6 +140,7 @@ declare
   v_preco_inicial integer;
   v_estado text;
   v_reservado_ate timestamptz;
+  v_tem_contrato boolean := false;
 begin
   if p_site_id is null or p_cliente_id is null then
     raise exception 'site e cliente são obrigatórios';
@@ -172,11 +173,13 @@ begin
    where site_id = p_site_id
    for update;
 
-  if found and v_contrato.cliente_id <> p_cliente_id then
+  v_tem_contrato := found;
+
+  if v_tem_contrato and v_contrato.cliente_id <> p_cliente_id then
     raise exception 'o contrato existente pertence a outro cliente';
   end if;
 
-  if found and v_contrato.estado = 'ativo' then
+  if v_tem_contrato and v_contrato.estado = 'ativo' then
     return jsonb_build_object(
       'id', v_contrato.id,
       'categoria', v_contrato.categoria,
@@ -192,7 +195,7 @@ begin
     );
   end if;
 
-  if found and v_contrato.estado = 'reservado' and v_contrato.reservado_ate > now() then
+  if v_tem_contrato and v_contrato.estado = 'reservado' and v_contrato.reservado_ate > now() then
     return jsonb_build_object(
       'id', v_contrato.id,
       'categoria', v_contrato.categoria,
@@ -246,7 +249,7 @@ begin
   v_estado := case when p_confirmar_teste then 'ativo' else 'reservado' end;
   v_reservado_ate := case when p_confirmar_teste then null else now() + interval '36 hours' end;
 
-  if found then
+  if v_tem_contrato then
     update public.contratos_comerciais
        set categoria = v_categoria,
            preco_primeiro_ano_base_cent = v_preco_inicial,
