@@ -15,11 +15,13 @@ test("a área de domínios não promete compra ou ligação que ainda não estã
   assert.ok(!page.includes("Configuramos o domínio e o certificado de segurança"));
 });
 
-test("a página e a ajuda deixam claro que pesquisar não reserva nem regista", () => {
-  for (const source of [page, guide, search]) {
+test("a página e a ajuda distinguem o estado atual da pesquisa informativa", () => {
+  for (const source of [page, guide]) {
     assert.ok(source.includes("não reserva") || source.includes("não cria uma reserva"));
-    assert.ok(source.includes("não está") || source.includes("não estão ativos") || source.includes("ainda não estão"));
+    assert.ok(source.includes("ainda não estão ativos") || source.includes("ainda não estão ativas"));
   }
+  assert.ok(search.includes("A pesquisa não reserva o domínio"));
+  assert.ok(search.includes("preço final será confirmado antes da compra"));
 });
 
 test("a pesquisa apresenta registo e renovação separadamente e volta a confirmar o preço antes da compra", () => {
