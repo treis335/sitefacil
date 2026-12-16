@@ -12,7 +12,7 @@ export default async function Resumo() {
   if (!u) redirect("/entrar");
   let dados = await carregarConta(u.sb);
   if (dados.sites.length === 0 && !dados.erroSites) { await u.sb.rpc("reivindicar_sites"); dados = await carregarConta(u.sb); } // contas já abertas antes de a ligação ser feita ao entrar
-  const { sites, compras, pedidos, erroSites } = dados;
+  const { sites, compras, pedidos, erroSites, erroCompras, erroPedidos } = dados;
   const estados = sites.map((s) => ({ s, e: estadoSite(s.renovaEm, s.estado) }));
   const online = estados.filter((x) => !x.e.suspenso && !x.e.expirado && !x.e.pendente).length;
   const proxima = estados.filter((x) => !x.e.suspenso && !x.e.pendente).sort((a, b) => +new Date(a.s.renovaEm) - +new Date(b.s.renovaEm))[0];
@@ -58,6 +58,7 @@ export default async function Resumo() {
   return (
     <>
       {boas}
+      {(erroCompras || erroPedidos) && <p className="palerta aviso" role="alert">Alguma informação da conta não ficou disponível. Os valores abaixo podem estar incompletos; atualize a página dentro de momentos.</p>}
       {atencao.map(({ s, e }) => (
         <div key={s.id} className={`palerta ${e.tom}`}>
           <div><b>{s.dados.nome}</b>{" "}{e.pendente ? "está à espera de pagamento. Só fica online depois de pago." : e.suspenso ? "está suspenso." : e.expirado ? `expirou a ${dataLonga(s.renovaEm)}.` : `renova a ${dataLonga(s.renovaEm)}, daqui a ${e.dias} ${e.dias === 1 ? "dia" : "dias"}.`}</div>
@@ -67,12 +68,12 @@ export default async function Resumo() {
       <div className="pstats">
         <div className="pstat"><span className="pstat-ic"><Ico n="globo" size={20} /></span><b>{online}</b><span>{online === 1 ? "site online" : "sites online"}</span></div>
         <div className="pstat"><span className="pstat-ic"><Ico n="relogio" size={20} /></span><b>{proxima ? dataCurta(proxima.s.renovaEm) : "-"}</b><span>próxima renovação</span></div>
-        <div className="pstat"><span className="pstat-ic"><Ico n="chat" size={20} /></span><b>{abertos}</b><span>{abertos === 1 ? "pedido em curso" : "pedidos em curso"}</span></div>
-        <div className="pstat"><span className="pstat-ic"><Ico n="recibo" size={20} /></span><b>{compras.length}</b><span>{compras.length === 1 ? "compra" : "compras"}</span></div>
+        <div className="pstat"><span className="pstat-ic"><Ico n="chat" size={20} /></span><b>{erroPedidos ? "—" : abertos}</b><span>{erroPedidos ? "pedidos indisponíveis" : abertos === 1 ? "pedido em curso" : "pedidos em curso"}</span></div>
+        <div className="pstat"><span className="pstat-ic"><Ico n="recibo" size={20} /></span><b>{erroCompras ? "—" : compras.length}</b><span>{erroCompras ? "compras indisponíveis" : compras.length === 1 ? "compra" : "compras"}</span></div>
       </div>
       <div className="pseccao"><h2>Os meus sites</h2><Link href="/conta/sites">Ver todos</Link></div>
       <div className="pgrid">{sites.slice(0, 3).map((s) => (<SiteCard key={s.id} s={s} />))}</div>
-      {atividade.length > 0 && (
+      {!erroCompras && !erroPedidos && atividade.length > 0 && (
         <>
           <div className="pseccao"><h2>Atividade recente</h2><Link href="/conta/compras">Histórico de compras</Link></div>
           <ul className="ptimeline">{atividade.map((a, i) => (<li key={i}><span className="ponto"><Ico n={a.ic} size={16} /></span><div><b>{a.titulo}</b><em>{a.detalhe} · {dataCurta(a.quando)}</em></div></li>))}</ul>

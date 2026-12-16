@@ -7,12 +7,15 @@ import { carregarConta, dataCurta, eur, metodoDe, TIPO_COMPRA, ESTADO_COMPRA } f
 export default async function Compras() {
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  const { sites, compras } = await carregarConta(u.sb, { pedidos: false });
+  const { sites, compras, erroCompras, erroSites } = await carregarConta(u.sb, { pedidos: false });
   const temTeste = compras.some((c: any) => c.metodo === "teste");
   return (
     <>
       <div className="pseccao"><h2>Histórico de compras</h2></div>
-      {compras.length === 0 ? (
+      {erroSites && <p className="nota" role="alert">Não foi possível carregar os sites associados às compras. Atualize a página dentro de momentos.</p>}
+      {erroCompras ? (
+        <div className="pcard" role="alert"><p>Não foi possível carregar o histórico de compras. Nenhuma compra foi removida; atualize a página dentro de momentos.</p></div>
+      ) : compras.length === 0 ? (
         <div className="pcard"><p>Ainda não há compras nesta conta.</p><Link href="/modelos" className="btn btn-sm">Ver modelos</Link></div>
       ) : (
         <div className="pcard ptab">

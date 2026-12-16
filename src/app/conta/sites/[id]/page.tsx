@@ -22,7 +22,8 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
   const u = await utilizador();
   if (!u) redirect("/entrar");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { sites, compras, pedidos } = await carregarConta(u.sb);
+  const { sites, compras, pedidos, erroSites, erroCompras, erroPedidos } = await carregarConta(u.sb);
+  if (erroSites) return <div className="pcard"><p role="alert">Não foi possível carregar este site. Atualize a página dentro de momentos.</p><Link className="btn btn-sm" href="/conta/sites">Voltar aos meus sites</Link></div>;
   const s = sites.find((x) => x.id === id);
   if (!s) notFound();
   const e = estadoSite(s.renovaEm, s.estado);
@@ -136,13 +137,13 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
         </section>
         <section className="pcard">
           <h3>Pedidos de alteração</h3>
-          {meusPedidos.length === 0 ? <p className="nota">Ainda não pediu nenhuma alteração a este site.</p> : (
+          {erroPedidos ? <p className="nota" role="alert">Não foi possível carregar os pedidos deste site. Atualize a página dentro de momentos.</p> : meusPedidos.length === 0 ? <p className="nota">Ainda não pediu nenhuma alteração a este site.</p> : (
             <ul className="conta-pedidos">
               {meusPedidos.map((p: any) => (<li key={p.id}><span>{p.texto}</span><em>{ESTADO_PEDIDO[p.estado] ?? p.estado} · {dataCurta(p.criado_em)}</em>{p.resposta && <span className="presposta">Resposta: {p.resposta}</span>}</li>))}
             </ul>
           )}
           <h3 style={{ marginTop: 22 }}>Compras deste site</h3>
-          {minhasCompras.length === 0 ? <p className="nota">Sem compras registadas.</p> : (
+          {erroCompras ? <p className="nota" role="alert">Não foi possível carregar as compras deste site. Atualize a página dentro de momentos.</p> : minhasCompras.length === 0 ? <p className="nota">Sem compras registadas.</p> : (
             <ul className="conta-pedidos">
               {minhasCompras.map((c: any) => (<li key={c.id}><span>{c.descricao}</span><em>{eur(c.valor_cent)} · {metodoDe(c)} · {dataCurta(c.criado_em)}</em></li>))}
             </ul>
