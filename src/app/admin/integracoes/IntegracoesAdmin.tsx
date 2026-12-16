@@ -99,6 +99,7 @@ export default function IntegracoesAdmin({
       {integracoes.length === 0 ? <div className="pcard"><p className="nota">Ainda não existem integrações.</p></div> : (
         <div className="pcard"><ul className="conta-pedidos">{integracoes.map((i) => {
           const stats = estatisticas[i.id] ?? { pedidos24h: 0, erros24h: 0, pedidos7d: 0, erros7d: 0 };
+          const resultadoScope = resultadosScopes[i.id];
           return (
             <li key={i.id}>
               <span>
@@ -120,9 +121,9 @@ export default function IntegracoesAdmin({
                   <label className="check-linha"><input name="prospeccaoCreate" type="checkbox" defaultChecked={i.scopes.includes("prospeccao:create")} /> Registar oportunidades</label>
                   <label className="check-linha"><input name="prospeccaoRead" type="checkbox" defaultChecked={i.scopes.includes("prospeccao:read")} /> Consultar oportunidades</label>
                   <button className="btn btn-sec btn-sm">Guardar permissões</button>
-                  {resultadosScopes[i.id] && (resultadosScopes[i.id].ok
+                  {resultadoScope && (resultadoScope.ok
                     ? <small role="status">Permissões atualizadas.</small>
-                    : <small role="alert" className="erro">{resultadosScopes[i.id].erro}</small>)}
+                    : <small role="alert" className="erro">{resultadoScope.erro}</small>)}
                 </form>
               </details>}
             </li>
