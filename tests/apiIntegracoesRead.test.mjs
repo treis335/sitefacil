@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const auth = readFileSync(new URL("../src/lib/integracaoApi.ts", import.meta.url), "utf8");
 const propostas = readFileSync(new URL("../src/app/api/v1/propostas/[id]/route.ts", import.meta.url), "utf8");
 const oportunidades = readFileSync(new URL("../src/app/api/v1/oportunidades/[id]/route.ts", import.meta.url), "utf8");
-const migration = readFileSync(new URL("../supabase/migrations/20261231000000_api_integracoes_consulta.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261216130854_api_integracoes_consulta.sql", import.meta.url), "utf8");
 const createProposal = readFileSync(new URL("../src/app/api/v1/propostas/route.ts", import.meta.url), "utf8");
 const proposalLibrary = readFileSync(new URL("../src/lib/propostas.ts", import.meta.url), "utf8");
 
