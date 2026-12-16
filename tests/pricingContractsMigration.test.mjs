@@ -126,3 +126,9 @@ test("reserva de fundador existente prolonga também a reserva do lugar", () => 
   assert.equal((migration.match(/reservado_ate = greatest\(coalesce\(public\.ofertas_fundador_lugares\.reservado_ate, now\(\)\), excluded\.reservado_ate\)/g) ?? []).length, 2);
   assert.ok(migration.includes("estado in ('expirado', 'reservado')"));
 });
+
+test("webhook bloqueia sessões antigas sem contrato comercial associado", () => {
+  const cumprimento = migration.slice(migration.indexOf("create or replace function public.cumprir_compra"));
+  assert.ok(cumprimento.includes("c.tipo in ('site', 'renovacao') and c.contrato_comercial_id is null"));
+  assert.ok(cumprimento.includes("return 'contrato_invalido'"));
+});
