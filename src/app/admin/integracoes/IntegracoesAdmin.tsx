@@ -22,10 +22,12 @@ export default function IntegracoesAdmin({
   integracoes,
   estatisticas = {},
   logsIndisponiveis = false,
+  logsLimitados = false,
 }: {
   integracoes: Integracao[];
   estatisticas?: Record<string, Estatistica>;
   logsIndisponiveis?: boolean;
+  logsLimitados?: boolean;
 }) {
   const [resultado, setResultado] = useState<ResultadoCriacaoIntegracao | null>(null);
   const [aCriar, setACriar] = useState(false);
@@ -55,6 +57,7 @@ export default function IntegracoesAdmin({
           <div className="pstat"><b>{erros24h}</b><span>Respostas de erro · 24 h</span></div>
         </div>
         {logsIndisponiveis && <p className="nota" role="status">As métricas estão temporariamente indisponíveis. A gestão das chaves continua funcional.</p>}
+        {!logsIndisponiveis && logsLimitados && <p className="nota" role="status">Foram carregados os 5.000 registos mais recentes; os totais podem não incluir toda a atividade dos últimos 7 dias.</p>}
       </section>
       <section className="pcard">
         <h3>Nova integração</h3>
