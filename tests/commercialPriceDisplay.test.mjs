@@ -90,8 +90,10 @@ test("painel administrativo usa renovação transacional e idempotente", () => {
 
 test("a oferta de fundador é mostrada apenas enquanto existem vagas confirmadas", () => {
   assert.ok(availability.includes('from("ofertas_fundador_lugares")'));
-  assert.ok(availability.includes('item.estado === "consumido"'));
-  assert.ok(availability.includes('Date.parse(item.reservado_ate) > agora'));
+  assert.ok(availability.includes('.eq("estado", "consumido")'));
+  assert.ok(availability.includes('.eq("estado", "reservado")'));
+  assert.ok(availability.includes('.gt("reservado_ate"'));
+  assert.ok(availability.includes('count: "exact"'));
   assert.ok(availability.includes("return 0;"));
   assert.ok(home.includes("vagasFundadorDisponiveis"));
   assert.ok(home.includes("vagasFundador > 0"));
