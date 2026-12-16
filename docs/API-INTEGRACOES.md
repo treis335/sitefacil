@@ -79,7 +79,9 @@ console.log(resultado.id, resultado.url);
 ## Permissões e limites
 
 - `propostas:create`: criar demonstrações.
-- `prospeccao:create`: permite registar oportunidades; não concede autorização para contactar negócios.
+- `propostas:read`: consultar o estado das demonstrações pertencentes à integração.
+- `prospeccao:create`: registar oportunidades; não concede autorização para contactar negócios.
+- `prospeccao:read`: consultar o estado das oportunidades registadas pela integração.
 - Limite por integração configurado no painel (por defeito 30 pedidos por hora).
 - Corpo máximo: 30 KB para propostas e 12 KB para oportunidades.
 - Respostas de autenticação inválida não revelam se uma chave existe.
