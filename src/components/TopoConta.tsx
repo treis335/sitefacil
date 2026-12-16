@@ -60,7 +60,7 @@ export default function TopoConta() {
     const memoria = cacheMemoria.current;
     if (memoria && Date.now() - memoria.t < 120_000) {
       setEu(memoria.eu);
-      if (consentido) {
+      if (consentido && preferenciasAceites()) {
         try { localStorage.setItem(CHAVE, JSON.stringify({ ...memoria.eu, t: memoria.t })); } catch {}
       }
       return;
@@ -71,7 +71,7 @@ export default function TopoConta() {
         const t = Date.now();
         cacheMemoria.current = { eu: v, t };
         setEu(v);
-        if (consentido) { try { localStorage.setItem(CHAVE, JSON.stringify({ ...v, t })); } catch {} }
+        if (consentido && preferenciasAceites()) { try { localStorage.setItem(CHAVE, JSON.stringify({ ...v, t })); } catch {} }
       } else {
         esquecerSessaoLocal(); cacheMemoria.current = null; setEu(null);
       }
