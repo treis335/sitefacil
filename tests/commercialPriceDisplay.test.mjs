@@ -120,3 +120,22 @@ test("checkout não reutiliza uma sessão antiga com metadata ou montante difere
   assert.ok(stripeCheckout.includes('stripe().checkout.sessions.expire(sessao.id)'));
   assert.ok(stripeCheckout.includes("O estado tem de ser reconciliado antes de iniciar uma nova tentativa."));
 });
+
+test("cada retry de checkout revalida a vaga e o preço antes de criar nova sessão Stripe", () => {
+  const atualizar = stripeCheckout.indexOf("const atualizarPrecoDaReserva = async () =>");
+  const primeiraReserva = stripeCheckout.indexOf("await atualizarPrecoDaReserva();", atualizar);
+  const criarTentativa = stripeCheckout.indexOf("let tentativa = await reservar(k.id)");
+  const expirarSessao = stripeCheckout.indexOf("await expirarTentativa(k.id, sessao.id)");
+  const atualizarAposMismatch = stripeCheckout.indexOf("await atualizarPrecoDaReserva();", expirarSessao);
+  const expirarDecisao = stripeCheckout.indexOf("await expirarTentativa(k.id, tentativa.stripe_session_id)");
+  const atualizarAposExpirar = stripeCheckout.indexOf("await atualizarPrecoDaReserva();", expirarDecisao);
+  assert.ok(atualizar >= 0);
+  assert.ok(primeiraReserva > atualizar);
+  assert.ok(criarTentativa > primeiraReserva);
+  assert.ok(atualizarAposMismatch > expirarSessao);
+  assert.ok(atualizarAposExpirar > expirarDecisao);
+  assert.ok(stripeCheckout.includes('rpc("reservar_contrato_comercial"'));
+  assert.ok(stripeCheckout.includes("compraAtual.valor_cent !== reserva.preco_primeiro_ano_total_cent"));
+  assert.ok(stripeCheckout.includes("reserva.ambiente_teste !== modoTeste()"));
+  assert.ok(stripeCheckout.includes("k.valor_cent = compraAtual.valor_cent"));
+});
