@@ -269,6 +269,7 @@ export default async function Home() {
           <div className="wrap estreito">
             <Revelar><h2 className="f-h2">Perguntas frequentes</h2></Revelar>
             {perguntas.map(([q, a], i) => (<details key={q} className="faq" open={i < 2}><summary>{q}</summary><p>{a}</p></details>))}
+            <p style={{ marginTop: 22 }}><Link href="/ajuda" className="f-conf-link">Não encontrou a resposta? Visite o Centro de Ajuda <span aria-hidden>→</span></Link></p>
           </div>
         </section>
 
