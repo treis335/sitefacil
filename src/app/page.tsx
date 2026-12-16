@@ -140,6 +140,8 @@ export default async function Home() {
     );
   }
 
+  const vagasFundador = await vagasFundadorDisponiveis();
+
   return (
     <>
       <Topo />
@@ -256,9 +258,9 @@ export default async function Home() {
                   <ul className="f-lista">{incluido.map((i) => <li key={i}><Ico n="visto" size={18} />{i}</li>)}</ul>
                 </div>
                 <div className="f-preco-cx">
-                  <b>{PRECO_FUNDADOR} €</b>
-                  <span>oferta fundador · primeiros {LIMITE_FUNDADORES} clientes pagos</span>
-                  <p>Depois da oferta, o preço regular do primeiro ano é {PRECO} €. A partir do segundo ano, a renovação custa {RENOVACAO} € por ano, num pagamento único.</p>
+                  <b>{vagasFundador > 0 ? PRECO_FUNDADOR : PRECO} €</b>
+                  <span>{vagasFundador > 0 ? "oferta fundador · " + vagasFundador + " vagas disponíveis" : "preço regular · oferta fundador esgotada"}</span>
+                  <p>{vagasFundador > 0 ? "Depois da oferta, o preço regular do primeiro ano é " + PRECO + " €." : "A oferta de fundador já terminou."} A partir do segundo ano, a renovação custa {RENOVACAO} € por ano, num pagamento único.</p>
                   <p className="nota">Domínio standard até {DOMINIO_INCLUIDO_ATE} €/ano incluído na oferta. O registo automático de domínios próprios ainda está em validação; até ser ativado, o site utiliza um endereço SiteFácil e não é cobrado qualquer domínio.</p>
                   <Link href="/modelos" className="btn btn-grande">Criar o meu site</Link>
                 </div>
