@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MARCA, EMPRESA } from "@/lib/config";
+import { MARCA, EMPRESA, LEGAL_PENDENTE } from "@/lib/config";
 import BotaoCookies from "./BotaoCookies";
 import { NICHOS } from "@/lib/nichos";
 
@@ -33,8 +33,14 @@ export default function Rodape() {
         </nav>
         <div>
           <h4>Contacto</h4>
-          <p>{EMPRESA.email}</p>
-          <p className="rodape-peq">{EMPRESA.nome}<br />NIF {EMPRESA.nif}<br />{EMPRESA.morada}</p>
+          {LEGAL_PENDENTE ? (
+            <p className="rodape-peq">Identificação legal e contacto de suporte em preparação. Esta informação será publicada antes da abertura comercial.</p>
+          ) : (
+            <>
+              <p>{EMPRESA.email}</p>
+              <p className="rodape-peq">{EMPRESA.nome}<br />NIF {EMPRESA.nif}<br />{EMPRESA.morada}</p>
+            </>
+          )}
         </div>
       </div>
       <div className="wrap rodape-fim"><small>© {new Date().getFullYear()} {MARCA}. Todos os direitos reservados.</small></div>
