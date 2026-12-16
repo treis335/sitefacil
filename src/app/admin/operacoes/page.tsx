@@ -51,9 +51,9 @@ export default async function Operacoes() {
 
       <div className="pstats">
         <div className="pstat"><span className="pstat-ic"><Ico n="relogio" size={20} /></span><b>03:30 UTC</b><span>execução diária prevista</span></div>
-        <div className="pstat"><span className="pstat-ic"><Ico n="atividade" size={20} /></span><b>{execucoes.length}</b><span>execuções registadas</span></div>
+        <div className="pstat"><span className="pstat-ic"><Ico n="relogio" size={20} /></span><b>{execucoes.length}</b><span>execuções registadas</span></div>
         <div className="pstat"><span className="pstat-ic"><Ico n="escudo" size={20} /></span><b>{falhas}</b><span>execuções com falhas no histórico</span></div>
-        <div className="pstat"><span className="pstat-ic"><Ico n="check" size={20} /></span><b>{ultima ? (ultima.detalhe?.ok ? "OK" : "Atenção") : "—"}</b><span>última execução</span></div>
+        <div className="pstat"><span className="pstat-ic"><Ico n="visto" size={20} /></span><b>{ultima ? (ultima.detalhe?.ok ? "OK" : "Atenção") : "—"}</b><span>última execução</span></div>
       </div>
 
       <div className="pseccao"><h2>Configuração do ambiente</h2></div>
