@@ -83,6 +83,40 @@ alter table public.ofertas_fundador_lugares enable row level security;
 revoke all on public.ofertas_fundador_lugares from public, anon, authenticated;
 grant select, insert, update, delete on public.ofertas_fundador_lugares to service_role;
 
+-- Depois de ativado, o preço do contrato é imutável.
+-- Alterações de domínio no futuro terão de usar uma RPC própria que aplique a regra de upgrade proporcional.
+create or replace function public.impedir_alteracao_preco_contrato_ativo()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+begin
+  if old.estado = 'ativo' and (
+    new.categoria is distinct from old.categoria
+    or new.preco_primeiro_ano_base_cent is distinct from old.preco_primeiro_ano_base_cent
+    or new.suplemento_dominio_primeiro_ano_cent is distinct from old.suplemento_dominio_primeiro_ano_cent
+    or new.preco_primeiro_ano_total_cent is distinct from old.preco_primeiro_ano_total_cent
+    or new.preco_renovacao_base_cent is distinct from old.preco_renovacao_base_cent
+    or new.suplemento_dominio_renovacao_cent is distinct from old.suplemento_dominio_renovacao_cent
+    or new.preco_renovacao_total_cent is distinct from old.preco_renovacao_total_cent
+    or new.moeda is distinct from old.moeda
+    or new.versao_politica is distinct from old.versao_politica
+  ) then
+    raise exception 'O preço de um contrato comercial ativo é imutável.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists contratos_comerciais_preco_ativo_immutavel on public.contratos_comerciais;
+create trigger contratos_comerciais_preco_ativo_immutavel
+before update on public.contratos_comerciais
+for each row execute function public.impedir_alteracao_preco_contrato_ativo();
+
+revoke all on function public.impedir_alteracao_preco_contrato_ativo() from public, anon, authenticated;
+grant execute on function public.impedir_alteracao_preco_contrato_ativo() to service_role;
+
 alter table public.contratos_comerciais enable row level security;
 revoke all on public.contratos_comerciais from public, anon, authenticated;
 grant select on public.contratos_comerciais to authenticated;
@@ -280,8 +314,10 @@ begin
       insert into public.ofertas_fundador_lugares (cliente_id, contrato_comercial_id, estado, reservado_ate)
       values (p_cliente_id, v_contrato.id, 'reservado', v_contrato.reservado_ate)
       on conflict (contrato_comercial_id) do update
-        set estado = 'reservado', reservado_ate = excluded.reservado_ate, consumido_em = null
-        where public.ofertas_fundador_lugares.estado = 'expirado';
+        set estado = 'reservado',
+            reservado_ate = greatest(coalesce(public.ofertas_fundador_lugares.reservado_ate, now()), excluded.reservado_ate),
+            consumido_em = null
+        where public.ofertas_fundador_lugares.estado in ('expirado', 'reservado');
     end if;
     return jsonb_build_object(
       'id', v_contrato.id,
@@ -364,8 +400,10 @@ begin
     insert into public.ofertas_fundador_lugares (cliente_id, contrato_comercial_id, estado, reservado_ate)
     values (p_cliente_id, v_contrato.id, 'reservado', v_contrato.reservado_ate)
     on conflict (contrato_comercial_id) do update
-      set estado = 'reservado', reservado_ate = excluded.reservado_ate, consumido_em = null
-      where public.ofertas_fundador_lugares.estado = 'expirado';
+      set estado = 'reservado',
+          reservado_ate = greatest(coalesce(public.ofertas_fundador_lugares.reservado_ate, now()), excluded.reservado_ate),
+          consumido_em = null
+      where public.ofertas_fundador_lugares.estado in ('expirado', 'reservado');
   end if;
 
   return jsonb_build_object(
