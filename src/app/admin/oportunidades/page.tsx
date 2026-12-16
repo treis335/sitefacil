@@ -37,7 +37,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
     { rotulo: "Clientes confirmados", valor: registos.filter((l) => l.estado === "cliente").length },
   ];
   return (
-    <>
+    <div className="admin-oportunidades">
       <div className="pseccao"><h2>Oportunidades comerciais</h2><span>{lista.length} registos</span></div>
       <div className="pstats" aria-label="Resumo do funil comercial">
         {metricas.map((m) => <div className="pstat" key={m.rotulo}><b>{m.valor}</b><span>{m.rotulo}</span></div>)}
@@ -67,7 +67,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
           <button className="btn">Guardar oportunidade</button>
         </form>
       </section>
-      <form className="linha" style={{margin:"18px 0"}}>
+      <form className="linha admin-oportunidades-filtros">
         <input name="q" defaultValue={params.q} placeholder="Pesquisar negócio, setor ou cidade…"/>
         <select name="estado" defaultValue={params.estado ?? ""}>
           <option value="">Todos os estados</option>
@@ -77,15 +77,15 @@ export default async function OportunidadesAdmin({ searchParams }: {
       </form>
       {error && <p className="erro">Não foi possível carregar oportunidades. Execute a migration correspondente no Supabase.</p>}
       {!error && lista.length === 0 && <div className="pcard"><p className="nota">Ainda não existem oportunidades com estes filtros.</p></div>}
-      {lista.length > 0 && <div className="pcard"><ul className="conta-pedidos">{lista.map((l) => (
-        <li key={l.id}>
+      {lista.length > 0 && <div className="pcard admin-oportunidades-lista"><ul className="conta-pedidos">{lista.map((l) => (
+        <li key={l.id} className="admin-oportunidade-item">
           <span>
             <b>{l.nome_negocio}</b><br/>
             <small>{l.tipo_negocio} · {l.cidade} · {estados[l.estado] ?? l.estado}</small><br/>
             <small>Fonte: <a href={l.origem_url} target="_blank" rel="noreferrer">{l.origem_nome}</a> · Entrada: {l.origem_tipo === "api" ? "Integração" : "Manual"} · Entidade: {l.natureza_entidade === "pessoa_coletiva" ? "Pessoa coletiva" : l.natureza_entidade === "pessoa_singular" ? "Pessoa singular" : "Por confirmar"}</small><br/>
             <small>{l.telefone || "Sem telefone"} · {l.email || "Sem email"} · {l.website_url ? "Website indicado" : "Sem website indicado"}</small>
             {l.site_id && sitesPorId.get(l.site_id) && <><br/><small>Site associado: <a href={`/s/${sitesPorId.get(l.site_id)!.slug}`} target="_blank" rel="noreferrer">{sitesPorId.get(l.site_id)!.nome}</a>{l.convertido_em ? ` · Cliente desde ${new Date(l.convertido_em).toLocaleDateString("pt-PT")}` : " · A aguardar pagamento"}</small></>}
-            {l.estado === "aprovado" && !l.proposta_id && <form action={criarDemoDeLead} className="form" style={{marginTop:10}}>
+            {l.estado === "aprovado" && !l.proposta_id && <form action={criarDemoDeLead} className="form admin-oportunidade-demo" style={{marginTop:10}}>
               <input type="hidden" name="id" value={l.id}/>
               <label>Modelo para a demonstração<select name="tipoSite" required defaultValue={NEGOCIOS.find((n) => n.id === l.tipo_negocio || n.nome.toLocaleLowerCase("pt-PT") === l.tipo_negocio.toLocaleLowerCase("pt-PT"))?.id ?? ""}><option value="" disabled>Escolher modelo</option>{NEGOCIOS.map((n) => <option key={n.id} value={n.id}>{n.nome}</option>)}</select></label>
               <label>Telefone a apresentar<input name="telefone" required maxLength={40} defaultValue={l.telefone || ""} placeholder="Indique um telefone confirmado"/></label>
@@ -93,7 +93,7 @@ export default async function OportunidadesAdmin({ searchParams }: {
             </form>}
           </span>
           <em>{new Date(l.criado_em).toLocaleDateString("pt-PT")}
-            <form action={atualizarEstadoLead} className="form" style={{marginTop:8}}>
+            <form action={atualizarEstadoLead} className="form admin-oportunidade-estado" style={{marginTop:8}}>
               <input type="hidden" name="id" value={l.id}/>
               <select name="estado" defaultValue={l.estado} aria-label="Estado da oportunidade">
                 {Object.entries(estados).map(([v,n])=><option key={v} value={v}>{n}</option>)}
@@ -103,6 +103,6 @@ export default async function OportunidadesAdmin({ searchParams }: {
           </em>
         </li>
       ))}</ul></div>}
-    </>
+    </div>
   );
 }
