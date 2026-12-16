@@ -6,6 +6,7 @@ const page = readFileSync(new URL("../src/app/api/page.tsx", import.meta.url), "
 const spec = readFileSync(new URL("../public/openapi.yaml", import.meta.url), "utf8");
 const useCases = readFileSync(new URL("../src/app/api/APIUseCases.tsx", import.meta.url), "utf8");
 const codeSamples = readFileSync(new URL("../src/app/api/APICodeSamples.tsx", import.meta.url), "utf8");
+const planner = readFileSync(new URL("../src/app/api/APIIntegrationPlanner.tsx", import.meta.url), "utf8");
 const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -59,4 +60,24 @@ test("quickstart permite alternar linguagem e copiar exemplos sem expor chaves",
     assert.ok(codeSamples.includes(value), "Falta no exemplo interativo: " + value);
   }
   assert.ok(page.includes("<APICodeSamples />"));
+});
+
+test("planeador interativo apresenta cenários, scopes mínimos e briefings copiáveis", () => {
+  for (const value of [
+    "Ligar um CRM",
+    "Criar um bot ou assistente",
+    "Automatizar com n8n ou Make",
+    "Criar um portal de parceiros",
+    "Registar oportunidades validadas",
+    "propostas:create",
+    "propostas:read",
+    "prospeccao:create",
+    "prospeccao:read",
+    "Copiar briefing",
+    "navigator.clipboard.writeText",
+    "SITEFACIL_API_KEY",
+    "Nunca expor a chave no browser",
+    "o planeador não cria chaves nem executa pedidos",
+  ]) assert.ok(planner.includes(value), "Falta no planeador: " + value);
+  assert.ok(page.includes("<APIIntegrationPlanner />"));
 });
