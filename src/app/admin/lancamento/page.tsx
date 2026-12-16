@@ -49,7 +49,7 @@ export default async function Lancamento() {
     {
       titulo: "Plano de alojamento compatível com atividade comercial",
       estado: "espera" as Estado,
-      detalhe: "O documento de lançamento regista a equipa no plano Hobby. A eventual mudança para um plano comercial adequado fica em espera por custos; este painel não altera subscrições.",
+      detalhe: "O projeto está num plano Hobby, limitado pela Vercel a uso pessoal/não comercial. A Fair Use Policy considera comercial uma deployment usada para benefício financeiro de qualquer pessoa envolvida, incluindo trabalho pago de desenvolvimento. Não tratar este alojamento como autorizado para operação, aquisição de clientes ou demonstração comercial. Pro/Enterprise fica em espera por custos; este painel não altera subscrições.",
     },
     {
       titulo: "Domínio próprio da plataforma",
@@ -140,8 +140,8 @@ export default async function Lancamento() {
       </section>
 
       <div className="palerta mau" role="note">
-        <b>Sem lançamento comercial nesta fase.</b>
-        <span>Hosting, domínio próprio, serviços de registo e qualquer outro custo ficam em espera. Stripe Live não está autorizado.</span>
+        <b>Sem operação ou demonstração comercial no plano Hobby.</b>
+        <span>A Vercel limita Hobby a uso pessoal/não comercial. Upgrade Pro/Enterprise, domínio próprio, serviços de registo e outros custos ficam em espera. Stripe Live não está autorizado.</span>
       </div>
 
       <div className="pseccao"><h2>Proteções técnicas ativas</h2></div>
