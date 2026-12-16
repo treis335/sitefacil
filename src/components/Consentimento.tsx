@@ -16,6 +16,12 @@ const cookieConsentimento = (valor: "all" | "essencial") => {
   const seguro = window.location.protocol === "https:" ? "; Secure" : "";
   try { document.cookie = `sf_consent=${valor}; Path=/; Max-Age=31536000; SameSite=Lax${seguro}`; } catch {}
 };
+const limparPreferenciasOpcionais = () => {
+  try {
+    localStorage.removeItem("sf_u");
+    localStorage.removeItem("sf_instalar_dispensado");
+  } catch {}
+};
 async function sincronizarReferencia(ref: string) {
   try {
     await fetch("/api/parceiro/referencia", {
@@ -44,6 +50,7 @@ export default function Consentimento() {
         cookieConsentimento("all");
         if (ref) void sincronizarReferencia(ref);
       } else {
+        limparPreferenciasOpcionais();
         if (ref) setPendente(ref);
       }
       if (!c) setVer(true);
@@ -59,6 +66,7 @@ export default function Consentimento() {
       await sincronizarReferencia(pendente);
     }
     if (!tudo) {
+      limparPreferenciasOpcionais();
       await fetch("/api/parceiro/referencia", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
