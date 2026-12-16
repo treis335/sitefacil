@@ -36,7 +36,7 @@ export default async function PropostasAdmin({ searchParams }: { searchParams: P
       {erroParceiros && <p className="nota">A lista de parceiros não está disponível neste momento. Pode criar propostas diretas normalmente.</p>}
       <CriarPropostaForm tipos={NEGOCIOS.map(({ id, nome, servicos }) => ({ id, nome, servicos }))} parceiros={parceiros} />
       <h3>Propostas existentes</h3>
-      <form className="linha" style={{ marginBottom: 14 }}>
+      <form className="linha admin-propostas-filtros" style={{ marginBottom: 14 }}>
         <input name="q" placeholder="Pesquisar negócio, cidade ou parceiro…" defaultValue={params.q} />
         <select name="estado" defaultValue={filtroEstado}><option value="">Todos os estados</option><option value="ativa">Disponíveis</option><option value="a_converter">A ser reclamadas</option><option value="reclamada">Convertidas</option><option value="expirada">Expiradas</option><option value="cancelada">Canceladas</option></select>
         <select name="origem" defaultValue={filtroOrigem}><option value="">Todas as origens</option><option value="manual">Manual</option><option value="api">API</option><option value="prospeccao">Prospecção</option></select>
@@ -44,11 +44,11 @@ export default async function PropostasAdmin({ searchParams }: { searchParams: P
       </form>
       {error && <p className="erro">Não foi possível carregar as propostas: {error.message}</p>}
       {!error && lista.length === 0 && <div className="pcard"><p className="nota">Não existem propostas para estes filtros.</p></div>}
-      {lista.length > 0 && <div className="pcard"><ul className="conta-pedidos">{lista.map((p) => {
+      {lista.length > 0 && <div className="pcard admin-propostas-lista"><ul className="conta-pedidos">{lista.map((p) => {
         const d = (p.dados_site ?? {}) as { nome?: string; cidade?: string; tipo?: string };
         const expirou = p.estado === "ativa" && new Date(p.expira_em).getTime() <= Date.now();
         const estado = expirou ? "Expirada" : estados[p.estado] ?? p.estado;
-        return <li key={p.id}>
+        return <li key={p.id} className="admin-proposta-item">
           <span><b>{d.nome || "Negócio sem nome"}</b><br /><small>{d.cidade || "Sem cidade"} · {d.tipo || "Tipo não indicado"} · {estado}</small><br /><small>Origem: {p.origem} · Parceiro: {p.parceiro_ref || "Direto"} · Criador: {p.criado_por || "Sistema"}</small></span>
           <em>Criada {data(p.created_at)}<br />{p.claimed_site_id ? "Convertida" : `Expira ${data(p.expira_em)}`}
             {p.estado === "ativa" && !expirou && <form action={cancelarProposta} style={{ marginTop: 8 }}><input type="hidden" name="id" value={p.id} /><button className="btn btn-sec btn-sm">Cancelar demonstração</button></form>}
