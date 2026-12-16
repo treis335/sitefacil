@@ -7,8 +7,8 @@ import { hashTokenProposta } from "@/lib/propostas";
 import { slugify, slugAlternativo, RESERVADOS } from "@/lib/subdominio";
 import { getTipo, getEstilo } from "@/lib/negocios";
 import { limparTextos } from "@/lib/textos";
-import { PRECO, TERMOS_VERSAO } from "@/lib/config";
-import { stripeAtivo } from "@/lib/stripe";
+import { TERMOS_VERSAO } from "@/lib/config";
+import { stripeAtivo, modoTeste } from "@/lib/stripe";
 import type { SiteData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -76,8 +76,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     }
 
     if (!(await db.donoRegistado(site.id))) await db.registarDono(site.id, u.email.toLowerCase(), u.id, new Date().toISOString());
+    const contrato = await db.reservarContratoComercial(site.id, u.id, {
+      ambienteTeste: modoTeste(),
+    });
     if (!(await db.compraSiteRegistada(site.id))) {
-      await db.registarCompra(site.id, u.email.toLowerCase(), `Site ${site.nome} (1.º ano de alojamento incluído)`, PRECO * 100, "cartao", u.id, { estado: "pendente", tipo: "site" });
+      await db.registarCompra(
+        site.id,
+        u.email.toLowerCase(),
+        `Site ${site.nome} (primeiro ano de serviço)`,
+        contrato.precoPrimeiroAnoTotalCent,
+        "cartao",
+        u.id,
+        {
+          estado: "pendente",
+          tipo: "site",
+          contratoComercialId: contrato.id,
+        },
+      );
     }
 
     const { data: associado, error: erroAssociar } = await sbAdmin().rpc("associar_site_proposta", {

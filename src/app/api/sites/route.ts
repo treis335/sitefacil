@@ -6,10 +6,10 @@ import { limparDados } from "@/lib/dadosSite";
 import { permitirPedido } from "@/lib/rateLimit";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { stripeAtivo, pagamentoSimulado } from "@/lib/stripe";
+import { stripeAtivo, pagamentoSimulado, modoTeste } from "@/lib/stripe";
 import { apagarRascunho } from "@/lib/rascunhos";
 import { getTipo, getEstilo } from "@/lib/negocios";
-import { TERMOS_VERSAO, PRECO } from "@/lib/config";
+import { TERMOS_VERSAO } from "@/lib/config";
 import { utilizador, origemValida } from "@/lib/auth";
 import { limparTextos } from "@/lib/textos";
 import { RESERVADOS, slugify, estadoLocal, MENSAGENS_ENDERECO, slugAlternativo, erroSlugDuplicado } from "@/lib/subdominio";
@@ -116,9 +116,37 @@ export async function POST(req: Request) {
     // Dono e compra são obrigatórios: se falharem, o rascunho desfaz-se e o cliente é avisado (nunca fica um site sem dono ou sem compra).
     // Rascunho: renova_em = agora (o ano de alojamento só começa quando o pagamento for confirmado).
     await db.registarDono(site.id, emailConta, u.id, simulado ? undefined : new Date().toISOString());
-    const compraId = await db.registarCompra(site.id, emailConta, `Site ${site.nome} (1.º ano de alojamento incluído)`, PRECO * 100, simulado ? "teste" : "cartao", u.id, { estado: simulado ? "pago" : "pendente", tipo: "site" });
+    const contrato = await db.reservarContratoComercial(site.id, u.id, {
+      ambienteTeste: simulado || modoTeste(),
+      confirmarTeste: simulado,
+    });
+    const compraId = await db.registarCompra(
+      site.id,
+      emailConta,
+      `Site ${site.nome} (primeiro ano de serviço)`,
+      contrato.precoPrimeiroAnoTotalCent,
+      simulado ? "teste" : "cartao",
+      u.id,
+      {
+        estado: simulado ? "pago" : "pendente",
+        tipo: "site",
+        contratoComercialId: contrato.id,
+      },
+    );
     if (simulado) revalidatePath(`/s/${site.slug}`);
-    return NextResponse.json({ slug: site.slug, id: site.id, compraId, simulado, contaOk: true });
+    return NextResponse.json({
+      slug: site.slug,
+      id: site.id,
+      compraId,
+      simulado,
+      contaOk: true,
+      preco: {
+        categoria: contrato.categoria,
+        primeiroAnoCent: contrato.precoPrimeiroAnoTotalCent,
+        renovacaoAnualCent: contrato.precoRenovacaoTotalCent,
+        moeda: contrato.moeda,
+      },
+    });
   } catch (e) {
     console.error(`[conta] rascunho ${slug} (${siteId ?? "sem id"}) por ${emailConta}:`, (e as Error).message);
     if (siteId) { try { await apagarRascunho(siteId); } catch (x) { console.error(`[conta] rascunho ${siteId} por desfazer:`, (x as Error).message); } }

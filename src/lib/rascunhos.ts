@@ -8,6 +8,31 @@ export async function apagarRascunho(siteId: string): Promise<void> {
   if (!s || (s as any).estado !== "pendente") return;
   const { data: pagas } = await sb.from("compras").select("id").eq("site_id", siteId).eq("estado", "pago").limit(1);
   if (pagas?.length) return;
+  // Uma sessão Stripe ou referência de pagamento ainda válida impede a remoção do rascunho.
+  const agora = new Date().toISOString();
+  const { data: pagamentosAtivos, error: erroPagamentos } = await sb.from("compras")
+    .select("id")
+    .eq("site_id", siteId)
+    .in("estado", ["pendente"])
+    .gt("expira_em", agora)
+    .limit(1);
+  if (erroPagamentos) throw new Error("compras: " + erroPagamentos.message);
+  if (pagamentosAtivos?.length) return;
+
+  // Se o rascunho falhou antes de abrir checkout, liberta a reserva temporária de fundador.
+  // Um lugar já consumido nunca é alterado por esta rotina.
+  const { data: contrato, error: erroContrato } = await sb.from("contratos_comerciais")
+    .select("id, estado, ambiente_teste")
+    .eq("site_id", siteId)
+    .maybeSingle();
+  if (erroContrato) throw new Error("contratos_comerciais: " + erroContrato.message);
+  if (contrato?.estado === "reservado" && contrato.ambiente_teste !== true) {
+    const { error: erroLugar } = await sb.from("ofertas_fundador_lugares")
+      .update({ estado: "expirado", reservado_ate: null })
+      .eq("contrato_comercial_id", contrato.id)
+      .eq("estado", "reservado");
+    if (erroLugar) throw new Error("ofertas_fundador_lugares: " + erroLugar.message);
+  }
   try {
     const bucket = sb.storage.from("sites");
     const { data: lista } = await bucket.list(siteId, { limit: 100 });

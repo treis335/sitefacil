@@ -28,7 +28,72 @@ function gravar(fn: (p: Record<string, unknown>) => PromiseLike<{ data: any; err
   return gravarEstrito(fn, payload);
 }
 
+export type ContratoComercialReserva = {
+  id: string;
+  categoria: "founder" | "regular";
+  precoPrimeiroAnoBaseCent: number;
+  suplementoDominioPrimeiroAnoCent: number;
+  precoPrimeiroAnoTotalCent: number;
+  precoRenovacaoBaseCent: number;
+  suplementoDominioRenovacaoCent: number;
+  precoRenovacaoTotalCent: number;
+  moeda: "EUR";
+  estado: "reservado" | "ativo";
+  ambienteTeste: boolean;
+};
+
+async function reservarContratoComercial(
+  siteId: string,
+  clienteId: string,
+  opcoes: { ambienteTeste?: boolean; confirmarTeste?: boolean } = {},
+): Promise<ContratoComercialReserva> {
+  const { data, error } = await sbAdmin().rpc("reservar_contrato_comercial", {
+    p_site_id: siteId,
+    p_cliente_id: clienteId,
+    p_ambiente_teste: opcoes.ambienteTeste ?? false,
+    p_confirmar_teste: opcoes.confirmarTeste ?? false,
+  });
+  if (error) throw new Error("contrato_comercial: " + error.message);
+  const raw = (Array.isArray(data) ? data[0] : data) as any;
+  const inteiro = (valor: unknown) => Number.isSafeInteger(valor) && Number(valor) >= 0;
+  if (
+    !raw ||
+    typeof raw.id !== "string" ||
+    !["founder", "regular"].includes(raw.categoria) ||
+    !inteiro(raw.preco_primeiro_ano_base_cent) ||
+    !inteiro(raw.suplemento_dominio_primeiro_ano_cent) ||
+    !inteiro(raw.preco_primeiro_ano_total_cent) ||
+    !inteiro(raw.preco_renovacao_base_cent) ||
+    !inteiro(raw.suplemento_dominio_renovacao_cent) ||
+    !inteiro(raw.preco_renovacao_total_cent) ||
+    raw.moeda !== "EUR" ||
+    !["reservado", "ativo"].includes(raw.estado)
+  ) {
+    throw new Error("A reserva de preço devolveu dados inválidos.");
+  }
+  if (
+    Number(raw.preco_primeiro_ano_total_cent) !== Number(raw.preco_primeiro_ano_base_cent) + Number(raw.suplemento_dominio_primeiro_ano_cent) ||
+    Number(raw.preco_renovacao_total_cent) !== Number(raw.preco_renovacao_base_cent) + Number(raw.suplemento_dominio_renovacao_cent)
+  ) {
+    throw new Error("O resumo do contrato não corresponde à soma dos seus componentes.");
+  }
+  return {
+    id: raw.id,
+    categoria: raw.categoria,
+    precoPrimeiroAnoBaseCent: Number(raw.preco_primeiro_ano_base_cent),
+    suplementoDominioPrimeiroAnoCent: Number(raw.suplemento_dominio_primeiro_ano_cent),
+    precoPrimeiroAnoTotalCent: Number(raw.preco_primeiro_ano_total_cent),
+    precoRenovacaoBaseCent: Number(raw.preco_renovacao_base_cent),
+    suplementoDominioRenovacaoCent: Number(raw.suplemento_dominio_renovacao_cent),
+    precoRenovacaoTotalCent: Number(raw.preco_renovacao_total_cent),
+    moeda: "EUR",
+    estado: raw.estado,
+    ambienteTeste: raw.ambiente_teste === true,
+  };
+}
+
 export const db = {
+  reservarContratoComercial,
   async siteBySlug(slug: string): Promise<Site | null> {
     const { data } = await sb().from("sites").select("*").eq("slug", slug).maybeSingle();
     return data ? paraSite(data) : null;
@@ -102,8 +167,8 @@ export const db = {
   },
   // Histórico: regista o pagamento (só servidor). Por agora é o pagamento de teste.
   // Devolve o id da compra. estado "pendente" = à espera do Stripe; "pago" só no pagamento de teste (PAGAMENTO_SIMULADO).
-  async registarCompra(siteId: string, emailConta: string, descricao: string, valorCent: number, metodo = "teste", donoId?: string, extra: { estado?: "pendente" | "pago"; tipo?: "site" | "renovacao" } = {}): Promise<string> {
-    const { data, error } = await sbAdmin().from("compras").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), descricao, valor_cent: valorCent, metodo, estado: extra.estado ?? "pago", tipo: extra.tipo ?? "site", ...(donoId ? { dono_id: donoId } : {}) }).select("id").single();
+  async registarCompra(siteId: string, emailConta: string, descricao: string, valorCent: number, metodo = "teste", donoId?: string, extra: { estado?: "pendente" | "pago"; tipo?: "site" | "renovacao"; contratoComercialId?: string } = {}): Promise<string> {
+    const { data, error } = await sbAdmin().from("compras").insert({ site_id: siteId, email_conta: emailConta.toLowerCase(), descricao, valor_cent: valorCent, metodo, estado: extra.estado ?? "pago", tipo: extra.tipo ?? "site", ...(donoId ? { dono_id: donoId } : {}), ...(extra.contratoComercialId ? { contrato_comercial_id: extra.contratoComercialId } : {}) }).select("id").single();
     if (error || !data) throw new Error("compras: " + (error?.message ?? "sem resposta"));
     return (data as any).id as string;
   },

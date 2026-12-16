@@ -27,7 +27,7 @@ async function revalidar(siteId: string | null) {
   revalidatePath("/conta", "layout");
 }
 
-export type Resultado = "ok" | "ja_pago" | "pagamento_duplicado" | "sessao_invalida" | "reembolsado" | "valor_errado" | "sem_compra" | "pago_sem_site" | "ignorado" | "pendente";
+export type Resultado = "ok" | "ja_pago" | "pagamento_duplicado" | "sessao_invalida" | "reembolsado" | "valor_errado" | "contrato_invalido" | "sem_compra" | "pago_sem_site" | "ignorado" | "pendente";
 
 // Depois de um pagamento confirmado, fecha sessões antigas que ainda estejam abertas.
 async function encerrarOutrasSessoes(compraId: string, sessaoAtual: string) {
@@ -72,8 +72,9 @@ export async function cumprirSessao(s: Stripe.Checkout.Session): Promise<Resulta
   });
   if (error) { log("falha ao cumprir a compra", { sessao: s.id, compra: compraId, erro: error.message }); throw new Error(error.message); }
   const r = data as Resultado;
-  if (r === "valor_errado" || r === "sem_compra" || r === "pago_sem_site" || r === "sessao_invalida") log(`compra não cumprida: ${r}`, { sessao: s.id, compra: compraId, total: s.amount_total, moeda: s.currency });
+  if (r === "valor_errado" || r === "contrato_invalido" || r === "sem_compra" || r === "pago_sem_site" || r === "sessao_invalida") log(`compra não cumprida: ${r}`, { sessao: s.id, compra: compraId, total: s.amount_total, moeda: s.currency });
   if (r === "sessao_invalida") throw new Error("A sessão Stripe ainda não está associada à tentativa; o webhook deve ser repetido.");
+  if (r === "contrato_invalido") throw new Error("O pagamento foi recebido, mas o preço ou o estado do contrato não corresponde à reserva. A reconciliação é obrigatória antes de publicar o site.");
   if (r === "pagamento_duplicado") log("ALERTA: outra sessão da compra já foi paga; requer reconciliação e possível reembolso manual", { sessao: s.id, compra: compraId, paymentIntent: pi });
   if (r === "ok" || r === "ja_pago" || r === "pagamento_duplicado") {
     await encerrarOutrasSessoes(compraId, s.id);

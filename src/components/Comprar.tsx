@@ -4,7 +4,7 @@ import { CHAVE_COR } from "@/lib/cor";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getTipo } from "@/lib/negocios";
-import { PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL, siteUrl } from "@/lib/config";
+import { PRECO, PRECO_FUNDADOR, LIMITE_FUNDADORES, DOMINIO_INCLUIDO_ATE, RENOVACAO, ROOT_DOMAIN, SITE_URL, siteUrl } from "@/lib/config";
 import { slugify, estadoLocal, MENSAGENS_ENDERECO, type EstadoEndereco } from "@/lib/subdominio";
 
 const lerRef = () => {
@@ -25,8 +25,10 @@ import { fotosDe } from "@/lib/fotos";
 import { redimensionar } from "@/lib/redimensionar";
 import { guardarRascunho, lerRascunho } from "@/lib/rascunhoImagens";
 
-export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "", pagamento = "stripe", modoTeste = false }: { tipoId: string; estiloInicial?: string; emailInicial?: string; pagamento?: "stripe" | "simulado" | "preparacao"; modoTeste?: boolean }) {
+export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "", pagamento = "stripe", modoTeste = false, fundadoresDisponiveis = null }: { tipoId: string; estiloInicial?: string; emailInicial?: string; pagamento?: "stripe" | "simulado" | "preparacao"; modoTeste?: boolean; fundadoresDisponiveis?: number | null }) {
   const tipo = getTipo(tipoId)!;
+  const ofertaFundadorDisponivel = fundadoresDisponiveis !== null && fundadoresDisponiveis > 0;
+  const precoPorConfirmar = fundadoresDisponiveis === null;
   const nEx = fotosDe(tipo.id)?.galeria.length ?? 0; // fotos de série da galeria (ficam até serem trocadas ou removidas)
   const [passo, setPasso] = useState<"form" | "ver">("form");
   const logado = !!emailInicial;
@@ -222,7 +224,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     return (
       <>
         <Topo escuro />
-        <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por 12 meses, em pagamento único.</p>{modoTeste && <p className="aviso-preco" role="status"><b>Modo de teste:</b> nenhum pagamento é real. Use o cartão 4242 4242 4242 4242.</p>}</PageHero>
+        <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">{precoPorConfirmar ? <><b>Preço a confirmar:</b> a disponibilidade da oferta será validada pelo servidor antes de abrir o pagamento.</> : ofertaFundadorDisponivel ? <><b>Oferta fundador:</b> {PRECO_FUNDADOR} € · {fundadoresDisponiveis} vagas disponíveis.</> : <><b>Preço regular:</b> {PRECO} € no primeiro ano. A oferta de fundador já terminou.</>} A renovação anual custa {RENOVACAO} €, num pagamento único. O preço aplicável é reservado no servidor antes de abrir o pagamento.</p><p className="nota">Quando o registo de domínios próprios estiver ativo, a oferta comercial incluirá um domínio standard até {DOMINIO_INCLUIDO_ATE} €/ano. O registo automático de domínios próprios ainda está em validação; até ficar ativo, o site usa um endereço SiteFácil e não é cobrado qualquer domínio.</p>{modoTeste && <p className="aviso-preco" role="status"><b>Modo de teste:</b> nenhum pagamento é real. Use o cartão 4242 4242 4242 4242.</p>}</PageHero>
         <div className="wrap estreito ed-dica">
           <p><b>Personalize o seu site antes de comprar.</b> Na vista Computador, toque num título ou texto para o editar e numa foto para a trocar. Em ecrãs grandes, use os botões Computador e Telemóvel para comparar as duas versões. No telemóvel, a pré-visualização adapta-se automaticamente ao ecrã e também pode editar tocando nos textos e nas fotos. As suas alterações e fotografias ficam guardadas neste navegador até finalizar a compra.</p>
           {erroIm && <p className="erro" role="alert" style={{ flexBasis: "100%" }}>{erroIm}</p>}
@@ -248,10 +250,10 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         </div>
         <div className="barra-compra">
           <div className="wrap barra-in">
-            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : pagamento === "simulado" ? `1.º ano incluído, depois ${RENOVACAO} €/ano` : `Pagamento seguro no Stripe · 1.º ano incluído, depois ${RENOVACAO} €`}</span></div>
+            <div className="barra-txt"><strong>{precoPorConfirmar ? "A confirmar" : (ofertaFundadorDisponivel ? PRECO_FUNDADOR : PRECO) + " €"}</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : precoPorConfirmar ? "O servidor confirma a oferta e o preço exato antes de abrir o pagamento." : ofertaFundadorDisponivel ? "Preço fundador; o servidor confirma e reserva esta vaga antes do pagamento." : "Preço regular do primeiro ano. Renovação anual de " + RENOVACAO + " €."}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-              <button className="btn" onClick={comprar} disabled={aCriar || !!ocupado || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : ocupado ? "A enviar fotografias…" : pagamento === "simulado" ? "Comprar (teste)" : `Pagar ${PRECO} €`}</button>
+              <button className="btn" onClick={comprar} disabled={aCriar || !!ocupado || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : ocupado ? "A enviar fotografias…" : pagamento === "simulado" ? "Comprar (teste)" : "Continuar para pagamento"}</button>
             </div>
           </div>
         </div>

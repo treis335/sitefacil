@@ -47,6 +47,14 @@ export interface DominioConta {
   titularConfirmado: boolean;
 }
 
+export interface ContratoConta {
+  categoria: "founder" | "regular";
+  precoPrimeiroAnoTotalCent: number;
+  precoRenovacaoTotalCent: number;
+  moeda: "EUR";
+  estado: "reservado" | "ativo";
+}
+
 export interface SiteConta {
   id: string;
   slug: string;
@@ -55,17 +63,37 @@ export interface SiteConta {
   comprado: string;
   dados: SiteData;
   dominios: DominioConta[];
+  contrato: ContratoConta | null;
 }
 
 // Cada página pede só o que mostra (sites, compras, pedidos). As consultas vão em paralelo.
 export async function carregarConta(sb: SupabaseClient, o: { compras?: boolean; pedidos?: boolean } = {}) {
   const vazio = Promise.resolve({ data: [] as any[], error: null });
-  const [d, c, p, dm] = await Promise.all([
+  const [d, c, p, dm, contratos] = await Promise.all([
     sb.from("sites_donos").select("site_id, renova_em, criado_em, sites(id, slug, nome, cidade, tipo, estado, estilo, telefone, email, morada, horario, descricao, servicos, instagram, facebook, tiktok)").order("criado_em", { ascending: false }),
     o.compras === false ? vazio : sb.from("compras").select("id, numero, site_id, tipo, descricao, valor_cent, estado, metodo, criado_em").order("criado_em", { ascending: false }),
     o.pedidos === false ? vazio : sb.from("pedidos_alteracao").select("id, site_id, texto, estado, resposta, criado_em").order("criado_em", { ascending: false }).limit(100),
     sb.from("dominios").select("id, site_id, dominio, estado, registado_em, expira_em, renova_automaticamente, fornecedor_contacto_id").order("criado_em", { ascending: false }),
+    sb.from("contratos_comerciais").select("site_id, categoria, preco_primeiro_ano_total_cent, preco_renovacao_total_cent, moeda, estado").in("estado", ["reservado", "ativo"]),
   ]);
+  const contratosPorSite = new Map<string, ContratoConta>();
+  for (const contrato of (contratos.data ?? []) as any[]) {
+    if (
+      typeof contrato.site_id !== "string" ||
+      !["founder", "regular"].includes(contrato.categoria) ||
+      !Number.isSafeInteger(contrato.preco_primeiro_ano_total_cent) ||
+      !Number.isSafeInteger(contrato.preco_renovacao_total_cent) ||
+      contrato.moeda !== "EUR" ||
+      !["reservado", "ativo"].includes(contrato.estado)
+    ) continue;
+    contratosPorSite.set(contrato.site_id, {
+      categoria: contrato.categoria,
+      precoPrimeiroAnoTotalCent: contrato.preco_primeiro_ano_total_cent,
+      precoRenovacaoTotalCent: contrato.preco_renovacao_total_cent,
+      moeda: "EUR",
+      estado: contrato.estado,
+    });
+  }
   const dominiosPorSite = new Map<string, DominioConta[]>();
   for (const x of (dm.data ?? []) as any[]) {
     if (!x.site_id) continue;
@@ -77,7 +105,7 @@ export async function carregarConta(sb: SupabaseClient, o: { compras?: boolean; 
     .map((x) => ({ ...x, s: Array.isArray(x.sites) ? x.sites[0] : x.sites }))
     .filter((x) => x.s)
     .map((x) => ({
-      id: x.s.id, slug: x.s.slug, estado: x.s.estado, renovaEm: x.renova_em, comprado: x.criado_em, dominios: dominiosPorSite.get(x.s.id) ?? [],
+      id: x.s.id, slug: x.s.slug, estado: x.s.estado, renovaEm: x.renova_em, comprado: x.criado_em, dominios: dominiosPorSite.get(x.s.id) ?? [], contrato: contratosPorSite.get(x.s.id) ?? null,
       dados: { tipo: x.s.tipo, nome: x.s.nome, cidade: x.s.cidade, telefone: x.s.telefone ?? "", email: x.s.email ?? "", morada: x.s.morada ?? "", horario: x.s.horario ?? "", descricao: x.s.descricao ?? "", servicos: x.s.servicos ?? [], instagram: x.s.instagram ?? "", facebook: x.s.facebook ?? "", tiktok: x.s.tiktok ?? "", estilo: x.s.estilo ?? "moderno" },
     }));
   return {
@@ -88,6 +116,7 @@ export async function carregarConta(sb: SupabaseClient, o: { compras?: boolean; 
     erroCompras: o.compras !== false && !!c.error,
     erroPedidos: o.pedidos !== false && !!p.error,
     erroDominios: !!dm.error,
+    erroContratos: !!contratos.error,
   };
 }
 

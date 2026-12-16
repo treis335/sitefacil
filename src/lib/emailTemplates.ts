@@ -1,5 +1,5 @@
 // Textos dos emails. Simples, em português, sem promessas. HTML com estilos em linha (é o que os programas de email aceitam).
-import { MARCA, SITE_URL, RENOVACAO, EMPRESA, DIAS_TOLERANCIA } from "./config";
+import { MARCA, SITE_URL, EMPRESA, DIAS_TOLERANCIA } from "./config";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const data = (d: string | Date) => new Date(d).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Lisbon" });
@@ -39,28 +39,31 @@ export function renovacaoConfirmada(o: { nome: string; siteId: string; valorCent
   return { assunto: `Alojamento de ${o.nome} renovado`, ...m };
 }
 
-export function lembrete(o: { nome: string; siteId: string; dias: number; renovaEm: string }): Email {
+export function lembrete(o: { nome: string; siteId: string; dias: number; renovaEm: string; renovacaoCent: number }): Email {
+  const renovacao = eur(o.renovacaoCent / 100);
   const quando = o.dias <= 1 ? "amanhã" : `daqui a ${o.dias} dias`;
   const m = moldura(`O alojamento do seu site termina ${quando}`, [
     `O alojamento do site <b>${esc(o.nome)}</b> termina em <b>${esc(data(o.renovaEm))}</b>.`,
-    `Renovar custa <b>${RENOVACAO} €</b> por 12 meses, num pagamento único. Não é uma subscrição: nada é cobrado sem a sua ação.`,
+    `Renovar custa <b>${esc(renovacao)}</b> por 12 meses, num pagamento único. Não é uma subscrição: nada é cobrado sem a sua ação.`,
     `Se não renovar, o site deixa de estar online ${DIAS_TOLERANCIA} dias depois dessa data.`,
-  ], { texto: `Renovar (${RENOVACAO} €)`, url: conta(o.siteId) });
+  ], { texto: `Renovar (${renovacao})`, url: conta(o.siteId) });
   return { assunto: `O alojamento de ${o.nome} termina ${quando}`, ...m };
 }
 
-export function expirou(o: { nome: string; siteId: string; limite: string }): Email {
+export function expirou(o: { nome: string; siteId: string; limite: string; renovacaoCent: number }): Email {
+  const renovacao = eur(o.renovacaoCent / 100);
   const m = moldura("O alojamento do seu site terminou", [
     `O alojamento do site <b>${esc(o.nome)}</b> terminou. O site continua online até <b>${esc(data(o.limite))}</b>, para lhe dar tempo de renovar.`,
-    `Renovar custa <b>${RENOVACAO} €</b> por 12 meses, num pagamento único.`,
-  ], { texto: `Renovar (${RENOVACAO} €)`, url: conta(o.siteId) });
+    `Renovar custa <b>${esc(renovacao)}</b> por 12 meses, num pagamento único.`,
+  ], { texto: `Renovar (${renovacao})`, url: conta(o.siteId) });
   return { assunto: `O alojamento de ${o.nome} terminou`, ...m };
 }
 
-export function despublicado(o: { nome: string; siteId: string }): Email {
+export function despublicado(o: { nome: string; siteId: string; renovacaoCent: number }): Email {
+  const renovacao = eur(o.renovacaoCent / 100);
   const m = moldura("O seu site saiu do ar", [
     `O site <b>${esc(o.nome)}</b> deixou de estar online porque o alojamento não foi renovado.`,
-    `Os seus dados e fotos continuam guardados na sua conta. Se renovar (${RENOVACAO} € por 12 meses), o site volta a estar online.`,
+    `Os seus dados e fotos continuam guardados na sua conta. Se renovar (${esc(renovacao)} por 12 meses), o site volta a estar online.`,
   ], { texto: "Renovar e voltar a pôr online", url: conta(o.siteId) });
   return { assunto: `O site ${o.nome} saiu do ar`, ...m };
 }

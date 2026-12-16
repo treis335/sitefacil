@@ -85,7 +85,7 @@ export async function responderPedido(fd: FormData) {
 export async function renovar(fd: FormData) {
   const adm = await exigirAdmin();
   const slug = t(fd, "slug");
-  try { await renovarSite(t(fd, "siteId"), t(fd, "metodo")); await registar(quem(adm), "renovar_site", slug, { metodo: t(fd, "metodo"), meses: 12 }); }
+  try { await renovarSite(t(fd, "siteId"), t(fd, "metodo"), t(fd, "pedidoId")); await registar(quem(adm), "renovar_site", slug, { metodo: t(fd, "metodo"), meses: 12 }); }
   catch (e) { redirect(`/admin/sites/${slug}?erro=${msg(e)}`); }
   revalidatePath("/admin"); revalidatePath("/admin/compras"); revalidatePath(`/admin/sites/${slug}`);
   redirect(`/admin/sites/${slug}?renovado=1`);

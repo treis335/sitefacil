@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Dados do painel de administração. Só servidor, com a chave de serviço.
 import { sbAdmin } from "./db";
-import { RENOVACAO } from "./config";
 
 const em30 = () => new Date(Date.now() + 30 * 86400000).toISOString();
 
@@ -102,19 +101,52 @@ export async function definirPapel(id: string, papel: string, codigo: string) {
   return { antes: { papel: (antes as any)?.papel ?? "cliente", codigo: (antes as any)?.codigo_ref ?? "" }, depois: { papel, codigo: cod } };
 }
 
-// Renovação registada à mão (ex.: pagamento recebido fora da app): estende 12 meses a partir da data mais tardia entre hoje e a renovação atual.
-export async function renovarSite(siteId: string, metodo: string) {
+export async function contratoComercialPorSite(siteId: string): Promise<{ categoria: "founder" | "regular"; precoPrimeiroAnoTotalCent: number; precoRenovacaoTotalCent: number; moeda: "EUR"; ambienteTeste: boolean } | null> {
+  const { data, error } = await sbAdmin()
+    .from("contratos_comerciais")
+    .select("categoria, preco_primeiro_ano_total_cent, preco_renovacao_total_cent, moeda, ambiente_teste")
+    .eq("site_id", siteId)
+    .eq("estado", "ativo")
+    .maybeSingle();
+  if (error) throw new Error("Não foi possível ler o contrato comercial: " + error.message);
+  if (!data) return null;
+  const x = data as any;
+  if (
+    !["founder", "regular"].includes(x.categoria) ||
+    !Number.isSafeInteger(x.preco_primeiro_ano_total_cent) ||
+    !Number.isSafeInteger(x.preco_renovacao_total_cent) ||
+    x.preco_primeiro_ano_total_cent < 0 ||
+    x.preco_renovacao_total_cent <= 0 ||
+    x.moeda !== "EUR"
+  ) throw new Error("O contrato comercial contém um preço inválido.");
+  return {
+    categoria: x.categoria,
+    precoPrimeiroAnoTotalCent: x.preco_primeiro_ano_total_cent,
+    precoRenovacaoTotalCent: x.preco_renovacao_total_cent,
+    moeda: "EUR",
+    ambienteTeste: x.ambiente_teste === true,
+  };
+}
+
+// Renovação manual: o SQL valida o contrato e regista compra + extensão numa transação.
+// O mesmo identificador de pedido pode ser repetido sem estender o período duas vezes.
+export async function renovarSite(siteId: string, metodo: string, pedidoId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(siteId) || !/^[0-9a-f-]{36}$/i.test(pedidoId)) throw new Error("Pedido de renovação inválido.");
   if (!["cartao", "mbway", "multibanco"].includes(metodo)) throw new Error("Método inválido.");
-  const sb = sbAdmin();
-  const { data: d, error } = await sb.from("sites_donos").select("site_id, renova_em, email_conta, dono_id, sites(nome)").eq("site_id", siteId).maybeSingle();
-  if (error || !d) throw new Error("Este site ainda não tem dono associado.");
-  const base = Math.max(Date.now(), new Date((d as any).renova_em).getTime());
-  const nova = new Date(base); nova.setFullYear(nova.getFullYear() + 1);
-  const up = await sb.from("sites_donos").update({ renova_em: nova.toISOString() }).eq("site_id", siteId);
-  if (up.error) throw new Error(up.error.message);
-  const nome = (Array.isArray((d as any).sites) ? (d as any).sites[0] : (d as any).sites)?.nome ?? "";
-  const c = await sb.from("compras").insert({ site_id: siteId, dono_id: (d as any).dono_id, email_conta: (d as any).email_conta, tipo: "renovacao", descricao: `Renovação ${nome} (12 meses)`, valor_cent: RENOVACAO * 100, metodo });
-  if (c.error) throw new Error("Renovado, mas a compra não ficou registada: " + c.error.message);
+  const { data, error } = await sbAdmin().rpc("registar_renovacao_manual", {
+    p_site_id: siteId,
+    p_metodo: metodo,
+    p_pedido_id: pedidoId,
+  });
+  if (error) throw new Error("Não foi possível registar a renovação: " + error.message);
+  const resultado = (Array.isArray(data) ? data[0] : data) as any;
+  if (
+    typeof resultado?.compra_id !== "string" ||
+    !Number.isSafeInteger(resultado.valor_cent) ||
+    resultado.valor_cent <= 0 ||
+    resultado.moeda !== "EUR"
+  ) throw new Error("A renovação não devolveu uma confirmação válida.");
+  return { compraId: resultado.compra_id, valorCent: resultado.valor_cent, repetida: resultado.repetida === true };
 }
 
 // ---- Clientes: tudo o que pertence a cada conta, junto ----

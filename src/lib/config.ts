@@ -1,8 +1,14 @@
-// Marca e preço num só sítio. Mudar o nome da marca = mudar aqui.
+// Identidade global e projeção da política comercial única para os componentes de UI.
+import { POLITICA_PRECOS } from "./pricingPolicy";
+
+// Marca e configuração global. Mudar o nome da marca = mudar aqui.
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sitefacil-gamma.vercel.app";
 export const MARCA = "SiteFácil";
-export const PRECO = 99; // € por site (inclui o 1.º ano de alojamento)
-export const RENOVACAO = 60; // € por ano, a partir do 2.º ano
+export const PRECO = POLITICA_PRECOS.precoRegularCent / 100;
+export const PRECO_FUNDADOR = POLITICA_PRECOS.precoFundadorCent / 100;
+export const LIMITE_FUNDADORES = POLITICA_PRECOS.limiteFundadores;
+export const DOMINIO_INCLUIDO_ATE = POLITICA_PRECOS.dominioIncluidoCent / 100;
+export const RENOVACAO = POLITICA_PRECOS.renovacaoAnualCent / 100;
 export const DIAS_TOLERANCIA = 7; // dias que o site continua online depois de o alojamento terminar (dá tempo a pagar por Multibanco)
 export const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "";
 
