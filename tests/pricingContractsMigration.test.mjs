@@ -132,3 +132,24 @@ test("webhook bloqueia sessões antigas sem contrato comercial associado", () =>
   assert.ok(cumprimento.includes("c.tipo in ('site', 'renovacao') and c.contrato_comercial_id is null"));
   assert.ok(cumprimento.includes("return 'contrato_invalido'"));
 });
+
+test("sessão expirada ou pagamento assíncrono falhado liberta a vaga imediatamente", () => {
+  const trigger = migration.slice(
+    migration.indexOf("create or replace function public.prolongar_reserva_contrato_ao_associar_checkout"),
+    migration.indexOf("drop trigger if exists compras_prolongar_reserva_contrato"),
+  );
+  assert.ok(trigger.includes("old.estado = 'pendente'"));
+  assert.ok(trigger.includes("old.stripe_session_id is not null"));
+  assert.ok(trigger.includes("new.stripe_session_id is null"));
+  assert.ok(trigger.includes("new.estado = 'pendente'"));
+  assert.ok(trigger.includes("set estado = 'expirado', reservado_ate = null"));
+});
+
+test("a confirmação de pagamento não liberta a vaga antes de consumir o lugar fundador", () => {
+  const trigger = migration.slice(
+    migration.indexOf("create or replace function public.prolongar_reserva_contrato_ao_associar_checkout"),
+    migration.indexOf("drop trigger if exists compras_prolongar_reserva_contrato"),
+  );
+  assert.ok(trigger.includes("new.estado = 'pendente'"));
+  assert.ok(migration.includes("set estado = 'consumido', reservado_ate = null, consumido_em = now()"));
+});
