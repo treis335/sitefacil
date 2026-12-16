@@ -14,11 +14,11 @@ const curl = `curl -X POST "$SITEFACIL_URL/api/v1/propostas" -H "Authorization: 
 
 const node = `const baseUrl = process.env.SITEFACIL_URL.replace(/\\/+$/, "");
 const response = await fetch(
-  `${baseUrl}/api/v1/propostas`,
+  \`\${baseUrl}/api/v1/propostas\`,
   {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.SITEFACIL_API_KEY}`,
+      Authorization: \`Bearer \${process.env.SITEFACIL_API_KEY}\`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -32,7 +32,7 @@ const response = await fetch(
 );
 
 const data = await response.json();
-if (!response.ok) throw new Error(data.erro ?? `HTTP ${response.status}`);
+if (!response.ok) throw new Error(data.erro ?? \`HTTP \${response.status}\`);
 console.log(data.id, data.url);`;
 
 const python = `import os
