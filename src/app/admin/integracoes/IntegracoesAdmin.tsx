@@ -66,7 +66,13 @@ export default function IntegracoesAdmin({
           <label>Nome da integração<input name="nome" required minLength={2} maxLength={80} placeholder="Ex.: Bot de prospeção" /></label>
           <label>Parceiro associado (opcional)<input name="parceiroRef" maxLength={30} placeholder="Código de parceiro" /></label>
           <label>Pedidos máximos por hora<input name="limite" type="number" min={1} max={500} defaultValue={30} required /></label>
-          <label className="check-linha"><input name="prospeccao" type="checkbox" /> Identificar propostas como prospeção</label>
+          <fieldset className="form" style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend>Permissões da chave</legend>
+            <label className="check-linha"><input name="propostasCreate" type="checkbox" defaultChecked /> Criar demonstrações</label>
+            <label className="check-linha"><input name="propostasRead" type="checkbox" /> Consultar estado das demonstrações</label>
+            <label className="check-linha"><input name="prospeccaoCreate" type="checkbox" /> Registar oportunidades</label>
+            <label className="check-linha"><input name="prospeccaoRead" type="checkbox" /> Consultar estado das oportunidades</label>
+          </fieldset>
           <button className="btn" disabled={aCriar}>{aCriar ? "A criar…" : "Criar chave de API"}</button>
         </form>
         {resultado && !resultado.ok && <p className="erro" role="alert">{resultado.erro}</p>}
