@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const page = readFileSync(new URL("../src/app/ajuda/page.tsx", import.meta.url), "utf8");
+const component = readFileSync(new URL("../src/components/AjudaPesquisa.tsx", import.meta.url), "utf8");
+const faq = readFileSync(new URL("../src/lib/ajuda.ts", import.meta.url), "utf8");
+const footer = readFileSync(new URL("../src/components/Rodape.tsx", import.meta.url), "utf8");
+const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
+
+test("centro de ajuda apresenta pesquisa, filtros e respostas acionáveis", () => {
+  for (const value of ["type=\"search\"", "aria-live=\"polite\"", "aria-pressed", "Não encontrámos uma resposta"]) {
+    assert.ok(component.includes(value), "Falta funcionalidade de pesquisa: " + value);
+  }
+  for (const value of ["Criar o meu site", "Preços e pagamentos", "Gerir o meu site", "Domínios", "Conta e privacidade", "API e integrações", "Ajuda e apoio"]) {
+    assert.ok(faq.includes(value), "Falta categoria FAQ: " + value);
+  }
+  assert.ok(page.includes("<AjudaPesquisa />"));
+});
+
+test("respostas de ajuda ligam às áreas internas e nunca à documentação externa", () => {
+  for (const value of ["/modelos", "/conta/compras", "/conta/sites", "/conta/dominios", "/conta/dados", "/api", "/conta/pedidos"]) {
+    assert.ok(faq.includes(value), "Falta ligação interna: " + value);
+  }
+  assert.ok(!page.includes("github.com/"));
+  assert.ok(footer.includes('href="/ajuda"'));
+  assert.ok(sitemap.includes('${SITE_URL}/ajuda'));
+});
+
+test("centro de ajuda inclui metadados e FAQ estruturada", () => {
+  for (const value of ["title: \"Centro de ajuda", "canonical: \"/ajuda\"", '"@type": "FAQPage"', '"@type": "Question"', "application/ld+json"]) {
+    assert.ok(page.includes(value), "Falta metadado/schema: " + value);
+  }
+});
