@@ -43,3 +43,14 @@ test("o painel não confunde CI verde com validação funcional completa", () =>
   assert.ok(page.includes("Testemunhos reais"));
   assert.ok(page.includes("Resolução alternativa de litígios"));
 });
+
+test("o plano de lançamento reflete as últimas validações e não reabre custos em espera", () => {
+  const plano = ler("docs/PLANO-LANCAMENTO-15-DIAS.md");
+  assert.ok(plano.includes("CI #616"));
+  assert.ok(plano.includes("PR #136"));
+  assert.ok(plano.includes("PR #138"));
+  assert.ok(plano.includes("PR #139"));
+  assert.ok(plano.includes("Em espera por custos"));
+  assert.ok(plano.includes("Não executar DDL remoto sem aprovação específica"));
+  assert.ok(!plano.includes("CI da main #543 concluída com sucesso"));
+});
