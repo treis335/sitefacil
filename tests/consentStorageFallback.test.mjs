@@ -54,3 +54,16 @@ test("a referência de parceiro é guardada exclusivamente no cookie HttpOnly ap
   assert.ok(!createSite.includes("b.ref"));
   assert.ok(!consent.includes('localStorage.setItem("sf_ref"'));
 });
+
+test("uma resposta de cache em voo volta a confirmar o consentimento antes de gravar", () => {
+  const branch = profileCache.slice(
+    profileCache.indexOf("const memoria = cacheMemoria.current"),
+    profileCache.indexOf("fetch(\"/api/auth/eu\""),
+  );
+  const resposta = profileCache.slice(
+    profileCache.indexOf('fetch("/api/auth/eu"'),
+    profileCache.indexOf("\n  }, [rota]);"),
+  );
+  assert.ok(branch.includes("consentido && preferenciasAceites()"));
+  assert.ok(resposta.includes("consentido && preferenciasAceites()"));
+});
