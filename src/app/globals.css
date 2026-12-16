@@ -4500,3 +4500,50 @@ html.sf-in .topo-av-ph { display: inline-block; }
 @media (prefers-reduced-motion: reduce) {
   .f-glow { animation: none; }
 }
+
+
+/* Home v5 — contraste equilibrado na secção de benefícios. */
+.f-beneficios {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(145deg, #0d1d2b 0%, #142b3b 58%, #19384c 100%);
+  color: #fff;
+}
+.f-beneficios::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 88% 8%, rgba(52, 112, 145, .28), transparent 42%),
+    radial-gradient(ellipse at 8% 100%, rgba(255, 194, 26, .09), transparent 38%);
+}
+.f-beneficios .f-h2 { color: #fff; }
+.f-beneficios .f-sub { color: #bdcbd6; }
+.f-beneficios .f-b {
+  background: rgba(255,255,255,.065);
+  border-color: rgba(255,255,255,.14);
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(0,0,0,.12);
+}
+.f-beneficios .f-b:hover {
+  border-color: rgba(255,194,26,.55);
+  box-shadow: 0 18px 38px rgba(0,0,0,.22), 0 0 0 1px rgba(255,194,26,.08);
+}
+.f-beneficios .f-b1 {
+  background: linear-gradient(145deg, #214b63, #18364a);
+  border-color: rgba(255,255,255,.2);
+}
+.f-beneficios .f-b p { color: #c0ced8; }
+.f-beneficios .f-b1 p { color: #d3dee6; }
+.f-beneficios .f-ui-col span {
+  background: rgba(255,255,255,.1);
+  color: #edf3f7;
+}
+.f-beneficios .f-ui-col svg { color: #ffd166; }
+@media (max-width: 719px) {
+  .f-beneficios { padding-block: 58px; }
+  .f-beneficios .f-b { padding: 22px; }
+}
