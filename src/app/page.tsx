@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import SiteView from "@/components/SiteView";
 import { db } from "@/lib/db";
 import { redeUrl } from "@/lib/redes";
-import { DIAS_TOLERANCIA, MARCA, PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
+import { DIAS_TOLERANCIA, MARCA, PRECO, PRECO_FUNDADOR, LIMITE_FUNDADORES, DOMINIO_INCLUIDO_ATE, RENOVACAO, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
 import { NEGOCIOS, ESTILOS, nEstilosTxt, getTipo } from "@/lib/negocios";
 
 const PRINCIPAIS = ["mecanico", "cabeleireiro", "restaurante", "construcao", "lavandaria", "pintor", "barbearia", "estetica", "limpezas"];
@@ -30,11 +30,11 @@ const passos: [string, string][] = [
   ["Preencha os dados", "Nome, telefone, cidade e serviços. Leva cerca de dois minutos."],
   ["Publique", "Confirme a compra e o site fica online no seu endereço."],
 ];
-const incluido = ["Site feito para o seu tipo de negócio", "Perfeito no telemóvel e no computador", "Botões de chamada e WhatsApp", "Redes sociais, mapa e horário", "Alojamento e endereço incluídos"];
+const incluido = ["Site feito para o seu tipo de negócio", "Perfeito no telemóvel e no computador", "Botões de chamada e WhatsApp", "Redes sociais, mapa e horário", "Alojamento, SSL e endereço SiteFácil incluídos"];
 const perguntas: [string, string][] = [
   ["Preciso de saber de informática?", "Não. Só preenche os dados do seu negócio. O site é criado e publicado sem instalar nada."],
   ["Quanto tempo demora?", "Poucos minutos. Assim que concluir a compra, o site fica online."],
-  ["E depois do primeiro ano?", `Os ${PRECO} € incluem o primeiro ano de alojamento. A partir do segundo ano, a renovação custa ${RENOVACAO} € por ano. Se não quiser renovar, o site deixa de estar publicado.`],
+  ["E depois do primeiro ano?", `A renovação custa ${RENOVACAO} € por ano, num pagamento único. O valor fica bloqueado no contrato do seu site. Se não quiser renovar, o site deixa de estar publicado.`],
   ["Posso ver antes de comprar?", "Sim. Vê o site com os seus dados antes de finalizar a compra."],
   ["E se quiser mudar alguma coisa?", "Depois de publicado, pode entrar na sua conta e editar os textos, dados do negócio, serviços e fotografias diretamente no seu site."],
 ];
@@ -156,7 +156,7 @@ export default async function Home() {
               </div>
               <ul className="f-trust">
                 <li><Ico n="visto" size={18} />Veja o site antes de comprar</li>
-                <li><Ico n="visto" size={18} />{PRECO} € com o 1.º ano incluído</li>
+                <li><Ico n="visto" size={18} />{PRECO_FUNDADOR} € para os primeiros {LIMITE_FUNDADORES} clientes</li>
               </ul>
             </div>
             <HeroDemo />
@@ -206,7 +206,7 @@ export default async function Home() {
                 <article className="f-conf-card">
                   <span className="f-conf-icon"><Ico n="recibo" size={23} /></span>
                   <h3>Saiba o preço antecipadamente</h3>
-                  <p>{PRECO} € com o primeiro ano incluído. A renovação, a partir do segundo ano, custa {RENOVACAO} € por ano.</p>
+                  <p>{PRECO_FUNDADOR} € para os primeiros {LIMITE_FUNDADORES} clientes. Depois, {PRECO} € no primeiro ano. A renovação anual custa {RENOVACAO} €.</p>
                   <Link href="#preco" className="f-conf-link">Ver o que está incluído <span aria-hidden>→</span></Link>
                 </article>
               </Revelar>
@@ -255,9 +255,10 @@ export default async function Home() {
                   <ul className="f-lista">{incluido.map((i) => <li key={i}><Ico n="visto" size={18} />{i}</li>)}</ul>
                 </div>
                 <div className="f-preco-cx">
-                  <b>{PRECO} €</b>
-                  <span>com o 1.º ano incluído</span>
-                  <p>A partir do 2.º ano, a renovação custa {RENOVACAO} € por ano.</p>
+                  <b>{PRECO_FUNDADOR} €</b>
+                  <span>oferta fundador · primeiros {LIMITE_FUNDADORES} clientes pagos</span>
+                  <p>Depois da oferta, o preço regular do primeiro ano é {PRECO} €. A partir do segundo ano, a renovação custa {RENOVACAO} € por ano, num pagamento único.</p>
+                  <p className="nota">Domínio standard até {DOMINIO_INCLUIDO_ATE} €/ano incluído na oferta. O registo automático de domínios próprios ainda está em validação; até ser ativado, o site utiliza um endereço SiteFácil e não é cobrado qualquer domínio.</p>
                   <Link href="/modelos" className="btn btn-grande">Criar o meu site</Link>
                 </div>
               </div>
@@ -284,7 +285,7 @@ export default async function Home() {
         </section>
       </main>
       <Rodape />
-      <BarraCta texto={`Criar o meu site · ${PRECO} €`} />
+      <BarraCta texto={`Oferta fundador · ${PRECO_FUNDADOR} €`} />
     </>
   );
 }
