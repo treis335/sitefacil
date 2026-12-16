@@ -29,7 +29,21 @@ export const AJUDA_FAQ: AjudaFaq[] = [
   {
     categoria: "Preços e pagamentos",
     pergunta: "Quanto custa criar um site?",
-    resposta: "O preço apresentado atualmente é 99 € e inclui o primeiro ano de alojamento. A renovação, a partir do segundo ano, custa 60 € por ano.",
+    resposta: "A oferta fundador é 99 € no primeiro ano para os primeiros 50 clientes pagos. Depois, o preço regular do primeiro ano é 150 €. A renovação custa 89 € por ano, num pagamento único. O preço fica guardado no contrato do site e não aumenta por futuras alterações da tabela.",
+  },
+  {
+    categoria: "Domínios",
+    pergunta: "O domínio fica em meu nome?",
+    resposta: "Sim. Quando a compra de domínios próprios estiver ativa, o domínio será registado em nome legal do cliente, com os dados e NIF fornecidos pelo próprio. A SiteFácil faz apenas a gestão técnica. Nesta fase, a compra e o registo automático ainda não estão ativos; o site utiliza o endereço SiteFácil e não é cobrada qualquer taxa de domínio.",
+    href: "/conta/dominios",
+    linkTexto: "Consultar o estado dos domínios",
+  },
+  {
+    categoria: "Domínios",
+    pergunta: "Quanto custa um domínio próprio?",
+    resposta: "O pacote comercial inclui um domínio standard até 15 € por ano. Se o custo do domínio escolhido ultrapassar esse valor, paga apenas a diferença. O preço de registo inicial e o preço de renovação são verificados separadamente e apresentados antes da confirmação. A compra automática ainda está em validação e não é cobrado qualquer domínio nesta fase.",
+    href: "/conta/dominios",
+    linkTexto: "Consultar os domínios",
   },
   {
     categoria: "Preços e pagamentos",
