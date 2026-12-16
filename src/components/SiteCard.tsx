@@ -3,7 +3,6 @@ import SiteView from "./SiteView";
 import MiniLazy from "./MiniLazy";
 import Ico from "./Icones";
 import BotaoPagar from "./BotaoPagar";
-import { PRECO } from "@/lib/config";
 import { getTipo } from "@/lib/negocios";
 import { estadoSite, estadoDominio, dataLonga, eur, type SiteConta } from "@/lib/conta";
 
@@ -11,7 +10,6 @@ import { estadoSite, estadoDominio, dataLonga, eur, type SiteConta } from "@/lib
 export default function SiteCard({ s }: { s: SiteConta }) {
   const e = estadoSite(s.renovaEm, s.estado);
   const resta = Math.max(0, Math.min(1, e.dias / 365));
-  const precoInicial = s.contrato?.precoPrimeiroAnoTotalCent ?? PRECO * 100;
   if (e.pendente) {
     // Ainda por pagar: o cartão não leva a lado nenhum, só ao pagamento.
     return (
@@ -21,7 +19,7 @@ export default function SiteCard({ s }: { s: SiteConta }) {
           <div className="psite-topo"><h3>{s.dados.nome}</h3><span className={`conta-badge ${e.tom}`}><i className="pdot" />{e.rotulo}</span></div>
           <p className="nota">{getTipo(s.dados.tipo)?.nome ?? s.dados.tipo} · {s.dados.cidade}</p>
           <p className="psite-data">O site só fica online depois de pago. Já guardámos os seus dados e fotos.</p>
-          <BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${eur(precoInicial)}`} pequeno={false} />
+          <>{s.contrato ? <BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${eur(s.contrato.precoPrimeiroAnoTotalCent)}`} pequeno={false} /> : <p className="nota" role="alert">Preço por confirmar. O pagamento está temporariamente indisponível.</p>}</>
         </div>
       </div>
     );
