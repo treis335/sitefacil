@@ -97,7 +97,7 @@ test("a oferta de fundador é mostrada apenas enquanto existem vagas confirmadas
   assert.ok(availability.includes('.eq("estado", "reservado")'));
   assert.ok(availability.includes('.gt("reservado_ate"'));
   assert.ok(availability.includes('count: "exact"'));
-  assert.ok(availability.includes("return 0;"));
+  assert.ok(availability.includes("return null;"));
   assert.ok(home.includes("vagasFundadorDisponiveis"));
   assert.ok(home.includes("vagasFundador > 0"));
   assert.ok(checkoutUi.includes("fundadoresDisponiveis"));
@@ -150,4 +150,13 @@ test("a inclusão de domínio próprio não é apresentada como disponível ante
   }
   assert.ok(terms.includes("Quando o registo for ativado"));
   assert.ok(faq.includes("Quando a compra de domínios próprios estiver ativa"));
+});
+
+test("quando a contagem falha, o site não apresenta a oferta como esgotada nem inventa o preço regular", () => {
+  assert.ok(availability.includes("Promise<number | null>"));
+  assert.ok(availability.includes("return null;"));
+  assert.ok(home.includes('vagasFundador === null ? "Preço a confirmar'));
+  assert.ok(home.includes('"A confirmar"'));
+  assert.ok(buy.includes("precoPorConfirmar"));
+  assert.ok(buy.includes("O servidor confirma a oferta e o preço exato"));
 });
