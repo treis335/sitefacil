@@ -125,15 +125,17 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 **Prioridade:** P0 para a futura integração de domínios; não bloqueia o checkout atual de sites.
 
-### SF-AUD-005 — Login administrativo por palavra-passe tem atraso, mas não foi identificado rate limit persistente
+### SF-AUD-005 — Login administrativo por palavra-passe
 
-**Evidência:** `entrar()` aplica um atraso de um segundo após palavra-passe incorreta. Nesta revisão não foi encontrado limitador partilhado nesta Server Action.
+**Estado: mitigado em código; validação operacional e MFA ainda pendentes.**
 
-**Risco:** o atraso reduz tentativas rápidas, mas não equivale a uma quota persistente por IP/conta.
+**Evidência:** `entrar()` cria um pedido a partir dos cabeçalhos do servidor e chama `verificarLimiteLoginAdmin()` antes de validar a palavra-passe. A política aplica 8 tentativas por IP em 15 minutos através do rate limit partilhado em Postgres. Se o limitador estiver indisponível, a autenticação falha em modo fechado. Mantém também um atraso de um segundo após palavra-passe incorreta. A política está coberta por `tests/adminLoginPolicy.test.mjs` e incluída na suite CI.
 
-**Ação proposta:** rever a superfície de login e adicionar limitação partilhada e registo de tentativas sem guardar a palavra-passe. Confirmar também a configuração de MFA/conta admin antes de produção.
+**Risco residual:** confirmar em ambiente real a origem dos cabeçalhos IP confiáveis, alertas de abuso e MFA/segurança da conta administrativa. O teste unitário não prova a quota no Supabase remoto.
 
-**Prioridade:** P1.
+**Ação proposta:** validar a quota partilhada e a configuração de MFA antes do lançamento comercial.
+
+**Prioridade residual:** P2.
 
 ### SF-AUD-006 — Limite de imagens é verificado antes do upload, não de forma atómica
 
@@ -204,7 +206,7 @@ Os pontos abaixo são resultados de revisão estática. Não alterar pagamentos,
 
 1. Resolver SF-AUD-001, SF-AUD-002, SF-AUD-009 e SF-AUD-010 em conjunto, com reserva atómica, idempotência e testes de eventos fora de ordem.
 2. Decidir a política SF-AUD-003 para reembolsos.
-3. Reforçar o login administrativo (SF-AUD-005).
+3. Validar operacionalmente o rate limit administrativo e confirmar MFA (SF-AUD-005 mitigado em código).
 4. Criar testes automatizados para autorização/RLS, checkout, webhook, cron e publicação.
 5. Só depois abrir a fase de implementação de compras de domínios (SF-AUD-004).
 6. Resolver as melhorias de quota de imagens e deteção de migrações incompletas.
