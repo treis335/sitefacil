@@ -41,7 +41,7 @@ export const AJUDA_FAQ: AjudaFaq[] = [
   {
     categoria: "Domínios",
     pergunta: "Quanto custa um domínio próprio?",
-    resposta: "O pacote comercial inclui um domínio standard até 15 € por ano. Se o custo do domínio escolhido ultrapassar esse valor, paga apenas a diferença. O preço de registo inicial e o preço de renovação são verificados separadamente e apresentados antes da confirmação. A compra automática ainda está em validação e não é cobrado qualquer domínio nesta fase.",
+    resposta: "Quando a compra de domínios próprios estiver ativa, o pacote comercial incluirá um domínio standard até 15 € por ano. Se o custo do domínio escolhido ultrapassar esse valor, pagará apenas a diferença. O preço de registo inicial e o preço de renovação serão verificados separadamente e apresentados antes da confirmação. A compra automática ainda está em validação e não é cobrado qualquer domínio nesta fase.",
     href: "/conta/dominios",
     linkTexto: "Consultar os domínios",
   },
@@ -203,7 +203,7 @@ export const AJUDA_GUIAS: AjudaGuia[] = [
     passos: [
       { titulo: "Escolha o nome", descricao: "Use um nome simples e fácil de associar ao negócio. A pesquisa de disponibilidade não reserva o domínio." },
       { titulo: "Compare os dois preços", descricao: "Antes da compra devem ser apresentados separadamente o custo de registo inicial e o custo de renovação anual confirmados pelo fornecedor." },
-      { titulo: "Veja o suplemento", descricao: "O pacote inclui um domínio standard até 15 €/ano. Quando o custo aplicável for superior, paga apenas a diferença; o suplemento inicial e o de renovação podem não ser iguais." },
+      { titulo: "Veja o suplemento", descricao: "Quando a compra de domínios estiver ativa, o pacote incluirá um domínio standard até 15 €/ano. Quando o custo aplicável for superior, pagará apenas a diferença; o suplemento inicial e o de renovação podem não ser iguais." },
       { titulo: "Confirme o titular", descricao: "O domínio deve ficar em nome da pessoa ou empresa cliente, com os dados e NIF corretos. A SiteFácil trata apenas da gestão técnica." },
       { titulo: "Confirme antes de pagar", descricao: "Só avance quando disponibilidade, titularidade, preço inicial e renovação estiverem confirmados no resumo final." },
     ],
