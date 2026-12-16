@@ -16,3 +16,11 @@ test("o editor disponibiliza os campos anunciados na FAQ", () => {
   assert.match(editor, /fotografias/);
   assert.match(editor, /mudarServicos/);
 });
+
+
+test("o editor impede guardar serviços vazios, em excesso ou demasiado longos", () => {
+  assert.match(editor, /const servicosValidos = numeroServicos >= 1 && numeroServicos <= 12 && resumo\.longos === 0/);
+  assert.match(editor, /disabled={!alterado \|\| aGuardar \|\| aEnviar \|\| !servicosValidos}/);
+  assert.match(editor, /aria-invalid={!servicosValidos}/);
+  assert.match(editor, /encurte-as para guardar/);
+});

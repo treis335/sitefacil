@@ -11,11 +11,11 @@ test("editor mostra a contagem de serviços em tempo real", () => {
 });
 
 test("editor explica o limite aplicado pelo servidor", () => {
-  assert.ok(editor.includes("só os primeiros 12 serão guardados."));
+  assert.ok(editor.includes("reduza a lista para poder guardar."));
   assert.ok(editor.includes("até 60 caracteres por serviço."));
   assert.ok(editor.includes("linhas repetidas não contam."));
-  assert.ok(editor.includes("excedem 60 caracteres e serão cortadas."));
-  assert.ok(editor.includes('className="ed-contagem" aria-live="polite"'));
+  assert.ok(editor.includes("excedem 60 caracteres; encurte-as para guardar."));
+  assert.ok(editor.includes('id="ed-servicos-ajuda" className="ed-contagem" aria-live="polite"'));
 });
 
 test("editor limita os ficheiros aos formatos aceites e evita uploads concorrentes", () => {
