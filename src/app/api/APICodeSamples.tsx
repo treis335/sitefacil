@@ -12,10 +12,10 @@ if (!baseUrl || !process.env.SITEFACIL_API_KEY) {
   throw new Error("Configure SITEFACIL_URL e SITEFACIL_API_KEY.");
 }
 
-const response = await fetch(`${baseUrl}/api/v1/propostas`, {
+const response = await fetch(baseUrl + "/api/v1/propostas", {
   method: "POST",
   headers: {
-    Authorization: `Bearer ${process.env.SITEFACIL_API_KEY}`,
+    Authorization: "Bearer " + process.env.SITEFACIL_API_KEY,
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
@@ -29,7 +29,7 @@ const response = await fetch(`${baseUrl}/api/v1/propostas`, {
 
 const data = await response.json();
 if (!response.ok) {
-  throw new Error(data.erro ?? `HTTP ${response.status}`);
+  throw new Error(data.erro ?? ("HTTP " + response.status));
 }
 console.log(data.id, data.url);`,
   Python: `import os
