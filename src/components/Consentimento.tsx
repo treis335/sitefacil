@@ -36,7 +36,11 @@ export default function Consentimento() {
       if (c === "all") {
         cookieConsentimento("all");
         if (ref) { guardarRef(ref); void sincronizarReferencia(ref); }
-      } else if (ref) setPendente(ref);
+      } else {
+        // Sem consentimento ativo não deve restar uma referência local antiga.
+        localStorage.removeItem("sf_ref");
+        if (ref) setPendente(ref);
+      }
       if (!c) setVer(true);
     } catch {}
     const abrir = () => setVer(true);
