@@ -36,7 +36,7 @@ export default async function Editar({ params, searchParams }: { params: Promise
         {dono && e ? (
           <>
             <p className="nota">Cliente: <b>{dono.donoId ? <Link href={`/admin/clientes/${dono.donoId}`}>{dono.email}</Link> : dono.email}</b> · <span className={`conta-badge ${e.tom}`}>{e.rotulo}</span> · alojamento até <b>{dataLonga(dono.renovaEm)}</b></p>
-            {contrato ? (
+            {contrato && !contrato.ambienteTeste ? (
               <>
                 <p className="nota">Preço anual bloqueado: <b>{eur(contrato.precoRenovacaoTotalCent)}</b> · categoria {contrato.categoria === "founder" ? "fundador" : "regular"}.</p>
                 <FormConfirmado action={renovar} className="linha" titulo="Registar renovação" rotulo={`Registar ${eur(contrato.precoRenovacaoTotalCent)} e renovar`} texto={`Vai estender o alojamento de ${s.nome} por mais 12 meses e registar uma compra de ${eur(contrato.precoRenovacaoTotalCent)}. Só faça isto se o pagamento já foi recebido. A operação é registada uma única vez.`}>
@@ -45,7 +45,7 @@ export default async function Editar({ params, searchParams }: { params: Promise
                   <button className="btn btn-sm">Registar renovação ({eur(contrato.precoRenovacaoTotalCent)}, +12 meses)</button>
                 </FormConfirmado>
               </>
-            ) : <p className="nota" role="alert">Não foi possível confirmar o preço anual bloqueado deste site. A renovação manual está bloqueada para evitar registar um valor incorreto.</p>}
+            ) : <p className="nota" role="alert">{contrato?.ambienteTeste ? "Este contrato pertence ao ambiente de testes. Não é possível registar uma renovação manual real." : "Não foi possível confirmar o preço anual bloqueado deste site. A renovação manual está bloqueada para evitar registar um valor incorreto."}</p>}
           </>
         ) : <p className="nota">Este site não tem dono associado (comprado antes das contas). Associe-o no Supabase, na tabela sites_donos.</p>}
       </section>
