@@ -143,13 +143,18 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
     if ((k.tipo === "renovacao" && contrato.estado !== "ativo") || (k.tipo === "site" && contrato.estado !== "reservado")) {
       throw new ErroPagamento("O contrato não está no estado esperado para este pagamento. Volte a tentar.", 409);
     }
+    const inicialFormatada = new Intl.NumberFormat("pt-PT", {
+      style: "currency",
+      currency: contrato.moeda,
+    }).format(contrato.preco_primeiro_ano_total_cent / 100);
     const renovacaoFormatada = new Intl.NumberFormat("pt-PT", {
       style: "currency",
       currency: contrato.moeda,
     }).format(contrato.preco_renovacao_total_cent / 100);
+    const categoriaPreco = contrato.categoria === "founder" ? "preço fundador" : "preço regular";
     descricaoCheckout = k.tipo === "site"
-      ? `Primeiro ano de serviço. Renovação anual contratada: ${renovacaoFormatada}, num pagamento único após aviso; sem débito automático.`
-      : `Renovação do serviço por 12 meses. O preço anual está bloqueado no contrato.`;
+      ? `Primeiro ano: ${inicialFormatada} (${categoriaPreco}). Renovação anual contratada: ${renovacaoFormatada}, num pagamento único após aviso; sem débito automático.`
+      : `Renovação do serviço por 12 meses: ${renovacaoFormatada}. O preço anual está bloqueado no contrato.`;
     Object.assign(metadata, {
       contrato_comercial_id: contrato.id,
       categoria_preco: contrato.categoria,
