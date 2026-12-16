@@ -141,7 +141,7 @@ export default async function Home() {
 
   return (
     <>
-      <Topo escuro />
+      <Topo />
       <main>
         <section className="f-hero">
           <span className="f-glow f-g1" /><span className="f-glow f-g2" />
