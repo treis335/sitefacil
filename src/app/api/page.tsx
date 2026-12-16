@@ -61,6 +61,8 @@ print(proposta["id"], proposta["url"])`;
 
 const consulta = `curl "$SITEFACIL_URL/api/v1/propostas/$PROPOSTA_ID" -H "Authorization: Bearer $SITEFACIL_API_KEY"`;
 
+const consultaOportunidade = `curl "$SITEFACIL_URL/api/v1/oportunidades/$OPORTUNIDADE_ID" -H "Authorization: Bearer $SITEFACIL_API_KEY"`;
+
 const oportunidade = `curl -X POST "$SITEFACIL_URL/api/v1/oportunidades" \\
   -H "Authorization: Bearer $SITEFACIL_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -161,6 +163,7 @@ export default function ApiPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 16, marginTop: 22 }}>
             <div><h3 style={{ fontSize: 17 }}>Consultar uma proposta</h3><pre style={codeStyle}><code>{consulta}</code></pre></div>
             <div><h3 style={{ fontSize: 17 }}>Registar uma oportunidade</h3><pre style={codeStyle}><code>{oportunidade}</code></pre></div>
+            <div><h3 style={{ fontSize: 17 }}>Consultar uma oportunidade</h3><pre style={codeStyle}><code>{consultaOportunidade}</code></pre></div>
           </div>
         </section>
 
