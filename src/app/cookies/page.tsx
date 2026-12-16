@@ -1,8 +1,8 @@
 import PaginaLegal, { Seccao } from "@/components/PaginaLegal";
 import BotaoCookies from "@/components/BotaoCookies";
-import { MARCA } from "@/lib/config";
+import { MARCA, LEGAL_PENDENTE } from "@/lib/config";
 
-export const metadata = { title: `Política de Cookies | ${MARCA}` };
+export const metadata = { title: `Política de Cookies | ${MARCA}`, robots: LEGAL_PENDENTE ? { index: false, follow: false } : { index: true, follow: true } };
 
 const seccoes: Seccao[] = [
   ["O que são", ["Cookies e tecnologias semelhantes (como o armazenamento local do browser) são pequenos ficheiros ou dados guardados no seu dispositivo. Esta página explica o que usamos."]],
