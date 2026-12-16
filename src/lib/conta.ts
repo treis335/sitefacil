@@ -85,6 +85,9 @@ export async function carregarConta(sb: SupabaseClient, o: { compras?: boolean; 
     compras: (c.data ?? []) as any[],
     pedidos: (p.data ?? []) as any[],
     erroSites: !!d.error,
+    erroCompras: o.compras !== false && !!c.error,
+    erroPedidos: o.pedidos !== false && !!p.error,
+    erroDominios: !!dm.error,
   };
 }
 
