@@ -4,11 +4,10 @@ import { utilizador, origemValida, origemDoPedido } from "@/lib/auth";
 import { sbAdmin } from "@/lib/db";
 import { stripeAtivo, modoTeste } from "@/lib/stripe";
 import { sessaoParaCompra, ErroPagamento, codigoErro } from "@/lib/checkout";
-import { RENOVACAO } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
-// Renovar 12 meses (pagamento único). Só o dono; o valor vem de config.ts.
+// Renovar 12 meses (pagamento único). Só o dono; o valor vem do contrato comercial bloqueado.
 export async function POST(req: Request) {
   if (!origemValida(req)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 403 });
   try {
@@ -27,16 +26,28 @@ export async function POST(req: Request) {
     if (!dono || dono.dono_id !== u.id) return NextResponse.json({ erro: "Site não encontrado nesta conta." }, { status: 404 });
     const site = Array.isArray(dono.sites) ? dono.sites[0] : dono.sites;
     if (site?.estado === "pendente") return NextResponse.json({ erro: "Este site ainda não foi pago." }, { status: 409 });
-    // A RPC serializa por site e reutiliza a compra pendente/falhada em pedidos concorrentes.
-    const { data: compraId, error: erroCompra } = await sb.rpc("obter_ou_criar_compra_renovacao", {
+    // A RPC serializa por site, reutiliza tentativas pendentes e lê o preço do contrato;
+    // nenhum valor de renovação é calculado ou aceite a partir do browser.
+    const { data, error: erroCompra } = await sb.rpc("reservar_compra_renovacao_comercial", {
       p_site: siteId,
       p_dono: u.id,
       p_email: dono.email_conta,
       p_descricao: `Renovação ${site?.nome ?? "do site"} (12 meses)`,
-      p_valor_cent: RENOVACAO * 100,
     });
-    if (erroCompra || !compraId) throw new Error("compras: " + (erroCompra?.message ?? "não foi possível reservar a renovação"));
-    return NextResponse.json(await sessaoParaCompra(compraId as string, u, origemDoPedido(req)));
+    if (erroCompra) throw new Error("contrato_comercial: " + erroCompra.message);
+    const reserva = (Array.isArray(data) ? data[0] : data) as any;
+    if (reserva?.erro === "sem_contrato") {
+      return NextResponse.json({ erro: "Este site ainda não tem um contrato comercial ativo. Contacte o apoio para verificarmos o registo." }, { status: 409 });
+    }
+    if (reserva?.erro === "sem_permissao") return NextResponse.json({ erro: "Site não encontrado nesta conta." }, { status: 404 });
+    if (typeof reserva?.compra_id !== "string" || !Number.isSafeInteger(reserva?.valor_cent) || reserva.valor_cent <= 0 || reserva.moeda !== "EUR") {
+      throw new Error("A reserva de renovação devolveu dados inválidos.");
+    }
+    return NextResponse.json({
+      ...(await sessaoParaCompra(reserva.compra_id, u, origemDoPedido(req))),
+      valorCent: reserva.valor_cent,
+      moeda: reserva.moeda,
+    });
   } catch (e) {
     if (e instanceof ErroPagamento) return NextResponse.json({ erro: e.message }, { status: e.estado });
     console.error(`[stripe] renovação do site ${siteId}:`, (e as Error).message);
