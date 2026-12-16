@@ -15,14 +15,14 @@ import DadosTitularDominioForm from "@/components/DadosTitularDominioForm";
 import { fornecedorDominiosSandboxConfigurado } from "@/lib/dominios/openprovider";
 import { dadosTitularCifragemConfigurada } from "@/lib/dominios/dadosTitular";
 import { operacoesCustomerConfiguradas } from "@/lib/dominios/customerOperationStorage";
-import { RENOVACAO, PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
+import { PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
 export default async function SiteDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagamento?: string }> }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const u = await utilizador();
   if (!u) redirect("/entrar");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { sites, compras, pedidos, erroSites, erroCompras, erroPedidos } = await carregarConta(u.sb);
+  const { sites, compras, pedidos, erroSites, erroCompras, erroPedidos, erroContratos } = await carregarConta(u.sb);
   if (erroSites) return <div className="pcard"><p role="alert">Não foi possível carregar este site. Atualize a página dentro de momentos.</p><Link className="btn btn-sm" href="/conta/sites">Voltar aos meus sites</Link></div>;
   const s = sites.find((x) => x.id === id);
   if (!s) notFound();
@@ -32,6 +32,11 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
   const d = { ...s.dados, textos: limparTextos(tx?.textos), imagens: limparImagens(im?.imagens, s.id) };
   const minhasCompras = compras.filter((c: any) => c.site_id === s.id);
   const meusPedidos = pedidos.filter((p: any) => p.site_id === s.id);
+  const compraInicialPendente = minhasCompras.find((compra: any) => compra.tipo === "site" && ["pendente", "falhado"].includes(compra.estado));
+  const precoInicialCent = Number.isSafeInteger(compraInicialPendente?.valor_cent)
+    ? compraInicialPendente.valor_cent
+    : s.contrato?.precoPrimeiroAnoTotalCent ?? null;
+  const precoRenovacaoCent = s.contrato?.precoRenovacaoTotalCent ?? null;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const rel = siteUrl(s.slug);
@@ -48,7 +53,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
         <div className="pdet-prev">
           <div className="mini mini-grande" aria-hidden><div className="mini-in"><SiteView data={d} demo mini /></div></div>
           {e.pendente
-            ? <div className="linha"><BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${PRECO} €`} pequeno={false} /><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link></div>
+            ? <div className="linha">{precoInicialCent !== null && !erroContratos ? <BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${eur(precoInicialCent)}`} pequeno={false} /> : <p className="nota" role="status">Estamos a confirmar o preço desta compra. O pagamento só ficará disponível quando o valor estiver confirmado.</p>}<Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link></div>
             : <div className="linha"><a className="btn btn-sm" href={endereco}>Abrir o site</a><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link><CopiarLink caminho={endereco} /></div>}
         </div>
         <div className="pdet-info">
@@ -60,12 +65,15 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
             <div><dt>Comprado em</dt><dd>{dataLonga(s.comprado)}</dd></div>
           </dl>
           {query.pagamento === "cancelado" && <p className="nota" role="status">O pagamento foi cancelado. Não foi cobrado nada.</p>}
+          {erroContratos && <p className="nota" role="alert">Não foi possível confirmar os preços guardados para este site. As opções de pagamento ficam temporariamente indisponíveis para evitar valores incorretos.</p>}
           {e.pendente
-            ? <p className="nota">Este site ainda não está pago, por isso ainda não está online. Pode pagar quando quiser; os seus dados ficam guardados durante 48 horas.</p>
+            ? <p className="nota">Este site ainda não está pago, por isso ainda não está online. O preço apresentado corresponde à compra guardada no servidor; os seus dados ficam guardados durante 48 horas.</p>
             : <>
-                <p className="nota">Renovação: {RENOVACAO} € por 12 meses, num pagamento único (não é uma subscrição). Se não renovar, o site deixa de estar online.</p>
+                {precoRenovacaoCent !== null && !erroContratos
+                  ? <p className="nota">Renovação: {eur(precoRenovacaoCent)} por 12 meses, num pagamento único (não é uma subscrição). Este valor fica associado ao contrato deste site. Se não renovar, o site deixa de estar online.</p>
+                  : <p className="nota" role="alert">O preço de renovação deste contrato ainda não está disponível. O pagamento ficará bloqueado até conseguirmos confirmar o valor guardado.</p>}
                 {e.expirado && <p className="nota" role="status">{Date.now() > new Date(s.renovaEm).getTime() + DIAS_TOLERANCIA * 86400000 ? "O site já não está visível ao público. Renove para o voltar a pôr online." : `O alojamento terminou. O site continua online até ${dataLonga(new Date(new Date(s.renovaEm).getTime() + DIAS_TOLERANCIA * 86400000).toISOString())}.`}</p>}
-                <div className="linha"><BotaoPagar siteId={s.id} modo="renovar" rotulo={`Renovar (${RENOVACAO} €)`} secundario={!e.brevemente && !e.expirado} /></div>
+                <div className="linha">{precoRenovacaoCent !== null && !erroContratos && <BotaoPagar siteId={s.id} modo="renovar" rotulo={`Renovar (${eur(precoRenovacaoCent)})`} secundario={!e.brevemente && !e.expirado} />}</div>
               </>}
         </div>
       </div>
