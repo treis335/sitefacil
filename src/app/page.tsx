@@ -159,7 +159,7 @@ export default async function Home() {
               </div>
               <ul className="f-trust">
                 <li><Ico n="visto" size={18} />Veja o site antes de comprar</li>
-                <li><Ico n="visto" size={18} />{vagasFundador > 0 ? PRECO_FUNDADOR + " € · restam " + vagasFundador + " vagas de fundador" : PRECO + " € · preço regular do primeiro ano"}</li>
+                <li><Ico n="visto" size={18} />{vagasFundador === null ? "Preço a confirmar antes do pagamento" : vagasFundador > 0 ? PRECO_FUNDADOR + " € · restam " + vagasFundador + " vagas de fundador" : PRECO + " € · preço regular do primeiro ano"}</li>
               </ul>
             </div>
             <HeroDemo />
@@ -209,7 +209,7 @@ export default async function Home() {
                 <article className="f-conf-card">
                   <span className="f-conf-icon"><Ico n="recibo" size={23} /></span>
                   <h3>Saiba o preço antecipadamente</h3>
-                  <p>{vagasFundador > 0 ? PRECO_FUNDADOR + " € para os primeiros " + LIMITE_FUNDADORES + " clientes pagos (" + vagasFundador + " vagas disponíveis). Depois, o preço regular do primeiro ano é " + PRECO + " €." : "A oferta de fundador já terminou. O preço regular do primeiro ano é " + PRECO + " €."} A renovação anual custa {RENOVACAO} €.</p>
+                  <p>{vagasFundador === null ? "O preço e a disponibilidade da oferta serão confirmados pelo servidor antes de abrir o pagamento." : vagasFundador > 0 ? PRECO_FUNDADOR + " € para os primeiros " + LIMITE_FUNDADORES + " clientes pagos (" + vagasFundador + " vagas disponíveis). Depois, o preço regular do primeiro ano é " + PRECO + " €." : "A oferta de fundador já terminou. O preço regular do primeiro ano é " + PRECO + " €."} A renovação anual custa {RENOVACAO} €.</p>
                   <Link href="#preco" className="f-conf-link">Ver o que está incluído <span aria-hidden>→</span></Link>
                 </article>
               </Revelar>
@@ -258,9 +258,9 @@ export default async function Home() {
                   <ul className="f-lista">{incluido.map((i) => <li key={i}><Ico n="visto" size={18} />{i}</li>)}</ul>
                 </div>
                 <div className="f-preco-cx">
-                  <b>{vagasFundador > 0 ? PRECO_FUNDADOR : PRECO} €</b>
-                  <span>{vagasFundador > 0 ? "oferta fundador · " + vagasFundador + " vagas disponíveis" : "preço regular · oferta fundador esgotada"}</span>
-                  <p>{vagasFundador > 0 ? "Depois da oferta, o preço regular do primeiro ano é " + PRECO + " €." : "A oferta de fundador já terminou."} A partir do segundo ano, a renovação custa {RENOVACAO} € por ano, num pagamento único.</p>
+                  <b>{vagasFundador === null ? "A confirmar" : (vagasFundador > 0 ? PRECO_FUNDADOR : PRECO) + " €"}</b>
+                  <span>{vagasFundador === null ? "preço a confirmar no servidor" : vagasFundador > 0 ? "oferta fundador · " + vagasFundador + " vagas disponíveis" : "preço regular · oferta fundador esgotada"}</span>
+                  <p>{vagasFundador === null ? "O servidor apresentará o valor exato antes de qualquer pagamento. Só haverá cobrança depois da sua confirmação." : vagasFundador > 0 ? "Depois da oferta, o preço regular do primeiro ano é " + PRECO + " €." : "A oferta de fundador já terminou."} A partir do segundo ano, a renovação custa {RENOVACAO} € por ano, num pagamento único.</p>
                   <p className="nota">Quando o registo de domínios próprios estiver ativo, a oferta incluirá um domínio standard até {DOMINIO_INCLUIDO_ATE} €/ano. O registo automático de domínios próprios ainda está em validação; até ser ativado, o site utiliza um endereço SiteFácil e não é cobrado qualquer domínio.</p>
                   <Link href="/modelos" className="btn btn-grande">Criar o meu site</Link>
                 </div>
@@ -288,7 +288,7 @@ export default async function Home() {
         </section>
       </main>
       <Rodape />
-      <BarraCta texto={vagasFundador > 0 ? `Oferta fundador · ${PRECO_FUNDADOR} €` : `Preço regular · ${PRECO} €`} />
+      <BarraCta texto={vagasFundador === null ? "Consultar preço" : vagasFundador > 0 ? `Oferta fundador · ${PRECO_FUNDADOR} €` : `Preço regular · ${PRECO} €`} />
     </>
   );
 }
