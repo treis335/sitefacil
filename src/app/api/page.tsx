@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
+import APIUseCases from "./APIUseCases";
 import { MARCA, SITE_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -167,8 +167,9 @@ export default function ApiPage() {
           </div>
         </section>
 
-        <section className="wrap" style={{ maxWidth: 1120, padding: "34px 20px 48px" }}>
-          <p style={{ color: "#b77926", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>02 · REFERÊNCIA</p>
+        <APIUseCases />
+        <section id="endpoints" className="wrap" style={{ maxWidth: 1120, padding: "34px 20px 48px" }}>
+          <p style={{ color: "#b77926", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>04 · REFERÊNCIA</p>
           <h2 style={{ fontSize: 34, letterSpacing: "-.035em", margin: "8px 0 22px" }}>Endpoints</h2>
           <div style={{ display: "grid", gap: 12 }}>
             {endpoints.map((e) => <article key={e.path} style={{ background: "white", border: "1px solid #e2e8ee", borderRadius: 16, padding: 20 }}>
@@ -196,7 +197,7 @@ export default function ApiPage() {
 
         <section style={{ background: "white", borderTop: "1px solid #e2e8ee", borderBottom: "1px solid #e2e8ee" }}>
           <div className="wrap" style={{ maxWidth: 1120, padding: "48px 20px" }}>
-            <p style={{ color: "#b77926", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>03 · SEGURANÇA</p>
+            <p style={{ color: "#b77926", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>05 · SEGURANÇA</p>
             <h2 style={{ fontSize: 32, letterSpacing: "-.035em", margin: "8px 0 20px" }}>Autenticação e permissões</h2>
             <p style={{ color: "#5b7082", lineHeight: 1.75, maxWidth: 800 }}>Todas as operações usam <code>Authorization: Bearer sf_live_…</code>. A chave é apresentada uma única vez; a plataforma guarda o hash. Crie uma chave por serviço e ambiente, use apenas permissões necessárias e revogue imediatamente qualquer chave exposta.</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 12 }}>
@@ -207,7 +208,7 @@ export default function ApiPage() {
         </section>
 
         <section className="wrap" style={{ maxWidth: 1120, padding: "48px 20px" }}>
-          <p style={{ color: "#b77926", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>04 · ERROS</p>
+          <p style={{ color: "#b77926", fontSize: 12, fontWeight: 800, letterSpacing: ".12em" }}>06 · ERROS</p>
           <h2 style={{ fontSize: 32, letterSpacing: "-.035em", margin: "8px 0 20px" }}>Códigos de resposta</h2>
           <div style={{ overflowX: "auto", background: "white", border: "1px solid #e2e8ee", borderRadius: 14 }}>
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 560, textAlign: "left" }}>
@@ -222,8 +223,8 @@ export default function ApiPage() {
           <div className="wrap" style={{ maxWidth: 1120, padding: "42px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
             <div><h2 style={{ fontSize: 27, margin: "0 0 8px" }}>Precisa de mais detalhe técnico?</h2><p style={{ color: "#c4d2de", margin: 0 }}>Consulte a referência completa e a especificação OpenAPI.</p></div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <Link href="https://github.com/treis335/sitefacil/blob/main/docs/API-INTEGRACOES.md" className="btn btn-sec" style={{ color: "white", borderColor: "#ffffff66" }}>Documentação completa ↗</Link>
-              <a href="/openapi.yaml" download className="btn" style={{ background: "#e8a84a", color: "#142b40" }}>Descarregar OpenAPI</a>
+              <a href="#endpoints" className="btn btn-sec" style={{ color: "white", borderColor: "#ffffff66" }}>Ver referência nesta página ↑</a>
+              <a href="/openapi.yaml" download className="btn" style={{ background: "#e8a84a", color: "#142b40" }}>Descarregar especificação OpenAPI</a>
             </div>
           </div>
         </section>

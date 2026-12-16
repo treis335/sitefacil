@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const page = readFileSync(new URL("../src/app/api/page.tsx", import.meta.url), "utf8");
 const spec = readFileSync(new URL("../public/openapi.yaml", import.meta.url), "utf8");
+const useCases = readFileSync(new URL("../src/app/api/APIUseCases.tsx", import.meta.url), "utf8");
 const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -33,4 +34,21 @@ test("portal público é incluído no sitemap", () => {
   assert.ok(sitemap.includes('${SITE_URL}/api'));
   assert.ok(spec.includes("https://sitefacil-gamma.vercel.app"));
   assert.ok(spec.includes("#/components/schemas/Erro"));
+});
+
+test("portal API explica casos de uso e arquitetura sem enviar para documentação GitHub", () => {
+  for (const value of [
+    "O que pode construir com a API?",
+    "CRM e gestão comercial",
+    "Assistente ou bot",
+    "n8n, Make ou automações",
+    "Prospeção com validação",
+    "Portal próprio para parceiros",
+    "Como deve funcionar na prática?",
+    "Backend privado",
+    "revisão humana",
+  ]) assert.ok(useCases.includes(value), `Falta no guia prático: ${value}`);
+  assert.ok(page.includes('<APIUseCases />'));
+  assert.ok(page.includes('href="#endpoints"'));
+  assert.ok(!page.includes("github.com/treis335/sitefacil/blob/main/docs/API-INTEGRACOES.md"));
 });
