@@ -4,7 +4,7 @@ import { CHAVE_COR } from "@/lib/cor";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getTipo } from "@/lib/negocios";
-import { PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL, siteUrl } from "@/lib/config";
+import { PRECO, PRECO_FUNDADOR, LIMITE_FUNDADORES, DOMINIO_INCLUIDO_ATE, RENOVACAO, ROOT_DOMAIN, SITE_URL, siteUrl } from "@/lib/config";
 import { slugify, estadoLocal, MENSAGENS_ENDERECO, type EstadoEndereco } from "@/lib/subdominio";
 
 const lerRef = () => {
@@ -222,7 +222,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     return (
       <>
         <Topo escuro />
-        <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">Preço: {PRECO} € com o 1.º ano de alojamento incluído. A partir do 2.º ano, {RENOVACAO} € por 12 meses, em pagamento único.</p>{modoTeste && <p className="aviso-preco" role="status"><b>Modo de teste:</b> nenhum pagamento é real. Use o cartão 4242 4242 4242 4242.</p>}</PageHero>
+        <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco"><b>Oferta fundador:</b> {PRECO_FUNDADOR} € para os primeiros {LIMITE_FUNDADORES} clientes pagos. Depois, o preço regular do primeiro ano é {PRECO} €. A renovação anual custa {RENOVACAO} €, num pagamento único.</p><p className="nota">Domínio standard até {DOMINIO_INCLUIDO_ATE} €/ano incluído na oferta. O registo automático de domínios próprios ainda está em validação; até ficar ativo, o site usa um endereço SiteFácil e não é cobrado qualquer domínio.</p>{modoTeste && <p className="aviso-preco" role="status"><b>Modo de teste:</b> nenhum pagamento é real. Use o cartão 4242 4242 4242 4242.</p>}</PageHero>
         <div className="wrap estreito ed-dica">
           <p><b>Personalize o seu site antes de comprar.</b> Na vista Computador, toque num título ou texto para o editar e numa foto para a trocar. Em ecrãs grandes, use os botões Computador e Telemóvel para comparar as duas versões. No telemóvel, a pré-visualização adapta-se automaticamente ao ecrã e também pode editar tocando nos textos e nas fotos. As suas alterações e fotografias ficam guardadas neste navegador até finalizar a compra.</p>
           {erroIm && <p className="erro" role="alert" style={{ flexBasis: "100%" }}>{erroIm}</p>}
@@ -248,10 +248,10 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         </div>
         <div className="barra-compra">
           <div className="wrap barra-in">
-            <div className="barra-txt"><strong>{PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : pagamento === "simulado" ? `1.º ano incluído, depois ${RENOVACAO} €/ano` : `Pagamento seguro no Stripe · 1.º ano incluído, depois ${RENOVACAO} €`}</span></div>
+            <div className="barra-txt"><strong>{PRECO_FUNDADOR} € / {PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : pagamento === "simulado" ? `Oferta limitada aos primeiros ${LIMITE_FUNDADORES}; depois ${PRECO} €. Renovação ${RENOVACAO} €/ano.` : `O checkout confirma o seu preço: oferta fundador ou preço regular. Renovação ${RENOVACAO} €/ano.`}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
-              <button className="btn" onClick={comprar} disabled={aCriar || !!ocupado || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : ocupado ? "A enviar fotografias…" : pagamento === "simulado" ? "Comprar (teste)" : `Pagar ${PRECO} €`}</button>
+              <button className="btn" onClick={comprar} disabled={aCriar || !!ocupado || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : ocupado ? "A enviar fotografias…" : pagamento === "simulado" ? "Comprar (teste)" : "Continuar para pagamento"}</button>
             </div>
           </div>
         </div>
