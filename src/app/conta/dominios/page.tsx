@@ -25,7 +25,7 @@ export default async function Dominios({ searchParams }: { searchParams: Promise
       <header className="dom-cabecalho">
         <p className="dom-etiqueta">O endereço do seu negócio</p>
         <h1>Os meus domínios</h1>
-        <p>Encontre o endereço ideal para o seu negócio. Tratamos da parte técnica para o ligar ao seu site.</p>
+        <p>Pesquise nomes e compare preços de registo e renovação. A compra e a ligação automática ainda estão a ser preparadas.</p>
       </header>
 
       <section className="pcard dominio-site">
@@ -57,14 +57,14 @@ export default async function Dominios({ searchParams }: { searchParams: Promise
       {siteSelecionado && <PesquisaDominios nomeInicial={nomeInicial} />}
 
       <section className="dom-como">
-        <h2>Tratamos de tudo por si</h2>
+        <h2>Como funciona nesta fase</h2>
         <ol>
-          <li><strong>Escolhe o domínio</strong><span>Pesquise o nome que pretende para o seu negócio.</span></li>
-          <li><strong>Compra na sua conta</strong><span>Sem criar outra conta ou sair do SiteFácil.</span></li>
-          <li><strong>Fica ligado ao site</strong><span>Configuramos o domínio e o certificado de segurança.</span></li>
+          <li><strong>Pesquise o nome</strong><span>Consulte a disponibilidade atual de .pt e .com. A pesquisa não reserva o domínio e a disponibilidade pode mudar.</span></li>
+          <li><strong>Compare os custos</strong><span>Veja separadamente o preço de registo e o preço de renovação anual. O valor final terá de ser confirmado novamente antes de qualquer compra.</span></li>
+          <li><strong>Registo após ativação</strong><span>A compra, a confirmação do titular e a ligação DNS/SSL ainda não estão ativas. Quando estiverem prontas, o domínio será registado em nome do cliente.</span></li>
         </ol>
       </section>
-      <p className="nota">A compra de domínios ainda não está ativa. Não será cobrado qualquer valor nesta fase.</p>
+      <p className="nota" role="status">A pesquisa é apenas informativa. A compra e o registo de domínios ainda não estão ativos: não é criado qualquer pedido, reserva ou cobrança nesta fase.</p>
     </>
   );
 }

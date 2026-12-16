@@ -44,11 +44,10 @@ test("centro de ajuda inclui guias de tarefas, pesquisa integrada e resolução 
   for (const value of [
     "Criar, rever e publicar o primeiro site",
     "Editar textos, cores e fotografias",
-    "Escolher um domínio e perceber o preço",
+    "Pesquisar um domínio e perceber o estado atual",
     "Consultar uma compra ou resolver um pagamento pendente",
     "Renovar o site e manter o serviço ativo",
     "Ligar a API a um CRM, bot ou automação",
-    "a compra e o registo de domínios ainda não estão ativos",
-    "O domínio deve ficar em nome da pessoa ou empresa cliente",
+    "a compra, a confirmação do titular e a ligação DNS/SSL ainda não estão ativas",
   ]) assert.ok(faq.toLocaleLowerCase("pt-PT").includes(value.toLocaleLowerCase("pt-PT")), "Falta conteúdo de guia: " + value);
 });
