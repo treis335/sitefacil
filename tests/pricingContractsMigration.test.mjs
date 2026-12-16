@@ -153,3 +153,15 @@ test("a confirmação de pagamento não liberta a vaga antes de consumir o lugar
   assert.ok(trigger.includes("new.estado = 'pendente'"));
   assert.ok(migration.includes("set estado = 'consumido', reservado_ate = null, consumido_em = now()"));
 });
+
+test("o retry de checkout reavalia a reserva, não prolonga cegamente a vaga e sincroniza o preço pendente", () => {
+  const reserva = migration.slice(
+    migration.indexOf("create or replace function public.reservar_contrato_comercial"),
+    migration.indexOf("create or replace function public.reservar_compra_renovacao_comercial"),
+  );
+  assert.ok(reserva.includes("v_contrato.ambiente_teste is distinct from coalesce(p_ambiente_teste, false)"));
+  assert.equal((reserva.match(/update public\.compras[\s\S]{0,180}set contrato_comercial_id = v_contrato\.id/g) ?? []).length, 2);
+  assert.ok(reserva.includes("valor_cent = v_contrato.preco_primeiro_ano_total_cent"));
+  assert.ok(reserva.includes("moeda = v_contrato.moeda"));
+  assert.ok(!reserva.includes("set reservado_ate = greatest(reservado_ate, now() + interval '36 hours')"));
+});
