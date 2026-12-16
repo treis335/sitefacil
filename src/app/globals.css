@@ -4427,7 +4427,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .f-hero {
   background: #f7f8f6;
   color: #142b3b;
-  padding-top: 104px;
+  padding-top: 56px;
 }
 .f-g1 {
   width: 440px;
@@ -4492,7 +4492,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .f-conf-card:hover { box-shadow: 0 14px 32px rgba(27,48,61,.07); }
 .f-fim { background: #142b3b; }
 @media (max-width: 719px) {
-  .f-hero { padding-top: 84px; }
+  .f-hero { padding-top: 32px; }
   .f-hero + .f-sec { padding-top: 136px; }
   .f-copy h1 { max-width: 12ch; }
   .f-demo { margin-top: 4px; }
