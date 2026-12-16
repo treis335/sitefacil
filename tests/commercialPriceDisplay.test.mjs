@@ -142,3 +142,12 @@ test("cada retry de checkout revalida a vaga e o preço antes de criar nova sess
   assert.ok(stripeCheckout.includes("reserva.ambiente_teste !== modoTeste()"));
   assert.ok(stripeCheckout.includes("k.valor_cent = compraAtual.valor_cent"));
 });
+
+test("a inclusão de domínio próprio não é apresentada como disponível antes da ativação", () => {
+  for (const source of [home, checkoutUi, terms, faq]) {
+    assert.ok(source.includes("Quando o registo de domínios próprios estiver ativo") || source.includes("Quando a compra de domínios próprios estiver ativa") || source.includes("Quando a compra de domínios estiver ativa"));
+    assert.ok(source.includes("ainda está em validação") || source.includes("ainda não estão ativos"));
+  }
+  assert.ok(terms.includes("Quando o registo for ativado"));
+  assert.ok(faq.includes("Quando a compra de domínios próprios estiver ativa"));
+});
