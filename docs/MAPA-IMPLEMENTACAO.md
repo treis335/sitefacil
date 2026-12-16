@@ -111,3 +111,13 @@ Em cada PR que altere comportamento:
 - registar migrações necessárias e aguardar confirmação do proprietário;
 - atualizar arquitetura e roadmap quando o fluxo ou estado mudar;
 - manter separados os estados **implementado**, **preparado**, **planeado**, **bloqueado** e **verificado**.
+
+
+## 10. Centro de operações do administrador
+
+- `src/app/admin/operacoes/page.tsx` apresenta verificações de configuração e disponibilidade dos serviços essenciais.
+- `src/lib/operacoesAdmin.ts` verifica a ligação Supabase com uma consulta de leitura e a presença/configuração de Stripe, webhook, Resend e CRON_SECRET.
+- A página é protegida por `exigirAdmin()` e não expõe valores de variáveis, tokens ou chaves.
+- A verificação Stripe identifica explicitamente o modo de testes e não inicia pagamentos.
+- A presença de `CRON_SECRET` é apenas uma verificação de configuração: não prova o sucesso da última execução. O histórico persistente de execuções exige uma solução própria e uma decisão sobre armazenamento.
+- Teste de contrato: `tests/adminOperationsHealth.test.mjs`.
