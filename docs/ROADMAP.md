@@ -197,7 +197,7 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 
 ### Direção visual da página inicial — referência Explorador (16-12-2026)
 
-- Em preparação no branch `ux/homepage-clean-editorial-design`: simplificar a primeira impressão com cabeçalho claro, hero em tons suaves, hierarquia tipográfica mais editorial e demonstração do produto com sombras discretas.
+- Em preparação no branch `ux/homepage-clean-editorial-design`: simplificar a primeira impressão com cabeçalho claro, hero em tons suaves, hierarquia tipográfica mais editorial e demonstração do produto com sombras discretas. Foi acrescentado um teste de regressão para garantir cabeçalho claro, conteúdo e CTAs preservados, breakpoints e respeito por movimento reduzido.
 - A referência serve apenas como orientação de composição, espaço e clareza; não são copiados marca, textos, imagens ou componentes proprietários.
 - Preservam-se os modelos reais, os percursos de criação, preços, conteúdo e chamadas à ação existentes.
 - Alteração limitada à apresentação da página inicial; sem mudanças a autenticação, dados, pagamentos, APIs, domínios ou fornecedores.
