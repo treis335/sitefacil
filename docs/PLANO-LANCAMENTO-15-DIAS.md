@@ -21,7 +21,7 @@
 | Supabase | Migrações comerciais do PR #135 permanecem em rascunho e não foram aplicadas remotamente. A auditoria de funções/permissões continua a exigir revisão específica | Não executar DDL remoto sem aprovação explícita, plano de rollback e verificação posterior |
 | Identidade legal | PR #138 integrado: placeholders escondidos no rodapé; Termos, Privacidade e Cookies usam aviso de rascunho e noindex enquanto os dados reais faltarem | Receber denominação legal, NIF, morada e email verdadeiros; validar textos antes de os publicar |
 | Livro de Reclamações / RAL | Ligação do Livro de Reclamações presente no rodapé; inscrição/conta da entidade não confirmada. Termos ainda não identificam uma entidade RAL concreta | Confirmar dados oficiais e entidade competente; não inventar |
-| Hosting | Plano da equipa verificado como Hobby no registo do projeto | Upgrade para plano compatível com atividade comercial fica em espera por custos |
+| Hosting | Plano da equipa verificado como Hobby. A Vercel limita Hobby a uso pessoal/não comercial; a Fair Use Policy considera comercial uma deployment usada para benefício financeiro de qualquer pessoa envolvida, incluindo trabalho pago de desenvolvimento. | Não usar esta deployment para operação, aquisição de clientes ou demonstração comercial até um plano compatível estar ativo. Upgrade Pro/Enterprise fica em espera por custos |
 | Domínio da plataforma | Produção continua no alias Vercel; não há domínio próprio da plataforma associado | Registo/compra e DNS/TLS ficam em espera por custos |
 | Testemunhos | Não usar testemunhos fictícios ou sem autorização | Recolher 2–3 testemunhos reais e autorizados depois de um piloto |
 
@@ -133,7 +133,7 @@ O ficheiro `src/lib/config.ts` continua com placeholders para nome, NIF, morada 
 
 ### P0 — plano Vercel e domínio da plataforma
 
-A equipa associada ao projeto foi verificada como plano **Hobby**; a produção continua no alias Vercel. O upgrade para um plano adequado a uso comercial e a compra/configuração de domínio próprio ficam expressamente em espera por custos. Nenhum destes passos é executado automaticamente.
+A equipa associada ao projeto foi verificada como plano **Hobby**; a produção continua no alias Vercel. Os Termos da Vercel limitam Hobby a uso pessoal/não comercial; a Fair Use Policy define uso comercial como qualquer deployment usada para benefício financeiro de alguém envolvido na sua produção, incluindo trabalho pago de empregados ou consultores. Portanto, o limite não é apenas “antes do primeiro pagamento”: não tratar esta deployment como apta para operação, aquisição de clientes ou demonstração comercial enquanto estiver em Hobby. O plano Pro/Enterprise adequado fica em espera por custos e não será ativado automaticamente. A compra/configuração de domínio próprio também fica em espera.
 
 ### P0 — Stripe Live não está autorizado nem pronto
 
@@ -155,9 +155,15 @@ A ligação do Livro de Reclamações já está no rodapé, mas a inscrição/co
 
 A área de domínios limita-se à pesquisa informativa .pt/.com. Não cria reservas, ordens, registos ou cobranças. Não prometer registo automático nem ativar compras antes de validar titularidade, fornecedor, reconciliação, DNS, TLS, custos e autorização.
 
+## Referências oficiais da Vercel
+
+- [Termos de Serviço — Hobby Plan](https://vercel.com/legal/terms): Hobby só pode ser usado para fins pessoais ou não comerciais.
+- [Fair Use Guidelines — Commercial usage](https://vercel.com/docs/limits/fair-use-guidelines): descreve o uso comercial como uma deployment usada para benefício financeiro de alguém envolvido na produção, incluindo trabalho pago.
+- [Planos e preços](https://vercel.com/pricing): Pro e Enterprise são os planos destinados a usos profissionais/comerciais.
+
 ## 5. Política de release
 
-- **Demonstração a investidores:** pode decorrer em ambiente controlado e com dados fictícios/autorizados, desde que os fluxos efetivamente demonstrados tenham sido testados e os limites sejam comunicados. Não simular testemunhos reais.
+- **Demonstração a investidores:** não assumir que uma demonstração de angariação de investimento é uso não comercial. A definição da Vercel pode abranger deployments usadas para benefício financeiro de pessoas envolvidas; não usar a deployment Hobby para uma demonstração comercial. Até existir um plano compatível, limitar o uso desta deployment a fins pessoais/não comerciais, conforme os Termos da Vercel.
 - **Beta privada:** exige autenticação, isolamento, publicação/edição estáveis, suporte e monitorização. Stripe permanece em Test Mode; o pagamento não deve envolver dinheiro real.
 - **Lançamento comercial:** exige dados legais completos, revisão RAL/Livro de Reclamações, plano de hosting adequado, domínio e emails verificados, pagamentos e reembolsos validados, segurança Supabase revista e procedimentos de suporte/rollback.
 - **Custos em espera:** upgrade de hosting, domínio próprio da plataforma, contratos/taxas/créditos de registo de domínios e eventual revisão jurídica externa. Não contratar, registar, pagar ou alterar planos sem autorização explícita.
