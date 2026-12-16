@@ -32,10 +32,8 @@ test("a política identifica os cookies e os mecanismos de armazenamento efetiva
 });
 
 test("a referência de parceiro só é persistida e enviada com consentimento explícito", () => {
-  assert.ok(consent.includes('localStorage.getItem("sf_consent")'));
   assert.ok(consent.includes('if (c === "all")'));
   assert.ok(consent.includes("if (tudo && pendente)"));
-  assert.ok(consent.includes("limparRefLocal()"));
   assert.ok(referralApi.includes("body.consentimento !== true"));
   assert.ok(referralApi.includes('cookieStore.get("sf_consent")?.value !== "all"'));
   assert.ok(referralApi.includes("30 * 24 * 60 * 60"));
@@ -43,22 +41,26 @@ test("a referência de parceiro só é persistida e enviada com consentimento ex
 });
 
 test("a referência local expirada ou inválida é apagada antes de ser usada", () => {
-  assert.ok(buy.includes('localStorage.getItem("sf_consent") !== "all"'));
-  assert.ok(buy.includes("Date.now() - r.t"));
-  assert.ok(buy.includes("idade >= 30 * 864e5"));
-  assert.ok(buy.includes("!Number.isSafeInteger(r.t)"));
-  assert.ok(buy.includes('localStorage.removeItem("sf_ref")'));
+  assert.ok(!buy.includes("localStorage"));
+  assert.ok(buy.includes("ref: lerRef") === false);
+  assert.ok(!consent.includes('localStorage.setItem("sf_ref"'));
+  assert.ok(consent.includes("sincronizarReferencia(ref)"));
 });
 
 test("cache do perfil, preferência de instalação e sessão de administração têm finalidade/duração documentadas", () => {
   assert.ok(profileCache.includes('const CHAVE = "sf_u"'));
   assert.ok(profileCache.includes("Date.now() - cache.t < 120_000"));
+  assert.ok(profileCache.includes("const consentido = preferenciasAceites()"));
+  assert.ok(profileCache.includes("if (consentido) { try { localStorage.setItem(CHAVE"));
+  assert.ok(installPrompt.includes("if (preferenciasAceites()) { try { localStorage.setItem(CHAVE"));
   assert.ok(profileCache.includes('localStorage.removeItem(CHAVE)'));
   assert.ok(installPrompt.includes('const CHAVE = "sf_instalar_dispensado"'));
   assert.ok(installPrompt.includes('localStorage.setItem(CHAVE, "1")'));
   assert.ok(admin.includes('cookieStore.get("sf_admin")'));
   assert.ok(admin.includes("tokenAdmin()"));
   assert.ok(policy.includes("7 dias"));
+  assert.ok(policy.includes("só com «Aceitar»"));
+  assert.ok(consent.includes("limparPreferenciasOpcionais()"));
 });
 
 test("rascunhos de compra são divididos entre sessionStorage e IndexedDB e removidos após pagamento", () => {
