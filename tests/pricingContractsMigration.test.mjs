@@ -94,3 +94,12 @@ test("o trigger alinha a validade da reserva com a sessão Stripe", () => {
   assert.ok(migration.includes("update public.ofertas_fundador_lugares"));
   assert.ok(migration.includes("$$;\n\ndrop trigger if exists compras_prolongar_reserva_contrato"));
 });
+
+test("renovação administrativa usa preço bloqueado, regista compra e é idempotente", () => {
+  assert.ok(migration.includes("create or replace function public.registar_renovacao_manual"));
+  assert.ok(migration.includes("admin-renovacao:"));
+  assert.ok(migration.includes("cc.preco_renovacao_total_cent"));
+  assert.ok(migration.includes("p_pedido_id uuid"));
+  assert.ok(migration.includes("registar_renovacao_manual(uuid, text, uuid)"));
+  assert.ok(migration.includes("grant execute on function public.registar_renovacao_manual"));
+});
