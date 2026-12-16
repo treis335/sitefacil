@@ -94,7 +94,7 @@ As permissões de leitura são independentes das permissões de criação. Uma c
 - `GET /api/v1/propostas/{id}` — requer `propostas:read`. Devolve o identificador, estado, datas de criação/expiração e se a demonstração já foi convertida. Não devolve os dados pessoais nem o conteúdo do site.
 - `GET /api/v1/oportunidades/{id}` — requer `prospeccao:read`. Devolve o estado da oportunidade e, quando existe, o estado/datas da demonstração associada. Não devolve contactos, notas internas ou dados da fonte.
 
-Ambos os pedidos usam o mesmo cabeçalho `Authorization: Bearer`, respeitam o limite horário da integração, são registados nas métricas e respondem com `Cache-Control: no-store`. Um identificador pertencente a outra integração é tratado como inexistente (`404`), para não revelar registos de terceiros.
+Ambos os pedidos usam o mesmo cabeçalho `Authorization: Bearer`, respeitam o limite horário da integração, são registados nas métricas e respondem com `Cache-Control: no-store`. Um identificador pertencente a outra integração é tratado como inexistente (`404`), para não revelar registos de terceiros. As demonstrações criadas antes da ativação desta associação não ficam retroativamente ligadas a uma chave e, por isso, não são consultáveis por estes endpoints.
 
 ## Respostas HTTP e repetição
 
