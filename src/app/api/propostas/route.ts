@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { utilizador, origemValida } from "@/lib/auth";
+import { adminAtual } from "@/lib/admin";
 import { permitirPedido } from "@/lib/rateLimit";
 import { criarPropostaPrivada } from "@/lib/propostas";
 
@@ -14,10 +15,11 @@ export async function POST(req: Request) {
     }
   } catch { return NextResponse.json({ erro: "Serviço temporariamente indisponível." }, { status: 503 }); }
 
-  const u = await utilizador();
-  if (!u) return NextResponse.json({ erro: "Entre na sua conta." }, { status: 401 });
-  if (u.papel !== "parceiro" && u.papel !== "admin") {
-    return NextResponse.json({ erro: "Apenas parceiros e administradores podem criar propostas." }, { status: 403 });
+  const [u, admin] = await Promise.all([utilizador(), adminAtual()]);
+  const adminAutorizado = !!admin;
+  const parceiroAutorizado = u?.papel === "parceiro";
+  if (!adminAutorizado && !parceiroAutorizado) {
+    return NextResponse.json({ erro: u ? "Apenas parceiros e administradores podem criar propostas." : "Entre na sua conta." }, { status: u ? 403 : 401 });
   }
   const raw = await req.text();
   if (raw.length > 30_000) return NextResponse.json({ erro: "Pedido demasiado grande." }, { status: 413 });
@@ -26,7 +28,7 @@ export async function POST(req: Request) {
 
   let parceiroRef = "";
   try {
-    if (u.papel === "parceiro") {
+    if (parceiroAutorizado) {
       if (!u.codigoRef) return NextResponse.json({ erro: "A sua conta ainda não tem código de parceiro." }, { status: 409 });
       const parceiro = await db.parceiroPorCodigo(u.codigoRef);
       if (!parceiro || parceiro.id !== u.id) return NextResponse.json({ erro: "O código de parceiro não está ativo." }, { status: 403 });
@@ -42,7 +44,8 @@ export async function POST(req: Request) {
   }
 
   try {
-    const proposta = await criarPropostaPrivada(b, { parceiroRef, criadoPor: u.id, origem: "manual" });
+    const criadoPor = parceiroAutorizado ? u!.id : admin?.via === "conta" ? admin.id ?? null : null;
+    const proposta = await criarPropostaPrivada(b, { parceiroRef, criadoPor, origem: "manual" });
     return NextResponse.json(proposta, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     const mensagem = (e as Error).message;
