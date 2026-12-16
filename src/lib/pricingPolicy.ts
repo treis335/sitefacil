@@ -15,25 +15,50 @@ export function resolverPrecoInicial(fundadoresConfirmados: number): {
   renovacaoCent: number;
   lugaresFundadorRestantes: number;
 } {
-  const confirmados = Number.isFinite(fundadoresConfirmados)
-    ? Math.max(0, Math.floor(fundadoresConfirmados))
-    : POLITICA_PRECOS.limiteFundadores;
-  const fundador = confirmados < POLITICA_PRECOS.limiteFundadores;
+  if (!Number.isSafeInteger(fundadoresConfirmados) || fundadoresConfirmados < 0) {
+    throw new Error("O número de fundadores confirmados é inválido.");
+  }
+  const fundador = fundadoresConfirmados < POLITICA_PRECOS.limiteFundadores;
   return {
     categoria: fundador ? "founder" : "regular",
     valorCent: fundador ? POLITICA_PRECOS.precoFundadorCent : POLITICA_PRECOS.precoRegularCent,
     renovacaoCent: POLITICA_PRECOS.renovacaoAnualCent,
-    lugaresFundadorRestantes: Math.max(0, POLITICA_PRECOS.limiteFundadores - confirmados - (fundador ? 1 : 0)),
+    lugaresFundadorRestantes: Math.max(0, POLITICA_PRECOS.limiteFundadores - fundadoresConfirmados - (fundador ? 1 : 0)),
   };
 }
 
-export function calcularSuplementoDominio(custoAnualCent: number): number {
-  if (!Number.isSafeInteger(custoAnualCent) || custoAnualCent < 0) {
-    throw new Error("O custo anual do domínio tem de ser um valor inteiro não negativo em cêntimos.");
+function validarCusto(custoCent: number, moeda: string, campo: string) {
+  if (!Number.isSafeInteger(custoCent) || custoCent < 0) {
+    throw new Error(`${campo} tem de ser um valor inteiro não negativo em cêntimos.`);
   }
-  return Math.max(0, custoAnualCent - POLITICA_PRECOS.dominioIncluidoCent);
+  if (moeda.trim().toUpperCase() !== POLITICA_PRECOS.moeda) {
+    throw new Error(`${campo} só pode ser calculado com uma cotação confirmada em EUR.`);
+  }
 }
 
+/**
+ * Calcula separadamente o suplemento de registo inicial e o suplemento anual
+ * de renovação. Não permite escolher um domínio quando o fornecedor não confirma
+ * ambos os preços em EUR.
+ */
+export function calcularSuplementosDominio(args: {
+  precoRegistoCent: number;
+  moedaRegisto: string;
+  precoRenovacaoCent: number;
+  moedaRenovacao: string;
+}): {
+  suplementoPrimeiroAnoCent: number;
+  suplementoRenovacaoAnualCent: number;
+} {
+  validarCusto(args.precoRegistoCent, args.moedaRegisto, "O preço de registo");
+  validarCusto(args.precoRenovacaoCent, args.moedaRenovacao, "O preço de renovação");
+  return {
+    suplementoPrimeiroAnoCent: Math.max(0, args.precoRegistoCent - POLITICA_PRECOS.dominioIncluidoCent),
+    suplementoRenovacaoAnualCent: Math.max(0, args.precoRenovacaoCent - POLITICA_PRECOS.dominioIncluidoCent),
+  };
+}
+
+/** Upgrade: cobra apenas o aumento de custo anual durante os dias ainda não utilizados. */
 export function calcularUpgradeDominioProporcional(args: {
   custoAtualAnualCent: number;
   novoCustoAnualCent: number;
