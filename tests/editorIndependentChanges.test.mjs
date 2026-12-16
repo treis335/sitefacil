@@ -23,7 +23,7 @@ test("o editor só envia imagens quando houve alterações de fotografias", () =
 });
 
 test("a validação continua obrigatória quando se alteram os dados do negócio", () => {
-  assert.match(editor, /if \(b\.dados !== undefined\)/);
+  assert.match(api, /if \(b\.dados !== undefined\)/);
   assert.match(api, /const v = limparDados\(b\.dados\)/);
   assert.match(api, /if \("erro" in v\) return NextResponse\.json\(\{ erro: v\.erro \}, \{ status: 400 \}\)/);
 });
