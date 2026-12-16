@@ -48,6 +48,6 @@ test("centro de ajuda inclui guias de tarefas, pesquisa integrada e resolução 
     "Consultar uma compra ou resolver um pagamento pendente",
     "Renovar o site e manter o serviço ativo",
     "Ligar a API a um CRM, bot ou automação",
-    "a compra e o registo de domínios ainda não estão ativos",
+    "a compra, a confirmação do titular e a ligação DNS/SSL ainda não estão ativas",
   ]) assert.ok(faq.toLocaleLowerCase("pt-PT").includes(value.toLocaleLowerCase("pt-PT")), "Falta conteúdo de guia: " + value);
 });
