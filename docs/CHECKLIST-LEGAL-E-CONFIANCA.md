@@ -38,15 +38,20 @@ Nenhum destes dados deve ser inventado ou inferido a partir do nome comercial.
 
 ## Bloqueios com custos — em espera
 
-- Upgrade do plano de hosting para um plano compatível com a atividade comercial.
+- Upgrade do plano de hosting para um plano compatível com a atividade comercial. A Vercel limita Hobby a uso pessoal/não comercial; a Fair Use Policy considera comercial uma deployment usada para benefício financeiro de alguém envolvido, incluindo trabalho pago. Não assumir que uma demonstração a investidores é permitida em Hobby.
 - Compra/renovação do domínio próprio da plataforma.
 - Contratos, taxas ou créditos de fornecedores necessários à operação de domínios em produção.
 - Eventual contratação de revisão jurídica externa.
 
-Nenhuma destas ações está autorizada por este checklist. A preparação do código, dos testes e da documentação continua sem as executar.
+Nenhuma destas ações está autorizada por este checklist. Até o plano compatível estar ativo, não tratar a deployment Hobby como apta para operação ou demonstração comercial. A preparação do código, dos testes e da documentação continua sem executar estas ações.
 
 ## Política de demonstração e pagamentos
 
 - O Stripe permanece limitado ao Test Mode.
 - Não se devem receber pagamentos reais nem lançar comercialmente enquanto os bloqueios de hosting, identidade legal, RAL, termos e testes integrados não forem resolvidos.
 - A demonstração a investidores deve usar contas/dados fictícios ou autorizados e identificar os fluxos que continuam em preparação.
+
+
+Referências oficiais de utilização Vercel:
+- https://vercel.com/legal/terms
+- https://vercel.com/docs/limits/fair-use-guidelines

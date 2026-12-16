@@ -10,18 +10,20 @@
 
 | Área | Estado observado | Próximo critério |
 |---|---|---|
-| Next.js / CI | CI da main #543 concluída com sucesso; deployment READY no commit c27a1ade; runtime Node 22.x alinhado entre CI e Vercel | Manter CI verde em cada merge |
-| Editor de sites | Regressões de validação independente e comparação JSON corrigidas no PR #113; build atual continua verde | Teste funcional real de texto, cor, imagem, preview e publicação |
-| API pública | Portal /api, quatro operações documentadas, exemplos cURL/Node/Python e OpenAPI 3.1 integrados no PR #114; normalização da URL nos exemplos corrigida no PR #115; /api e /openapi.yaml responderam HTTP 200 na produção | Smoke test HTTP na deployment de produção |
-| API de integrações | Hash de chave, scopes, revogação, quota e isolamento por integração implementados; GET sem credenciais devolve 401/no-store nas duas rotas; os quatro endpoints têm exemplos cURL | Teste autenticado de ponta a ponta com chave de teste dedicada |
-| Área do cliente / privacidade | PRs #122–124: exportação RGPD limitada explicitamente ao utilizador, respostas privadas/no-store e estados de erro distintos para sites, compras e pedidos; CI #543 e deployment READY | Teste funcional com duas contas e falhas simuladas do Supabase |
+| Next.js / CI / produção | CI #616 passou no commit `462245baa02503c8283cf91809d13299fc04fa2a`; deployment Vercel `dpl_5ErSYHwoUaT9XdyjAsnUo1yAkd6c` READY, alias `sitefacil-gamma.vercel.app` | Manter CI e smoke tests em cada merge |
+| Pré-visualizações de modelos | PR #139 integrado; miniaturas reflowam à largura do cartão, com título, proposta e imagem legíveis. Audit de templates, testes de regressão e build passaram na CI #615 | Fazer inspeção visual de confirmação em vários ecrãs; a página completa continua disponível ao abrir a demonstração |
+| Centro de Ajuda | PR #136 integrado; pesquisa sem acentos/sinónimos e guias de acesso, imagens, faturação, pagamentos e apoio; `/ajuda` respondeu HTTP 200 em produção | Rever perguntas reais recolhidas no piloto e manter conteúdo alinhado com capacidades ativas |
+| Domínios de clientes | A pesquisa .pt/.com é informativa; a área explica que não reserva, regista nem cobra. Compra e ligação DNS/SSL ainda não estão ativas | Manter compras e registos desativados até integração completa, testes e aprovação de custos |
+| API pública / integrações | Portal /api, casos de uso, exemplos cURL/Node/Python, OpenAPI, scopes e isolamento por integração implementados | Teste autenticado de ponta a ponta com uma chave de teste dedicada, sem expor segredos |
+| Área do cliente / privacidade | Exportação limitada explicitamente ao utilizador, respostas privadas/no-store e estados de erro independentes; editor permite alterações independentes | Teste com duas contas e falhas simuladas do Supabase |
 | Operações | Centro de operações e resumo estruturado das seis tarefas do cron implementados | Validar execução real, alertas e recuperação sem ações destrutivas |
-| Stripe | Código limitado explicitamente a Test Mode; idempotência e tentativas versionadas implementadas | Executar matriz funcional em Test Mode; não ativar Live sem aprovação |
-| Supabase | PR #117 integrou migration de hardening para novo_perfil() e reivindicar_sites(); ainda não aplicada no Supabase remoto | Aprovação específica para DDL remoto e verificação posterior |
-| Identidade legal | src/lib/config.ts ainda contém placeholders para nome, NIF, morada e email da empresa | Substituir por dados legais verdadeiros antes de clientes ou lançamento público |
-| Hosting | Projeto Vercel ligado ao GitHub; plano da equipa verificado como Hobby; runtime Node 22.x alinhado entre CI, package.json e Vercel | Upgrade para plano compatível com utilização comercial antes de vender |
-| Domínios | A implementação DNA/OTE está preparada documentalmente, mas o adaptador e credenciais OTE não estão confirmados | Manter registo de domínios fora do MVP até integração, testes e autorização |
-| Domínio da plataforma | O projeto Vercel não tem domínios customizados associados; produção usa o alias sitefacil-gamma.vercel.app | Escolher/registar domínio próprio e confirmar DNS, TLS, redirects e URL canónico |
+| Stripe | Checkout e webhook recusam chaves fora de Test Mode; idempotência e tentativas versionadas implementadas. Não há evidência de uma transação Test Mode ponta a ponta executada nesta ronda | Preencher a matriz funcional de Test Mode; nunca ativar Live sem autorização explícita |
+| Supabase | Migrações comerciais do PR #135 permanecem em rascunho e não foram aplicadas remotamente. A auditoria de funções/permissões continua a exigir revisão específica | Não executar DDL remoto sem aprovação explícita, plano de rollback e verificação posterior |
+| Identidade legal | PR #138 integrado: placeholders escondidos no rodapé; Termos, Privacidade e Cookies usam aviso de rascunho e noindex enquanto os dados reais faltarem | Receber denominação legal, NIF, morada e email verdadeiros; validar textos antes de os publicar |
+| Livro de Reclamações / RAL | Ligação do Livro de Reclamações presente no rodapé; inscrição/conta da entidade não confirmada. Termos ainda não identificam uma entidade RAL concreta | Confirmar dados oficiais e entidade competente; não inventar |
+| Hosting | Plano da equipa verificado como Hobby. A Vercel limita Hobby a uso pessoal/não comercial; a Fair Use Policy considera comercial uma deployment usada para benefício financeiro de qualquer pessoa envolvida, incluindo trabalho pago de desenvolvimento. | Não usar esta deployment para operação, aquisição de clientes ou demonstração comercial até um plano compatível estar ativo. Upgrade Pro/Enterprise fica em espera por custos |
+| Domínio da plataforma | Produção continua no alias Vercel; não há domínio próprio da plataforma associado | Registo/compra e DNS/TLS ficam em espera por custos |
+| Testemunhos | Não usar testemunhos fictícios ou sem autorização | Recolher 2–3 testemunhos reais e autorizados depois de um piloto |
 
 ## 2. Critérios de sucesso para a apresentação a investidores
 
@@ -32,7 +34,7 @@ A demonstração deve conseguir mostrar, sem intervenção manual na base de dad
 3. Preencher os dados de um negócio e gerar uma pré-visualização.
 4. Editar textos, cores e fotografias e guardar sem perder alterações.
 5. Consultar a versão mobile e desktop.
-6. Concluir o percurso de compra em ambiente de teste, incluindo o retorno do checkout e a confirmação por webhook.
+6. Demonstrar o percurso de compra em Test Mode, incluindo retorno do checkout e confirmação por webhook. Este percurso continua por validar de ponta a ponta; CI verde não conta como pagamento de teste executado.
 7. Publicar o site de demonstração e abrir o endereço público.
 8. Entrar na área do cliente e editar o site já publicado.
 9. Mostrar a área administrativa, propostas, oportunidades, integrações e centro de operações.
@@ -127,33 +129,44 @@ A apresentação deve usar dados fictícios ou autorizados e nunca expor chaves,
 
 ### P0 — identidade legal incompleta
 
-O ficheiro src/lib/config.ts contém atualmente [NOME DA EMPRESA], [NIF], [MORADA] e [EMAIL DE CONTACTO]. Estes dados aparecem nos documentos e no rodapé. Não lançar comercialmente enquanto não forem substituídos por dados verdadeiros e revistos.
+O ficheiro `src/lib/config.ts` continua com placeholders para nome, NIF, morada e email. PR #138 impede que sejam mostrados como dados verdadeiros: o rodapé apresenta um aviso, e Termos, Privacidade e Cookies ficam noindex enquanto a identidade estiver incompleta. Isto evita exposição fictícia, mas não conclui as obrigações legais. Não lançar comercialmente antes de introduzir dados reais e rever os documentos.
 
-### P0 — plano Vercel
+### P0 — plano Vercel e domínio da plataforma
 
-A equipa associada ao projeto foi verificada como plano **Hobby**. O roadmap atual assinala a necessidade de um plano compatível com uso comercial. Confirmar upgrade, limites, custos e titularidade antes de começar a vender.
+A equipa associada ao projeto foi verificada como plano **Hobby**; a produção continua no alias Vercel. Os Termos da Vercel limitam Hobby a uso pessoal/não comercial; a Fair Use Policy define uso comercial como qualquer deployment usada para benefício financeiro de alguém envolvido na sua produção, incluindo trabalho pago de empregados ou consultores. Portanto, o limite não é apenas “antes do primeiro pagamento”: não tratar esta deployment como apta para operação, aquisição de clientes ou demonstração comercial enquanto estiver em Hobby. O plano Pro/Enterprise adequado fica em espera por custos e não será ativado automaticamente. A compra/configuração de domínio próprio também fica em espera.
 
 ### P0 — Stripe Live não está autorizado nem pronto
 
-O código atual bloqueia explicitamente o modo Live e o webhook só aceita eventos de teste. Não remover essa proteção por conveniência. Primeiro concluir a matriz Test Mode, rever a conta Stripe, preços, impostos, webhooks, reconciliação, reembolsos e suporte; qualquer ativação Live exige autorização explícita.
+O checkout recusa chaves que não sejam Test Mode e o webhook só aceita eventos de teste. Não remover esta proteção. A matriz funcional Test Mode e um percurso integrado checkout → retorno → webhook → publicação continuam por documentar. CI verde não prova uma transação executada. Qualquer ativação Live exige autorização explícita.
 
 ### P1 — segurança Supabase por concluir
 
-A auditoria identificou permissões excessivas em public.novo_perfil() e uma versão remota antiga de public.reivindicar_sites(). A correção deve ser aplicada com uma migração pequena, verificada e reversível. Não executar DDL remoto sem aprovação específica.
+A auditoria identificou permissões excessivas em `public.novo_perfil()` e uma versão remota antiga de `public.reivindicar_sites()`. O PR #135 também contém uma migração comercial ainda em rascunho. Não executar DDL remoto sem aprovação específica, plano de rollback e verificação posterior.
 
 ### P1 — testes ponta a ponta ainda insuficientes
 
-CI verde prova que os testes existentes e o build passam; não prova, por si só, que autenticação, checkout, webhook, publicação, edição, emails e recuperação funcionam integrados no ambiente real. A validação funcional é obrigatória.
+CI verde e deployment READY provam que o código compila e que os testes existentes passam. Não provam, por si só, que autenticação, checkout, webhook, publicação, edição, emails, DNS ou recuperação funcionam integrados no ambiente real. A validação funcional em ambiente controlado continua obrigatória.
+
+### P1 — Livro de Reclamações, RAL e testemunhos
+
+A ligação do Livro de Reclamações já está no rodapé, mas a inscrição/conta da entidade ainda não foi confirmada. Os Termos não identificam uma entidade RAL concreta. Não inventar qualquer entidade ou testemunho; confirmar os dados oficiais e recolher apenas testemunhos reais e autorizados.
 
 ### P2 — registo de domínios
 
-A integração DNA/OTE ainda não está pronta para operação real. Não prometer registo automático de domínios nem ativar compras de domínio antes de completar adaptador, titularidade, pagamento, reconciliação, DNS e TLS.
+A área de domínios limita-se à pesquisa informativa .pt/.com. Não cria reservas, ordens, registos ou cobranças. Não prometer registo automático nem ativar compras antes de validar titularidade, fornecedor, reconciliação, DNS, TLS, custos e autorização.
+
+## Referências oficiais da Vercel
+
+- [Termos de Serviço — Hobby Plan](https://vercel.com/legal/terms): Hobby só pode ser usado para fins pessoais ou não comerciais.
+- [Fair Use Guidelines — Commercial usage](https://vercel.com/docs/limits/fair-use-guidelines): descreve o uso comercial como uma deployment usada para benefício financeiro de alguém envolvido na produção, incluindo trabalho pago.
+- [Planos e preços](https://vercel.com/pricing): Pro e Enterprise são os planos destinados a usos profissionais/comerciais.
 
 ## 5. Política de release
 
-- **Demonstração a investidores:** pode decorrer em ambiente controlado e com dados fictícios, desde que os fluxos apresentados tenham sido testados e os limites sejam comunicados.
-- **Beta privada:** exige autenticação, isolamento, publicação/edição estáveis, suporte e monitorização. Stripe permanece em Test Mode se não houver aprovação Live.
-- **Lançamento comercial:** exige dados legais completos, plano de hosting adequado, domínio e emails verificados, pagamentos e reembolsos validados, segurança Supabase revista e procedimentos de suporte/rollback.
+- **Demonstração a investidores:** não assumir que uma demonstração de angariação de investimento é uso não comercial. A definição da Vercel pode abranger deployments usadas para benefício financeiro de pessoas envolvidas; não usar a deployment Hobby para uma demonstração comercial. Até existir um plano compatível, limitar o uso desta deployment a fins pessoais/não comerciais, conforme os Termos da Vercel.
+- **Beta privada:** exige autenticação, isolamento, publicação/edição estáveis, suporte e monitorização. Stripe permanece em Test Mode; o pagamento não deve envolver dinheiro real.
+- **Lançamento comercial:** exige dados legais completos, revisão RAL/Livro de Reclamações, plano de hosting adequado, domínio e emails verificados, pagamentos e reembolsos validados, segurança Supabase revista e procedimentos de suporte/rollback.
+- **Custos em espera:** upgrade de hosting, domínio próprio da plataforma, contratos/taxas/créditos de registo de domínios e eventual revisão jurídica externa. Não contratar, registar, pagar ou alterar planos sem autorização explícita.
 - Nunca marcar uma área como 100% apenas porque compila ou porque a CI está verde.
 
 ## 6. Evidência e atualização
@@ -171,3 +184,4 @@ Documentos relacionados:
 - [Auditoria de segurança e fluxos](AUDITORIA-SEGURANCA-E-FLUXOS.md)
 - [Plano de fiabilidade Stripe](PLANO-FIABILIDADE-STRIPE.md)
 - [API e integrações](API-INTEGRACOES.md)
+- [Checklist legal e de confiança](CHECKLIST-LEGAL-E-CONFIANCA.md)
