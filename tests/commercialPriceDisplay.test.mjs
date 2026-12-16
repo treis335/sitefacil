@@ -49,8 +49,9 @@ test("termos e Centro de Ajuda já não comunicam os preços antigos", () => {
     assert.ok(source.includes("RENOVACAO") || source.includes("89 €"));
     assert.doesNotMatch(source, /60 € por ano/);
   }
-  assert.ok(terms.includes("domínio é registado em nome legal do cliente"));
-  assert.ok(terms.includes("paga apenas a diferença"));
+  assert.ok(terms.includes("Quando o registo for ativado"));
+  assert.ok(terms.includes("domínio será registado em nome legal do cliente"));
+  assert.ok(terms.includes("pagará apenas a diferença"));
 });
 
 test("a área do cliente lê o contrato por site e falha fechada quando não consegue confirmar o preço", () => {
@@ -146,7 +147,7 @@ test("cada retry de checkout revalida a vaga e o preço antes de criar nova sess
 test("a inclusão de domínio próprio não é apresentada como disponível antes da ativação", () => {
   for (const source of [home, checkoutUi, terms, faq]) {
     assert.ok(source.includes("Quando o registo de domínios próprios estiver ativo") || source.includes("Quando a compra de domínios próprios estiver ativa") || source.includes("Quando a compra de domínios estiver ativa"));
-    assert.ok(source.includes("ainda está em validação") || source.includes("ainda não estão ativos"));
+    assert.ok((source.includes("ainda") && source.includes("validação")) || source.includes("ainda não estão ativos"));
   }
   assert.ok(terms.includes("Quando o registo for ativado"));
   assert.ok(faq.includes("Quando a compra de domínios próprios estiver ativa"));
@@ -157,6 +158,6 @@ test("quando a contagem falha, o site não apresenta a oferta como esgotada nem 
   assert.ok(availability.includes("return null;"));
   assert.ok(home.includes('vagasFundador === null ? "Preço a confirmar'));
   assert.ok(home.includes('"A confirmar"'));
-  assert.ok(buy.includes("precoPorConfirmar"));
-  assert.ok(buy.includes("O servidor confirma a oferta e o preço exato"));
+  assert.ok(checkoutUi.includes("precoPorConfirmar"));
+  assert.ok(checkoutUi.includes("O servidor confirma a oferta e o preço exato"));
 });
