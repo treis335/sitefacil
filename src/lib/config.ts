@@ -1,4 +1,7 @@
-// Identidade global e projeção da política comercial única para os componentes de UI.\nimport { POLITICA_PRECOS } from "./pricingPolicy";\n\n// Marca e configuração global. Mudar o nome da marca = mudar aqui.
+// Identidade global e projeção da política comercial única para os componentes de UI.
+import { POLITICA_PRECOS } from "./pricingPolicy";
+
+// Marca e configuração global. Mudar o nome da marca = mudar aqui.
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sitefacil-gamma.vercel.app";
 export const MARCA = "SiteFácil";
 export const PRECO = POLITICA_PRECOS.precoRegularCent / 100;
