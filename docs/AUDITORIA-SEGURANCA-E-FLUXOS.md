@@ -276,7 +276,7 @@ Conclusão: não foi encontrada nesta verificação uma prova de que um utilizad
 
 A função atual `public.reivindicar_sites()` compara o email do JWT com `sites_donos.email_conta`. Foi preparada uma migration que passa a exigir que o utilizador autenticado tenha `auth.users.email_confirmed_at IS NOT NULL` e usa `lower(auth.users.email)` como fonte canónica. A função continua limitada a sites ainda sem `dono_id`, preserva `SECURITY DEFINER` com `search_path` fixo e restringe `EXECUTE` a `authenticated`.
 
-A migration e o teste estático estão no PR de segurança. Não foram aplicados no Supabase. O teste estático verifica a presença das condições no SQL; não substitui testes integrados com utilizadores confirmados/não confirmados, emails alterados, duplicados ou sites já reclamados.
+A migration e o teste estático estão preparados no PR #117. Não foram aplicados no Supabase. O teste estático verifica a presença das condições no SQL; não substitui testes integrados com utilizadores confirmados/não confirmados, emails alterados, duplicados ou sites já reclamados.
 
 
 ### 8.7 Entrega de emails — reserva abandonada e recuperação
@@ -295,3 +295,13 @@ A rota de upload passa a reservar um slot através de `public.reservar_imagem_si
 A tabela de reservas tem RLS ativo e sem grants diretos para `anon` ou `authenticated`; as RPCs são executáveis apenas por `service_role`. A migration `20261230000000_site_image_quota.sql` ainda não foi aplicada no Supabase. Até essa aplicação, a nova rota devolverá indisponibilidade ao tentar reservar, em vez de fazer upload sem quota atómica.
 
 Os testes adicionados são estáticos. Continua pendente testar concorrência real, falhas de rede, reservas expiradas e remoção de ficheiros num ambiente Supabase isolado.
+
+
+### 8.7 Hardening preparado — funções de identidade
+
+A migration `20261216211500_endurecer_funcoes_identidade.sql`, preparada no PR #117, consolida duas medidas:
+
+- `public.novo_perfil()`: mantém o trigger de criação de perfil, fixa `search_path = pg_catalog, public` e revoga EXECUTE a `PUBLIC`, `anon` e `authenticated`. Não altera a tabela, o trigger nem o conteúdo dos perfis.
+- `public.reivindicar_sites()`: deixa de confiar no claim de email do JWT; lê o email canónico em `auth.users`, exige `email_confirmed_at IS NOT NULL`, mantém a associação limitada a linhas sem dono e concede EXECUTE apenas a `authenticated`.
+
+**Estado:** migration e testes estáticos versionados no PR #117; ainda não executados no Supabase remoto. A migração é transacional. Antes de a aplicar, confirmar o owner, a definição e o trigger atuais; depois verificar grants, criação automática de perfil e reclamação com contas confirmadas e não confirmadas. A aplicação remota continua dependente de autorização explícita do proprietário.
