@@ -165,3 +165,12 @@ test("o retry de checkout reavalia a reserva, não prolonga cegamente a vaga e s
   assert.ok(reserva.includes("moeda = v_contrato.moeda"));
   assert.ok(!reserva.includes("set reservado_ate = greatest(reservado_ate, now() + interval '36 hours')"));
 });
+
+test("a reserva comercial rejeita site sem dono ou com titular diferente", () => {
+  const reserva = migration.slice(
+    migration.indexOf("create or replace function public.reservar_contrato_comercial"),
+    migration.indexOf("create or replace function public.reservar_compra_renovacao_comercial"),
+  );
+  assert.ok(reserva.includes("if not found or v_dono is distinct from p_cliente_id then"));
+  assert.ok(!reserva.includes("if not found or v_dono <> p_cliente_id then"));
+});
