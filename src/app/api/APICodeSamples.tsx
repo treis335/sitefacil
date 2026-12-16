@@ -8,7 +8,7 @@ const examples = {
   -H "Authorization: Bearer $SITEFACIL_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"tipo":"lavandaria","nome":"Lavandaria Exemplo","cidade":"Leiria","telefone":"912 345 678","servicos":["Lavagem e secagem"]}'`,
-const baseUrl = process.env.SITEFACIL_URL?.replace(/\/+$/, "");
+  "Node.js": `const baseUrl = process.env.SITEFACIL_URL?.replace(/\/+$/, "");
 if (!baseUrl || !process.env.SITEFACIL_API_KEY) {
   throw new Error("Configure SITEFACIL_URL e SITEFACIL_API_KEY.");
 }
