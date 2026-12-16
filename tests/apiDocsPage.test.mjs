@@ -76,8 +76,8 @@ test("planeador interativo apresenta cenários, scopes mínimos e briefings copi
     "Copiar briefing",
     "navigator.clipboard.writeText",
     "SITEFACIL_API_KEY",
-    "nunca expor a chave no browser",
-    "O planeador não cria chaves nem executa pedidos",
+    "Nunca expor a chave no browser",
+    "o planeador não cria chaves nem executa pedidos",
   ]) assert.ok(planner.includes(value), "Falta no planeador: " + value);
   assert.ok(page.includes("<APIIntegrationPlanner />"));
 });
