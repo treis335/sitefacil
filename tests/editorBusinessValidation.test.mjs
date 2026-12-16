@@ -8,10 +8,10 @@ test("editor reutiliza a validação do servidor antes de permitir guardar", () 
   assert.ok(editor.includes('import { limparDados, type DadosEditaveis } from "@/lib/dadosSite";'));
   assert.ok(editor.includes("const validacaoDados = limparDados(atual);"));
   assert.ok(editor.includes('const erroDados = "erro" in validacaoDados ? validacaoDados.erro : "";'));
-  assert.ok(editor.includes("!servicosValidos || !dadosValidos"));
+  assert.ok(editor.includes("(dadosAlterados && (!servicosValidos || !dadosValidos))"));
 });
 
 test("editor apresenta o erro dos dados junto ao controlo de gravação", () => {
-  assert.ok(editor.includes('alterado && !dadosValidos ? <b className="erro" role="alert">{erroDados}</b>'));
-  assert.ok(editor.includes('title={!dadosValidos ? erroDados : !servicosValidos ? "Corrija a lista de serviços antes de guardar." : undefined}'));
+  assert.ok(editor.includes('dadosAlterados && !dadosValidos ? <b className="erro" role="alert">{erroDados}</b>'));
+  assert.ok(editor.includes('title={dadosAlterados && !dadosValidos ? erroDados : dadosAlterados && !servicosValidos ? "Corrija a lista de serviços antes de guardar." : undefined}'));
 });
