@@ -244,3 +244,16 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - PR #124 integrado: a área de cliente distingue falhas de leitura de listas vazias e de sites inexistentes; compras, pedidos, resumo e edição mostram estados de indisponibilidade claros.
 - CI da main #543 passou e deployment Vercel do commit `c27a1ade` ficou READY. Sem alterações de esquema ou escritas remotas.
 - Próxima validação: testar com duas contas distintas e simular falhas de consulta no Supabase.
+
+
+## Atualização comercial — preços e domínios (16-12-2026)
+
+- [x] Registar as regras aprovadas em `docs/DECISOES-PRECO-DOMINIOS.md`.
+- [x] Separar os contratos legados (99 € inicial / 60 € renovação) dos novos contratos (99 € founder / 150 € regular; ambos 89 € renovação).
+- [x] Definir arquitetura de atribuição transacional das 50 vagas founder e preço bloqueado por cliente.
+- [x] Definir política de diferença de domínio até ao teto de 15 € e upgrade proporcional.
+- [x] Criar funções puras de cálculo e testes; manter o checkout atual inalterado até a migração de contratos e reconciliação estarem aprovadas.
+- [ ] Criar tabela/RPC de contratos comerciais e reconciliar clientes atuais.
+- [ ] Integrar preço bloqueado no checkout e renovação.
+- [ ] Validar extensões .com.pt/.eu e registo titular em nome do cliente antes de anunciar domínio incluído.
+- [ ] Aplicar a migração no Supabase apenas após aprovação específica; ativar preços depois de testes e reconciliação.
