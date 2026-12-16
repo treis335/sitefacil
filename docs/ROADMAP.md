@@ -201,3 +201,10 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - A referência serve apenas como orientação de composição, espaço e clareza; não são copiados marca, textos, imagens ou componentes proprietários.
 - Preservam-se os modelos reais, os percursos de criação, preços, conteúdo e chamadas à ação existentes.
 - Alteração limitada à apresentação da página inicial; sem mudanças a autenticação, dados, pagamentos, APIs, domínios ou fornecedores.
+
+
+### Clarificação da edição autónoma na página inicial — 16-12-2026
+
+- Em preparação no branch `ux/account-self-service-faq`: a FAQ passa a explicar que o cliente pode editar textos, dados do negócio, serviços e fotografias na própria conta, em vez de sugerir que todas as alterações dependem de contacto com a equipa.
+- Teste de regressão confirma que a promessa comercial corresponde às capacidades existentes no editor.
+- Sem alterações a preços, pagamentos, autenticação ou persistência.
