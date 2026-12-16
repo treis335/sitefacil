@@ -439,7 +439,8 @@ begin
     'compra_id', v_id,
     'valor_cent', cc.preco_renovacao_total_cent,
     'moeda', cc.moeda,
-    'contrato_id', cc.id
+    'contrato_id', cc.id,
+    'ambiente_teste', cc.ambiente_teste
   );
 end;
 $$;
@@ -575,9 +576,13 @@ begin
   select id, valor_cent, moeda into v_compra, v_valor, v_moeda
     from public.compras
    where referencia = v_referencia
+     and site_id = p_site_id
    for update;
   if found then
     return jsonb_build_object('compra_id', v_compra, 'valor_cent', v_valor, 'moeda', v_moeda, 'repetida', true);
+  end if;
+  if exists (select 1 from public.compras where referencia = v_referencia) then
+    raise exception 'o identificador desta renovação já foi utilizado noutro site';
   end if;
 
   select * into d
@@ -594,8 +599,8 @@ begin
      and cliente_id = d.dono_id
      and estado = 'ativo'
    for update;
-  if not found or cc.moeda <> 'EUR' or cc.preco_renovacao_total_cent <= 0 then
-    raise exception 'não existe um preço anual bloqueado válido para este site';
+  if not found or cc.ambiente_teste or cc.moeda <> 'EUR' or cc.preco_renovacao_total_cent <= 0 then
+    raise exception 'não existe um contrato comercial real com preço anual válido para este site';
   end if;
 
   select nome into s_nome from public.sites where id = p_site_id;
