@@ -541,8 +541,86 @@ begin
 end;
 $$;
 
+-- Renovação manual pelo painel: valor bloqueado, extensão e compra na mesma transação.
+-- O identificador de pedido torna os retries do formulário idempotentes.
+create or replace function public.registar_renovacao_manual(
+  p_site_id uuid,
+  p_metodo text,
+  p_pedido_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+declare
+  d public.sites_donos%rowtype;
+  cc public.contratos_comerciais%rowtype;
+  s_nome text;
+  v_compra uuid;
+  v_valor integer;
+  v_moeda text;
+  v_referencia text;
+begin
+  if p_site_id is null or p_pedido_id is null then
+    raise exception 'site e pedido de renovação são obrigatórios';
+  end if;
+  if p_metodo not in ('cartao', 'mbway', 'multibanco') then
+    raise exception 'método de pagamento inválido';
+  end if;
+
+  v_referencia := 'admin-renovacao:' || p_pedido_id::text;
+  perform pg_advisory_xact_lock(hashtextextended(v_referencia, 0));
+
+  select id, valor_cent, moeda into v_compra, v_valor, v_moeda
+    from public.compras
+   where referencia = v_referencia
+   for update;
+  if found then
+    return jsonb_build_object('compra_id', v_compra, 'valor_cent', v_valor, 'moeda', v_moeda, 'repetida', true);
+  end if;
+
+  select * into d
+    from public.sites_donos
+   where site_id = p_site_id
+   for update;
+  if not found or d.dono_id is null then
+    raise exception 'site sem titular de conta associado';
+  end if;
+
+  select * into cc
+    from public.contratos_comerciais
+   where site_id = p_site_id
+     and cliente_id = d.dono_id
+     and estado = 'ativo'
+   for update;
+  if not found or cc.moeda <> 'EUR' or cc.preco_renovacao_total_cent <= 0 then
+    raise exception 'não existe um preço anual bloqueado válido para este site';
+  end if;
+
+  select nome into s_nome from public.sites where id = p_site_id;
+  insert into public.compras (
+    site_id, dono_id, contrato_comercial_id, email_conta,
+    tipo, estado, metodo, descricao, valor_cent, moeda, referencia
+  ) values (
+    p_site_id, d.dono_id, cc.id, lower(d.email_conta),
+    'renovacao', 'pago', p_metodo,
+    'Renovação ' || coalesce(s_nome, 'do site') || ' (12 meses)',
+    cc.preco_renovacao_total_cent, cc.moeda, v_referencia
+  ) returning id, valor_cent, moeda into v_compra, v_valor, v_moeda;
+
+  update public.sites_donos
+     set renova_em = greatest(now(), d.renova_em) + interval '12 months'
+   where site_id = p_site_id;
+
+  return jsonb_build_object('compra_id', v_compra, 'valor_cent', v_valor, 'moeda', v_moeda, 'repetida', false);
+end;
+$;
+
 -- As RPCs de contrato só podem ser usadas pelo servidor.
 revoke all on function public.reservar_contrato_comercial(uuid, uuid, boolean, boolean) from public, anon, authenticated;
+revoke all on function public.registar_renovacao_manual(uuid, text, uuid) from public, anon, authenticated;
+grant execute on function public.registar_renovacao_manual(uuid, text, uuid) to service_role;
 revoke all on function public.reservar_compra_renovacao_comercial(uuid, uuid, text, text) from public, anon, authenticated;
 grant execute on function public.reservar_contrato_comercial(uuid, uuid, boolean, boolean) to service_role;
 grant execute on function public.reservar_compra_renovacao_comercial(uuid, uuid, text, text) to service_role;
