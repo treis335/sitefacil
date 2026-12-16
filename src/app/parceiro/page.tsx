@@ -29,11 +29,15 @@ export default async function Parceiro() {
   let propostasIndisponiveis = false;
   if (u.codigoRef) { try { vendas = await db.vendasPorRef(u.codigoRef); } catch { indisponivel = true; } }
   try {
-    let q = sbAdmin().from("propostas_sites").select("id,dados_site,estado,expira_em,created_at").order("created_at", { ascending: false }).limit(100);
-    q = q.eq("criado_por", u.id);
-    const r = await q;
-    if (r.error) throw new Error(r.error.message);
-    propostas = (r.data ?? []) as typeof propostas;
+    const porCriador = sbAdmin().from("propostas_sites").select("id,dados_site,estado,expira_em,created_at").eq("criado_por", u.id).order("created_at", { ascending: false }).limit(100);
+    const porParceiro = u.codigoRef
+      ? sbAdmin().from("propostas_sites").select("id,dados_site,estado,expira_em,created_at").eq("parceiro_ref", u.codigoRef).order("created_at", { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null });
+    const [criadas, atribuídas] = await Promise.all([porCriador, porParceiro]);
+    if (criadas.error || atribuídas.error) throw new Error("Não foi possível consultar as demonstrações.");
+    const unicas = new Map<string, (typeof propostas)[number]>();
+    for (const p of [...(criadas.data ?? []), ...(atribuídas.data ?? [])]) unicas.set(p.id, p as (typeof propostas)[number]);
+    propostas = [...unicas.values()].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 100);
   } catch { propostasIndisponiveis = true; }
   const link = u.codigoRef ? `${SITE_URL}/?ref=${u.codigoRef}` : "";
   const agora = Date.now();
