@@ -12,13 +12,13 @@ test("alterações de texto e cor não dependem da validade dos dados comerciais
 });
 
 test("o editor só envia dados comerciais quando o utilizador os alterou", () => {
-  assert.match(editor, /\.\.\.(dadosAlterados \? \{ dados: atual \} : \{\})/);
+  assert.ok(editor.includes("...(dadosAlterados ? { dados: atual } : {})"));
   assert.match(api, /if \(b\.dados !== undefined\)/);
   assert.match(api, /let dados = null/);
 });
 
 test("o editor só envia imagens quando houve alterações de fotografias", () => {
-  assert.match(editor, /imagensAtivas && imagensAlteradas \? \{ imagens: im \} : \{\}/);
+  assert.ok(editor.includes("imagensAtivas && imagensAlteradas ? { imagens: im } : {}"));
   assert.match(editor, /const imagensAlteradas = JSON\.stringify\(im\) !== JSON\.stringify\(guardadoIm\)/);
 });
 
