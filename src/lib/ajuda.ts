@@ -269,7 +269,7 @@ export const AJUDA_GUIAS: AjudaGuia[] = [
     href: "/api",
     linkTexto: "Abrir a documentação e o planeador da API",
     palavrasChave: ["api", "crm", "bot", "n8n", "make", "integração", "chave", "token", "scope"],
-  },,
+  },
   {
     categoria: "Conta e privacidade",
     titulo: "Entrar na conta ou recuperar o acesso",
