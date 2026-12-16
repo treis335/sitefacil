@@ -34,7 +34,7 @@ export const AJUDA_FAQ: AjudaFaq[] = [
   {
     categoria: "Domínios",
     pergunta: "O domínio fica em meu nome?",
-    resposta: "Sim. Quando a compra de domínios próprios estiver ativa, o domínio será registado em nome legal do cliente, com os dados e NIF fornecidos pelo próprio. A SiteFácil faz apenas a gestão técnica. Nesta fase, a compra e o registo automático ainda não estão ativos; o site utiliza o endereço SiteFácil e não é cobrada qualquer taxa de domínio.",
+    resposta: "Quando a compra de domínios próprios estiver ativa, o domínio será registado em nome legal do cliente, com os dados e NIF fornecidos pelo próprio. A SiteFácil fará apenas a gestão técnica. Nesta fase, a compra e o registo automático ainda não estão ativos; o site utiliza o endereço SiteFácil e não é cobrada qualquer taxa de domínio.",
     href: "/conta/dominios",
     linkTexto: "Consultar o estado dos domínios",
   },
@@ -204,7 +204,7 @@ export const AJUDA_GUIAS: AjudaGuia[] = [
       { titulo: "Escolha o nome", descricao: "Use um nome simples e fácil de associar ao negócio. A pesquisa de disponibilidade não reserva o domínio." },
       { titulo: "Compare os dois preços", descricao: "Antes da compra devem ser apresentados separadamente o custo de registo inicial e o custo de renovação anual confirmados pelo fornecedor." },
       { titulo: "Veja o suplemento", descricao: "Quando a compra de domínios estiver ativa, o pacote incluirá um domínio standard até 15 €/ano. Quando o custo aplicável for superior, pagará apenas a diferença; o suplemento inicial e o de renovação podem não ser iguais." },
-      { titulo: "Confirme o titular", descricao: "O domínio deve ficar em nome da pessoa ou empresa cliente, com os dados e NIF corretos. A SiteFácil trata apenas da gestão técnica." },
+      { titulo: "Confirme o titular", descricao: "Quando o registo estiver ativo, o domínio ficará em nome da pessoa ou empresa cliente, com os dados e NIF corretos. A SiteFácil tratará apenas da gestão técnica." },
       { titulo: "Confirme antes de pagar", descricao: "Só avance quando disponibilidade, titularidade, preço inicial e renovação estiverem confirmados no resumo final." },
     ],
     verificacoes: [
