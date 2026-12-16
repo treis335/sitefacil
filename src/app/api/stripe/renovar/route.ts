@@ -26,6 +26,18 @@ export async function POST(req: Request) {
     if (!dono || dono.dono_id !== u.id) return NextResponse.json({ erro: "Site não encontrado nesta conta." }, { status: 404 });
     const site = Array.isArray(dono.sites) ? dono.sites[0] : dono.sites;
     if (site?.estado === "pendente") return NextResponse.json({ erro: "Este site ainda não foi pago." }, { status: 409 });
+    const { data: contratoAtual, error: erroContrato } = await sb
+      .from("contratos_comerciais")
+      .select("id, ambiente_teste, estado, preco_renovacao_total_cent, moeda")
+      .eq("site_id", siteId)
+      .eq("cliente_id", u.id)
+      .eq("estado", "ativo")
+      .maybeSingle();
+    if (erroContrato || !contratoAtual) throw new ErroPagamento("Não foi possível confirmar o contrato e o preço anual deste site.", 409);
+    if (contratoAtual.ambiente_teste === true && !modoTeste()) {
+      throw new ErroPagamento("Este site pertence ao ambiente de testes e não pode ser renovado em produção. Contacte o apoio.", 409);
+    }
+
     // A RPC serializa por site, reutiliza tentativas pendentes e lê o preço do contrato;
     // nenhum valor de renovação é calculado ou aceite a partir do browser.
     const { data, error: erroCompra } = await sb.rpc("reservar_compra_renovacao_comercial", {
