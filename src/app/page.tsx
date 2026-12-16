@@ -214,7 +214,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="f-sec f-alt">
+        <section className="f-sec f-alt f-beneficios">
           <div className="wrap">
             <Revelar><h2 className="f-h2">Tudo o que os seus clientes procuram, num só endereço</h2><p className="f-sub">Uma página clara, feita para ser vista no telemóvel.</p></Revelar>
             <div className="f-bento">

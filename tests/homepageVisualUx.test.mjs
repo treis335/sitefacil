@@ -20,3 +20,13 @@ test("a direção visual clara tem adaptação mobile e respeita movimento reduz
   assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
   assert.ok(css.includes(".f-glow { animation: none; }"));
 });
+
+
+test("a homepage alterna superfícies claras com uma secção de benefícios escura e legível", () => {
+  assert.ok(home.includes('className="f-sec f-alt f-beneficios"'));
+  assert.ok(css.includes("/* Home v5 — contraste equilibrado"));
+  assert.ok(css.includes(".f-beneficios .f-h2 { color: #fff; }"));
+  assert.ok(css.includes(".f-beneficios .f-sub { color: #bdcbd6; }"));
+  assert.ok(css.includes("background: rgba(255,255,255,.065);"));
+  assert.ok(css.includes("@media (max-width: 719px)"));
+});

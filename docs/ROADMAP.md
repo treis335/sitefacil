@@ -208,3 +208,11 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - Em preparação no branch `ux/account-self-service-faq`: a FAQ passa a explicar que o cliente pode editar textos, dados do negócio, serviços e fotografias na própria conta, em vez de sugerir que todas as alterações dependem de contacto com a equipa.
 - Teste de regressão confirma que a promessa comercial corresponde às capacidades existentes no editor.
 - Sem alterações a preços, pagamentos, autenticação ou persistência.
+
+
+### Equilíbrio de contraste na página inicial — 16-12-2026
+
+- Em preparação no branch `ux/homepage-contrast-balance`: a secção de benefícios passa a usar fundo azul profundo, cartões escuros com contraste legível e detalhes dourados discretos.
+- Mantém-se o hero claro, a galeria de modelos e a secção de preço; a alternância cria hierarquia sem transformar a página inteira num tema escuro.
+- Inclui teste de regressão para estrutura, contraste textual e breakpoint mobile.
+- Sem alterações a preços, conteúdo comercial, autenticação, dados, pagamentos ou integrações.
