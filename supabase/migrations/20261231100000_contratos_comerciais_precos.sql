@@ -211,7 +211,8 @@ begin
     );
   end if;
 
-  if v_site_estado <> 'pendente' then
+  if v_site_estado <> 'pendente'
+     and not (p_confirmar_teste and v_site_estado = 'publicado') then
     raise exception 'só é possível reservar um contrato para um site pendente';
   end if;
 
