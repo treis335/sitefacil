@@ -25,9 +25,9 @@ import { fotosDe } from "@/lib/fotos";
 import { redimensionar } from "@/lib/redimensionar";
 import { guardarRascunho, lerRascunho } from "@/lib/rascunhoImagens";
 
-export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "", pagamento = "stripe", modoTeste = false }: { tipoId: string; estiloInicial?: string; emailInicial?: string; pagamento?: "stripe" | "simulado" | "preparacao"; modoTeste?: boolean }) {
+export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicial = "", pagamento = "stripe", modoTeste = false, fundadoresDisponiveis = 0 }: { tipoId: string; estiloInicial?: string; emailInicial?: string; pagamento?: "stripe" | "simulado" | "preparacao"; modoTeste?: boolean; fundadoresDisponiveis?: number }) {
   const tipo = getTipo(tipoId)!;
-  const nEx = fotosDe(tipo.id)?.galeria.length ?? 0; // fotos de série da galeria (ficam até serem trocadas ou removidas)
+  const ofertaFundadorDisponivel = fundadoresDisponiveis > 0;\n  const nEx = fotosDe(tipo.id)?.galeria.length ?? 0; // fotos de série da galeria (ficam até serem trocadas ou removidas)
   const [passo, setPasso] = useState<"form" | "ver">("form");
   const logado = !!emailInicial;
   const [semSessao, setSemSessao] = useState(false);
@@ -222,7 +222,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
     return (
       <>
         <Topo escuro />
-        <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco"><b>Oferta fundador:</b> {PRECO_FUNDADOR} € para os primeiros {LIMITE_FUNDADORES} clientes pagos. Depois, o preço regular do primeiro ano é {PRECO} €. A renovação anual custa {RENOVACAO} €, num pagamento único.</p><p className="nota">Domínio standard até {DOMINIO_INCLUIDO_ATE} €/ano incluído na oferta. O registo automático de domínios próprios ainda está em validação; até ficar ativo, o site usa um endereço SiteFácil e não é cobrado qualquer domínio.</p>{modoTeste && <p className="aviso-preco" role="status"><b>Modo de teste:</b> nenhum pagamento é real. Use o cartão 4242 4242 4242 4242.</p>}</PageHero>
+        <PageHero titulo="Confirme o seu site" sub="Veja como fica com os seus dados. Se estiver tudo certo, finalize a compra.">{progresso}<p className="aviso-preco">{ofertaFundadorDisponivel ? <><b>Oferta fundador:</b> {PRECO_FUNDADOR} € · {fundadoresDisponiveis} vagas disponíveis.</> : <><b>Preço regular:</b> {PRECO} € no primeiro ano. A oferta de fundador já terminou.</>} A renovação anual custa {RENOVACAO} €, num pagamento único. O preço aplicável é reservado no servidor antes de abrir o pagamento.</p><p className="nota">Domínio standard até {DOMINIO_INCLUIDO_ATE} €/ano incluído na oferta comercial. O registo automático de domínios próprios ainda está em validação; até ficar ativo, o site usa um endereço SiteFácil e não é cobrado qualquer domínio.</p>{modoTeste && <p className="aviso-preco" role="status"><b>Modo de teste:</b> nenhum pagamento é real. Use o cartão 4242 4242 4242 4242.</p>}</PageHero>
         <div className="wrap estreito ed-dica">
           <p><b>Personalize o seu site antes de comprar.</b> Na vista Computador, toque num título ou texto para o editar e numa foto para a trocar. Em ecrãs grandes, use os botões Computador e Telemóvel para comparar as duas versões. No telemóvel, a pré-visualização adapta-se automaticamente ao ecrã e também pode editar tocando nos textos e nas fotos. As suas alterações e fotografias ficam guardadas neste navegador até finalizar a compra.</p>
           {erroIm && <p className="erro" role="alert" style={{ flexBasis: "100%" }}>{erroIm}</p>}
@@ -248,7 +248,7 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
         </div>
         <div className="barra-compra">
           <div className="wrap barra-in">
-            <div className="barra-txt"><strong>{PRECO_FUNDADOR} € / {PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : pagamento === "simulado" ? `Oferta limitada aos primeiros ${LIMITE_FUNDADORES}; depois ${PRECO} €. Renovação ${RENOVACAO} €/ano.` : `O checkout confirma o seu preço: oferta fundador ou preço regular. Renovação ${RENOVACAO} €/ano.`}</span></div>
+            <div className="barra-txt"><strong>{ofertaFundadorDisponivel ? PRECO_FUNDADOR : PRECO} €</strong><span>{erro ? <b className="erro">{erro}</b> : prep ? "Pagamentos em preparação. Volte a tentar em breve." : cancelado && aceito && imediato ? "Pagamento cancelado. Não foi cobrado nada." : !logado || semSessao ? "Entre na sua conta para comprar" : !aceito || !imediato ? "Aceite as condições para continuar" : ofertaFundadorDisponivel ? "Preço fundador; o servidor confirma e reserva esta vaga antes do pagamento." : "Preço regular do primeiro ano. Renovação anual de " + RENOVACAO + " €."}</span></div>
             <div className="linha">
               <button className="btn btn-sec" onClick={() => setPasso("form")}>Corrigir dados</button>
               <button className="btn" onClick={comprar} disabled={aCriar || !!ocupado || prep || !aceito || !imediato || !logado || semSessao}>{aCriar ? (fase || "A guardar o seu site…") : ocupado ? "A enviar fotografias…" : pagamento === "simulado" ? "Comprar (teste)" : "Continuar para pagamento"}</button>
