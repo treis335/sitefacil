@@ -12,11 +12,11 @@
 |---|---|---|
 | Next.js / CI | Build, auditoria npm, auditoria de templates e testes automatizados passam no PR #114 e na CI da main (run #516, success) | Confirmar CI da main e deployment READY |
 | Editor de sites | Regressões de validação independente e comparação JSON corrigidas no PR #113; deployment anterior READY | Teste funcional real de texto, cor, imagem, preview e publicação |
-| API pública | Portal /api, quatro operações documentadas, exemplos cURL/Node/Python e OpenAPI 3.1 integrados no PR #114; /api e /openapi.yaml responderam HTTP 200 na produção | Smoke test HTTP na deployment de produção |
+| API pública | Portal /api, quatro operações documentadas, exemplos cURL/Node/Python e OpenAPI 3.1 integrados no PR #114; normalização da URL nos exemplos corrigida no PR #115; /api e /openapi.yaml responderam HTTP 200 na produção | Smoke test HTTP na deployment de produção |
 | API de integrações | Hash de chave, scopes, revogação, quota e isolamento por integração implementados | Teste autenticado de ponta a ponta com chave de teste dedicada |
 | Operações | Centro de operações e resumo estruturado das seis tarefas do cron implementados | Validar execução real, alertas e recuperação sem ações destrutivas |
 | Stripe | Código limitado explicitamente a Test Mode; idempotência e tentativas versionadas implementadas | Executar matriz funcional em Test Mode; não ativar Live sem aprovação |
-| Supabase | Migrações e políticas parcialmente auditadas; existem dois pontos de grants/definição de função por corrigir em produção | Aprovação específica para DDL remoto e verificação posterior |
+| Supabase | PR #117 integrou migration de hardening para novo_perfil() e reivindicar_sites(); ainda não aplicada no Supabase remoto | Aprovação específica para DDL remoto e verificação posterior |
 | Identidade legal | src/lib/config.ts ainda contém placeholders para nome, NIF, morada e email da empresa | Substituir por dados legais verdadeiros antes de clientes ou lançamento público |
 | Hosting | Projeto Vercel ligado ao GitHub; plano da equipa verificado como Hobby | Upgrade para plano compatível com utilização comercial antes de vender |
 | Domínios | A implementação DNA/OTE está preparada documentalmente, mas o adaptador e credenciais OTE não estão confirmados | Manter registo de domínios fora do MVP até integração, testes e autorização |
@@ -45,7 +45,8 @@ A apresentação deve usar dados fictícios ou autorizados e nunca expor chaves,
 
 - [x] Corrigir regressões recentes do editor (PR #113).
 - [x] Criar portal público da API e especificação OpenAPI (PR #114).
-- [x] Confirmar deployment de produção READY no commit 7297557a32e486ee32096c079aa3a958f9b9bef7 e testar /api e /openapi.yaml (HTTP 200).
+- [x] Confirmar deployment de produção READY no commit f80bc470b6833590ad281b5af66792607ba7a509 e testar /api e /openapi.yaml (HTTP 200); exemplos Node/Python e origem exibida normalizados.
+- [x] CI da main #524 concluída com sucesso.
 - [ ] Fazer revisão funcional do percurso criar → pré-visualizar → editar → guardar.
 - [ ] Testar mobile, desktop, acessibilidade básica e mensagens de erro.
 - [ ] Corrigir bloqueios P0/P1 encontrados na utilização real.
@@ -67,7 +68,8 @@ A apresentação deve usar dados fictícios ou autorizados e nunca expor chaves,
 
 - [ ] Rever autorização por recurso em páginas, APIs e Server Actions.
 - [ ] Verificar RLS, triggers, SECURITY DEFINER, search_path e grants.
-- [ ] Preparar e rever a correção de novo_perfil() e reivindicar_sites().
+- [x] Preparar, rever e integrar a migration de novo_perfil() e reivindicar_sites() (PR #117).
+- [ ] Aplicar a migration no Supabase apenas após autorização explícita e plano de rollback.
 - [ ] Aplicar alterações remotas apenas após autorização explícita e plano de rollback.
 - [ ] Testar isolamento entre utilizadores, parceiros e integrações.
 - [ ] Testar upload, limites de imagem, remoção e recuperação de erros.
