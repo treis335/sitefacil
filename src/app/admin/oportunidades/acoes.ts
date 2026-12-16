@@ -108,7 +108,7 @@ export async function criarDemoDeLead(fd: FormData) {
 
   const sb = sbAdmin();
   const { data: lead, error: leituraErro } = await sb.from("prospeccao_leads")
-    .select("id,nome_negocio,cidade,email,estado,proposta_id")
+    .select("id,nome_negocio,cidade,email,estado,proposta_id,origem_integracao_id")
     .eq("id", id).maybeSingle();
   if (leituraErro || !lead) redirect("/admin/oportunidades?erro=" + encodeURIComponent("Não foi possível carregar a oportunidade."));
   if (lead.estado === "oposicao") redirect("/admin/oportunidades?erro=" + encodeURIComponent("Esta oportunidade tem oposição registada e não pode gerar demonstrações."));
@@ -138,7 +138,7 @@ export async function criarDemoDeLead(fd: FormData) {
       descricao: "",
       textos: {},
       imagens: {},
-    }, { criadoPor: admin.id, origem: "prospeccao" });
+    }, { criadoPor: admin.id, origem: "prospeccao", integracaoId: lead.origem_integracao_id });
   } catch {
     await sb.from("prospeccao_leads").update({ estado: "aprovado", atualizado_em: new Date().toISOString() })
       .eq("id", id).eq("estado", "em_revisao").is("proposta_id", null);
