@@ -32,3 +32,23 @@ test("centro de ajuda inclui metadados e FAQ estruturada", () => {
     assert.ok(page.includes(value), "Falta metadado/schema: " + value);
   }
 });
+
+test("centro de ajuda inclui guias de tarefas, pesquisa integrada e resolução de problemas", () => {
+  for (const value of [
+    "AJUDA_GUIAS",
+    "Guias passo a passo",
+    "resultados.guias",
+    "resultados.respostas",
+    "Antes de pedir apoio",
+  ]) assert.ok(component.includes(value), "Falta experiência de autoajuda: " + value);
+  for (const value of [
+    "Criar, rever e publicar o primeiro site",
+    "Editar textos, cores e fotografias",
+    "Escolher um domínio e perceber o preço",
+    "Consultar uma compra ou resolver um pagamento pendente",
+    "Renovar o site e manter o serviço ativo",
+    "Ligar a API a um CRM, bot ou automação",
+    "a compra e o registo de domínios ainda não estão ativos",
+    "O domínio deve ficar em nome da pessoa ou empresa cliente",
+  ]) assert.ok(faq.toLocaleLowerCase("pt-PT").includes(value.toLocaleLowerCase("pt-PT")), "Falta conteúdo de guia: " + value);
+});
