@@ -38,3 +38,10 @@ test("a pesquisa de modelos tem foco discreto sem moldura amarela", () => {
   assert.ok(css.includes("box-shadow:0 0 0 2px rgba(255,255,255,.14);"));
   assert.ok(!css.includes(".modelos-pesquisa:focus-within { outline:3px solid var(--sinal)"));
 });
+
+test("a ajuda autónoma está acessível na navegação principal e junto à FAQ", () => {
+  const topo = readFileSync(new URL("../src/components/Topo.tsx", import.meta.url), "utf8");
+  assert.ok(topo.includes('<Link href="/ajuda">Ajuda</Link>'));
+  assert.ok(home.includes('href="/ajuda"'));
+  assert.ok(home.includes("Centro de Ajuda"));
+});
