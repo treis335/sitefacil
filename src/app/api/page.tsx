@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Topo from "@/components/Topo";
 import Rodape from "@/components/Rodape";
 import APIUseCases from "./APIUseCases";
+import APICodeSamples from "./APICodeSamples";
 import { MARCA, SITE_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -9,55 +10,6 @@ export const metadata: Metadata = {
   description: "Integre o SiteFácil com bots, CRMs, automações e aplicações externas. Autenticação, endpoints, permissões e exemplos.",
   alternates: { canonical: "/api" },
 };
-
-const curl = `curl -X POST "$SITEFACIL_URL/api/v1/propostas" -H "Authorization: Bearer $SITEFACIL_API_KEY" -H "Content-Type: application/json" -d '{"tipo":"lavandaria","nome":"Lavandaria Exemplo","cidade":"Leiria","telefone":"912 345 678","servicos":["Lavagem e secagem"]}'`
-
-const node = `const baseUrl = process.env.SITEFACIL_URL.replace(/\\/+$/, "");
-const response = await fetch(
-  \`\${baseUrl}/api/v1/propostas\`,
-  {
-    method: "POST",
-    headers: {
-      Authorization: \`Bearer \${process.env.SITEFACIL_API_KEY}\`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      tipo: "lavandaria",
-      nome: "Lavandaria Exemplo",
-      cidade: "Leiria",
-      telefone: "912 345 678",
-      servicos: ["Lavagem e secagem"],
-    }),
-  }
-);
-
-const data = await response.json();
-if (!response.ok) throw new Error(data.erro ?? \`HTTP \${response.status}\`);
-console.log(data.id, data.url);`;
-
-const python = `import os
-import requests
-
-base_url = os.environ["SITEFACIL_URL"].rstrip("/")
-response = requests.post(
-    f"{base_url}/api/v1/propostas",
-    headers={
-        "Authorization": f"Bearer {os.environ['SITEFACIL_API_KEY']}",
-        "Content-Type": "application/json",
-    },
-    json={
-        "tipo": "lavandaria",
-        "nome": "Lavandaria Exemplo",
-        "cidade": "Leiria",
-        "telefone": "912 345 678",
-        "servicos": ["Lavagem e secagem"],
-    },
-    timeout=20,
-)
-
-response.raise_for_status()
-proposta = response.json()
-print(proposta["id"], proposta["url"])`;
 
 const consulta = `curl "$SITEFACIL_URL/api/v1/propostas/$PROPOSTA_ID" -H "Authorization: Bearer $SITEFACIL_API_KEY"`;
 
@@ -155,10 +107,9 @@ export default function ApiPage() {
               <li>Envie um pedido HTTPS para um dos endpoints abaixo e guarde o identificador devolvido.</li>
             </ol>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 16, marginTop: 26 }}>
-            <div><h3 style={{ fontSize: 17 }}>cURL</h3><pre style={codeStyle}><code>{curl}</code></pre></div>
-            <div><h3 style={{ fontSize: 17 }}>Node.js</h3><pre style={codeStyle}><code>{node}</code></pre></div>
-            <div><h3 style={{ fontSize: 17 }}>Python</h3><pre style={codeStyle}><code>{python}</code></pre></div>
+          <div style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 17, marginBottom: 12 }}>Exemplo: criar uma proposta</h3>
+            <APICodeSamples />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 16, marginTop: 22 }}>
             <div><h3 style={{ fontSize: 17 }}>Consultar uma proposta</h3><pre style={codeStyle}><code>{consulta}</code></pre></div>
