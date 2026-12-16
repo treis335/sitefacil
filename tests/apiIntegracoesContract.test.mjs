@@ -22,7 +22,7 @@ test("cada endpoint exige o scope correspondente e tem limite de corpo", () => {
   assert.match(propostas, /scopes\.includes\("propostas:create"\)/);
   assert.match(propostas, /30_000/);
   assert.match(oportunidades, /scopes\.includes\("prospeccao:create"\)/);
-  assert.match(oportunidades, /12_000/);
+  assert.match(oportunidades, /12_?000/);
 });
 
 test("API de oportunidades exige origem declarada, ausência de website e verifica duplicados", () => {
