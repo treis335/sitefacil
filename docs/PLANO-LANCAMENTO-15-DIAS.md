@@ -10,7 +10,7 @@
 
 | Área | Estado observado | Próximo critério |
 |---|---|---|
-| Next.js / CI | Build, auditoria npm, auditoria de templates e testes automatizados passam no PR #114 e na CI da main (run #516, success) | Confirmar CI da main e deployment READY |
+| Next.js / CI | Build, auditoria npm, auditoria de templates e testes automatizados passam na CI da main #535; deployment READY no commit a8253c0; runtime Node 22.x alinhado entre CI e Vercel | Manter CI verde em cada merge |
 | Editor de sites | Regressões de validação independente e comparação JSON corrigidas no PR #113; deployment anterior READY | Teste funcional real de texto, cor, imagem, preview e publicação |
 | API pública | Portal /api, quatro operações documentadas, exemplos cURL/Node/Python e OpenAPI 3.1 integrados no PR #114; normalização da URL nos exemplos corrigida no PR #115; /api e /openapi.yaml responderam HTTP 200 na produção | Smoke test HTTP na deployment de produção |
 | API de integrações | Hash de chave, scopes, revogação, quota e isolamento por integração implementados; GET sem credenciais devolve 401/no-store nas duas rotas; os quatro endpoints têm exemplos cURL | Teste autenticado de ponta a ponta com chave de teste dedicada |
