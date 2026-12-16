@@ -50,6 +50,9 @@ export async function sessaoParaCompra(compraId: string, u: { id: string; email:
   if (error) throw new Error("bd: " + error.message);
   if (!c || (c as any).dono_id !== u.id) throw new ErroPagamento("Compra não encontrada nesta conta.", 404);
   const k = c as any;
+  if (["site", "renovacao"].includes(k.tipo) && !k.contrato_comercial_id) {
+    throw new ErroPagamento("Esta compra ainda não tem um preço comercial confirmado. Não foi aberto qualquer pagamento. Crie um novo pedido ou contacte o apoio.", 409);
+  }
   if (k.estado === "pago") throw new ErroPagamento("Este pagamento já foi feito.", 409);
   if (k.estado === "reembolsado") throw new ErroPagamento("Esta compra foi reembolsada.", 409);
   if (!k.site_id) throw new ErroPagamento("Compra sem site associado.", 400);
