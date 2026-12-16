@@ -520,6 +520,12 @@ begin
   if c.estado = 'reembolsado' then return 'reembolsado'; end if;
   if c.valor_cent <> p_valor_cent or upper(c.moeda) <> upper(p_moeda) then return 'valor_errado'; end if;
 
+  -- Sessões antigas abertas antes da migração não têm preço contratual bloqueado.
+  -- Não podem publicar nem renovar sites após a nova política entrar em vigor.
+  if c.tipo in ('site', 'renovacao') and c.contrato_comercial_id is null then
+    return 'contrato_invalido';
+  end if;
+
   if c.contrato_comercial_id is not null then
     select * into cc from public.contratos_comerciais
      where id = c.contrato_comercial_id and site_id = c.site_id
