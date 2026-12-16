@@ -20,6 +20,7 @@ Este índice é a porta de entrada para qualquer pessoa ou agente que trabalhe n
 | [Conformidade Domain Name API](DOMAIN-NAME-API-COMPLIANCE.md) | Obrigações de revenda e requisitos de conformidade |
 | [Plano de testes DNA OTE](DOMAIN-NAME-API-OTE-TEST-PLAN.md) | Plano de validação antes de produção |
 | [API e integrações](API-INTEGRACOES.md) | Integrações externas, propostas e oportunidades |
+| [Portal público da API](/api) | Guia de integração, exemplos e especificação OpenAPI 3.1 |
 | [Propostas](PROPOSTAS.md) | Demonstrações privadas e conversão |
 | [Notas históricas do README](NOTAS-HISTORICAS-README.md) | Conteúdo antigo preservado, não operacional |
 
