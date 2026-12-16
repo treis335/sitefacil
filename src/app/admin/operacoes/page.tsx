@@ -29,6 +29,13 @@ export default async function Operacoes() {
   const ultima = execucoes[0];
   const falhas = execucoes.filter((r) => r.detalhe?.ok === false).length;
   const tarefasComFalha = ultima ? Object.entries(ultima.detalhe?.tarefas ?? {}).filter(([, v]: any) => v?.estado === "falhou") : [];
+  const stripeKey = process.env.STRIPE_SECRET_KEY ?? "";
+  const configuracoes = [
+    { nome: "Supabase", ok: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_KEY && process.env.SUPABASE_SERVICE_KEY), detalhe: "Ligação e chave de servidor configuradas" },
+    { nome: "Cron diário", ok: Boolean(process.env.CRON_SECRET), detalhe: "Segredo de autenticação do agendador" },
+    { nome: "Stripe", ok: Boolean(stripeKey && process.env.STRIPE_WEBHOOK_SECRET), detalhe: stripeKey.startsWith("sk_live_") ? "Chaves configuradas · modo live" : stripeKey.startsWith("sk_test_") ? "Chaves configuradas · modo de teste" : "Chaves de pagamento e webhook" },
+    { nome: "Domínio base", ok: Boolean(process.env.NEXT_PUBLIC_ROOT_DOMAIN), detalhe: "Domínio principal da plataforma" },
+  ];
 
   return (
     <>
@@ -48,6 +55,17 @@ export default async function Operacoes() {
         <div className="pstat"><span className="pstat-ic"><Ico n="escudo" size={20} /></span><b>{falhas}</b><span>execuções com falhas no histórico</span></div>
         <div className="pstat"><span className="pstat-ic"><Ico n="check" size={20} /></span><b>{ultima ? (ultima.detalhe?.ok ? "OK" : "Atenção") : "—"}</b><span>última execução</span></div>
       </div>
+
+      <div className="pseccao"><h2>Configuração do ambiente</h2></div>
+      <div className="pgrid">
+        {configuracoes.map((item) => (
+          <article className="pcard reg" key={item.nome}>
+            <div className="psite-topo"><h3>{item.nome}</h3><span className={`conta-badge ${item.ok ? "bom" : "mau"}`}>{item.ok ? "Configurado" : "Em falta"}</span></div>
+            <p className="nota">{item.detalhe}</p>
+          </article>
+        ))}
+      </div>
+      <p className="nota">Estas verificações confirmam apenas a presença das variáveis de configuração. Não representam um teste de disponibilidade dos serviços externos.</p>
 
       <div className="pseccao"><h2>Estado atual</h2></div>
       <div className="pcard">
