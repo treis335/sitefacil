@@ -153,7 +153,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $$
 begin
   if new.contrato_comercial_id is not null
      and new.tipo = 'site'
@@ -166,10 +166,14 @@ begin
      where id = new.contrato_comercial_id
        and site_id = new.site_id
        and estado = 'reservado';
+    update public.ofertas_fundador_lugares
+       set reservado_ate = greatest(coalesce(reservado_ate, now()), new.expira_em + interval '1 hour')
+     where contrato_comercial_id = new.contrato_comercial_id
+       and estado = 'reservado';
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists compras_prolongar_reserva_contrato on public.compras;
 create trigger compras_prolongar_reserva_contrato
