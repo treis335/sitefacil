@@ -25,7 +25,7 @@ test("o painel separa dependências pagas de tarefas sem custos", () => {
 
 test("a prontidão Stripe nunca apresenta Live como autorizado", () => {
   assert.ok(page.includes('chaveStripe.startsWith("sk_test_")'));
-  assert.ok(page.includes("stripeMode"));
+  assert.ok(page.includes("stripeTeste"));
   assert.ok(checkout.includes("!stripeAtivo() || !modoTeste()"));
   assert.ok(page.includes("Stripe Live não está autorizado"));
 });
