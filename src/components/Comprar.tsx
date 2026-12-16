@@ -9,9 +9,18 @@ import { slugify, estadoLocal, MENSAGENS_ENDERECO, type EstadoEndereco } from "@
 
 const lerRef = () => {
   try {
-    if (localStorage.getItem("sf_consent") !== "all") return "";
-    const r = JSON.parse(localStorage.getItem("sf_ref") ?? "null");
-    return r && Date.now() - r.t < 30 * 864e5 ? String(r.c) : "";
+    if (localStorage.getItem("sf_consent") !== "all") {
+      localStorage.removeItem("sf_ref");
+      return "";
+    }
+    const r = JSON.parse(localStorage.getItem("sf_ref") ?? "null") as { c?: unknown; t?: unknown } | null;
+    const idade = typeof r?.t === "number" ? Date.now() - r.t : Infinity;
+    const codigo = typeof r?.c === "string" ? r.c.trim().toLowerCase() : "";
+    if (!r || !Number.isSafeInteger(r.t) || idade < 0 || idade >= 30 * 864e5 || !/^[a-z0-9_-]{2,30}$/.test(codigo)) {
+      localStorage.removeItem("sf_ref");
+      return "";
+    }
+    return codigo;
   } catch { return ""; }
 };
 import SiteView from "./SiteView";
