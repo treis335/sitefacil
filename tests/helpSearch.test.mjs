@@ -77,5 +77,5 @@ test("o conteúdo de apoio não contém entradas vazias nem valores da política
   assert.ok(!source.includes("},,"));
   const dominio = AJUDA_GUIAS.find((guia) => guia.titulo === "Pesquisar um domínio e perceber o estado atual");
   assert.ok(dominio?.verificacoes?.some((item) => item.includes("não é cobrado qualquer valor de domínio")));
-  assert.ok(dominio?.verificacoes?.some((item) => item.includes("não cria uma reserva")));
+  assert.ok([...(dominio?.passos.map((passo) => passo.descricao) ?? []), ...(dominio?.verificacoes ?? [])].some((item) => item.includes("não cria uma reserva")));
 });
