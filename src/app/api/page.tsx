@@ -102,7 +102,7 @@ const errors = [
   ["503", "Indisponibilidade temporária", "Repetir com espera progressiva e limite de tentativas."],
 ];
 
-const API_BASE_URL = SITE_URL.replace(/\\/+$/, "");
+const API_BASE_URL = SITE_URL.replace(/\/+$/, "");
 
 const codeStyle: React.CSSProperties = {
   margin: 0, padding: "20px", overflowX: "auto", borderRadius: 16,
