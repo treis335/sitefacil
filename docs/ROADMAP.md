@@ -193,3 +193,11 @@ Atualizar em cada lote. Só marcar como concluído quando existir evidência ver
 - PR #96 integrado em `main` (`83c3b34`): identifica as áreas alteradas e comunica o envio de fotografias e a gravação. Protege a pré-compra contra uploads concorrentes e bloqueia os controlos de fotografia durante operações em curso.
 - CI completo passou; deployment de produção confirmado READY.
 - PR #97 em validação: lock síncrono para serializar gravações e uploads no editor da conta, com testes de regressão. A primeira execução detetou uma asserção de teste desatualizada; corrigida para refletir o novo lock. Sem alterações a persistência, APIs, pagamentos ou serviços externos.
+
+
+### Direção visual da página inicial — referência Explorador (16-12-2026)
+
+- Em preparação no branch `ux/homepage-clean-editorial-design`: simplificar a primeira impressão com cabeçalho claro, hero em tons suaves, hierarquia tipográfica mais editorial e demonstração do produto com sombras discretas.
+- A referência serve apenas como orientação de composição, espaço e clareza; não são copiados marca, textos, imagens ou componentes proprietários.
+- Preservam-se os modelos reais, os percursos de criação, preços, conteúdo e chamadas à ação existentes.
+- Alteração limitada à apresentação da página inicial; sem mudanças a autenticação, dados, pagamentos, APIs, domínios ou fornecedores.
