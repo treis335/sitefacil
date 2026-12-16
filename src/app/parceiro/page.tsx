@@ -67,7 +67,7 @@ export default async function Parceiro() {
             <h2>As minhas demonstrações</h2>
             {propostasIndisponiveis && <p className="nota">Não foi possível carregar as demonstrações. Tente novamente mais tarde.</p>}
             {!propostasIndisponiveis && propostas.length === 0 && <p className="nota">Ainda não criou demonstrações. Quando criar uma, poderá acompanhar aqui o seu estado e validade.</p>}
-            {propostas.length > 0 && <div className="pcard"><ul className="conta-pedidos">{propostas.map((p) => <li key={p.id}><span><b>{p.dados_site?.nome || "Negócio sem nome"}</b><br /><small>{p.dados_site?.cidade || "Cidade não indicada"} · {estado(p)}</small></span><em>Criada {data(p.created_at)}<br />{p.estado === "reclamada" ? "Convertida" : `Expira ${data(p.expira_em)}`}</em></li>)}</ul></div>}
+            {propostas.length > 0 && <div className="pcard parceiro-demos-lista"><ul className="conta-pedidos">{propostas.map((p) => <li key={p.id}><span><b>{p.dados_site?.nome || "Negócio sem nome"}</b><br /><small>{p.dados_site?.cidade || "Cidade não indicada"} · {estado(p)}</small></span><em>Criada {data(p.created_at)}<br />{p.estado === "reclamada" ? "Convertida" : `Expira ${data(p.expira_em)}`}</em></li>)}</ul></div>}
             <h2>Vendas com o seu link</h2>
             {indisponivel && <p className="nota">Não foi possível carregar as vendas agora.</p>}
             {!indisponivel && <p className="conta-num"><b>{vendas.length}</b> {vendas.length === 1 ? "venda" : "vendas"}</p>}
