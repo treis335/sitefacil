@@ -1,6 +1,8 @@
 # Plano técnico — fiabilidade do checkout Stripe
 
-> Plano de referência e registo da implementação integrada no PR #79. A aplicação continua limitada ao Stripe Test Mode; não foram efetuadas cobranças reais nem testes integrados com uma sessão Stripe nesta revisão.
+ > Plano de referência e registo da implementação integrada no PR #79. A aplicação continua limitada ao Stripe Test Mode; não foram efetuadas cobranças reais nem testes integrados com uma sessão Stripe nesta revisão.
+>
+> **Atualização 16-12-2026:** a implementação descrita no final deste documento já está integrada e a migration de tentativas foi aplicada/verificada no Supabase. As evidências e riscos das secções seguintes que descrevem a arquitetura anterior ao PR #79 são históricas; os quatro pontos SF-AUD-001/002/009/010 foram mitigados em código, mas ainda precisam de testes funcionais integrados antes de produção comercial.
 
 ## 1. Objetivo
 
@@ -8,7 +10,7 @@ Garantir que cada compra tem uma única tentativa de checkout ativa de cada vez,
 
 O preço, moeda, dono e tipo de compra continuam a ser determinados no servidor. O browser nunca escolhe o valor a cobrar.
 
-## 2. Estado atual observado
+## 2. Estado atual observado após PR #79
 
 Ficheiros revistos:
 
@@ -37,11 +39,15 @@ Ficheiros revistos:
 
 ### SF-AUD-001 — sessões duplicadas por concorrência
 
+**Estado atual:** mitigado em código pelo PR #79 com reserva serializada, tabela de tentativas e chave de idempotência Stripe por tentativa. A descrição seguinte documenta o risco pré-implementação.
+
 Duas chamadas podem ler a mesma compra sem sessão reutilizável, criar duas sessões Stripe e gravar IDs em sequência. O índice único na coluna de ID da sessão não impede que duas sessões diferentes sejam criadas para a mesma compra; a última gravação pode substituir a primeira.
 
 **Requisito:** uma operação atómica por compra deve reservar uma tentativa antes da chamada Stripe.
 
 ### SF-AUD-002 — falha assíncrona sem recuperação de compra
+
+**Estado atual:** mitigado em código pelo PR #79. A compra mantém histórico de tentativas; uma tentativa falhada/expirada pode ser substituída sem reutilizar a sessão anterior. Falta validar o percurso completo com eventos reais de teste.
 
 A compra passa a `falhado`, mas a página do site continua pendente e mostra o botão. O endpoint procura apenas compras `pendente`, pelo que não encontra a compra falhada.
 
@@ -49,38 +55,32 @@ A compra passa a `falhado`, mas a página do site continua pendente e mostra o b
 
 ### SF-AUD-009 — eventos assíncronos antigos podem alterar uma tentativa mais recente
 
+**Estado atual:** mitigado em código pelo PR #79. As transições da tentativa são condicionadas ao ID da sessão persistida; eventos antigos não fazem regredir tentativas terminais.
+
 `falharSessao()` e `sessaoAguardaPagamento()` filtram pela compra e pelo estado, mas não pelo `stripe_session_id`. Se uma nova sessão for criada, um evento atrasado da sessão anterior ainda pode marcar a compra como falhada ou alterar o prazo.
 
 **Requisito:** todas as transições dependentes de uma sessão têm de ser condicionadas ao ID da sessão que originou o evento. Se a sessão já não for a tentativa atual, o evento deve ser registado como obsoleto e não alterar o estado atual. Um evento que confirme dinheiro efetivamente recebido deve seguir uma via de reconciliação segura, sem perder o pagamento.
 
 ### SF-AUD-010 — cumprimento não valida a sessão Stripe associada à compra
 
+**Estado atual:** mitigado em código pelo PR #79. A RPC de cumprimento exige uma Checkout Session existente no histórico da compra e valida a associação antes de concluir o pagamento.
+
 A RPC recebe o ID da compra, referência PaymentIntent, método, valor e moeda, mas não recebe nem compara o ID da Checkout Session com a tentativa atualmente associada.
 
 **Requisito:** a reconciliação deve provar que a sessão pertence à compra. A solução tem de tratar cuidadosamente eventos fora de ordem e sessões antigas pagas, sem rejeitar dinheiro efetivamente recebido nem permitir cumprimento de outra compra.
 
-## 4. Modelo de dados proposto — sujeito a desenho SQL e aprovação
+## 4. Modelo de dados implementado
 
-Não aplicar diretamente. Avaliar uma destas opções:
+A implementação usa a opção de tabela própria, integrada no PR #79 e aplicada no Supabase com confirmação explícita do proprietário.
 
-### Opção A — estado da tentativa na linha da compra
+A migration `20261227000000_checkout_tentativas.sql` cria:
+- `checkout_tentativas`, com FK para compra, número sequencial, chave idempotente, ID de sessão, snapshot imutável dos parâmetros, estado, expiração e timestamps;
+- índice único parcial para impedir mais de uma tentativa ativa por compra;
+- RPCs transacionais para reservar tentativas, guardar parâmetros, associar sessão, atualizar estado e cumprir compras.
 
-Adicionar campos versionados para:
-- número da tentativa;
-- estado da tentativa (`a_criar`, `aberta`, `aguarda_pagamento`, `falhada`, `expirada`);
-- sessão Stripe atual;
-- instante de reserva/lease;
-- último erro técnico categorizado.
+A tabela tem RLS ativa e acesso direto revogado aos papéis cliente. As operações de servidor usam as RPCs com a chave de serviço. A migration foi aplicada e confirmada no projeto Supabase ligado à aplicação.
 
-Uma RPC transacional reserva uma tentativa e incrementa a versão. A aplicação usa uma chave de idempotência Stripe derivada do ID da compra e da versão. A mesma versão repete a mesma criação; uma nova versão só é permitida depois de a anterior estar terminal.
-
-### Opção B — tabela própria de tentativas
-
-Criar `checkout_tentativas` com FK para compra, número sequencial, chave de idempotência, ID de sessão, estado, expiração e timestamps. Restrições únicas impedem duas tentativas ativas por compra. A tabela permite histórico auditável e reconciliação.
-
-**Recomendação de desenho:** preferir a tabela própria se for necessário preservar várias sessões e analisar incidentes; a Opção A é mais simples, mas perde detalhe histórico se for sobrescrita. A decisão final deve considerar as migrações existentes e as consultas administrativas.
-
-## 5. Sequência de checkout pretendida
+## 5. Sequência de checkout implementada
 
 1. Validar origem, rate limit, sessão, dono e estado da compra.
 2. Ler o preço e a moeda da base de dados.
@@ -91,7 +91,7 @@ Criar `checkout_tentativas` com FK para compra, número sequencial, chave de ide
 7. Se a persistência falhar, repetir a criação com a mesma chave de idempotência para recuperar a mesma sessão, ou deixar a reserva expirar e reconciliar. Nunca criar uma nova tentativa silenciosamente.
 8. Devolver URL apenas depois de a sessão ficar associada à tentativa de forma recuperável.
 
-## 6. Máquina de estados proposta
+## 6. Máquina de estados de referência
 
 ```mermaid
 stateDiagram-v2
@@ -131,7 +131,7 @@ A compra principal continua a distinguir `pendente`, `pago`, `falhado` e `reembo
 - Se houver uma sessão ativa, continuar a mesma sessão.
 - Se o pagamento estiver confirmado, nunca apresentar novo botão de cobrança.
 
-## 9. Plano de testes antes de alterar produção
+## 9. Plano de testes de aceitação antes de produção comercial
 
 | Caso | Preparação | Resultado esperado |
 |---|---|---|
@@ -150,26 +150,23 @@ A compra principal continua a distinguir `pendente`, `pago`, `falhado` e `reembo
 | Reembolso total | Charge totalmente reembolsada | Estado e acesso seguem política aprovada |
 | Reembolso parcial | Charge parcialmente reembolsada | Não confundir com reembolso total |
 
-## 10. Ordem de implementação proposta
+## 10. Trabalho restante antes do lançamento comercial
 
-1. Fechar o desenho da tabela/RPC de tentativas e a política de eventos antigos.
-2. Criar migração SQL e testes SQL isolados; enviar SQL ao proprietário e aguardar confirmação de execução.
-3. Implementar reserva atómica e idempotência Stripe.
-4. Proteger todas as transições do webhook por sessão/tentativa e criar reconciliação para pagamento de sessões antigas.
-5. Corrigir UI/API para nova tentativa e histórico.
-6. Adicionar testes de concorrência, falhas e eventos fora de ordem.
-7. Validar no Stripe Test Mode e Supabase de desenvolvimento/staging.
-8. Só ativar Live após checklist e autorização explícita.
+1. Executar cenários de concorrência e timeout com Stripe Test Mode, incluindo retry com payload imutável.
+2. Validar sessão expirada, pagamento assíncrono, webhooks repetidos e eventos fora de ordem.
+3. Confirmar entrega de eventos no endpoint Stripe e reconciliar sessões antigas relevantes.
+4. Adicionar testes de integração automatizados para as RPCs e para o webhook.
+5. Definir política de reembolso total/parcial e efeito sobre publicação/alojamento.
+6. Manter Stripe Live bloqueado até aprovação explícita e checklist de lançamento.
 
 ## 11. Bloqueios e decisões necessárias
 
-- Política de nova tentativa: reabrir a mesma compra ou criar compra nova mantendo a anterior?
-- Política quando uma sessão antiga é paga depois de uma nova tentativa ter sido criada.
-- Política de reembolso total/parcial e efeito sobre publicação/alojamento.
-- Aprovação explícita para alterar checkout/webhook e esquema Supabase.
+- Política de reembolso total/parcial e efeito sobre o acesso ao site.
+- Política operacional para pagamentos duplicados de sessões diferentes e reconciliação manual.
 - Confirmação do ambiente de desenvolvimento/staging para executar testes integrados.
+- Aprovação explícita para qualquer ativação de Stripe Live.
 
-Até estas decisões estarem fechadas, este documento é uma especificação e não autorização para alterar o fluxo financeiro.
+A implementação do PR #79 e a migration de tentativas estão integradas/aplicadas; isto não equivale a uma validação integrada nem autoriza ativar cobranças reais.
 
 
 ## Estado da implementação — 2026-12-14
