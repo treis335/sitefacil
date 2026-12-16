@@ -127,3 +127,13 @@ Registar, sem dados pessoais desnecessários:
 - O registo de domínio não está pronto para operação Live.
 
 Por isso, o novo modelo ainda não deve ser apresentado como ativo. O código de política pura e os seus testes servem de base; a ativação depende da persistência e integração descritas acima.
+
+
+### Reconciliação read-only do Supabase — 16-12-2026
+
+A leitura agregada da base ligada à aplicação encontrou:
+- 9 compras de site pagas a 99 €, associadas a 1 cliente;
+- 1 compra de site pendente a 99 €, associada a 1 cliente;
+- 1 renovação paga a 60 €, associada a 1 cliente.
+
+Isto confirma que o cliente já existente deve ficar no grupo legado, com renovação a 60 €. A compra pendente também deve manter o valor de 99 € que já estava registado. A migração deve criar um único contrato legado para esse cliente, sem o contar entre os 50 founders. A consulta foi exclusivamente de leitura; não foram alterados dados nem schema.
