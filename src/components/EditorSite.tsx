@@ -5,7 +5,7 @@ import SeletorCor from "./SeletorCor";
 import { CHAVE_COR } from "@/lib/cor";
 import { EditorProvider } from "./Txt";
 import { ESTILOS, NEGOCIOS } from "@/lib/negocios";
-import type { DadosEditaveis } from "@/lib/dadosSite";
+import { limparDados, type DadosEditaveis } from "@/lib/dadosSite";
 import { MAX_GALERIA, aplicarRemocao, aplicarTroca, itensGaleria, listaGaleria, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
 import { fotosDe } from "@/lib/fotos";
 import { redimensionar } from "@/lib/redimensionar";
@@ -55,6 +55,9 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   const resumo = resumoServicos(servTxt);
   const numeroServicos = resumo.total;
   const servicosValidos = numeroServicos >= 1 && numeroServicos <= 12 && resumo.longos === 0;
+  const validacaoDados = limparDados(atual);
+  const erroDados = "erro" in validacaoDados ? validacaoDados.erro : "";
+  const dadosValidos = !erroDados;
   const textosAlterados = chave(textos) !== chave(guardado);
   const dadosAlterados = JSON.stringify(atual) !== JSON.stringify(guardadoC);
   const imagensAlteradas = JSON.stringify(im) !== JSON.stringify(guardadoIm);
@@ -142,11 +145,11 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
   return (
     <>
       <div className="ed-barra">
-        <p className="ed-barra-txt" aria-live="polite" aria-atomic="true" aria-busy={aGuardar || aEnviar}>{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : aGuardar ? <b className="ok">A guardar as alterações...</b> : aEnviar ? "A enviar fotografia..." : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? <>Tem alterações por guardar: <strong>{descricaoAlteracoes}</strong>.</> : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
+        <p className="ed-barra-txt" aria-live="polite" aria-atomic="true" aria-busy={aGuardar || aEnviar}>{erro || erroIm ? <b className="erro" role="alert">{erro || erroIm}</b> : aGuardar ? <b className="ok">A guardar as alterações...</b> : aEnviar ? "A enviar fotografia..." : alterado && !dadosValidos ? <b className="erro" role="alert">{erroDados}</b> : msg && !alterado ? <b className="ok">{msg}</b> : alterado ? <>Tem alterações por guardar: <strong>{descricaoAlteracoes}</strong>.</> : "Clique num texto para o escrever, ou numa foto para a trocar."}</p>
         <div className="linha">
           {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar || aEnviar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>
-          <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar || !servicosValidos} title={!servicosValidos ? "Corrija a lista de serviços antes de guardar." : undefined} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
+          <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar || !servicosValidos || !dadosValidos} title={!dadosValidos ? erroDados : !servicosValidos ? "Corrija a lista de serviços antes de guardar." : undefined} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
         </div>
       </div>
 
