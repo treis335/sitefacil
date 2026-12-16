@@ -7,6 +7,7 @@ import SiteView from "@/components/SiteView";
 import { db } from "@/lib/db";
 import { redeUrl } from "@/lib/redes";
 import { DIAS_TOLERANCIA, MARCA, PRECO, PRECO_FUNDADOR, LIMITE_FUNDADORES, DOMINIO_INCLUIDO_ATE, RENOVACAO, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
+import { vagasFundadorDisponiveis } from "@/lib/precos";
 import { NEGOCIOS, ESTILOS, nEstilosTxt, getTipo } from "@/lib/negocios";
 
 const PRINCIPAIS = ["mecanico", "cabeleireiro", "restaurante", "construcao", "lavandaria", "pintor", "barbearia", "estetica", "limpezas"];
@@ -156,7 +157,7 @@ export default async function Home() {
               </div>
               <ul className="f-trust">
                 <li><Ico n="visto" size={18} />Veja o site antes de comprar</li>
-                <li><Ico n="visto" size={18} />{PRECO_FUNDADOR} € para os primeiros {LIMITE_FUNDADORES} clientes</li>
+                <li><Ico n="visto" size={18} />{vagasFundador > 0 ? PRECO_FUNDADOR + " € · restam " + vagasFundador + " vagas de fundador" : PRECO + " € · preço regular do primeiro ano"}</li>
               </ul>
             </div>
             <HeroDemo />
@@ -206,7 +207,7 @@ export default async function Home() {
                 <article className="f-conf-card">
                   <span className="f-conf-icon"><Ico n="recibo" size={23} /></span>
                   <h3>Saiba o preço antecipadamente</h3>
-                  <p>{PRECO_FUNDADOR} € para os primeiros {LIMITE_FUNDADORES} clientes. Depois, {PRECO} € no primeiro ano. A renovação anual custa {RENOVACAO} €.</p>
+                  <p>{vagasFundador > 0 ? PRECO_FUNDADOR + " € para os primeiros " + LIMITE_FUNDADORES + " clientes pagos (" + vagasFundador + " vagas disponíveis). Depois, o preço regular do primeiro ano é " + PRECO + " €." : "A oferta de fundador já terminou. O preço regular do primeiro ano é " + PRECO + " €."} A renovação anual custa {RENOVACAO} €.</p>
                   <Link href="#preco" className="f-conf-link">Ver o que está incluído <span aria-hidden>→</span></Link>
                 </article>
               </Revelar>
@@ -285,7 +286,7 @@ export default async function Home() {
         </section>
       </main>
       <Rodape />
-      <BarraCta texto={`Oferta fundador · ${PRECO_FUNDADOR} €`} />
+      <BarraCta texto={vagasFundador > 0 ? `Oferta fundador · ${PRECO_FUNDADOR} €` : `Preço regular · ${PRECO} €`} />
     </>
   );
 }
