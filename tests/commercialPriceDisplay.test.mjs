@@ -15,6 +15,7 @@ const siteCard = ler("src/components/SiteCard.tsx");
 const cycle = ler("src/lib/ciclo.ts");
 const emails = ler("src/lib/emailTemplates.ts");
 const stripeCheckout = ler("src/lib/checkout.ts");
+const webhook = ler("src/lib/pagamentos.ts");
 const adminDb = ler("src/lib/dbAdmin.ts");
 const adminPage = ler("src/app/admin/sites/[slug]/page.tsx");
 
@@ -97,4 +98,9 @@ test("a oferta de fundador é mostrada apenas enquanto existem vagas confirmadas
   assert.ok(checkoutUi.includes("fundadoresDisponiveis"));
   assert.ok(checkoutUi.includes("ofertaFundadorDisponivel"));
   assert.ok(checkoutUi.includes("Preço regular"));
+});
+
+test("webhook não confirma um pagamento com contrato inválido", () => {
+  assert.ok(webhook.includes('if (r === "contrato_invalido") throw new Error('));
+  assert.ok(webhook.includes("reconciliação é obrigatória antes de publicar o site"));
 });
