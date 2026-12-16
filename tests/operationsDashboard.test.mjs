@@ -7,7 +7,7 @@ const page = readFileSync(new URL("../src/app/admin/operacoes/page.tsx", import.
 const layout = readFileSync(new URL("../src/app/admin/layout.tsx", import.meta.url), "utf8");
 
 test("cron diário guarda histórico sem impedir as tarefas quando o registo falha", () => {
-  assert.match(route, /from "@\\/lib\\/db"/);
+  assert.match(route, /from "@\/lib\/db"/);
   assert.match(route, /from\("registo_admin"\)\.insert/);
   assert.match(route, /acao: "cron_diario"/);
   assert.match(route, /catch \(erro\)/);
