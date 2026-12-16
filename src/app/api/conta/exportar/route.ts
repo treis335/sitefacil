@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const u = await utilizador();
-  if (!u) return NextResponse.json({ erro: "Inicie sessão." }, { status: 401 });
+  if (!u) return NextResponse.json({ erro: "Inicie sessão." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
 
   // Defesa em profundidade: RLS continua ativa e cada consulta também limita explicitamente o proprietário.
   const [perfil, sites, compras, pedidos] = await Promise.all([
