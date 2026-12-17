@@ -23,7 +23,7 @@ test("Privacidade e Termos não expõem dados fictícios", () => {
   assert.ok(privacy.includes("identificação da entidade responsável"));
   assert.doesNotMatch(privacy, /\[NOME DA EMPRESA\]|\[NIF\]|\[MORADA\]|\[EMAIL DE CONTACTO\]/);
   assert.ok(terms.includes("IDENTIFICACAO_PENDENTE"));
-  assert.ok(terms.includes("identificação legal"));
+  assert.ok(terms.includes("A denominação legal"));
   assert.doesNotMatch(terms, /\[NOME DA EMPRESA\]|\[NIF\]|\[MORADA\]|\[EMAIL DE CONTACTO\]/);
 });
 
