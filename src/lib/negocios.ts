@@ -365,6 +365,24 @@ export const MODELOS_DESTAQUE = {
     nome: "Estúdio de beleza",
     descricao: "Experiência serena, apresentação cuidada e serviços organizados com leveza.",
   },
+  restaurante: {
+    estilo: "luxo",
+    layout: "dining",
+    nome: "Mesa com identidade",
+    descricao: "Apresentação gastronómica editorial, ambiente acolhedor e convite à reserva.",
+  },
+  imobiliaria: {
+    estilo: "elegante",
+    layout: "property",
+    nome: "Imóveis em destaque",
+    descricao: "Portefólio imobiliário claro, informação organizada e contacto para visitas.",
+  },
+  pintor: {
+    estilo: "minimal",
+    layout: "craft",
+    nome: "Pintura e acabamentos",
+    descricao: "Portefólio de trabalhos, serviços objetivos e apresentação cuidada de cada projeto.",
+  },
 } as const;
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
