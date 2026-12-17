@@ -410,7 +410,11 @@ if (!css.includes(".site .st-hero-arte-foto {") ||
     !css.includes(".site .st-hero-arte-foto .st-hero-picture")) {
   throw new Error("As molduras fotográficas não têm fallback ou suporte para movimento reduzido.");
 }
-const orderMatches = [...siteView.matchAll(/^\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \[(.*?)\],?$/gm)];
+const sectionOrderBlock = siteView.slice(
+  siteView.indexOf("const ordemSecoes:"),
+  siteView.indexOf("const ordemPorFamilia:"),
+);
+const orderMatches = [...sectionOrderBlock.matchAll(/^\\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \\[(.*?)\\],?$/gm)];
 if (orderMatches.length !== 10 || new Set(orderMatches.map((match) => match[2])).size !== 10) {
   throw new Error("Os dez estilos não têm sequências de secções distintas.");
 }
