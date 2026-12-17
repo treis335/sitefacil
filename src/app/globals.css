@@ -5993,7 +5993,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
   gap: clamp(30px,5vw,76px); padding-block: clamp(56px,7vw,92px);
 }
 .site[data-layout="laundry"] .st-hero h1 {
-  max-width: 11ch; color: #163d4b !important; font-family: "DM Sans",sans-serif;
+  max-width: 11ch; color: #163d4b !important; font-family: "Public Sans",sans-serif;
   font-size: clamp(44px,5.5vw,70px); font-weight: 750; letter-spacing: -.06em; line-height: 1;
 }
 .site[data-layout="laundry"] .st-hero-txt > p { max-width: 50ch; color: #4b6871 !important; }
