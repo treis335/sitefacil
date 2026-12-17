@@ -6093,6 +6093,23 @@ html.sf-in .topo-av-ph { display: inline-block; }
 }
 
 
+
+/* Os estilos globais de hero com fotografia forçam uma coluna. Nestes dois modelos
+   a fotografia faz parte da composição lateral, por isso repomos explicitamente
+   a grelha desktop; em mobile volta a uma coluna. */
+@media (min-width: 900px) {
+  .site[data-layout="bakery"].st-com-foto .st-hero-in {
+    grid-template-columns: minmax(0,.9fr) minmax(280px,1.1fr) !important;
+    padding-top: clamp(54px,8vw,104px);
+    padding-bottom: clamp(54px,8vw,104px);
+  }
+  .site[data-layout="catalog"].st-com-foto .st-hero-in {
+    grid-template-columns: minmax(0,1fr) minmax(260px,.75fr) !important;
+    padding-top: clamp(56px,7vw,92px);
+    padding-bottom: clamp(56px,7vw,92px);
+  }
+}
+
 /* ===== Modelos de referência: Pastelaria e Vendas Diretas ===== */
 .site[data-layout="bakery"] { --bakery-ink:#38251d; --bakery-paper:#fffaf2; --bakery-accent:#a64b2a; }
 .site[data-layout="bakery"] .st-hero { color:var(--bakery-ink); background:var(--bakery-paper); border-bottom:1px solid #eadbc9; }
