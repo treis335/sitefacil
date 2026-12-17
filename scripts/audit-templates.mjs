@@ -102,6 +102,9 @@ const missingLayouts = styleIds.filter((id) =>
   !css.includes(`.site[data-estilo="${id}"] .st-passos`)
 );
 if (missingLayouts.length) throw new Error(`Estilos sem composição própria de serviços/etapas: ${missingLayouts.join(", ")}`);
+if (!css.includes('.site[data-layout="catalog"] .st-hero .st-hero-txt > p') || !css.includes('color:#5d5273 !important')) {
+  throw new Error("O hero claro de Vendas Diretas não garante contraste no texto quando tem fotografia.");
+}
 if (!css.includes("@media (max-width: 640px)") || !css.includes(".site[data-estilo] .st-passos { grid-template-columns:minmax(0,1fr);")) {
   throw new Error("As composições não têm regras de adaptação para telemóvel.");
 }
