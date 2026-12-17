@@ -7,11 +7,12 @@ const miniatura = ler("src/components/Miniatura.tsx");
 const view = ler("src/components/SiteView.tsx");
 const css = ler("src/app/globals.css");
 const audit = ler("scripts/audit-templates.mjs");
+const negocios = ler("src/lib/negocios.ts");
 
 test("os cartões usam um modo de miniatura dedicado e isolado do editor", () => {
   assert.ok(miniatura.includes('<MiniLazy className="mini-thumb">'));
   assert.ok(view.includes('data-thumb={thumb ? "true" : undefined}'));
-  assert.ok(view.includes("{thumb ? secoes.vantagens : ordemSecoes[estilo].map((secao) => secoes[secao])}"));
+  assert.ok(view.includes("{thumb ? secoes.vantagens : ordemAtiva.map((secao) => secoes[secao])}"));
 });
 
 test("os previews deixam de encolher uma página desktop de 1000px", () => {
@@ -34,4 +35,16 @@ test("título e proposta mantêm tamanhos legíveis e são adaptados ao cartão"
 test("o audit de templates protege a legibilidade das miniaturas", () => {
   assert.ok(audit.includes("Miniaturas continuam a ser reduzidas"));
   assert.ok(audit.includes("Miniaturas estreitas não têm composição própria."));
+});
+
+
+test("cada setor recebe uma família de layout e uma sequência de secções própria", () => {
+  assert.ok(negocios.includes("export const FAMILIA_TEMPLATE"));
+  assert.ok(view.includes("data-familia={familiaTemplate}"));
+  assert.ok(view.includes("const ordemPorFamilia"));
+  assert.ok(view.includes("const ordemAtiva = ordemPorFamilia[familiaTemplate]"));
+  assert.ok(view.includes("ordemAtiva.map((secao) => secoes[secao])"));
+  for (const familia of ["tecnico", "servicos", "beleza", "hospitalidade", "portfolio", "imobiliario", "consultoria"]) {
+    assert.ok(css.includes(`data-familia="${familia}"`), `Falta composição CSS para ${familia}`);
+  }
 });
