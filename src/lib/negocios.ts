@@ -307,3 +307,31 @@ export const MODELOS_RECOMENDADOS: Record<string, readonly string[]> = {
 export const ESTILOS_RECOMENDADOS = ESTILOS.filter((estilo) =>
   ["moderno", "elegante", "minimal", "luxo"].includes(estilo.id),
 );
+
+// Três modelos-piloto com composição própria. O estilo continua a ser o ID público
+// já existente, pelo que sites guardados, URLs e integrações mantêm compatibilidade.
+export const MODELOS_DESTAQUE = {
+  canalizador: {
+    estilo: "moderno",
+    layout: "conversion",
+    nome: "Assistência imediata",
+    descricao: "Contacto direto, serviços essenciais e pedido de ajuda em destaque.",
+  },
+  fotografia: {
+    estilo: "luxo",
+    layout: "editorial",
+    nome: "Portefólio editorial",
+    descricao: "Fotografia em primeiro plano, narrativa visual e galeria com protagonismo.",
+  },
+  construcao: {
+    estilo: "elegante",
+    layout: "classic",
+    nome: "Obra de confiança",
+    descricao: "Apresentação clássica, serviços claros e percurso de confiança.",
+  },
+} as const;
+
+export const getModeloDestaque = (tipoId: string, estiloId: string) => {
+  const modelo = MODELOS_DESTAQUE[tipoId as keyof typeof MODELOS_DESTAQUE];
+  return modelo?.estilo === estiloId ? modelo : null;
+};
