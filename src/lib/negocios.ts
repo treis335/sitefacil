@@ -347,6 +347,24 @@ export const MODELOS_DESTAQUE = {
     nome: "Limpeza com cuidado",
     descricao: "Visual luminoso, ambiente cuidado e serviços apresentados com clareza.",
   },
+  cabeleireiro: {
+    estilo: "elegante",
+    layout: "salon",
+    nome: "Atelier de cabelo",
+    descricao: "Imagem sofisticada, serviços de salão e convite natural à marcação.",
+  },
+  barbearia: {
+    estilo: "luxo",
+    layout: "barber",
+    nome: "Barbearia urbana",
+    descricao: "Identidade escura e editorial, serviços em destaque e ambiente de barbearia contemporânea.",
+  },
+  estetica: {
+    estilo: "elegante",
+    layout: "studio",
+    nome: "Estúdio de beleza",
+    descricao: "Experiência serena, apresentação cuidada e serviços organizados com leveza.",
+  },
 } as const;
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
