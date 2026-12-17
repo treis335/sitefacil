@@ -179,3 +179,11 @@ Antes de alterar modelos:
 - Depois de selecionar uma atividade, apresentar as três propostas visuais dessa atividade lado a lado, cada uma com pré-visualização e ligação à demonstração.
 - A curadoria mantém 51 combinações (17 atividades × 3 estilos), mas a navegação principal é agrupada por atividade.
 - A rota `/modelos?tipo=<atividade>` pode abrir a atividade já selecionada.
+
+
+## Auditoria da seleção de estilos — 17/12/2026
+- A demonstração de cada atividade apresenta primeiro os três estilos recomendados; os outros sete ficam em «Explorar mais», sem remover os respetivos IDs ou URLs.
+- Ao abrir uma demonstração sem parâmetro `?estilo=`, o estilo inicial passa a respeitar o layout de destaque da atividade; quando não existe destaque próprio, utiliza a primeira recomendação.
+- Foram verificadas as 17 rotas de demonstração no deployment de pré-visualização: resposta HTTP 200, identidade do estilo inicial esperada, imagem de hero presente e seletor de estilos disponível.
+- Foram também verificadas as dez variantes de estilo na lavandaria: cada uma conserva o respetivo identificador visual, hero com imagem, título e seletor.
+- Esta verificação é de renderização/estrutura servida pelo Next.js; não equivale à revisão visual manual em desktop e mobile. Essa checklist mantém-se pendente.
