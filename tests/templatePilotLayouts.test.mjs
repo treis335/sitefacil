@@ -24,6 +24,8 @@ const pilots = [
   { business: "jardinagem", style: "elegante", layout: "landscape", title: "Jardins com vida" },
   { business: "lavandaria", style: "minimal", layout: "laundry", title: "Lavandaria simples" },
   { business: "personal", style: "moderno", layout: "fitness", title: "Treino à medida" },
+  { business: "pastelaria", style: "elegante", layout: "bakery", title: "Pastelaria artesanal" },
+  { business: "vendas-diretas", style: "moderno", layout: "catalog", title: "Catálogo pessoal" },
 ];
 
 test("os três modelos-piloto têm atividade, estilo, layout e nome próprios", () => {
