@@ -161,20 +161,23 @@ if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , st
   throw new Error("A curadoria deve definir exatamente três modelos para cada atividade.");
 }
 if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
+    !modelosPage.includes("NEGOCIOS.map") ||
     !modelosPage.includes("MODELOS_RECOMENDADOS[negocio.id]") ||
-    !modelosPage.includes("totalModelos = NEGOCIOS.reduce") ||
-    !modelosPage.includes("ESTILOS_RECOMENDADOS.map") ||
-    !galeriaFiltro.includes("correspondeGrupo && correspondeEstilo && correspondeTexto") ||
-    !galeriaFiltro.includes("Filtrar modelos por estilo visual")) {
-  throw new Error("A galeria não respeita a curadoria de modelos e os filtros independentes.");
+    !modelosPage.includes("tipoInicial={tipoInicial}") ||
+    !modelosPage.includes("ESTILOS_RECOMENDADOS") ||
+    !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
+    !estilosPorAtividade.includes("estilosDoTipo.map") ||
+    !estilosPorAtividade.includes("Miniatura tipoId={tipo.id} estilo={estilo.id}") ||
+    modelosPage.includes("<GaleriaFiltro")) {
+  throw new Error("A galeria deve agrupar cada atividade uma única vez e apresentar os estilos dentro da atividade.");
 }
 if (curatedCount > 60 || curatedCount < 50) {
   throw new Error(`A galeria curada deve conter entre 50 e 60 modelos; encontrados: ${curatedCount}.`);
 }
 const totalTemplateCombinations = curatedCount;
 
-if (!modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
-  throw new Error("A página de modelos perdeu a pesquisa/filtros ou o comparador de estilos.");
+if (modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
+  throw new Error("A página de modelos não está a respeitar a navegação agrupada por atividade.");
 }
 if (!galeriaFiltro.includes('type="search"') || !galeriaFiltro.includes("aria-pressed") ||
     !galeriaFiltro.includes("modelos-vazio") || !galeriaFiltro.includes("data-busca")) {
