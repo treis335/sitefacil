@@ -10,7 +10,7 @@
 - Apresentar **51 opções curadas de atividade + estilo (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis. Estas opções reutilizam as composições atuais; não devem ser apresentadas como 51 arquiteturas de página totalmente independentes.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
 - Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
-- Disponibilizar composições estruturais distintas e reutilizáveis. Existem agora nove modelos-piloto mapeados por atividade + estilo; os restantes setores ainda não herdam automaticamente estes modelos.
+- Disponibilizar composições estruturais distintas e reutilizáveis. Existem agora 17 composições de referência mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
 - Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
 
 ## 2. Regras de produto e qualidade
