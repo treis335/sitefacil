@@ -484,6 +484,8 @@ const pilotLayouts = [
   ["jardinagem", "elegante", "landscape", "Jardins com vida"],
   ["lavandaria", "minimal", "laundry", "Lavandaria simples"],
   ["personal", "moderno", "fitness", "Treino à medida"],
+  ["pastelaria", "elegante", "bakery", "Pastelaria artesanal"],
+  ["vendas-diretas", "moderno", "catalog", "Catálogo pessoal"],
 ];
 if (!negocios.includes("export const MODELOS_DESTAQUE") || !siteView.includes("data-layout={layoutModelo}")) {
   throw new Error("Os modelos-piloto não estão ligados ao renderer principal.");
