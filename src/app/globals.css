@@ -6071,3 +6071,23 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout="laundry"] .st-hero .st-btn,
   .site[data-layout="fitness"] .st-hero .st-btn { min-height: 48px; }
 }
+
+
+/* Seletor de estilos da demonstração: três recomendações primeiro, catálogo adicional sob pedido. */
+.seletor-estilos-modelo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-width: 0; }
+.estilos-extra { position: relative; }
+.estilos-extra summary { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 7px 13px; border: 1px solid var(--giz); border-radius: 999px; color: var(--tinta); font-size: 13px; font-weight: 650; cursor: pointer; list-style: none; transition: background .2s, border-color .2s; }
+.estilos-extra summary::-webkit-details-marker { display: none; }
+.estilos-extra summary::after { content: "+"; font-size: 17px; line-height: 1; }
+.estilos-extra[open] summary::after { content: "−"; }
+.estilos-extra summary:hover, .estilos-extra[open] summary { background: var(--papel); border-color: var(--tinta); }
+.estilos-extra-lista { position: absolute; z-index: 30; top: calc(100% + 9px); left: 0; display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); gap: 5px; width: min(390px, calc(100vw - 32px)); padding: 8px; border: 1px solid var(--giz); border-radius: 15px; background: #fff; box-shadow: 0 16px 40px rgba(15,42,67,.16); }
+.estilos-extra-lista a { display: grid; gap: 2px; padding: 9px 11px; border-radius: 9px; color: var(--tinta); font-size: 13px; font-weight: 650; text-decoration: none; }
+.estilos-extra-lista a span { color: var(--suave); font-size: 11px; font-weight: 450; }
+.estilos-extra-lista a:hover, .estilos-extra-lista a.on { background: var(--papel); color: var(--tinta); }
+@media (max-width: 560px) {
+  .seletor-estilos-modelo { align-items: flex-start; flex-direction: column; }
+  .estilos-sel { max-width: 100%; flex-wrap: wrap; border-radius: 16px; }
+  .estilos-sel a { padding: 7px 11px; font-size: 13px; }
+  .estilos-extra-lista { grid-template-columns: 1fr; max-height: 55vh; overflow-y: auto; }
+}
