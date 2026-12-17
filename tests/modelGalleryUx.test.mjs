@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync("src/components/GaleriaFiltro.tsx", "utf8");
+const page = readFileSync("src/app/modelos/page.tsx", "utf8");
 
 test("a galeria normaliza acentos e maiúsculas na pesquisa", () => {
   assert.match(source, /toLocaleLowerCase\("pt-PT"\)/);
@@ -33,4 +34,13 @@ test("a galeria filtra atividade e direção visual de forma independente", () =
 test("a galeria permite pesquisar também pelo nome do estilo", () => {
   assert.match(source, /Pesquisar atividade, serviço ou estilo/);
   assert.match(source, /setEstiloAtivo\("todos"\)/);
+});
+
+
+test("a galeria apresenta todas as combinações atividade × estilo", () => {
+  assert.match(page, /NEGOCIOS\.flatMap/);
+  assert.match(page, /ESTILOS\.map/);
+  assert.match(page, /totalModelos = NEGOCIOS\.length \* ESTILOS\.length/);
+  assert.match(page, /data-estilo=\{estilo\.id\}/);
+  assert.match(page, /key=\{\`\$\{negocio\.id\}-\$\{estilo\.id\}\`\}/);
 });
