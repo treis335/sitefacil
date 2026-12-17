@@ -329,6 +329,24 @@ export const MODELOS_DESTAQUE = {
     nome: "Obra de confiança",
     descricao: "Apresentação clássica, serviços claros e percurso de confiança.",
   },
+  mecanico: {
+    estilo: "moderno",
+    layout: "workshop",
+    nome: "Oficina de confiança",
+    descricao: "Visual de oficina contemporânea, especialidades bem organizadas e marcação simples.",
+  },
+  eletricista: {
+    estilo: "minimal",
+    layout: "technical",
+    nome: "Instalação inteligente",
+    descricao: "Apresentação técnica, serviços identificáveis e contacto rápido para intervenções.",
+  },
+  limpezas: {
+    estilo: "minimal",
+    layout: "care",
+    nome: "Limpeza com cuidado",
+    descricao: "Visual luminoso, ambiente cuidado e serviços apresentados com clareza.",
+  },
 } as const;
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
