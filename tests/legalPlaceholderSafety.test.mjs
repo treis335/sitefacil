@@ -66,7 +66,7 @@ test("a Política de Cookies separa cookies de armazenamento local e reflete os 
 
 test("o consentimento expira após 12 meses e não é renovado em cada visita", () => {
   const consentimento = ler("src/components/Consentimento.tsx");
-  assert.ok(consentimento.includes("CONSENTIMENTO_MS = 365 * 24 * 60 * 60 * 1000"));
+  assert.ok(consentimento.includes("DURACAO_CONSENTIMENTO_MS = 365 * 24 * 60 * 60 * 1000"));
   assert.ok(consentimento.includes("expiraEm <= Date.now()"));
   assert.ok(consentimento.includes("localStorage.removeItem(\"sf_consent\")"));
   assert.ok(consentimento.includes("Max-Age=0"));
