@@ -104,7 +104,7 @@ Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos mo
 - [x] Terceira fornada P1: Cabeleireiro, Barbearia e Estética, com layouts próprios (`salon`, `barber`, `studio`).
 - [x] Quarta fornada: Restaurante, Imobiliária e Pintor, com layouts próprios (`dining`, `property`, `craft`).
 - [x] Quinta fornada: Jardinagem, Lavandaria e Personal Trainer, com layouts próprios (`landscape`, `laundry`, `fitness`).
-- [ ] Construir os restantes modelos do catálogo: Pastelaria e Vendas Diretas.
+- [x] Construir os restantes modelos P1: Pastelaria (bakery) e Vendas Diretas (catalog), com composições próprias.
 - [ ] Garantir diferenças reais de layout, não apenas de paleta.
 - [ ] Completar imagens, conteúdo, navegação, CTA e estados sem conteúdo opcional.
 - [ ] Rever acessibilidade e desempenho.
@@ -155,7 +155,8 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 | Terceira fornada de 3 modelos | Implementado | Cabeleireiro/salon, Barbearia/barber e Estética/studio; três composições novas; revisão visual desktop/mobile pendente |
 | Quarta fornada de 3 modelos | Implementado | Restaurante/dining, Imobiliária/property e Pintor/craft; três composições novas; revisão visual desktop/mobile pendente |
 | Quinta fornada de 3 modelos | Implementado | Jardinagem/landscape, Lavandaria/laundry e Personal Trainer/fitness; três composições novas; revisão visual desktop/mobile pendente |
-| Direções estruturais reutilizáveis | Implementado | Quinze layouts de referência no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
+| Sexta fornada de 2 modelos P1 | Implementado | Pastelaria/bakery e Vendas Diretas/catalog; revisão visual desktop/mobile pendente |
+| Direções estruturais reutilizáveis | Implementado | Dezassete layouts de referência no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
 | Restantes modelos individuais do catálogo | Por fazer | Continuar em fornadas de três, seguindo prioridades P1/P2 |
 | Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
 
@@ -187,3 +188,10 @@ Antes de alterar modelos:
 - Foram verificadas as 17 rotas de demonstração no deployment de pré-visualização: resposta HTTP 200, identidade do estilo inicial esperada, imagem de hero presente e seletor de estilos disponível.
 - Foram também verificadas as dez variantes de estilo na lavandaria: cada uma conserva o respetivo identificador visual, hero com imagem, título e seletor.
 - Esta verificação é de renderização/estrutura servida pelo Next.js; não equivale à revisão visual manual em desktop e mobile. Essa checklist mantém-se pendente.
+
+
+## Sexta fornada — Pastelaria e Vendas Diretas (17/12/2026)
+- Implementado bakery para Pastelaria: hero editorial quente com tipografia serifada, vitrine de imagens e galeria em primeiro plano; serviços e contacto mantêm-se editáveis.
+- Implementado catalog para Vendas Diretas: hero de consultoria, grelha de categorias/produtos e CTA de contacto. Não apresenta checkout nem disponibilidade fictícia; pedidos continuam por contacto direto.
+- Os dois layouts usam os IDs de estilo existentes (elegante e moderno) e são resolvidos por atividade + estilo, sem alterar dados persistidos.
+- Testes de composição e auditoria de templates atualizados. A revisão visual manual desktop/mobile continua pendente.
