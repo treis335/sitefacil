@@ -42,5 +42,5 @@ test("a galeria apresenta todas as combinações atividade × estilo", () => {
   assert.match(page, /ESTILOS\.map/);
   assert.match(page, /totalModelos = NEGOCIOS\.length \* ESTILOS\.length/);
   assert.match(page, /data-estilo=\{estilo\.id\}/);
-  assert.ok(page.includes(String.raw`key={`${negocio.id}-${estilo.id}`}`));
+  assert.ok(page.includes("key={`${negocio.id}-${estilo.id}`}"));
 });
