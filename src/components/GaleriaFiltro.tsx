@@ -17,16 +17,21 @@ export default function GaleriaFiltro({
   titulo,
   sub,
   tipos,
+  estilos,
   inicial,
+  estiloInicial = "todos",
   children,
 }: {
   titulo: string;
   sub: string;
   tipos: Filtro[];
+  estilos: Filtro[];
   inicial: string;
+  estiloInicial?: string;
   children: React.ReactNode;
 }) {
   const [ativo, setAtivo] = useState(inicial);
+  const [estiloAtivo, setEstiloAtivo] = useState(estiloInicial);
   const [pesquisa, setPesquisa] = useState("");
 
   const todos = useMemo(
@@ -41,22 +46,26 @@ export default function GaleriaFiltro({
       const props = child.props as {
         "data-grupos"?: string;
         "data-busca"?: string;
+        "data-estilo"?: string;
       };
       const grupos = (props["data-grupos"] ?? "").split(/\s+/);
       const correspondeGrupo = ativo === "todos" || grupos.includes(ativo);
+      const correspondeEstilo = estiloAtivo === "todos" || props["data-estilo"] === estiloAtivo;
       const correspondeTexto =
         !termo || normalizarPesquisa(props["data-busca"] ?? "").includes(termo);
 
-      return correspondeGrupo && correspondeTexto;
+      return correspondeGrupo && correspondeEstilo && correspondeTexto;
     });
-  }, [todos, ativo, pesquisa]);
+  }, [todos, ativo, estiloAtivo, pesquisa]);
 
   const filtroAtivo = tipos.find((tipo) => tipo.id === ativo)?.nome;
-  const temFiltros = ativo !== "todos" || pesquisa.trim().length > 0;
+  const nomeEstilo = estilos.find((estilo) => estilo.id === estiloAtivo)?.nome;
+  const temFiltros = ativo !== "todos" || estiloAtivo !== "todos" || pesquisa.trim().length > 0;
 
   function limparFiltros() {
     setPesquisa("");
     setAtivo("todos");
+    setEstiloAtivo("todos");
   }
 
   return (
@@ -64,7 +73,7 @@ export default function GaleriaFiltro({
       <PageHero titulo={titulo} sub={sub}>
         <div className="modelos-controlos">
           <label className="modelos-pesquisa" htmlFor="pesquisa-modelos">
-            <span className="sr-only">Pesquisar atividade ou serviço</span>
+            <span className="sr-only">Pesquisar atividade, serviço ou estilo</span>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="10.8" cy="10.8" r="6.8" />
               <path d="m16 16 5 5" />
@@ -77,7 +86,7 @@ export default function GaleriaFiltro({
               onKeyDown={(e) => {
                 if (e.key === "Escape") setPesquisa("");
               }}
-              placeholder="Ex.: mecânico, unhas, canalização…"
+              placeholder="Ex.: mecânico, unhas, canalização, editorial…"
               autoComplete="off"
               aria-controls="modelos-resultados"
               aria-describedby="modelos-ajuda"
@@ -96,30 +105,27 @@ export default function GaleriaFiltro({
           <span id="modelos-ajuda" className="sr-only">
             A pesquisa não distingue maiúsculas nem acentos. Prima Escape para limpar.
           </span>
-          <div
-            className="chips-filtro"
-            role="group"
-            aria-label="Filtrar modelos por atividade"
-          >
-            <button
-              type="button"
-              className={ativo === "todos" ? "on" : ""}
-              aria-pressed={ativo === "todos"}
-              onClick={() => setAtivo("todos")}
-            >
-              Todos
-            </button>
-            {tipos.map((tipo) => (
-              <button
-                type="button"
-                key={tipo.id}
-                className={ativo === tipo.id ? "on" : ""}
-                aria-pressed={ativo === tipo.id}
-                onClick={() => setAtivo(tipo.id)}
-              >
-                {tipo.nome}
-              </button>
-            ))}
+          <div className="modelos-filtro-bloco">
+            <span className="modelos-filtro-label">Atividade</span>
+            <div className="chips-filtro" role="group" aria-label="Filtrar modelos por atividade">
+              <button type="button" className={ativo === "todos" ? "on" : ""} aria-pressed={ativo === "todos"} onClick={() => setAtivo("todos")}>Todas</button>
+              {tipos.map((tipo) => (
+                <button type="button" key={tipo.id} className={ativo === tipo.id ? "on" : ""} aria-pressed={ativo === tipo.id} onClick={() => setAtivo(tipo.id)}>
+                  {tipo.nome}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="modelos-filtro-bloco">
+            <span className="modelos-filtro-label">Direção visual</span>
+            <div className="chips-filtro modelos-estilos-filtro" role="group" aria-label="Filtrar modelos por estilo visual">
+              <button type="button" className={estiloAtivo === "todos" ? "on" : ""} aria-pressed={estiloAtivo === "todos"} onClick={() => setEstiloAtivo("todos")}>Todos os estilos</button>
+              {estilos.map((estilo) => (
+                <button type="button" key={estilo.id} className={estiloAtivo === estilo.id ? "on" : ""} aria-pressed={estiloAtivo === estilo.id} onClick={() => setEstiloAtivo(estilo.id)}>
+                  {estilo.nome}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </PageHero>
@@ -128,20 +134,15 @@ export default function GaleriaFiltro({
         <div className="wrap">
           <div className="modelos-resultado">
             <span role="status" aria-live="polite" aria-atomic="true">
-              {cartoes.length} {cartoes.length === 1 ? "atividade encontrada" : "atividades encontradas"}
+              {cartoes.length} {cartoes.length === 1 ? "modelo encontrado" : "modelos encontrados"}
             </span>
             {temFiltros && (
               <span className="modelos-filtro-resumo">
                 {filtroAtivo ? ` · ${filtroAtivo}` : ""}
+                {nomeEstilo ? ` · ${nomeEstilo}` : ""}
                 {pesquisa.trim() ? ` · “${pesquisa.trim()}”` : ""}
                 {" "}
-                <button
-                  type="button"
-                  onClick={limparFiltros}
-                  style={{ border: 0, background: "transparent", color: "inherit", textDecoration: "underline", cursor: "pointer", font: "inherit", padding: 0 }}
-                >
-                  Limpar filtros
-                </button>
+                <button type="button" onClick={limparFiltros} className="modelos-limpar">Limpar filtros</button>
               </span>
             )}
           </div>
@@ -151,18 +152,9 @@ export default function GaleriaFiltro({
               <div className="cartoes galeria">{cartoes}</div>
             ) : (
               <div className="modelos-vazio">
-                <strong>Não encontrámos essa atividade.</strong>
-                <p>
-                  Experimente pesquisar por outra palavra ou escolha uma das
-                  categorias disponíveis.
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-sec"
-                  onClick={limparFiltros}
-                >
-                  Ver todos os modelos
-                </button>
+                <strong>Não encontrámos modelos com estes critérios.</strong>
+                <p>Experimente outra pesquisa ou combine uma atividade com outro estilo visual.</p>
+                <button type="button" className="btn btn-sec" onClick={limparFiltros}>Ver todos os modelos</button>
               </div>
             )}
           </div>
