@@ -151,6 +151,12 @@ const curatedEnd = negocios.indexOf("\n};", curatedStart);
 const curatedSource = curatedStart >= 0 && curatedEnd >= 0 ? negocios.slice(curatedStart, curatedEnd) : "";
 const curatedEntries = [...curatedSource.matchAll(/^\s+("[^"]+"|[a-z-]+): \[([^\]]+)\],?$/gm)];
 const curatedCount = curatedEntries.reduce((total, [, , styles]) => total + [...styles.matchAll(/"[^"]+"/g)].length, 0);
+const curatedUnknownStyles = curatedEntries.flatMap(([, , styles]) =>
+  [...styles.matchAll(/"([^"]+)"/g)].map(([, style]) => style).filter((style) => !styleIds.includes(style))
+);
+if (curatedUnknownStyles.length) {
+  throw new Error(`A curadoria referencia estilos inexistentes: ${[...new Set(curatedUnknownStyles)].join(", ")}.`);
+}
 if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length !== 3)) {
   throw new Error("A curadoria deve definir exatamente três modelos para cada atividade.");
 }
