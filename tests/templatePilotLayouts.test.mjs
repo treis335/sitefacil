@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const negocios = readFileSync("src/lib/negocios.ts", "utf8");
+const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
+const css = readFileSync("src/app/globals.css", "utf8");
+const gallery = readFileSync("src/app/modelos/page.tsx", "utf8");
+const comparator = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
+
+const pilots = [
+  { business: "canalizador", style: "moderno", layout: "conversion", title: "Assistência imediata" },
+  { business: "fotografia", style: "luxo", layout: "editorial", title: "Portefólio editorial" },
+  { business: "construcao", style: "elegante", layout: "classic", title: "Obra de confiança" },
+];
+
+test("os três modelos-piloto têm atividade, estilo, layout e nome próprios", () => {
+  for (const pilot of pilots) {
+    const entry = new RegExp(`${pilot.business}:\\s*\\{[\\s\\S]*?estilo: "${pilot.style}"[\\s\\S]*?layout: "${pilot.layout}"[\\s\\S]*?nome: "${pilot.title}"`);
+    assert.match(negocios, entry);
+  }
+});
+
+test("o renderer resolve o modelo pela atividade e estilo sem exigir um novo campo persistido", () => {
+  assert.match(siteView, /getModeloDestaque\\(tipo\\.id, estilo\\)/);
+  assert.match(siteView, /data-layout=\\{layoutModelo\\}/);
+  assert.match(siteView, /ordemPorLayout\\[layoutModelo\\]/);
+  assert.match(siteView, /\\?\\? "base"/);
+});
+
+test("cada modelo tem direção de arte desktop e mobile própria", () => {
+  for (const pilot of pilots) {
+    assert.ok(css.includes(`.site[data-layout="${pilot.layout}"] .st-hero`));
+  }
+  assert.match(css, /@media \\(max-width: 899px\\)[\\s\\S]*?data-layout="conversion"/);
+  assert.match(css, /data-layout="editorial"[\\s\\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="classic"[\\s\\S]*?st-sec-servicos/);
+});
+
+test("os nomes dos modelos-piloto aparecem na galeria e no comparador", () => {
+  assert.match(gallery, /getModeloDestaque/);
+  assert.match(gallery, /nomeModelo/);
+  assert.match(comparator, /getModeloDestaque/);
+  for (const pilot of pilots) assert.ok(negocios.includes(pilot.title));
+});
