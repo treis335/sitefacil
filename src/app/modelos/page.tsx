@@ -75,7 +75,7 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
       <main>
         <GaleriaFiltro
           titulo="Um design à altura do seu negócio."
-          sub={`${totalModelos} modelos selecionados para ${NEGOCIOS.length} atividades profissionais. Três propostas por setor, escolhidas para valorizar cada tipo de negócio.`}
+          sub={`${totalModelos} opções selecionadas para ${NEGOCIOS.length} atividades profissionais. Três propostas visuais por setor, escolhidas para valorizar cada tipo de negócio.`}
           tipos={FILTROS}
           estilos={ESTILOS_RECOMENDADOS.map(({ id, nome }) => ({ id, nome }))}
           inicial={inicial}
