@@ -401,6 +401,18 @@ export const MODELOS_DESTAQUE = {
     nome: "Treino à medida",
     descricao: "Apresentação energética, acompanhamento pessoal e chamada à marcação desde o primeiro ecrã.",
   },
+  pastelaria: {
+    estilo: "elegante",
+    layout: "bakery",
+    nome: "Pastelaria artesanal",
+    descricao: "Vitrine visual de produtos, ambiente acolhedor e informação prática para visitar ou encomendar.",
+  },
+  "vendas-diretas": {
+    estilo: "moderno",
+    layout: "catalog",
+    nome: "Catálogo pessoal",
+    descricao: "Categorias e sugestões em primeiro plano, com aconselhamento e encomenda por contacto direto.",
+  },
 } as const;
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
