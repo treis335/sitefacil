@@ -169,7 +169,7 @@ for (const className of sectionClasses) {
   if (!siteView.includes(className)) throw new Error(`A secção ${className} não tem identificador para composição editorial.`);
 }
 const orderBlock = siteView.match(/const ordemSecoes: Record<string, \(keyof typeof secoes\)\[]> = \{([\s\S]*?)\n  \};/);
-if (!orderBlock || !siteView.includes("ordemSecoes[estilo].map")) throw new Error("Falta a composição editorial renderizada na ordem do DOM.");
+if (!orderBlock || !siteView.includes("ordemAtiva.map") || !siteView.includes("ordemAtiva.filter")) throw new Error("Falta a composição editorial renderizada na ordem do DOM.");
 const parsedOrders = [...orderBlock[1].matchAll(/^\s+([a-z]+): \[([^\]]+)\],?$/gm)];
 if (parsedOrders.length !== styleIds.length) throw new Error("A ordem editorial não está definida para todos os estilos.");
 const normalizedOrders = parsedOrders.map(([, id, items]) => {
@@ -179,7 +179,7 @@ const normalizedOrders = parsedOrders.map(([, id, items]) => {
 });
 if (new Set(normalizedOrders).size !== styleIds.length) throw new Error("Existem estilos com percursos editoriais repetidos.");
 if (!/id="sobre" className="st-sec st-sec-sobre"/.test(siteView)) throw new Error("A secção Sobre não pode ser reordenada no fluxo editorial.");
-if (!siteView.includes("const navItens = ordemSecoes[estilo].filter") || !siteView.includes("navItens.map((secao)")) {
+if (!siteView.includes("const ordemPorFamilia: Record<string") || !siteView.includes("FAMILIA_TEMPLATE") || !negocios.includes("export const FAMILIA_TEMPLATE") || !siteView.includes("const navItens = ordemAtiva.filter") || !siteView.includes("navItens.map((secao)")) {
   throw new Error("A navegação não acompanha a sequência editorial de cada estilo.");
 }
 const pesosTipograficos = [
