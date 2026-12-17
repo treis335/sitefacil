@@ -7,6 +7,7 @@ import {
   NOVOS,
   MAIS_USADOS,
   BOM_PARA,
+  getModeloDestaque,
 } from "@/lib/negocios";
 import { MARCA } from "@/lib/config";
 import Topo from "@/components/Topo";
@@ -38,8 +39,11 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
     );
     return estilosDoNegocio.map((estilo) => {
       const novo = NOVOS.includes(negocio.id);
+      const modelo = getModeloDestaque(negocio.id, estilo.id);
+      const nomeModelo = modelo?.nome ?? `${negocio.nome} ${estilo.nome}`;
+      const descricaoModelo = modelo?.descricao ?? estilo.desc;
       const grupos = [grupoDe(negocio.id), novo ? "novos" : "", MAIS_USADOS.includes(negocio.id) ? "usados" : ""].filter(Boolean).join(" ");
-      const pesquisa = `${negocio.nome} ${BOM_PARA[negocio.id] ?? negocio.nome} ${estilo.nome} ${estilo.desc}`;
+      const pesquisa = `${negocio.nome} ${BOM_PARA[negocio.id] ?? negocio.nome} ${nomeModelo} ${estilo.nome} ${descricaoModelo}`;
       const href = `/modelo/${negocio.id}?estilo=${estilo.id}`;
 
       return (
@@ -50,7 +54,7 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
           data-grupos={grupos}
           data-estilo={estilo.id}
           data-busca={pesquisa.toLocaleLowerCase("pt-PT")}
-          aria-label={`Ver modelo ${estilo.nome} para ${negocio.nome}`}
+          aria-label={`Ver modelo ${nomeModelo} para ${negocio.nome}`}
         >
           <div className="cart-img">
             <div className="cart-browser-bar" aria-hidden="true"><i /><i /><i /><span>Pré-visualização</span></div>
@@ -58,10 +62,10 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
             {novo && <i className="cart-novo">Novo setor</i>}
           </div>
           <div className="cart-info">
-            <div className="cart-meta"><span>{negocio.nome}</span><span>{estilo.nome}</span></div>
-            <strong>{negocio.nome} <em className="cart-tag">{estilo.nome}</em></strong>
+            <div className="cart-meta"><span>{negocio.nome}</span><span>{modelo ? "Novo modelo" : estilo.nome}</span></div>
+            <strong>{nomeModelo} <em className="cart-tag">{modelo ? "Novo" : estilo.nome}</em></strong>
             <small className="cart-para">Bom para: {BOM_PARA[negocio.id] ?? negocio.nome}</small>
-            <span className="cart-estilos">{estilo.desc}</span>
+            <span className="cart-estilos">{descricaoModelo}</span>
             <span className="cart-cta">Explorar este modelo <b aria-hidden="true">→</b></span>
           </div>
         </Link>
