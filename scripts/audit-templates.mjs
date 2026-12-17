@@ -163,7 +163,7 @@ if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
   throw new Error("A galeria não respeita a curadoria de modelos e os filtros independentes.");
 }
 if (curatedCount > 60 || curatedCount < 50) {
-  throw new Error(\`A galeria curada deve conter entre 50 e 60 modelos; encontrados: \${curatedCount}.\`);
+  throw new Error(`A galeria curada deve conter entre 50 e 60 modelos; encontrados: ${curatedCount}.`);
 }
 const totalTemplateCombinations = curatedCount;
 
