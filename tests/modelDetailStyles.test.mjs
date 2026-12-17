@@ -36,3 +36,16 @@ test("a abertura sem query respeita o modelo de destaque ou a primeira recomenda
   assert.match(page, /const estiloInicial = modeloDestaque\?\.estilo \?\? recomendados\[0\]/);
   assert.match(page, /query\.estilo \? getEstilo\(query\.estilo\) : getEstilo\(estiloInicial\)/);
 });
+
+test("os estilos dos modelos de destaque também pertencem à curadoria recomendada", () => {
+  const section = negocios.slice(negocios.indexOf("MODELOS_RECOMENDADOS"), negocios.indexOf("ESTILOS_RECOMENDADOS"));
+  const destaque = negocios.slice(negocios.indexOf("MODELOS_DESTAQUE"));
+  const recomendados = new Map([...section.matchAll(/([\w-]+): \[([^\]]+)\]/g)].map((match) => [
+    match[1],
+    [...match[2].matchAll(/"([^"]+)"/g)].map((item) => item[1]),
+  ]));
+  const modelos = [...destaque.matchAll(/([\w-]+): \{\s*estilo: "([^"]+)"/g)];
+  for (const [, tipo, estilo] of modelos) {
+    assert.ok(recomendados.get(tipo)?.includes(estilo), `O destaque de ${tipo} usa ${estilo}, que não está recomendado`);
+  }
+});
