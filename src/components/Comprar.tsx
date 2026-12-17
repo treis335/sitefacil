@@ -5,11 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getTipo } from "@/lib/negocios";
 import { PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL, siteUrl } from "@/lib/config";
+import { lerConsentimentoLocal } from "@/lib/consentimento";
 import { slugify, estadoLocal, MENSAGENS_ENDERECO, type EstadoEndereco } from "@/lib/subdominio";
 
 const lerRef = () => {
   try {
-    if (localStorage.getItem("sf_consent") !== "all") return "";
+    if (lerConsentimentoLocal(localStorage.getItem("sf_consent"))?.escolha !== "all") return "";
     const r = JSON.parse(localStorage.getItem("sf_ref") ?? "null");
     return r && Date.now() - r.t < 30 * 864e5 ? String(r.c) : "";
   } catch { return ""; }
