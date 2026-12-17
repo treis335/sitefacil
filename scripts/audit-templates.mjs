@@ -147,12 +147,12 @@ const missingFamilies = businessIds.filter((id) => !familySource.includes(id + "
 if (missingFamilies.length) throw new Error(`Atividades sem família de layout: ${missingFamilies.join(", ")}`);
 
 const curatedStart = negocios.indexOf("export const MODELOS_RECOMENDADOS");
-const curatedEnd = negocios.indexOf("\\n};", curatedStart);
+const curatedEnd = negocios.indexOf("\n};", curatedStart);
 const curatedSource = curatedStart >= 0 && curatedEnd >= 0 ? negocios.slice(curatedStart, curatedEnd) : "";
-const curatedEntries = [...curatedSource.matchAll(/^\\s+("[^"]+"|[a-z-]+): \\[([^\\]]+)\\],?$/gm)];
+const curatedEntries = [...curatedSource.matchAll(/^\s+("[^"]+"|[a-z-]+): \[([^\]]+)\],?$/gm)];
 const curatedCount = curatedEntries.reduce((total, [, , styles]) => total + [...styles.matchAll(/"[^"]+"/g)].length, 0);
-if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length < 3)) {
-  throw new Error("A curadoria deve definir pelo menos três modelos para cada atividade.");
+if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length !== 3)) {
+  throw new Error("A curadoria deve definir exatamente três modelos para cada atividade.");
 }
 if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
     !modelosPage.includes("MODELOS_RECOMENDADOS[negocio.id]") ||
@@ -163,7 +163,7 @@ if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
   throw new Error("A galeria não respeita a curadoria de modelos e os filtros independentes.");
 }
 if (curatedCount > 60 || curatedCount < 50) {
-  throw new Error(`A galeria curada deve conter entre 50 e 60 modelos; encontrados: ${curatedCount}.`);
+  throw new Error(\`A galeria curada deve conter entre 50 e 60 modelos; encontrados: \${curatedCount}.\`);
 }
 const totalTemplateCombinations = curatedCount;
 
