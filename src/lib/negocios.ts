@@ -280,3 +280,30 @@ export const FAMILIA_TEMPLATE: Record<string, "tecnico" | "servicos" | "beleza" 
   personal: "consultoria",
   "vendas-diretas": "consultoria",
 };
+
+
+// Curadoria inicial: três modelos recomendados por atividade, escolhidos entre quatro estilos.
+// Os restantes estilos continuam disponíveis para sites existentes e futuras experiências.
+export const MODELOS_RECOMENDADOS: Record<string, readonly string[]> = {
+  lavandaria: ["moderno", "elegante", "minimal"],
+  construcao: ["moderno", "minimal", "elegante"],
+  mecanico: ["moderno", "minimal", "luxo"],
+  pintor: ["elegante", "minimal", "moderno"],
+  cabeleireiro: ["elegante", "luxo", "moderno"],
+  canalizador: ["moderno", "minimal", "elegante"],
+  eletricista: ["moderno", "minimal", "elegante"],
+  restaurante: ["elegante", "luxo", "moderno"],
+  jardinagem: ["natureza", "minimal", "elegante"],
+  limpezas: ["minimal", "moderno", "elegante"],
+  barbearia: ["luxo", "moderno", "minimal"],
+  estetica: ["elegante", "luxo", "minimal"],
+  personal: ["moderno", "minimal", "elegante"],
+  imobiliaria: ["elegante", "luxo", "minimal"],
+  fotografia: ["luxo", "elegante", "minimal"],
+  pastelaria: ["elegante", "moderno", "luxo"],
+  "vendas-diretas": ["moderno", "elegante", "minimal"],
+};
+
+export const ESTILOS_RECOMENDADOS = ESTILOS.filter((estilo) =>
+  ["moderno", "elegante", "minimal", "luxo"].includes(estilo.id),
+);
