@@ -2,10 +2,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { lerConsentimentoLocal, type EscolhaConsentimento, type RegistoConsentimento } from "@/lib/consentimento";
+import { DURACAO_CONSENTIMENTO_MS, lerConsentimentoLocal, type EscolhaConsentimento, type RegistoConsentimento } from "@/lib/consentimento";
 
 const RAIZ = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "";
-const CONSENTIMENTO_MS = 365 * 24 * 60 * 60 * 1000;
 const cookieConsentimento = (valor: EscolhaConsentimento, expiraEm: number) => {
   const maxAge = Math.max(0, Math.floor((expiraEm - Date.now()) / 1000));
   const seguro = window.location.protocol === "https:" ? "; Secure" : "";
@@ -71,7 +70,7 @@ export default function Consentimento() {
     try {
       const escolha: EscolhaConsentimento = tudo ? "all" : "essencial";
       const criadoEm = Date.now();
-      const expiraEm = criadoEm + CONSENTIMENTO_MS;
+      const expiraEm = criadoEm + DURACAO_CONSENTIMENTO_MS;
       const registo: RegistoConsentimento = { versao: 1, escolha, criadoEm, expiraEm };
       localStorage.setItem("sf_consent", JSON.stringify(registo));
       cookieConsentimento(escolha, expiraEm);
