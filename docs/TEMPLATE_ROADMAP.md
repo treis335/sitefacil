@@ -171,3 +171,11 @@ Antes de alterar modelos:
 7. Preservar dados e compatibilidade de sites já publicados.
 
 **Regra final:** qualidade e diferenciação acima da quantidade. A meta inicial é uma galeria curta, clara e convincente — não um contador elevado de combinações.
+
+
+## Organização da galeria — decisão de UX (17/12/2026)
+- A galeria principal apresenta cada atividade uma única vez.
+- A seleção segue a hierarquia atividade → estilos disponíveis; nunca criar um cartão de galeria por combinação atividade/estilo.
+- Depois de selecionar uma atividade, apresentar as três propostas visuais dessa atividade lado a lado, cada uma com pré-visualização e ligação à demonstração.
+- A curadoria mantém 51 combinações (17 atividades × 3 estilos), mas a navegação principal é agrupada por atividade.
+- A rota `/modelos?tipo=<atividade>` pode abrir a atividade já selecionada.
