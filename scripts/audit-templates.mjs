@@ -170,7 +170,7 @@ if (!estilosPorAtividade.includes("estilos.map") || !estilosPorAtividade.include
 }
 
 const sectionClasses = ["st-sec-vantagens", "st-sec-servicos", "st-sec-como", "st-sec-sobre", "st-sec-galeria", "st-sec-faq", "st-sec-cta", "st-sec-contacto"];
-if (!siteView.includes("st-layout-\\u0024{estilo}") || !siteView.includes("data-familia={familiaTemplate}")) throw new Error("A raiz do site não recebe a direção editorial do estilo e do setor.");
+if (!siteView.includes("st-layout-${estilo}") || !siteView.includes("data-familia={familiaTemplate}")) throw new Error("A raiz do site não recebe a direção editorial do estilo e do setor.");
 for (const className of sectionClasses) {
   if (!siteView.includes(className)) throw new Error(`A secção ${className} não tem identificador para composição editorial.`);
 }
