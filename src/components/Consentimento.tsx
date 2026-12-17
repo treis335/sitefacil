@@ -70,8 +70,9 @@ export default function Consentimento() {
   async function escolher(tudo: boolean) {
     try {
       const escolha: EscolhaConsentimento = tudo ? "all" : "essencial";
-      const expiraEm = Date.now() + CONSENTIMENTO_MS;
-      const registo: RegistoConsentimento = { versao: 1, escolha, expiraEm };
+      const criadoEm = Date.now();
+      const expiraEm = criadoEm + CONSENTIMENTO_MS;
+      const registo: RegistoConsentimento = { versao: 1, escolha, criadoEm, expiraEm };
       localStorage.setItem("sf_consent", JSON.stringify(registo));
       cookieConsentimento(escolha, expiraEm);
 
