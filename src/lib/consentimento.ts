@@ -3,6 +3,7 @@ export type EscolhaConsentimento = "all" | "essencial";
 export type RegistoConsentimento = {
   versao: 1;
   escolha: EscolhaConsentimento;
+  criadoEm: number;
   expiraEm: number;
 };
 
@@ -14,8 +15,12 @@ export function lerConsentimentoLocal(raw: string | null, agora = Date.now()): R
     if (
       registo.versao !== 1 ||
       (registo.escolha !== "all" && registo.escolha !== "essencial") ||
+      typeof registo.criadoEm !== "number" ||
+      !Number.isFinite(registo.criadoEm) ||
+      registo.criadoEm > agora ||
       typeof registo.expiraEm !== "number" ||
       !Number.isFinite(registo.expiraEm) ||
+      registo.expiraEm !== registo.criadoEm + 365 * 24 * 60 * 60 * 1000 ||
       registo.expiraEm <= agora
     ) return null;
     return registo as RegistoConsentimento;
