@@ -4829,3 +4829,53 @@ html.sf-in .topo-av-ph { display: inline-block; }
     transition: none !important;
   }
 }
+
+
+/* Galeria expandida: cada atividade aparece em todas as direções visuais. */
+.modelos-filtro-bloco { display:grid; gap:7px; margin-top:14px; }
+.modelos-filtro-label { color:#d5dfeb; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.ph .modelos-filtro-bloco .chips-filtro { margin-top:0; padding-bottom:7px; }
+.ph .modelos-estilos-filtro button.on { background:#fff; border-color:#fff; color:#142235; }
+.ph .modelos-estilos-filtro button:hover { border-color:#fff; }
+.modelos-limpar { border:0; padding:0; background:transparent; color:inherit; font:inherit; text-decoration:underline; cursor:pointer; }
+.modelos-limpar:focus-visible { outline:2px solid currentColor; outline-offset:3px; border-radius:3px; }
+.modelos-resultado { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; }
+.modelos-filtro-resumo { color:#52677d; font-size:13px; font-weight:500; }
+.cartoes.galeria { grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:22px; }
+.galeria .cart-neg { overflow:hidden; background:#fff; border:1px solid #dce4ec; border-radius:18px; box-shadow:0 7px 24px rgba(13,34,56,.055); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.galeria .cart-neg:hover,.galeria .cart-neg:focus-visible { transform:translateY(-5px); border-color:#8ba0b5; box-shadow:0 20px 44px rgba(13,34,56,.14); }
+.galeria .cart-img { position:relative; height:230px; overflow:hidden; background:#f4f6f8; }
+.galeria .cart-neg .mini { height:230px; border:0; background:#fff; }
+.galeria .cart-neg .mini-in { width:1000px!important; zoom:.32!important; }
+.galeria .cart-browser-bar { z-index:2; }
+.galeria .cart-info { display:flex; flex:1; flex-direction:column; gap:8px; padding:16px 18px 18px; }
+.galeria .cart-meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; color:#607286; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.galeria .cart-info strong { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:#132338; font-size:19px; line-height:1.25; }
+.galeria .cart-tag { margin:0; padding:4px 8px; border-radius:999px; background:#eef2f6; color:#40566c; font-size:11px; font-style:normal; font-weight:700; }
+.galeria .cart-para { min-height:38px; color:#42566b; font-size:13px; line-height:1.5; }
+.galeria .cart-estilos { color:#607286; font-size:12px; line-height:1.45; }
+.galeria .cart-cta { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:44px; margin-top:7px; padding:10px 13px; border-radius:10px; background:#142235; color:#fff; font-size:14px; font-weight:750; }
+.galeria .cart-cta b { font-size:20px; line-height:1; }
+.galeria .cart-novo { position:absolute; z-index:3; top:12px; right:12px; padding:5px 9px; border-radius:999px; background:#fff; color:#142235; box-shadow:0 3px 12px rgba(0,0,0,.12); font-size:10px; font-style:normal; font-weight:800; }
+.modelos-vazio { padding:48px 20px; border:1px dashed #9aaabd; border-radius:16px; background:#fff; text-align:center; }
+.modelos-vazio p { color:#52677d; }
+@media(max-width:600px) {
+  .mod-corpo { padding:24px 0 44px; }
+  .cartoes.galeria { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .galeria .cart-img,.galeria .cart-neg .mini { height:142px; }
+  .galeria .cart-neg .mini-in { zoom:.20!important; }
+  .galeria .cart-info { gap:6px; padding:12px; }
+  .galeria .cart-info strong { font-size:15px; }
+  .galeria .cart-para { min-height:0; font-size:11px; }
+  .galeria .cart-meta { font-size:9px; }
+  .galeria .cart-tag { font-size:9px; }
+  .galeria .cart-estilos { font-size:10px; }
+  .galeria .cart-cta { min-height:40px; padding:8px; font-size:11px; }
+}
+@media(max-width:370px) {
+  .cartoes.galeria { grid-template-columns:minmax(0,1fr); }
+  .galeria .cart-img,.galeria .cart-neg .mini { height:190px; }
+  .galeria .cart-neg .mini-in { zoom:.27!important; }
+}
+@media(min-width:1000px) { .galeria .cart-neg .mini-in { zoom:.34!important; } }
+@media(prefers-reduced-motion:reduce) { .galeria .cart-neg { transition:none; } }
