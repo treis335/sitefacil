@@ -140,6 +140,17 @@ if (!css.includes(".site .st-nav-mobile") || !css.includes("overscroll-behavior-
   throw new Error("A navegação mobile não tem scroll horizontal controlado ou foco visível.");
 }
 
+const totalTemplateCombinations = businessIds.length * styleIds.length;
+if (!modelosPage.includes("NEGOCIOS.flatMap") || !modelosPage.includes("ESTILOS.map") ||
+    !modelosPage.includes("data-estilo={estilo.id}") ||
+    !galeriaFiltro.includes("correspondeGrupo && correspondeEstilo && correspondeTexto") ||
+    !galeriaFiltro.includes("Filtrar modelos por estilo visual")) {
+  throw new Error("A galeria não apresenta ou não filtra todas as combinações de atividade e estilo.");
+}
+if (!modelosPage.includes("totalModelos = NEGOCIOS.length * ESTILOS.length")) {
+  throw new Error("O total de combinações da galeria não é calculado dinamicamente.");
+}
+
 if (!modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
   throw new Error("A página de modelos perdeu a pesquisa/filtros ou o comparador de estilos.");
 }
@@ -267,7 +278,7 @@ const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
 if (css.includes('"DM Sans"')) throw new Error("Foi encontrada uma fonte sem carregamento: DM Sans.");
 
-console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, galerias com 4 imagens, navegação e fontes validadas.`);
+console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, ${totalTemplateCombinations} combinações, galerias com 4 imagens, navegação e fontes validadas.`);
 
 
 const responsiveFinishes = [
