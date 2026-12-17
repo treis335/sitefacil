@@ -1,3 +1,5 @@
+export const DURACAO_CONSENTIMENTO_MS = 365 * 24 * 60 * 60 * 1000;
+
 export type EscolhaConsentimento = "all" | "essencial";
 
 export type RegistoConsentimento = {
@@ -20,7 +22,7 @@ export function lerConsentimentoLocal(raw: string | null, agora = Date.now()): R
       registo.criadoEm > agora ||
       typeof registo.expiraEm !== "number" ||
       !Number.isFinite(registo.expiraEm) ||
-      registo.expiraEm !== registo.criadoEm + 365 * 24 * 60 * 60 * 1000 ||
+      registo.expiraEm !== registo.criadoEm + DURACAO_CONSENTIMENTO_MS ||
       registo.expiraEm <= agora
     ) return null;
     return registo as RegistoConsentimento;
