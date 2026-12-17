@@ -6161,6 +6161,8 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site[data-layout="catalog"] .st-cta { background:linear-gradient(120deg,#4c1d95,#7c3aed); border-radius:24px; }
 .site[data-layout="catalog"] .st-rodape { background:#24143f; }
 @media (max-width:899px) {
+  .site[data-layout="bakery"].st-com-foto .st-hero-in { padding-top:46px !important; padding-bottom:64px !important; }
+  .site[data-layout="catalog"].st-com-foto .st-hero-in { padding-top:56px !important; padding-bottom:72px !important; }
   .site[data-layout="bakery"] .st-hero-in, .site[data-layout="catalog"] .st-hero-in { grid-template-columns:1fr; }
   .site[data-layout="bakery"] .st-hero-arte { max-width:520px; aspect-ratio:5/3.8; }
   .site[data-layout="bakery"] .st-gal { grid-template-columns:repeat(2,minmax(0,1fr)); }
