@@ -12,10 +12,12 @@ export default function EstilosPorAtividade({
   tipos,
   estilos,
   modelosPorAtividade,
+  tipoInicial,
 }: {
   tipos: Tipo[];
   estilos: readonly Estilo[];
   modelosPorAtividade: Record<string, readonly string[]>;
+  tipoInicial?: string;
 }) {
   const [tipoAtivo, setTipoAtivo] = useState(tipoInicial ?? tipos[0]?.id ?? "");
   const tipo = tipos.find((item) => item.id === tipoAtivo) ?? tipos[0];
@@ -29,9 +31,9 @@ export default function EstilosPorAtividade({
     <section className="sec l-escuro modelos-estilos" aria-labelledby="modelos-estilos-titulo">
       <div className="wrap">
         <div className="modelos-estilos-intro">
-          <span className="modelos-kicker">Personalize a escolha</span>
-          <h2>Três propostas. O seu negócio.</h2>
-          <p>Compare três propostas visuais selecionadas para a sua atividade. Cada proposta mantém um visual distinto sem o obrigar a percorrer dezenas de combinações.</p>
+          <span className="modelos-kicker">17 atividades · 3 estilos por atividade</span>
+          <h2 id="modelos-estilos-titulo">Primeiro o negócio. Depois o estilo.</h2>
+          <p>Cada atividade aparece uma única vez. Selecione o seu setor e compare lado a lado as três propostas visuais disponíveis.</p>
         </div>
         <div className="modelos-tipos" role="group" aria-label="Escolher atividade para comparar modelos">
           {tipos.map((item) => (
