@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTipo, getEstilo, ESTILOS, MODELOS_RECOMENDADOS } from "@/lib/negocios";
 import { PRECO } from "@/lib/config";
-import CentrarAtivo from "@/components/CentrarAtivo";
 import SiteView from "@/components/SiteView";
 import DispositivoToggle from "@/components/DispositivoToggle";
 
