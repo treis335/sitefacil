@@ -4,11 +4,45 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const RAIZ = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "";
-const guardarRef = (c: string) => { try { localStorage.setItem("sf_ref", JSON.stringify({ c, t: Date.now() })); } catch {} };
-const cookieConsentimento = (valor: "all" | "essencial") => {
-  const seguro = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `sf_consent=${valor}; Path=/; Max-Age=31536000; SameSite=Lax${seguro}`;
+const CONSENTIMENTO_MS = 365 * 24 * 60 * 60 * 1000;
+type EscolhaConsentimento = "all" | "essencial";
+type RegistoConsentimento = { versao: 1; escolha: EscolhaConsentimento; expiraEm: number };
+
+const lerConsentimento = (): RegistoConsentimento | null => {
+  try {
+    const raw = localStorage.getItem("sf_consent");
+    if (!raw) return null;
+    const registo = JSON.parse(raw) as Partial<RegistoConsentimento>;
+    if (
+      registo.versao !== 1 ||
+      (registo.escolha !== "all" && registo.escolha !== "essencial") ||
+      typeof registo.expiraEm !== "number" ||
+      !Number.isFinite(registo.expiraEm) ||
+      registo.expiraEm <= Date.now()
+    ) {
+      localStorage.removeItem("sf_consent");
+      return null;
+    }
+    return registo as RegistoConsentimento;
+  } catch {
+    try { localStorage.removeItem("sf_consent"); } catch {}
+    return null;
+  }
 };
+
+const cookieConsentimento = (valor: EscolhaConsentimento, expiraEm: number) => {
+  const maxAge = Math.max(0, Math.floor((expiraEm - Date.now()) / 1000));
+  const seguro = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `sf_consent=${valor}; Path=/; Max-Age=${maxAge}; SameSite=Lax${seguro}`;
+};
+
+const apagarCookieConsentimento = () => {
+  const seguro = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `sf_consent=; Path=/; Max-Age=0; SameSite=Lax${seguro}`;
+};
+
+const guardarRef = (c: string) => { try { localStorage.setItem("sf_ref", JSON.stringify({ c, t: Date.now() })); } catch {} };
+
 async function sincronizarReferencia(ref: string) {
   try {
     await fetch("/api/parceiro/referencia", {
@@ -19,7 +53,7 @@ async function sincronizarReferencia(ref: string) {
   } catch {}
 }
 
-// A referência só é enviada ao servidor depois de consentimento explícito.
+// A referência só é enviada ao servidor depois de consentimento explícito e válido.
 export default function Consentimento() {
   const path = usePathname();
   const [ver, setVer] = useState(false);
@@ -29,16 +63,28 @@ export default function Consentimento() {
     const h = window.location.hostname;
     const siteDeCliente = path.startsWith("/s/") || (!!RAIZ && h !== RAIZ && h !== "www." + RAIZ && h.endsWith("." + RAIZ));
     if (siteDeCliente) return;
+
     try {
       const r = new URLSearchParams(window.location.search).get("ref");
       const ref = r && /^[a-z0-9_-]{2,30}$/i.test(r) ? r.toLowerCase() : "";
-      const c = localStorage.getItem("sf_consent");
-      if (c === "all") {
-        cookieConsentimento("all");
-        if (ref) { guardarRef(ref); void sincronizarReferencia(ref); }
-      } else if (ref) setPendente(ref);
-      if (!c) setVer(true);
-    } catch {}
+      const registo = lerConsentimento();
+
+      if (registo) {
+        // Não prolongar a validade: o cookie recebe apenas o tempo restante na escolha original.
+        if (registo.escolha === "all" && ref) {
+          guardarRef(ref);
+          void sincronizarReferencia(ref);
+        }
+      } else {
+        apagarCookieConsentimento();
+        if (ref) setPendente(ref);
+        setVer(true);
+      }
+    } catch {
+      // Se o browser impedir o armazenamento, pedir novamente a escolha em vez de assumir consentimento.
+      setVer(true);
+    }
+
     const abrir = () => setVer(true);
     window.addEventListener("sf:cookies", abrir);
     return () => window.removeEventListener("sf:cookies", abrir);
@@ -46,8 +92,12 @@ export default function Consentimento() {
 
   async function escolher(tudo: boolean) {
     try {
-      localStorage.setItem("sf_consent", tudo ? "all" : "essencial");
-      cookieConsentimento(tudo ? "all" : "essencial");
+      const escolha: EscolhaConsentimento = tudo ? "all" : "essencial";
+      const expiraEm = Date.now() + CONSENTIMENTO_MS;
+      const registo: RegistoConsentimento = { versao: 1, escolha, expiraEm };
+      localStorage.setItem("sf_consent", JSON.stringify(registo));
+      cookieConsentimento(escolha, expiraEm);
+
       if (tudo && pendente) {
         guardarRef(pendente);
         await sincronizarReferencia(pendente);
@@ -60,7 +110,9 @@ export default function Consentimento() {
           body: JSON.stringify({ consentimento: false }),
         }).catch(() => {});
       }
-    } catch {}
+    } catch {
+      // Não guardar uma escolha parcialmente: o banner volta a aparecer na próxima visita.
+    }
     setVer(false);
   }
 
