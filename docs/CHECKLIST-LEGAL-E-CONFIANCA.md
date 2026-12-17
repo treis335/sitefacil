@@ -84,8 +84,12 @@ O código mantém `LEGAL_REVISAO_APROVADA = false`. O preenchimento dos dados de
 
 - Não essenciais só podem ser ativados após consentimento válido; “recusar” deve ser tão simples e visível como “aceitar”.
 - A escolha deve poder ser alterada e retirada, sem consentimento pré-selecionado nem dark patterns.
-- Auditoria técnica inicial: `sf_consent` é guardado em localStorage e também num cookie; `sf_ref` é escrito em localStorage após consentimento. A Política de Cookies atual identifica `sf_ref` na tabela de itens/cookies, pelo que a natureza exata do armazenamento e a descrição devem ser corrigidas.
-- Confirmar no código de toda a app o uso efetivo de `sf_rascunho_*`, `sf_admin`, cookies de sessão Supabase e quaisquer chaves adicionais, incluindo duração e finalidade.
+- Auditoria do código concluída nesta etapa: cookies identificados incluem `sf_consent`, `sf_ref`, `sf_admin`, `sf_next` e os cookies de sessão Supabase `sb-<project-ref>-auth-token` (possivelmente em blocos). A página `/cookies` separa estes cookies de outros mecanismos de armazenamento.
+- Armazenamento local identificado: `sf_consent`, `sf_ref`, `sf_u` e `sf_instalar_dispensado` em localStorage; `sf_rascunho_<tipo>` em sessionStorage; fotografias de rascunhos na IndexedDB `sf_rascunho`; e recursos estáticos em Cache Storage (`sf-v2-estaticos`).
+- A cache `sf_u` contém nome, email e perfil; o rascunho pode conter contactos e dados do negócio; IndexedDB pode conter fotografias. Alguns destes itens não têm expiração automática configurada. A Política de Privacidade deverá refletir estas categorias e a retenção real.
+- O service worker guarda apenas recursos estáticos, não HTML, APIs nem dados de conta; não é registado diretamente nas páginas `/s/`, `/embed/` ou subdomínios de clientes.
+- **Correção funcional pendente:** `sf_consent` tem `Max-Age` de um ano no cookie, mas a cópia `localStorage` não tem timestamp nem expiração; quando a pessoa regressa, a aplicação pode recriar o cookie enquanto a preferência local continuar guardada. A duração efetiva não é limitada a um ano. Implementar expiração verificável da preferência e novo pedido de consentimento após o prazo, antes da revisão final.
+- A inspeção em browser de produção continua pendente para confirmar cookies efetivamente emitidos, eventuais cookies de infraestrutura e validade efetiva dos cookies Supabase.
 - Referência nacional: https://diariodarepublica.pt/dr/detalhe/lei/41-2004-478857
 
 ### Regulamento dos Serviços Digitais — Regulamento (UE) 2022/2065 (DSA)
