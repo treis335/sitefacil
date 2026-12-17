@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Miniatura from "./Miniatura";
+import { getModeloDestaque } from "@/lib/negocios";
 
 type Tipo = { id: string; nome: string };
 type Estilo = { id: string; nome: string; desc: string };
@@ -50,7 +51,7 @@ export default function EstilosPorAtividade({
                 <div className="cart-browser-bar" aria-hidden="true"><i /><i /><i /><span>Pré-visualização</span></div>
                 <Miniatura tipoId={tipo.id} estilo={estilo.id} />
               </div>
-              <div><strong>{estilo.nome}</strong><span>{estilo.desc}</span><b>Ver demonstração <i aria-hidden="true">→</i></b></div>
+              <div><strong>{getModeloDestaque(tipo.id, estilo.id)?.nome ?? estilo.nome}</strong><span>{getModeloDestaque(tipo.id, estilo.id)?.descricao ?? estilo.desc}</span><b>Ver demonstração <i aria-hidden="true">→</i></b></div>
             </Link>
           ))}
         </div>
