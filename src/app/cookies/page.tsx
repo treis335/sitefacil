@@ -18,7 +18,7 @@ const seccoes: Seccao[] = [
 ];
 
 const linhasCookies: [string, string, string, string][] = [
-  ["sf_consent", "Preferências", "Regista a escolha entre armazenamento essencial e autorização para atribuição de parceiro. Também existe uma cópia em localStorage.", "Até 1 ano por cookie; é renovado ao regressar enquanto a preferência local existir. O localStorage não tem expiração automática."],
+  ["sf_consent", "Preferências", "Regista a escolha entre armazenamento essencial e autorização para atribuição de parceiro. Também existe uma cópia em localStorage.", "Até 1 ano a partir da escolha; não é renovado em visitas posteriores. A escolha local guarda a mesma data de expiração e é eliminada quando expira."],
   ["sf_ref", "Atribuição de parceiro — só após consentimento", "Código de referência usado para atribuir uma eventual compra ao parceiro que recomendou a plataforma. Cookie HttpOnly.", "30 dias"],
   ["sf_admin", "Autenticação de administração", "Sessão administrativa por palavra-passe. Cookie HttpOnly, SameSite=Lax e Secure em produção HTTPS.", "7 dias"],
   ["sf_next", "Fluxo de autenticação", "Destino interno seguro para regressar depois da autenticação Google. Cookie HttpOnly; eliminado no callback.", "Até 10 minutos"],
@@ -26,7 +26,7 @@ const linhasCookies: [string, string, string, string][] = [
 ];
 
 const linhasArmazenamento: [string, string, string, string][] = [
-  ["sf_consent", "localStorage", "Cópia da preferência de consentimento, consultada pelo banner.", "Sem expiração automática definida; removível nas definições do browser."],
+  ["sf_consent", "localStorage", "Registo versionado da escolha (essenciais ou todos) e da respetiva data de expiração.", "Até 1 ano a partir da escolha; a aplicação elimina o registo expirado e volta a pedir consentimento."],
   ["sf_ref", "localStorage", "Código do parceiro e data de registo, para atribuição apenas depois do consentimento. Referências com mais de 30 dias são ignoradas na utilização; a chave pode permanecer até ser substituída, recusada ou apagada.", "Sem expiração automática da chave."],
   ["sf_u", "localStorage", "Cache de nome, email e perfil da conta para apresentar rapidamente o menu. É apagada quando a sessão não existe ou quando a pessoa termina sessão; a cache só é considerada recente durante 2 minutos.", "Sem prazo de eliminação automático da chave."],
   ["sf_instalar_dispensado", "localStorage", "Lembra que a pessoa dispensou o convite para instalar a aplicação.", "Sem expiração automática definida."],
