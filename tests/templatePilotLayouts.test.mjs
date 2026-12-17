@@ -60,10 +60,10 @@ test("cada modelo tem direção de arte desktop e mobile própria", () => {
   assert.match(css, /data-layout="craft"[\s\S]*?st-sec-galeria/);
   assert.match(css, /data-layout="bakery"[\s\S]*?st-sec-galeria/);
   assert.match(css, /data-layout="catalog"[\s\S]*?st-serv/);
-  assert.ok(css.includes('.site[data-layout="bakery"].st-com-foto .st-hero-in') && css.includes("minmax(280px,1.1fr) !important"));
-  assert.ok(css.includes('.site[data-layout="catalog"].st-com-foto .st-hero-in') && css.includes("minmax(260px,.75fr) !important"));
-  assert.ok(css.includes('.site[data-layout="bakery"].st-com-foto .st-hero-in { padding-top:46px !important; padding-bottom:64px !important; }'));
-  assert.ok(css.includes('.site[data-layout="catalog"].st-com-foto .st-hero-in { padding-top:56px !important; padding-bottom:72px !important; }'));
+  assert.ok(css.includes('.site[data-layout="bakery"] .st-hero.st-com-foto .st-hero-in') && css.includes("minmax(280px,1.1fr) !important"));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-hero.st-com-foto .st-hero-in') && css.includes("minmax(260px,.75fr) !important"));
+  assert.ok(css.includes('.site[data-layout="bakery"] .st-hero.st-com-foto .st-hero-in { padding-top:46px !important; padding-bottom:64px !important; }'));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-hero.st-com-foto .st-hero-in { padding-top:56px !important; padding-bottom:72px !important; }'));
   assert.ok(css.includes('.site[data-layout="catalog"] .st-hero .st-hero-txt > p,') && css.includes("color:#5d5273 !important;"));
   assert.match(css, /data-layout="catalog" \.st-com-foto \.st-hero-in \{ padding-top:56px !important; padding-bottom:72px !important;/);
 });
