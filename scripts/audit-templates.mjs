@@ -140,6 +140,12 @@ if (!css.includes(".site .st-nav-mobile") || !css.includes("overscroll-behavior-
   throw new Error("A navegação mobile não tem scroll horizontal controlado ou foco visível.");
 }
 
+const familyStart = negocios.indexOf("export const FAMILIA_TEMPLATE");
+const familyEnd = negocios.indexOf("\\n};", familyStart);
+const familySource = familyStart >= 0 && familyEnd >= 0 ? negocios.slice(familyStart, familyEnd) : "";
+const missingFamilies = businessIds.filter((id) => !new RegExp(`(?:^|\\\\n)\\\\s+(?:"${id}"|${id}):`).test(familySource));
+if (missingFamilies.length) throw new Error(`Atividades sem família de layout: ${missingFamilies.join(", ")}`);
+
 const totalTemplateCombinations = businessIds.length * styleIds.length;
 if (!modelosPage.includes("NEGOCIOS.flatMap") || !modelosPage.includes("ESTILOS.map") ||
     !modelosPage.includes("data-estilo={estilo.id}") ||
@@ -164,7 +170,7 @@ if (!estilosPorAtividade.includes("estilos.map") || !estilosPorAtividade.include
 }
 
 const sectionClasses = ["st-sec-vantagens", "st-sec-servicos", "st-sec-como", "st-sec-sobre", "st-sec-galeria", "st-sec-faq", "st-sec-cta", "st-sec-contacto"];
-if (!siteView.includes("st-layout-\u0024{estilo}")) throw new Error("A raiz do site não recebe a direção editorial do estilo.");
+if (!siteView.includes("st-layout-\\u0024{estilo}") || !siteView.includes("data-familia={familiaTemplate}")) throw new Error("A raiz do site não recebe a direção editorial do estilo e do setor.");
 for (const className of sectionClasses) {
   if (!siteView.includes(className)) throw new Error(`A secção ${className} não tem identificador para composição editorial.`);
 }
