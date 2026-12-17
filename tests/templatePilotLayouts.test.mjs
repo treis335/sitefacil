@@ -28,9 +28,9 @@ const pilots = [
   { business: "vendas-diretas", style: "moderno", layout: "catalog", title: "Catálogo pessoal" },
 ];
 
-test("os três modelos-piloto têm atividade, estilo, layout e nome próprios", () => {
+test("os modelos de referência têm atividade, estilo, layout e nome próprios", () => {
   for (const pilot of pilots) {
-    const entry = new RegExp(`${pilot.business}:\\s*\\{[\\s\\S]*?estilo: "${pilot.style}"[\\s\\S]*?layout: "${pilot.layout}"[\\s\\S]*?nome: "${pilot.title}"`);
+    const entry = new RegExp(`(?:"${pilot.business}"|${pilot.business}):\\s*\\{[\\s\\S]*?estilo: "${pilot.style}"[\\s\\S]*?layout: "${pilot.layout}"[\\s\\S]*?nome: "${pilot.title}"`);
     assert.match(negocios, entry);
   }
 });
@@ -58,6 +58,8 @@ test("cada modelo tem direção de arte desktop e mobile própria", () => {
   assert.match(css, /data-layout="dining"[\s\S]*?st-sec-galeria/);
   assert.match(css, /data-layout="property"[\s\S]*?st-sec-servicos/);
   assert.match(css, /data-layout="craft"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="bakery"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="catalog"[\s\S]*?st-serv/);
 });
 
 test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada", () => {
