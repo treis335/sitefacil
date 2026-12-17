@@ -2,34 +2,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { lerConsentimentoLocal, type EscolhaConsentimento, type RegistoConsentimento } from "@/lib/consentimento";
 
 const RAIZ = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "";
 const CONSENTIMENTO_MS = 365 * 24 * 60 * 60 * 1000;
-type EscolhaConsentimento = "all" | "essencial";
-type RegistoConsentimento = { versao: 1; escolha: EscolhaConsentimento; expiraEm: number };
-
-const lerConsentimento = (): RegistoConsentimento | null => {
-  try {
-    const raw = localStorage.getItem("sf_consent");
-    if (!raw) return null;
-    const registo = JSON.parse(raw) as Partial<RegistoConsentimento>;
-    if (
-      registo.versao !== 1 ||
-      (registo.escolha !== "all" && registo.escolha !== "essencial") ||
-      typeof registo.expiraEm !== "number" ||
-      !Number.isFinite(registo.expiraEm) ||
-      registo.expiraEm <= Date.now()
-    ) {
-      localStorage.removeItem("sf_consent");
-      return null;
-    }
-    return registo as RegistoConsentimento;
-  } catch {
-    try { localStorage.removeItem("sf_consent"); } catch {}
-    return null;
-  }
-};
-
 const cookieConsentimento = (valor: EscolhaConsentimento, expiraEm: number) => {
   const maxAge = Math.max(0, Math.floor((expiraEm - Date.now()) / 1000));
   const seguro = window.location.protocol === "https:" ? "; Secure" : "";
@@ -67,7 +43,8 @@ export default function Consentimento() {
     try {
       const r = new URLSearchParams(window.location.search).get("ref");
       const ref = r && /^[a-z0-9_-]{2,30}$/i.test(r) ? r.toLowerCase() : "";
-      const registo = lerConsentimento();
+      const registo = lerConsentimentoLocal(localStorage.getItem("sf_consent"));
+      if (!registo) localStorage.removeItem("sf_consent");
 
       if (registo) {
         // Não prolongar a validade: o cookie recebe apenas o tempo restante na escolha original.
