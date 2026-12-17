@@ -459,3 +459,25 @@ const missingTabletNavigation = tabletNavigationChecks.filter(([ok]) => !ok).map
 if (missingTabletNavigation.length) {
   throw new Error(`Navegação tablet incompleta: ${missingTabletNavigation.join(" ")}`);
 }
+
+
+const pilotLayouts = [
+  ["canalizador", "moderno", "conversion", "Assistência imediata"],
+  ["fotografia", "luxo", "editorial", "Portefólio editorial"],
+  ["construcao", "elegante", "classic", "Obra de confiança"],
+];
+if (!negocios.includes("export const MODELOS_DESTAQUE") || !siteView.includes("data-layout={layoutModelo}")) {
+  throw new Error("Os modelos-piloto não estão ligados ao renderer principal.");
+}
+for (const [business, style, layoutId, label] of pilotLayouts) {
+  const entry = new RegExp(`${business}:\\s*\\{[\\s\\S]*?estilo: "${style}"[\\s\\S]*?layout: "${layoutId}"[\\s\\S]*?nome: "${label}"`);
+  if (!entry.test(negocios)) throw new Error(`Modelo-piloto em falta ou incompleto: ${label}.`);
+  if (!css.includes(`.site[data-layout="${layoutId}"] .st-hero`)) {
+    throw new Error(`Composição visual em falta para o modelo ${label}.`);
+  }
+}
+if (!siteView.includes("ordemPorLayout[layoutModelo]") ||
+    !modelosPage.includes("getModeloDestaque") ||
+    !estilosPorAtividade.includes("getModeloDestaque")) {
+  throw new Error("Os modelos-piloto não estão ligados à galeria, ao comparador e à ordem das secções.");
+}
