@@ -191,6 +191,16 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     industrial: ["servicos", "vantagens", "como", "sobre", "galeria", "cta", "contacto", "faq", "rodape"],
     luxo: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
   };
+  const ordemPorFamilia: Record<string, (keyof typeof secoes)[]> = {
+    tecnico: ["servicos", "vantagens", "como", "sobre", "galeria", "faq", "cta", "contacto", "rodape"],
+    servicos: ["vantagens", "servicos", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    beleza: ["sobre", "vantagens", "galeria", "servicos", "como", "faq", "cta", "contacto", "rodape"],
+    hospitalidade: ["galeria", "servicos", "vantagens", "sobre", "como", "faq", "cta", "contacto", "rodape"],
+    portfolio: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    imobiliario: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
+    consultoria: ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+  };
+  const ordemAtiva = ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
     servicos: { href: "#servicos", key: "nav.servicos", label: vendasDiretas ? "Produtos" : "Serviços" },
     como: { href: "#como", key: "nav.como", label: vendasDiretas ? "Como encomendar" : "Como trabalhamos" },
@@ -198,7 +208,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     galeria: { href: "#galeria", key: "nav.galeria", label: "Galeria" },
     contacto: { href: "#contacto", key: "nav.contacto", label: "Contacto" },
   };
-  const navItens = ordemSecoes[estilo].filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
+  const navItens = ordemAtiva.filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
   return (
     <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
@@ -236,7 +246,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
 
 
-      {thumb ? secoes.vantagens : ordemSecoes[estilo].map((secao) => secoes[secao])}
+      {thumb ? secoes.vantagens : ordemAtiva.map((secao) => secoes[secao])}
 
       {real && (
         <div className="st-acoes">
