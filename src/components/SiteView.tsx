@@ -1,7 +1,7 @@
 // Template ÚNICO de todos os sites. Cor, textos, ilustração e passos vêm do tipo de negócio.
 import { CHAVE_COR, corSegura, corValida } from "@/lib/cor";
 import type { SiteData } from "@/lib/types";
-import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA, FAMILIA_TEMPLATE } from "@/lib/negocios";
+import { getTipo, getEstilo, getModeloDestaque, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA, FAMILIA_TEMPLATE } from "@/lib/negocios";
 import { fotosDe } from "@/lib/fotos";
 import { MARCA } from "@/lib/config";
 import Ico from "./Icones";
@@ -32,6 +32,8 @@ function A({ t, href, target, rel, children, ...r }: any) {
 export default function SiteView({ data, preview, demo, mini, animar, thumb, editavel }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean; editavel?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const estilo = getEstilo(data.estilo);
+  const modeloDestaque = getModeloDestaque(tipo.id, estilo);
+  const layoutModelo = modeloDestaque?.layout ?? "base";
   const familiaTemplate = FAMILIA_TEMPLATE[tipo.id] ?? "servicos";
   const tel = data.telefone.replace(/\D/g, "");
   const wa = `https://wa.me/${tel.length === 9 ? "351" + tel : tel}`;
@@ -200,7 +202,12 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     imobiliario: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
     consultoria: ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
   };
-  const ordemAtiva = ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
+  const ordemPorLayout: Record<string, (keyof typeof secoes)[]> = {
+    conversion: ["servicos", "vantagens", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    editorial: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    classic: ["sobre", "servicos", "como", "vantagens", "galeria", "faq", "cta", "contacto", "rodape"],
+  };
+  const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
     servicos: { href: "#servicos", key: "nav.servicos", label: vendasDiretas ? "Produtos" : "Serviços" },
     como: { href: "#como", key: "nav.como", label: vendasDiretas ? "Como encomendar" : "Como trabalhamos" },
@@ -210,7 +217,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   };
   const navItens = ordemAtiva.filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
   return (
-    <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
+    <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
 
