@@ -52,9 +52,13 @@ test("a curadoria cobre todos os 17 setores com três modelos cada", () => {
   const mapping = negocios.slice(start, end);
   const entries = [...mapping.matchAll(/^\s+("[^"]+"|[a-z-]+): \[([^\]]+)\],?$/gm)];
   assert.equal(entries.length, 17);
+  let total = 0;
   for (const [, , styles] of entries) {
-    assert.equal([...styles.matchAll(/"[^"]+"/g)].length, 3);
+    const selected = [...styles.matchAll(/"[^"]+"/g)];
+    assert.equal(selected.length, 3);
+    total += selected.length;
   }
+  assert.equal(total, 51);
   for (const style of ["moderno", "elegante", "minimal", "luxo"]) {
     assert.match(negocios, new RegExp(`"${style}"`));
   }
