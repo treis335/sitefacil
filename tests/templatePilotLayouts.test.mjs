@@ -67,6 +67,25 @@ test("cada modelo tem direção de arte desktop e mobile própria", () => {
   assert.ok(css.includes('.site[data-layout="catalog"] .st-hero .st-hero-txt > p,') && css.includes("color:#5d5273 !important;"));
 });
 
+test("Pastelaria e Vendas Diretas preservam a ordem de conteúdo específica", () => {
+  const bakeryOrder = siteView.match(/bakery:\s*\[([^\]]+)\]/)?.[1] ?? "";
+  const catalogOrder = siteView.match(/catalog:\s*\[([^\]]+)\]/)?.[1] ?? "";
+  assert.deepEqual([...bakeryOrder.matchAll(/"([^"]+)"/g)].map((item) => item[1]), [
+    "galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape",
+  ]);
+  assert.deepEqual([...catalogOrder.matchAll(/"([^"]+)"/g)].map((item) => item[1]), [
+    "servicos", "vantagens", "sobre", "galeria", "como", "faq", "cta", "contacto", "rodape",
+  ]);
+});
+
+test("os dois layouts recentes mantêm tokens de contraste e CTAs legíveis", () => {
+  assert.ok(css.includes("--bakery-paper:#fffaf2"));
+  assert.ok(css.includes("color:#70594b"));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-hero .st-hero-txt > p'));
+  assert.ok(css.includes("color:#5d5273 !important;"));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-btn { background:#6d28d9;'));
+  assert.ok(css.includes("color:#fff;"));
+});
 test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada", () => {
   assert.match(gallery, /<EstilosPorAtividade/);
   assert.match(comparator, /getModeloDestaque/);
