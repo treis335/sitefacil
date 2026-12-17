@@ -33,8 +33,8 @@ test("cada modelo tem direção de arte desktop e mobile própria", () => {
     assert.ok(css.includes(`.site[data-layout="${pilot.layout}"] .st-hero`));
   }
   assert.match(css, /@media \(max-width: 899px\)[\s\S]*?data-layout="conversion"/);
-  assert.match(css, /data-layout="editorial"[\\s\\S]*?st-sec-galeria/);
-  assert.match(css, /data-layout="classic"[\\s\\S]*?st-sec-servicos/);
+  assert.match(css, /data-layout="editorial"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="classic"[\s\S]*?st-sec-servicos/);
 });
 
 test("os nomes dos modelos-piloto aparecem na galeria e no comparador", () => {
