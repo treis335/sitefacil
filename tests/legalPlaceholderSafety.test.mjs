@@ -64,6 +64,15 @@ test("a Política de Cookies separa cookies de armazenamento local e reflete os 
   assert.ok(ler("src/components/Consentimento.tsx").includes("Com a sua autorização, guardamos também o código de parceiro"));
 });
 
+test("a Política de Privacidade identifica os dados locais e distingue responsável de subcontratante", () => {
+  for (const phrase of [
+    "localStorage", "sessionStorage", "IndexedDB", "nome, email",
+    "fotografias ou ficheiros", "responsável pelo tratamento",
+    "subcontratante", "DPA", "prazos exatos por categoria",
+    "Comissão Nacional de Proteção de Dados"
+  ]) assert.ok(privacy.includes(phrase), "Falta na Política de Privacidade: " + phrase);
+});
+
 test("o Livro de Reclamações continua visível no rodapé", () => {
   assert.ok(footer.includes("https://www.livroreclamacoes.pt"));
   assert.ok(footer.includes('aria-label="Legal"'));
