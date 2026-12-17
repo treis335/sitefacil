@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTipo, getEstilo, ESTILOS } from "@/lib/negocios";
+import { getTipo, getEstilo, ESTILOS, MODELOS_RECOMENDADOS, MODELOS_DESTAQUE } from "@/lib/negocios";
 import { PRECO } from "@/lib/config";
-import CentrarAtivo from "@/components/CentrarAtivo";
 import SiteView from "@/components/SiteView";
 import DispositivoToggle from "@/components/DispositivoToggle";
 
@@ -10,7 +9,12 @@ export default async function Modelo({ params, searchParams }: { params: Promise
   const [{ tipo }, query] = await Promise.all([params, searchParams]);
   const t = getTipo(tipo);
   if (!t) notFound();
-  const estilo = getEstilo(query.estilo);
+  const recomendados = MODELOS_RECOMENDADOS[t.id] ?? ["moderno", "elegante", "minimal"];
+  const modeloDestaque = MODELOS_DESTAQUE[t.id as keyof typeof MODELOS_DESTAQUE];
+  const estiloInicial = modeloDestaque?.estilo ?? recomendados[0] ?? "moderno";
+  const estilo = query.estilo ? getEstilo(query.estilo) : getEstilo(estiloInicial);
+  const estilosPrincipais = ESTILOS.filter((item) => recomendados.includes(item.id));
+  const estilosAdicionais = ESTILOS.filter((item) => !recomendados.includes(item.id));
   return (
     <>
       <DispositivoToggle src={`/embed/${t.id}?estilo=${estilo}`}>
@@ -18,9 +22,17 @@ export default async function Modelo({ params, searchParams }: { params: Promise
       </DispositivoToggle>
       <div className="barra-compra">
         <div className="wrap barra-in">
-          <CentrarAtivo className="estilos-sel" role="group" aria-label="Estilo do site">
-            {ESTILOS.map((e) => (<Link key={e.id} replace scroll={false} href={`/modelo/${t.id}?estilo=${e.id}`} className={e.id === estilo ? "on" : ""}>{e.nome}</Link>))}
-          </CentrarAtivo>
+          <div className="seletor-estilos-modelo">
+            <div className="estilos-sel" role="group" aria-label="Estilos recomendados">
+              {estilosPrincipais.map((e) => (<Link key={e.id} replace scroll={false} href={`/modelo/${t.id}?estilo=${e.id}`} className={e.id === estilo ? "on" : ""}>{e.nome}</Link>))}
+            </div>
+            <details className="estilos-extra">
+              <summary>Explorar mais {estilosAdicionais.length} estilos</summary>
+              <div className="estilos-extra-lista" role="group" aria-label="Estilos adicionais">
+                {estilosAdicionais.map((e) => (<Link key={e.id} replace scroll={false} href={`/modelo/${t.id}?estilo=${e.id}`} className={e.id === estilo ? "on" : ""} aria-current={e.id === estilo ? "page" : undefined}>{e.nome}<span>{e.desc}</span></Link>))}
+              </div>
+            </details>
+          </div>
           <div className="linha">
             <Link href="/modelos" className="btn btn-sec">Modelos</Link>
             <Link href={`/comprar/${t.id}?estilo=${estilo}`} className="btn">Quero este site · {PRECO} €</Link>

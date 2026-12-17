@@ -1,7 +1,7 @@
 // Template ÚNICO de todos os sites. Cor, textos, ilustração e passos vêm do tipo de negócio.
 import { CHAVE_COR, corSegura, corValida } from "@/lib/cor";
 import type { SiteData } from "@/lib/types";
-import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA } from "@/lib/negocios";
+import { getTipo, getEstilo, getModeloDestaque, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA, FAMILIA_TEMPLATE } from "@/lib/negocios";
 import { fotosDe } from "@/lib/fotos";
 import { MARCA } from "@/lib/config";
 import Ico from "./Icones";
@@ -32,6 +32,9 @@ function A({ t, href, target, rel, children, ...r }: any) {
 export default function SiteView({ data, preview, demo, mini, animar, thumb, editavel }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean; editavel?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const estilo = getEstilo(data.estilo);
+  const modeloDestaque = getModeloDestaque(tipo.id, estilo);
+  const layoutModelo = modeloDestaque?.layout ?? "base";
+  const familiaTemplate = FAMILIA_TEMPLATE[tipo.id] ?? "servicos";
   const tel = data.telefone.replace(/\D/g, "");
   const wa = `https://wa.me/${tel.length === 9 ? "351" + tel : tel}`;
   const redes = (["instagram", "facebook", "tiktok"] as const).map((r) => [r, rede(r, data[r])] as const).filter(([, u]) => u);
@@ -190,6 +193,35 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     industrial: ["servicos", "vantagens", "como", "sobre", "galeria", "cta", "contacto", "faq", "rodape"],
     luxo: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
   };
+  const ordemPorFamilia: Record<string, (keyof typeof secoes)[]> = {
+    tecnico: ["servicos", "vantagens", "como", "sobre", "galeria", "faq", "cta", "contacto", "rodape"],
+    servicos: ["vantagens", "servicos", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    beleza: ["sobre", "vantagens", "galeria", "servicos", "como", "faq", "cta", "contacto", "rodape"],
+    hospitalidade: ["galeria", "servicos", "vantagens", "sobre", "como", "faq", "cta", "contacto", "rodape"],
+    portfolio: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    imobiliario: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
+    consultoria: ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+  };
+  const ordemPorLayout: Record<string, (keyof typeof secoes)[]> = {
+    conversion: ["servicos", "vantagens", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    editorial: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    classic: ["sobre", "servicos", "como", "vantagens", "galeria", "faq", "cta", "contacto", "rodape"],
+    workshop: ["servicos", "galeria", "vantagens", "como", "sobre", "faq", "cta", "contacto", "rodape"],
+    technical: ["servicos", "como", "vantagens", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    care: ["vantagens", "servicos", "sobre", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+    salon: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    barber: ["sobre", "servicos", "galeria", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    studio: ["sobre", "vantagens", "servicos", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+    dining: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    property: ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    craft: ["galeria", "servicos", "sobre", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
+    landscape: ["galeria", "sobre", "servicos", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
+    laundry: ["servicos", "vantagens", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    fitness: ["sobre", "servicos", "vantagens", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+    bakery: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    catalog: ["servicos", "vantagens", "sobre", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+  };
+  const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
     servicos: { href: "#servicos", key: "nav.servicos", label: vendasDiretas ? "Produtos" : "Serviços" },
     como: { href: "#como", key: "nav.como", label: vendasDiretas ? "Como encomendar" : "Como trabalhamos" },
@@ -197,9 +229,9 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     galeria: { href: "#galeria", key: "nav.galeria", label: "Galeria" },
     contacto: { href: "#contacto", key: "nav.contacto", label: "Contacto" },
   };
-  const navItens = ordemSecoes[estilo].filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
+  const navItens = ordemAtiva.filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
   return (
-    <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
+    <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
 
@@ -235,7 +267,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
 
 
-      {thumb ? secoes.vantagens : ordemSecoes[estilo].map((secao) => secoes[secao])}
+      {thumb ? secoes.vantagens : ordemAtiva.map((secao) => secoes[secao])}
 
       {real && (
         <div className="st-acoes">

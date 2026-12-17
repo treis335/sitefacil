@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const negocios = readFileSync("src/lib/negocios.ts", "utf8");
+const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
+const css = readFileSync("src/app/globals.css", "utf8");
+const gallery = readFileSync("src/app/modelos/page.tsx", "utf8");
+const comparator = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
+
+const pilots = [
+  { business: "canalizador", style: "moderno", layout: "conversion", title: "Assistência imediata" },
+  { business: "fotografia", style: "luxo", layout: "editorial", title: "Portefólio editorial" },
+  { business: "construcao", style: "elegante", layout: "classic", title: "Obra de confiança" },
+  { business: "mecanico", style: "moderno", layout: "workshop", title: "Oficina de confiança" },
+  { business: "eletricista", style: "minimal", layout: "technical", title: "Instalação inteligente" },
+  { business: "limpezas", style: "minimal", layout: "care", title: "Limpeza com cuidado" },
+  { business: "cabeleireiro", style: "elegante", layout: "salon", title: "Atelier de cabelo" },
+  { business: "barbearia", style: "luxo", layout: "barber", title: "Barbearia urbana" },
+  { business: "estetica", style: "elegante", layout: "studio", title: "Estúdio de beleza" },
+  { business: "restaurante", style: "luxo", layout: "dining", title: "Mesa com identidade" },
+  { business: "imobiliaria", style: "elegante", layout: "property", title: "Imóveis em destaque" },
+  { business: "pintor", style: "minimal", layout: "craft", title: "Pintura e acabamentos" },
+  { business: "jardinagem", style: "elegante", layout: "landscape", title: "Jardins com vida" },
+  { business: "lavandaria", style: "minimal", layout: "laundry", title: "Lavandaria simples" },
+  { business: "personal", style: "moderno", layout: "fitness", title: "Treino à medida" },
+  { business: "pastelaria", style: "elegante", layout: "bakery", title: "Pastelaria artesanal" },
+  { business: "vendas-diretas", style: "moderno", layout: "catalog", title: "Catálogo pessoal" },
+];
+
+test("os modelos de referência têm atividade, estilo, layout e nome próprios", () => {
+  for (const pilot of pilots) {
+    const entry = new RegExp(`(?:"${pilot.business}"|${pilot.business}):\\s*\\{[\\s\\S]*?estilo: "${pilot.style}"[\\s\\S]*?layout: "${pilot.layout}"[\\s\\S]*?nome: "${pilot.title}"`);
+    assert.match(negocios, entry);
+  }
+});
+
+test("o renderer resolve o modelo pela atividade e estilo sem exigir um novo campo persistido", () => {
+  assert.match(siteView, /getModeloDestaque\(tipo\.id, estilo\)/);
+  assert.match(siteView, /data-layout=\{layoutModelo\}/);
+  assert.match(siteView, /ordemPorLayout\[layoutModelo\]/);
+  assert.match(siteView, /\?\? "base"/);
+});
+
+test("cada modelo tem direção de arte desktop e mobile própria", () => {
+  for (const pilot of pilots) {
+    assert.ok(css.includes(`.site[data-layout="${pilot.layout}"] .st-hero`));
+  }
+  assert.match(css, /@media \(max-width: 899px\)[\s\S]*?data-layout="conversion"/);
+  assert.match(css, /data-layout="editorial"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="classic"[\s\S]*?st-sec-servicos/);
+  assert.match(css, /data-layout="workshop"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="technical"[\s\S]*?st-sec-servicos/);
+  assert.match(css, /data-layout="care"[\s\S]*?st-sec-como/);
+  assert.match(css, /data-layout="salon"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="barber"[\s\S]*?st-sec-servicos/);
+  assert.match(css, /data-layout="studio"[\s\S]*?st-sec-vantagens/);
+  assert.match(css, /data-layout="dining"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="property"[\s\S]*?st-sec-servicos/);
+  assert.match(css, /data-layout="craft"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="bakery"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="catalog"[\s\S]*?st-serv/);
+  assert.ok(css.includes('.site[data-layout="bakery"] .st-hero.st-com-foto .st-hero-in') && css.includes("minmax(280px,1.1fr) !important"));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-hero.st-com-foto .st-hero-in') && css.includes("minmax(260px,.75fr) !important"));
+  assert.ok(css.includes('.site[data-layout="bakery"] .st-hero.st-com-foto .st-hero-in { padding-top:46px !important; padding-bottom:64px !important; }'));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-hero.st-com-foto .st-hero-in { padding-top:56px !important; padding-bottom:72px !important; }'));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-hero .st-hero-txt > p,') && css.includes("color:#5d5273 !important;"));
+});
+
+test("Pastelaria e Vendas Diretas preservam a ordem de conteúdo específica", () => {
+  const bakeryOrder = siteView.match(/bakery:\s*\[([^\]]+)\]/)?.[1] ?? "";
+  const catalogOrder = siteView.match(/catalog:\s*\[([^\]]+)\]/)?.[1] ?? "";
+  assert.deepEqual([...bakeryOrder.matchAll(/"([^"]+)"/g)].map((item) => item[1]), [
+    "galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape",
+  ]);
+  assert.deepEqual([...catalogOrder.matchAll(/"([^"]+)"/g)].map((item) => item[1]), [
+    "servicos", "vantagens", "sobre", "galeria", "como", "faq", "cta", "contacto", "rodape",
+  ]);
+});
+
+test("os dois layouts recentes mantêm tokens de contraste e CTAs legíveis", () => {
+  assert.ok(css.includes("--bakery-paper:#fffaf2"));
+  assert.ok(css.includes("color:#70594b"));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-hero .st-hero-txt > p'));
+  assert.ok(css.includes("color:#5d5273 !important;"));
+  assert.ok(css.includes('.site[data-layout="catalog"] .st-btn { background:#6d28d9;'));
+  assert.ok(css.includes("color:#fff;"));
+});
+test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada", () => {
+  assert.match(gallery, /<EstilosPorAtividade/);
+  assert.match(comparator, /getModeloDestaque/);
+  assert.match(comparator, /estilosDoTipo\.map/);
+  for (const pilot of pilots) assert.ok(negocios.includes(pilot.title));
+});

@@ -258,3 +258,164 @@ Object.assign(PASSOS, {
 Object.assign(CHAMADA, {
   "vendas-diretas": "À procura de algo especial? Vamos encontrar juntos."
 });
+
+
+// Direção estrutural por setor: a identidade não depende apenas da paleta de cores.
+export const FAMILIA_TEMPLATE: Record<string, "tecnico" | "servicos" | "beleza" | "hospitalidade" | "portfolio" | "imobiliario" | "consultoria"> = {
+  construcao: "tecnico",
+  mecanico: "tecnico",
+  pintor: "tecnico",
+  canalizador: "tecnico",
+  eletricista: "tecnico",
+  jardinagem: "tecnico",
+  lavandaria: "servicos",
+  limpezas: "servicos",
+  cabeleireiro: "beleza",
+  barbearia: "beleza",
+  estetica: "beleza",
+  restaurante: "hospitalidade",
+  pastelaria: "hospitalidade",
+  fotografia: "portfolio",
+  imobiliaria: "imobiliario",
+  personal: "consultoria",
+  "vendas-diretas": "consultoria",
+};
+
+
+// Curadoria inicial: três modelos recomendados por atividade, escolhidos entre quatro estilos.
+// Os restantes estilos continuam disponíveis para sites existentes e futuras experiências.
+export const MODELOS_RECOMENDADOS: Record<string, readonly string[]> = {
+  lavandaria: ["moderno", "elegante", "minimal"],
+  construcao: ["moderno", "minimal", "elegante"],
+  mecanico: ["moderno", "minimal", "luxo"],
+  pintor: ["elegante", "minimal", "moderno"],
+  cabeleireiro: ["elegante", "luxo", "moderno"],
+  canalizador: ["moderno", "minimal", "elegante"],
+  eletricista: ["moderno", "minimal", "elegante"],
+  restaurante: ["elegante", "luxo", "moderno"],
+  jardinagem: ["elegante", "minimal", "moderno"],
+  limpezas: ["minimal", "moderno", "elegante"],
+  barbearia: ["luxo", "moderno", "minimal"],
+  estetica: ["elegante", "luxo", "minimal"],
+  personal: ["moderno", "minimal", "elegante"],
+  imobiliaria: ["elegante", "luxo", "minimal"],
+  fotografia: ["luxo", "elegante", "minimal"],
+  pastelaria: ["elegante", "moderno", "luxo"],
+  "vendas-diretas": ["moderno", "elegante", "minimal"],
+};
+
+export const ESTILOS_RECOMENDADOS = ESTILOS.filter((estilo) =>
+  ["moderno", "elegante", "minimal", "luxo"].includes(estilo.id),
+);
+
+// Três modelos-piloto com composição própria. O estilo continua a ser o ID público
+// já existente, pelo que sites guardados, URLs e integrações mantêm compatibilidade.
+export const MODELOS_DESTAQUE = {
+  canalizador: {
+    estilo: "moderno",
+    layout: "conversion",
+    nome: "Assistência imediata",
+    descricao: "Contacto direto, serviços essenciais e pedido de ajuda em destaque.",
+  },
+  fotografia: {
+    estilo: "luxo",
+    layout: "editorial",
+    nome: "Portefólio editorial",
+    descricao: "Fotografia em primeiro plano, narrativa visual e galeria com protagonismo.",
+  },
+  construcao: {
+    estilo: "elegante",
+    layout: "classic",
+    nome: "Obra de confiança",
+    descricao: "Apresentação clássica, serviços claros e percurso de confiança.",
+  },
+  mecanico: {
+    estilo: "moderno",
+    layout: "workshop",
+    nome: "Oficina de confiança",
+    descricao: "Visual de oficina contemporânea, especialidades bem organizadas e marcação simples.",
+  },
+  eletricista: {
+    estilo: "minimal",
+    layout: "technical",
+    nome: "Instalação inteligente",
+    descricao: "Apresentação técnica, serviços identificáveis e contacto rápido para intervenções.",
+  },
+  limpezas: {
+    estilo: "minimal",
+    layout: "care",
+    nome: "Limpeza com cuidado",
+    descricao: "Visual luminoso, ambiente cuidado e serviços apresentados com clareza.",
+  },
+  cabeleireiro: {
+    estilo: "elegante",
+    layout: "salon",
+    nome: "Atelier de cabelo",
+    descricao: "Imagem sofisticada, serviços de salão e convite natural à marcação.",
+  },
+  barbearia: {
+    estilo: "luxo",
+    layout: "barber",
+    nome: "Barbearia urbana",
+    descricao: "Identidade escura e editorial, serviços em destaque e ambiente de barbearia contemporânea.",
+  },
+  estetica: {
+    estilo: "elegante",
+    layout: "studio",
+    nome: "Estúdio de beleza",
+    descricao: "Experiência serena, apresentação cuidada e serviços organizados com leveza.",
+  },
+  restaurante: {
+    estilo: "luxo",
+    layout: "dining",
+    nome: "Mesa com identidade",
+    descricao: "Apresentação gastronómica editorial, ambiente acolhedor e convite à reserva.",
+  },
+  imobiliaria: {
+    estilo: "elegante",
+    layout: "property",
+    nome: "Imóveis em destaque",
+    descricao: "Portefólio imobiliário claro, informação organizada e contacto para visitas.",
+  },
+  pintor: {
+    estilo: "minimal",
+    layout: "craft",
+    nome: "Pintura e acabamentos",
+    descricao: "Portefólio de trabalhos, serviços objetivos e apresentação cuidada de cada projeto.",
+  },
+  jardinagem: {
+    estilo: "elegante",
+    layout: "landscape",
+    nome: "Jardins com vida",
+    descricao: "Composição orgânica, fotografia de espaços verdes e serviços apresentados como um percurso de cuidado.",
+  },
+  lavandaria: {
+    estilo: "minimal",
+    layout: "laundry",
+    nome: "Lavandaria simples",
+    descricao: "Experiência funcional, recolha e entrega em destaque e serviços organizados de forma rápida.",
+  },
+  personal: {
+    estilo: "moderno",
+    layout: "fitness",
+    nome: "Treino à medida",
+    descricao: "Apresentação energética, acompanhamento pessoal e chamada à marcação desde o primeiro ecrã.",
+  },
+  pastelaria: {
+    estilo: "elegante",
+    layout: "bakery",
+    nome: "Pastelaria artesanal",
+    descricao: "Vitrine visual de produtos, ambiente acolhedor e informação prática para visitar ou encomendar.",
+  },
+  "vendas-diretas": {
+    estilo: "moderno",
+    layout: "catalog",
+    nome: "Catálogo pessoal",
+    descricao: "Categorias e sugestões em primeiro plano, com aconselhamento e encomenda por contacto direto.",
+  },
+} as const;
+
+export const getModeloDestaque = (tipoId: string, estiloId: string) => {
+  const modelo = MODELOS_DESTAQUE[tipoId as keyof typeof MODELOS_DESTAQUE];
+  return modelo?.estilo === estiloId ? modelo : null;
+};
