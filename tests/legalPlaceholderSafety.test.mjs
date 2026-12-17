@@ -11,28 +11,41 @@ const cookies = ler("src/app/cookies/page.tsx");
 const layout = ler("src/components/PaginaLegal.tsx");
 
 test("o rodapé não publica placeholders de identidade ou contacto", () => {
-  assert.ok(footer.includes("LEGAL_PENDENTE ?"));
+  assert.ok(footer.includes("IDENTIFICACAO_PENDENTE ?"));
   assert.ok(footer.includes("Identificação legal e contacto de suporte em preparação"));
   assert.ok(footer.includes("EMPRESA.email"));
   assert.ok(footer.includes("EMPRESA.nif"));
   assert.ok(config.includes('nome: "[NOME DA EMPRESA]"'));
 });
 
-test("Privacidade e Termos apresentam um aviso sem expor dados fictícios", () => {
-  assert.ok(privacy.includes("LEGAL_PENDENTE ?"));
+test("Privacidade e Termos não expõem dados fictícios", () => {
+  assert.ok(privacy.includes("IDENTIFICACAO_PENDENTE ?"));
   assert.ok(privacy.includes("identificação da entidade responsável"));
   assert.doesNotMatch(privacy, /\[NOME DA EMPRESA\]|\[NIF\]|\[MORADA\]|\[EMAIL DE CONTACTO\]/);
-  assert.ok(terms.includes("LEGAL_PENDENTE ?"));
-  assert.ok(terms.includes("entidade responsável pela prestação do serviço"));
+  assert.ok(terms.includes("IDENTIFICACAO_PENDENTE"));
+  assert.ok(terms.includes("identificação legal"));
   assert.doesNotMatch(terms, /\[NOME DA EMPRESA\]|\[NIF\]|\[MORADA\]|\[EMAIL DE CONTACTO\]/);
 });
 
-test("rascunhos legais não são indexados enquanto a identidade estiver incompleta", () => {
+test("a publicação legal continua bloqueada até aprovação expressa do advogado", () => {
+  assert.ok(config.includes("export const LEGAL_REVISAO_APROVADA = false;"));
+  assert.ok(config.includes("export const LEGAL_PENDENTE = IDENTIFICACAO_PENDENTE || !LEGAL_REVISAO_APROVADA;"));
   for (const source of [privacy, terms, cookies]) {
     assert.ok(source.includes("robots: LEGAL_PENDENTE ? { index: false, follow: false }"));
   }
-  assert.ok(layout.includes("Texto em rascunho"));
-  assert.ok(layout.includes("Os dados da empresa ainda não estão preenchidos."));
+  assert.ok(layout.includes("LEGAL_REVISAO_APROVADA"));
+  assert.ok(layout.includes("sujeito a revisão por advogado"));
+});
+
+test("os Termos cobrem direitos de consumidores, conteúdo ilegal e responsabilidade não excluível", () => {
+  for (const phrase of [
+    "Direito de livre resolução e conformidade do serviço digital",
+    "Reclamações sobre conteúdo e direitos de terceiros",
+    "Limitação de responsabilidade",
+    "não pode ser limitada ou excluída por disposição contratual",
+    "Resolução alternativa de litígios e Livro de Reclamações"
+  ]) assert.ok(terms.includes(phrase), "Falta nos Termos: " + phrase);
+  assert.doesNotMatch(terms, /PRECO\s*\}|RENOVACAO\s*\}/);
 });
 
 test("o Livro de Reclamações continua visível no rodapé", () => {
