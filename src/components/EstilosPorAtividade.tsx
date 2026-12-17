@@ -30,7 +30,7 @@ export default function EstilosPorAtividade({
         <div className="modelos-estilos-intro">
           <span className="modelos-kicker">Personalize a escolha</span>
           <h2>Três propostas. O seu negócio.</h2>
-          <p>Compare três modelos selecionados para a sua atividade. Cada proposta mantém um visual distinto sem o obrigar a percorrer dezenas de combinações.</p>
+          <p>Compare três propostas visuais selecionadas para a sua atividade. Cada proposta mantém um visual distinto sem o obrigar a percorrer dezenas de combinações.</p>
         </div>
         <div className="modelos-tipos" role="group" aria-label="Escolher atividade para comparar modelos">
           {tipos.map((item) => (
@@ -41,7 +41,7 @@ export default function EstilosPorAtividade({
         </div>
         <div className="modelos-estilos-cab">
           <div><strong>{tipo.nome}</strong><span> — três propostas escolhidas para esta atividade</span></div>
-          <span>{estilosDoTipo.length} modelos</span>
+          <span>{estilosDoTipo.length} opções</span>
         </div>
         <div className="l-estilos modelos-estilos-grelha">
           {estilosDoTipo.map((estilo) => (
