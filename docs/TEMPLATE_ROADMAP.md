@@ -7,7 +7,7 @@
 ## 1. Objetivo da primeira versão
 
 - Manter os **17 setores atualmente definidos** em `src/lib/negocios.ts`.
-- Apresentar uma seleção curada de **51 modelos (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis.
+- Apresentar **51 opções curadas de atividade + estilo (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis. Estas opções reutilizam as composições atuais; não devem ser apresentadas como 51 arquiteturas de página totalmente independentes.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
 - Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
 - Evoluir para **3 direções de composição** distintas. Estas são uma direção de produto para o futuro, não uma funcionalidade que se deva considerar implementada só por estar documentada.
@@ -143,7 +143,7 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 |---|---|---|
 | Galeria com pesquisa e filtros | Implementado | Pesquisa, filtros independentes e curadoria de 51 modelos; revisão visual pendente |
 | Famílias estruturais por setor | Implementado | 7 famílias definidas; não equivalem às novas composições |
-| Curadoria da galeria para 51 modelos | Implementado | Três opções por atividade; quatro estilos selecionados; IDs antigos preservados |
+| Curadoria da galeria para 51 opções | Implementado | Três combinações atividade + estilo por setor; quatro estilos selecionados; IDs antigos preservados. Não equivale ainda a 51 layouts exclusivos. |
 | Três direções estruturais reutilizáveis | Por fazer | Classic, editorial e conversion |
 | Modelos individuais do catálogo | Por fazer | Seguir prioridades P1/P2 |
 | Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
