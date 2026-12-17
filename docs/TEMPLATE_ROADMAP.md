@@ -195,3 +195,10 @@ Antes de alterar modelos:
 - Implementado catalog para Vendas Diretas: hero de consultoria, grelha de categorias/produtos e CTA de contacto. Não apresenta checkout nem disponibilidade fictícia; pedidos continuam por contacto direto.
 - Os dois layouts usam os IDs de estilo existentes (elegante e moderno) e são resolvidos por atividade + estilo, sem alterar dados persistidos.
 - Testes de composição e auditoria de templates atualizados. A revisão visual manual desktop/mobile continua pendente.
+
+
+## Ajuste de contraste — Vendas Diretas (17/12/2026)
+- Corrigida a cor do texto secundário do hero catalog para manter contraste sobre o fundo claro, incluindo quando existe fotografia do cliente.
+- Ajustado o espaçamento vertical do hero com fotografia em ecrãs pequenos.
+- Teste de regressão e auditoria passam a verificar explicitamente esta regra.
+- Esta alteração é uma correção baseada na cascata CSS; não substitui a revisão visual manual em browser.
