@@ -6120,6 +6120,9 @@ html.sf-in .topo-av-ph { display: inline-block; }
 
 /* Vendas diretas: catálogo organizado, sem fingir checkout ou loja online. */
 .site[data-layout="catalog"] .st-hero { background:#f4f1ff; color:#20163b; }
+.site[data-layout="catalog"] .st-hero .st-hero-txt > p,
+.site[data-layout="catalog"] .st-hero .st-hora { color:#5d5273 !important; }
+.site[data-layout="catalog"] .st-hero .st-chip { color:#5b21b6 !important; }
 .site[data-layout="catalog"] .st-hero::before { background-image:radial-gradient(rgba(109,40,217,.13) 1px,transparent 1px); background-size:22px 22px; }
 .site[data-layout="catalog"] .st-hero-in { grid-template-columns:1fr minmax(260px,.75fr); gap:clamp(28px,6vw,76px); }
 .site[data-layout="catalog"] .st-hero h1 { max-width:12ch; font-size:clamp(42px,6vw,72px); }
@@ -6151,4 +6154,6 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout="bakery"] .st-gal { grid-template-columns:1fr 1fr; gap:10px; }
   .site[data-layout="bakery"] .st-gi:nth-child(2) { margin-top:18px; }
   .site[data-layout="catalog"] .st-hero h1 { font-size:clamp(38px,11vw,52px); }
+  .site[data-layout="catalog"] .st-com-foto .st-hero-in { padding-top:56px !important; padding-bottom:72px !important; }
+  .site[data-layout="catalog"] .st-hero-arte { min-height:220px; }
 }
