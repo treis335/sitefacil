@@ -17,7 +17,7 @@ export default function EstilosPorAtividade({
   estilos: readonly Estilo[];
   modelosPorAtividade: Record<string, readonly string[]>;
 }) {
-  const [tipoAtivo, setTipoAtivo] = useState(tipos[0]?.id ?? "");
+  const [tipoAtivo, setTipoAtivo] = useState(tipoInicial ?? tipos[0]?.id ?? "");
   const tipo = tipos.find((item) => item.id === tipoAtivo) ?? tipos[0];
   if (!tipo) return null;
 
@@ -41,7 +41,7 @@ export default function EstilosPorAtividade({
           ))}
         </div>
         <div className="modelos-estilos-cab">
-          <div><strong>{tipo.nome}</strong><span> — três propostas escolhidas para esta atividade</span></div>
+          <div><strong>{tipo.nome}</strong><span> — escolha a direção visual</span></div>
           <span>{estilosDoTipo.length} opções</span>
         </div>
         <div className="l-estilos modelos-estilos-grelha">
