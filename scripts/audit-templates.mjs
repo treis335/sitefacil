@@ -496,7 +496,7 @@ for (const [business, style, layoutId, label] of pilotLayouts) {
   }
 }
 if (!siteView.includes("ordemPorLayout[layoutModelo]") ||
-    !modelosPage.includes("getModeloDestaque") ||
-    !estilosPorAtividade.includes("getModeloDestaque")) {
+    !estilosPorAtividade.includes("getModeloDestaque") ||
+    !estilosPorAtividade.includes("getModeloDestaque(tipo.id, estilo.id)")) {
   throw new Error("Os modelos-piloto não estão ligados à galeria, ao comparador e à ordem das secções.");
 }
