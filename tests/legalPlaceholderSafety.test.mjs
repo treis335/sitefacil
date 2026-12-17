@@ -43,6 +43,7 @@ test("os Termos cobrem direitos de consumidores, conteúdo ilegal e responsabili
     "Reclamações sobre conteúdo e direitos de terceiros",
     "Limitação de responsabilidade",
     "não pode ser limitada ou excluída por disposição contratual",
+    "Na medida permitida pela lei aplicável, o cliente compromete-se a indemnizar o SiteFácil",
     "Resolução alternativa de litígios e Livro de Reclamações"
   ]) assert.ok(terms.includes(phrase), "Falta nos Termos: " + phrase);
   assert.doesNotMatch(terms, /PRECO\s*\}|RENOVACAO\s*\}/);
