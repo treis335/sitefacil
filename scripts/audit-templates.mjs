@@ -174,7 +174,7 @@ if (!galeriaFiltro.includes('type="search"') || !galeriaFiltro.includes("aria-pr
     !galeriaFiltro.includes("modelos-vazio") || !galeriaFiltro.includes("data-busca")) {
   throw new Error("A galeria de modelos perdeu pesquisa acessível, filtros ou estado vazio.");
 }
-if (!estilosPorAtividade.includes("estilos.map") || !estilosPorAtividade.includes("aria-pressed") ||
+if (!estilosPorAtividade.includes("estilosDoTipo.map") || !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") || !estilosPorAtividade.includes("aria-pressed") ||
     !estilosPorAtividade.includes("aria-labelledby") || estilosPorAtividade.includes("dez visuais")) {
   throw new Error("O comparador de estilos perdeu acessibilidade, conteúdo dinâmico ou lista de estilos.");
 }
