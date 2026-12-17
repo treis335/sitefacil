@@ -64,6 +64,19 @@ test("a Política de Cookies separa cookies de armazenamento local e reflete os 
   assert.ok(ler("src/components/Consentimento.tsx").includes("Com a sua autorização, guardamos também o código de parceiro"));
 });
 
+test("o consentimento expira após 12 meses e não é renovado em cada visita", () => {
+  const consentimento = ler("src/components/Consentimento.tsx");
+  assert.ok(consentimento.includes("CONSENTIMENTO_MS = 365 * 24 * 60 * 60 * 1000"));
+  assert.ok(consentimento.includes("expiraEm <= Date.now()"));
+  assert.ok(consentimento.includes("localStorage.removeItem(\"sf_consent\")"));
+  assert.ok(consentimento.includes("Max-Age=0"));
+  assert.ok(consentimento.includes("não prolongar a validade") || consentimento.includes("Não prolongar a validade"));
+  assert.ok(consentimento.includes("Math.floor((expiraEm - Date.now()) / 1000)"));
+  assert.ok(consentimento.includes("localStorage.setItem(\"sf_consent\", JSON.stringify(registo))"));
+  assert.ok(cookies.includes("não é renovado em visitas posteriores"));
+  assert.ok(cookies.includes("volta a pedir consentimento"));
+});
+
 test("o Livro de Reclamações continua visível no rodapé", () => {
   assert.ok(footer.includes("https://www.livroreclamacoes.pt"));
   assert.ok(footer.includes('aria-label="Legal"'));
