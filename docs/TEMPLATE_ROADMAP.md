@@ -96,9 +96,12 @@ Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos mo
 - [x] Implementar o modelo clássico para Construção (estilo Elegante).
 - [ ] Validar visualmente os três modelos em desktop e mobile antes de os usar como padrão.
 - [ ] Confirmar que os dados reais do utilizador substituem corretamente todos os conteúdos de demonstração.
+- [ ] Repetir a validação visual para a segunda fornada (Mecânico, Eletricista e Limpezas).
 
 ### Fase 2 — Setores prioritários P1
-- [ ] Construir os três modelos de cada setor P1.
+- [x] Primeira fornada P1: Canalizador, Fotografia e Construção.
+- [x] Segunda fornada P1: Mecânico, Eletricista e Limpezas, com layouts próprios (`workshop`, `technical`, `care`).
+- [ ] Construir os restantes modelos dos setores P1.
 - [ ] Garantir diferenças reais de layout, não apenas de paleta.
 - [ ] Completar imagens, conteúdo, navegação, CTA e estados sem conteúdo opcional.
 - [ ] Rever acessibilidade e desempenho.
@@ -145,7 +148,8 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 | Famílias estruturais por setor | Implementado | 7 famílias definidas; não equivalem às novas composições |
 | Curadoria da galeria para 51 opções | Implementado | Três combinações atividade + estilo por setor; quatro estilos selecionados; IDs antigos preservados. Não equivale ainda a 51 layouts exclusivos. |
 | Primeira fornada de 3 modelos-piloto | Implementado | Canalizador/conversion, Fotografia/editorial e Construção/classic; testes e auditoria adicionados; revisão visual desktop/mobile pendente |
-| Três direções estruturais reutilizáveis | Implementado | As três direções já existem no renderer; por enquanto aplicadas apenas aos três pares atividade + estilo-piloto |
+| Segunda fornada de 3 modelos | Implementado | Mecânico/workshop, Eletricista/technical e Limpezas/care; três composições novas; revisão visual desktop/mobile pendente |
+| Direções estruturais reutilizáveis | Implementado | Seis layouts de referência no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
 | Restantes modelos individuais do catálogo | Por fazer | Continuar em fornadas de três, seguindo prioridades P1/P2 |
 | Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
 
