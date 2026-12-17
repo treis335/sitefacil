@@ -491,7 +491,7 @@ if (!negocios.includes("export const MODELOS_DESTAQUE") || !siteView.includes("d
   throw new Error("Os modelos-piloto não estão ligados ao renderer principal.");
 }
 for (const [business, style, layoutId, label] of pilotLayouts) {
-  const entry = new RegExp(`${business}:\\s*\\{[\\s\\S]*?estilo: "${style}"[\\s\\S]*?layout: "${layoutId}"[\\s\\S]*?nome: "${label}"`);
+  const entry = new RegExp(`(?:"${business}"|${business}):\\s*\\{[\\s\\S]*?estilo: "${style}"[\\s\\S]*?layout: "${layoutId}"[\\s\\S]*?nome: "${label}"`);
   if (!entry.test(negocios)) throw new Error(`Modelo-piloto em falta ou incompleto: ${label}.`);
   if (!css.includes(`.site[data-layout="${layoutId}"] .st-hero`)) {
     throw new Error(`Composição visual em falta para o modelo ${label}.`);
