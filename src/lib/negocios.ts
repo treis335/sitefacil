@@ -383,6 +383,24 @@ export const MODELOS_DESTAQUE = {
     nome: "Pintura e acabamentos",
     descricao: "Portefólio de trabalhos, serviços objetivos e apresentação cuidada de cada projeto.",
   },
+  jardinagem: {
+    estilo: "elegante",
+    layout: "landscape",
+    nome: "Jardins com vida",
+    descricao: "Composição orgânica, fotografia de espaços verdes e serviços apresentados como um percurso de cuidado.",
+  },
+  lavandaria: {
+    estilo: "minimal",
+    layout: "laundry",
+    nome: "Lavandaria simples",
+    descricao: "Experiência funcional, recolha e entrega em destaque e serviços organizados de forma rápida.",
+  },
+  personal: {
+    estilo: "moderno",
+    layout: "fitness",
+    nome: "Treino à medida",
+    descricao: "Apresentação energética, acompanhamento pessoal e chamada à marcação desde o primeiro ecrã.",
+  },
 } as const;
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
