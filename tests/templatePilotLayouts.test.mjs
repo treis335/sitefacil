@@ -12,6 +12,9 @@ const pilots = [
   { business: "canalizador", style: "moderno", layout: "conversion", title: "Assistência imediata" },
   { business: "fotografia", style: "luxo", layout: "editorial", title: "Portefólio editorial" },
   { business: "construcao", style: "elegante", layout: "classic", title: "Obra de confiança" },
+  { business: "mecanico", style: "moderno", layout: "workshop", title: "Oficina de confiança" },
+  { business: "eletricista", style: "minimal", layout: "technical", title: "Instalação inteligente" },
+  { business: "limpezas", style: "minimal", layout: "care", title: "Limpeza com cuidado" },
 ];
 
 test("os três modelos-piloto têm atividade, estilo, layout e nome próprios", () => {
@@ -35,6 +38,9 @@ test("cada modelo tem direção de arte desktop e mobile própria", () => {
   assert.match(css, /@media \(max-width: 899px\)[\s\S]*?data-layout="conversion"/);
   assert.match(css, /data-layout="editorial"[\s\S]*?st-sec-galeria/);
   assert.match(css, /data-layout="classic"[\s\S]*?st-sec-servicos/);
+  assert.match(css, /data-layout="workshop"[\s\S]*?st-sec-galeria/);
+  assert.match(css, /data-layout="technical"[\s\S]*?st-sec-servicos/);
+  assert.match(css, /data-layout="care"[\s\S]*?st-sec-como/);
 });
 
 test("os nomes dos modelos-piloto aparecem na galeria e no comparador", () => {
