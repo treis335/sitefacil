@@ -465,6 +465,9 @@ const pilotLayouts = [
   ["canalizador", "moderno", "conversion", "Assistência imediata"],
   ["fotografia", "luxo", "editorial", "Portefólio editorial"],
   ["construcao", "elegante", "classic", "Obra de confiança"],
+  ["mecanico", "moderno", "workshop", "Oficina de confiança"],
+  ["eletricista", "minimal", "technical", "Instalação inteligente"],
+  ["limpezas", "minimal", "care", "Limpeza com cuidado"],
 ];
 if (!negocios.includes("export const MODELOS_DESTAQUE") || !siteView.includes("data-layout={layoutModelo}")) {
   throw new Error("Os modelos-piloto não estão ligados ao renderer principal.");
