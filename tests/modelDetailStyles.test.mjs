@@ -30,3 +30,9 @@ test("o seletor adicional tem estados de foco, abertura e adaptação mobile", (
   assert.match(css, /\.estilos-extra-lista/);
   assert.match(css, /@media \(max-width: 560px\)[\s\S]*?\.estilos-extra-lista/);
 });
+
+test("a abertura sem query respeita o modelo de destaque ou a primeira recomendação", () => {
+  assert.match(page, /MODELOS_DESTAQUE\[t\.id as keyof typeof MODELOS_DESTAQUE\]/);
+  assert.match(page, /const estiloInicial = modeloDestaque\?\.estilo \?\? recomendados\[0\]/);
+  assert.match(page, /query\.estilo \? getEstilo\(query\.estilo\) : getEstilo\(estiloInicial\)/);
+});
