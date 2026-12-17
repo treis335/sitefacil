@@ -58,9 +58,9 @@ test("cada modelo tem direção de arte desktop e mobile própria", () => {
   assert.match(css, /data-layout="craft"[\s\S]*?st-sec-galeria/);
 });
 
-test("os nomes dos modelos-piloto aparecem na galeria e no comparador", () => {
-  assert.match(gallery, /getModeloDestaque/);
-  assert.match(gallery, /nomeModelo/);
+test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada", () => {
+  assert.match(gallery, /<EstilosPorAtividade/);
   assert.match(comparator, /getModeloDestaque/);
+  assert.match(comparator, /estilosDoTipo\.map/);
   for (const pilot of pilots) assert.ok(negocios.includes(pilot.title));
 });
