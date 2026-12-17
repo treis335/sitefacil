@@ -88,7 +88,9 @@ export default function Consentimento() {
         }).catch(() => {});
       }
     } catch {
-      // Não guardar uma escolha parcialmente: o banner volta a aparecer na próxima visita.
+      // Se o browser bloquear o armazenamento, não fechar o banner como se a escolha tivesse sido guardada.
+      setVer(true);
+      return;
     }
     setVer(false);
   }
