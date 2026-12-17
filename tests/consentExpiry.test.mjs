@@ -30,6 +30,13 @@ test("rejeita formatos antigos sem prazo e registos inválidos", () => {
   assert.equal(lerConsentimentoLocal(null, agora), null);
 });
 
+test("não permite prolongar a validade para além de 12 meses da escolha original", () => {
+  const raw = JSON.stringify({ versao: 1, escolha: "all", criadoEm: agora, expiraEm: agora + ano + 1 });
+  assert.equal(lerConsentimentoLocal(raw, agora), null);
+  const futuro = JSON.stringify({ versao: 1, escolha: "all", criadoEm: agora + 1, expiraEm: agora + ano + 1 });
+  assert.equal(lerConsentimentoLocal(futuro, agora), null);
+});
+
 test("não aceita uma data de expiração não numérica ou infinita", () => {
   assert.equal(lerConsentimentoLocal(JSON.stringify({ versao: 1, escolha: "all", criadoEm: agora, expiraEm: "amanhã" }), agora), null);
   assert.equal(lerConsentimentoLocal(JSON.stringify({ versao: 1, escolha: "all", criadoEm: agora, expiraEm: null }), agora), null);
