@@ -10,7 +10,7 @@
 - Apresentar **51 opções curadas de atividade + estilo (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis. Estas opções reutilizam as composições atuais; não devem ser apresentadas como 51 arquiteturas de página totalmente independentes.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
 - Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
-- Evoluir para **3 direções de composição** distintas. Estas são uma direção de produto para o futuro, não uma funcionalidade que se deva considerar implementada só por estar documentada.
+- Disponibilizar **3 direções de composição** distintas. Os primeiros pilotos estão implementados para Canalizador (conversion), Fotografia (editorial) e Construção (classic); os restantes setores ainda não herdam automaticamente estes modelos.
 - Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
 
 ## 2. Regras de produto e qualidade
@@ -32,11 +32,11 @@ Estas composições devem ser estruturalmente diferentes e reutilizáveis entre 
 
 | ID de trabalho | Direção | Utilização prevista | Estado |
 |---|---|---|---|
-| `classic` | Clássica / confiança | Serviços locais, profissionais e negócios tradicionais; navegação clara e CTA direto | Por fazer |
-| `editorial` | Editorial / imagem | Fotografia, beleza, restauração e marcas com forte componente visual; grelhas e tipografia expressivas | Por fazer |
-| `conversion` | Conversão / serviço | Técnicos, reparações e serviços com pedido de orçamento ou contacto rápido | Por fazer |
+| `classic` | Clássica / confiança | Serviços locais, profissionais e negócios tradicionais; navegação clara e CTA direto | Implementado (piloto: Construção) |
+| `editorial` | Editorial / imagem | Fotografia, beleza, restauração e marcas com forte componente visual; grelhas e tipografia expressivas | Implementado (piloto: Fotografia) |
+| `conversion` | Conversão / serviço | Técnicos, reparações e serviços com pedido de orçamento ou contacto rápido | Implementado (piloto: Canalizador) |
 
-**Nota técnica:** a aplicação já tem famílias estruturais por setor em `FAMILIA_TEMPLATE`. Não confundir essas famílias com as três direções acima. Antes de introduzir um novo campo `layout`, desenhar migração compatível e um valor predefinido para sites antigos.
+**Nota técnica:** a aplicação já tem famílias estruturais por setor em `FAMILIA_TEMPLATE`. As direções-piloto são resolvidas pelo par atividade + estilo através de `getModeloDestaque`, sem adicionar um campo obrigatório a `SiteData`; sites antigos mantêm o layout-base e os IDs/URLs existentes.
 
 ## 4. Estilos visuais recomendados para a galeria inicial
 
@@ -91,10 +91,10 @@ Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos mo
 - [ ] Não quebrar IDs, URLs nem configurações persistidas.
 
 ### Fase 1 — Primeiros modelos de referência
-- [ ] Construir um modelo de conversão para serviços técnicos.
-- [ ] Construir um modelo editorial para fotografia/beleza.
-- [ ] Construir um modelo clássico para negócios locais.
-- [ ] Validar os três modelos em desktop e mobile antes de os usar como padrão.
+- [x] Implementar o modelo de conversão para Canalizador (estilo Moderno).
+- [x] Implementar o modelo editorial para Fotografia (estilo Luxo).
+- [x] Implementar o modelo clássico para Construção (estilo Elegante).
+- [ ] Validar visualmente os três modelos em desktop e mobile antes de os usar como padrão.
 - [ ] Confirmar que os dados reais do utilizador substituem corretamente todos os conteúdos de demonstração.
 
 ### Fase 2 — Setores prioritários P1
@@ -144,8 +144,9 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 | Galeria com pesquisa e filtros | Implementado | Pesquisa, filtros independentes e curadoria de 51 modelos; revisão visual pendente |
 | Famílias estruturais por setor | Implementado | 7 famílias definidas; não equivalem às novas composições |
 | Curadoria da galeria para 51 opções | Implementado | Três combinações atividade + estilo por setor; quatro estilos selecionados; IDs antigos preservados. Não equivale ainda a 51 layouts exclusivos. |
-| Três direções estruturais reutilizáveis | Por fazer | Classic, editorial e conversion |
-| Modelos individuais do catálogo | Por fazer | Seguir prioridades P1/P2 |
+| Primeira fornada de 3 modelos-piloto | Implementado | Canalizador/conversion, Fotografia/editorial e Construção/classic; testes e auditoria adicionados; revisão visual desktop/mobile pendente |
+| Três direções estruturais reutilizáveis | Implementado | As três direções já existem no renderer; por enquanto aplicadas apenas aos três pares atividade + estilo-piloto |
+| Restantes modelos individuais do catálogo | Por fazer | Continuar em fornadas de três, seguindo prioridades P1/P2 |
 | Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
 
 ## 9. Instrução de continuidade para futuros developers/agentes
