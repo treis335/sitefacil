@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTipo, getEstilo, ESTILOS, MODELOS_RECOMENDADOS } from "@/lib/negocios";
+import { getTipo, getEstilo, ESTILOS, MODELOS_RECOMENDADOS, MODELOS_DESTAQUE } from "@/lib/negocios";
 import { PRECO } from "@/lib/config";
 import SiteView from "@/components/SiteView";
 import DispositivoToggle from "@/components/DispositivoToggle";
@@ -9,8 +9,10 @@ export default async function Modelo({ params, searchParams }: { params: Promise
   const [{ tipo }, query] = await Promise.all([params, searchParams]);
   const t = getTipo(tipo);
   if (!t) notFound();
-  const estilo = getEstilo(query.estilo);
   const recomendados = MODELOS_RECOMENDADOS[t.id] ?? ["moderno", "elegante", "minimal"];
+  const modeloDestaque = MODELOS_DESTAQUE[t.id as keyof typeof MODELOS_DESTAQUE];
+  const estiloInicial = modeloDestaque?.estilo ?? recomendados[0] ?? "moderno";
+  const estilo = query.estilo ? getEstilo(query.estilo) : getEstilo(estiloInicial);
   const estilosPrincipais = ESTILOS.filter((item) => recomendados.includes(item.id));
   const estilosAdicionais = ESTILOS.filter((item) => !recomendados.includes(item.id));
   return (
