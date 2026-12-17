@@ -18,7 +18,7 @@ const seccoes: Seccao[] = [
 ];
 
 const linhasCookies: [string, string, string, string][] = [
-  ["sf_consent", "Preferências", "Regista a escolha entre armazenamento essencial e autorização para atribuição de parceiro. Também existe uma cópia em localStorage.", "1 ano no cookie"],
+  ["sf_consent", "Preferências", "Regista a escolha entre armazenamento essencial e autorização para atribuição de parceiro. Também existe uma cópia em localStorage.", "Até 1 ano por cookie; é renovado ao regressar enquanto a preferência local existir. O localStorage não tem expiração automática."],
   ["sf_ref", "Atribuição de parceiro — só após consentimento", "Código de referência usado para atribuir uma eventual compra ao parceiro que recomendou a plataforma. Cookie HttpOnly.", "30 dias"],
   ["sf_admin", "Autenticação de administração", "Sessão administrativa por palavra-passe. Cookie HttpOnly, SameSite=Lax e Secure em produção HTTPS.", "7 dias"],
   ["sf_next", "Fluxo de autenticação", "Destino interno seguro para regressar depois da autenticação Google. Cookie HttpOnly; eliminado no callback.", "Até 10 minutos"],
