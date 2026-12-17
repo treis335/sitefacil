@@ -1,7 +1,7 @@
 import PaginaLegal, { Seccao } from "@/components/PaginaLegal";
-import { EMPRESA, MARCA, LEGAL_PENDENTE } from "@/lib/config";
+import { EMPRESA, MARCA, IDENTIFICACAO_PENDENTE, LEGAL_PENDENTE } from "@/lib/config";
 
-export const metadata = { title: `Política de Privacidade | ${MARCA}`, robots: LEGAL_PENDENTE ? { index: false, follow: false } : { index: true, follow: true } };
+export const metadata = { title: `Política de Privacidade | ${MARCA}`, robots: IDENTIFICACAO_PENDENTE ? { index: false, follow: false } : { index: true, follow: true } };
 
 const seccoes: Seccao[] = [
   ["Responsável pelo tratamento", [LEGAL_PENDENTE ? "A identificação da entidade responsável (denominação legal, NIF, morada e contacto de privacidade) ainda não está preenchida. Esta política permanece em rascunho e não deve ser considerada a versão final." : `${EMPRESA.nome}, NIF ${EMPRESA.nif}, ${EMPRESA.morada}. Contacto para questões de privacidade: ${EMPRESA.email}.`]],
