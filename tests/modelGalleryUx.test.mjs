@@ -21,3 +21,16 @@ test("a galeria informa resultados vazios e permite repor filtros", () => {
   assert.match(source, /function limparFiltros\(\)/);
   assert.match(source, /Limpar filtros/);
 });
+
+
+test("a galeria filtra atividade e direção visual de forma independente", () => {
+  assert.match(source, /estiloAtivo/);
+  assert.match(source, /data-estilo/);
+  assert.match(source, /correspondeGrupo && correspondeEstilo && correspondeTexto/);
+  assert.match(source, /Filtrar modelos por estilo visual/);
+});
+
+test("a galeria permite pesquisar também pelo nome do estilo", () => {
+  assert.match(source, /Pesquisar atividade, serviço ou estilo/);
+  assert.match(source, /setEstiloAtivo\("todos"\)/);
+});
