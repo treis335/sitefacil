@@ -141,9 +141,9 @@ if (!css.includes(".site .st-nav-mobile") || !css.includes("overscroll-behavior-
 }
 
 const familyStart = negocios.indexOf("export const FAMILIA_TEMPLATE");
-const familyEnd = negocios.indexOf("\\n};", familyStart);
+const familyEnd = negocios.indexOf("\n};", familyStart);
 const familySource = familyStart >= 0 && familyEnd >= 0 ? negocios.slice(familyStart, familyEnd) : "";
-const missingFamilies = businessIds.filter((id) => !new RegExp(`(?:^|\\\\n)\\\\s+(?:"${id}"|${id}):`).test(familySource));
+const missingFamilies = businessIds.filter((id) => !familySource.includes(id + ":") && !familySource.includes("\"" + id + "\":"));
 if (missingFamilies.length) throw new Error(`Atividades sem família de layout: ${missingFamilies.join(", ")}`);
 
 const totalTemplateCombinations = businessIds.length * styleIds.length;
