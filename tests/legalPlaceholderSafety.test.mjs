@@ -49,6 +49,21 @@ test("os Termos cobrem direitos de consumidores, conteúdo ilegal e responsabili
   assert.doesNotMatch(terms, /PRECO\s*\}|RENOVACAO\s*\}/);
 });
 
+test("a Política de Cookies separa cookies de armazenamento local e reflete os identificadores do código", () => {
+  for (const name of ["sf_consent", "sf_ref", "sf_admin", "sf_next", "sb-<project-ref>-auth-token"]) {
+    assert.ok(cookies.includes(name), `Falta o cookie ${name}`);
+  }
+  for (const name of ["sf_u", "sf_instalar_dispensado", "sessionStorage", "IndexedDB", "Cache Storage"]) {
+    assert.ok(cookies.includes(name), `Falta o armazenamento ${name}`);
+  }
+  assert.ok(cookies.includes("Sem expiração automática para rascunhos abandonados"));
+  assert.ok(cookies.includes("Não guarda HTML de páginas, respostas de API"));
+  assert.doesNotMatch(cookies, /\["sf_rascunho_\*",\s*"Essencial"/);
+  assert.ok(cookies.includes("Não identificámos Google Analytics"));
+  assert.ok(ler("src/components/Consentimento.tsx").includes("manter a sessão, guardar preferências"));
+  assert.ok(ler("src/components/Consentimento.tsx").includes("Com a sua autorização, guardamos também o código de parceiro"));
+});
+
 test("o Livro de Reclamações continua visível no rodapé", () => {
   assert.ok(footer.includes("https://www.livroreclamacoes.pt"));
   assert.ok(footer.includes('aria-label="Legal"'));
