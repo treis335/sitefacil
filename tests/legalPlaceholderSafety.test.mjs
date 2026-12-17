@@ -59,7 +59,7 @@ test("a Política de Cookies separa cookies de armazenamento local e reflete os 
   assert.ok(cookies.includes("Sem expiração automática para rascunhos abandonados"));
   assert.ok(cookies.includes("Não guarda HTML de páginas, respostas de API"));
   assert.doesNotMatch(cookies, /\["sf_rascunho_\*",\s*"Essencial"/);
-  assert.ok(cookies.includes("não identificámos Google Analytics"));
+  assert.ok(cookies.includes("Não identificámos Google Analytics"));
 });
 
 test("o Livro de Reclamações continua visível no rodapé", () => {
