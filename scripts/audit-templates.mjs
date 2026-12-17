@@ -414,7 +414,7 @@ const sectionOrderBlock = siteView.slice(
   siteView.indexOf("const ordemSecoes:"),
   siteView.indexOf("const ordemPorFamilia:"),
 );
-const orderMatches = [...sectionOrderBlock.matchAll(/^\\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \\[(.*?)\\],?$/gm)];
+const orderMatches = [...sectionOrderBlock.matchAll(/^\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \[(.*?)\],?$/gm)];
 if (orderMatches.length !== 10 || new Set(orderMatches.map((match) => match[2])).size !== 10) {
   throw new Error("Os dez estilos não têm sequências de secções distintas.");
 }
