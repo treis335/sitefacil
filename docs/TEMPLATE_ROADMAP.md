@@ -202,3 +202,5 @@ Antes de alterar modelos:
 - Ajustado o espaçamento vertical do hero com fotografia em ecrãs pequenos.
 - Teste de regressão e auditoria passam a verificar explicitamente esta regra.
 - Esta alteração é uma correção baseada na cascata CSS; não substitui a revisão visual manual em browser.
+
+- Refinamento adicional: os seletores foram alinhados à estrutura real do DOM (`.site[data-layout] .st-hero.st-com-foto .st-hero-in`), garantindo que as regras desktop e mobile incidam sobre a secção correta.
