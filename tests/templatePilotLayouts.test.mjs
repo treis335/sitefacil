@@ -60,6 +60,8 @@ test("cada modelo tem direção de arte desktop e mobile própria", () => {
   assert.match(css, /data-layout="craft"[\s\S]*?st-sec-galeria/);
   assert.match(css, /data-layout="bakery"[\s\S]*?st-sec-galeria/);
   assert.match(css, /data-layout="catalog"[\s\S]*?st-serv/);
+  assert.match(css, /data-layout="catalog" \.st-hero \.st-hero-txt > p,[\s\S]*?color:#5d5273 !important/);
+  assert.match(css, /data-layout="catalog" \.st-com-foto \.st-hero-in \{ padding-top:56px !important; padding-bottom:72px !important;/);
 });
 
 test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada", () => {
