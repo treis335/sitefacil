@@ -7,9 +7,9 @@
 ## 1. Objetivo da primeira versão
 
 - Manter os **17 setores atualmente definidos** em `src/lib/negocios.ts`.
-- Apresentar uma seleção curada de aproximadamente **50–60 modelos**, em vez de expor todas as combinações possíveis.
+- Apresentar uma seleção curada de **51 modelos (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
-- Começar com **4 estilos visuais recomendados** na experiência de escolha. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
+- Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
 - Evoluir para **3 direções de composição** distintas. Estas são uma direção de produto para o futuro, não uma funcionalidade que se deva considerar implementada só por estar documentada.
 - Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
 
@@ -87,7 +87,7 @@ Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos mo
 - [ ] Inventariar todos os IDs, estilos, famílias, imagens e variantes atuais.
 - [ ] Identificar modelos repetidos, fracos, incompletos ou sem imagens adequadas.
 - [ ] Confirmar quais os estilos usados por sites existentes e links partilhados.
-- [ ] Definir os 50–60 modelos que efetivamente aparecem na galeria.
+- [x] Definir 51 modelos (3 por atividade) na curadoria `MODELOS_RECOMENDADOS`.
 - [ ] Não quebrar IDs, URLs nem configurações persistidas.
 
 ### Fase 1 — Primeiros modelos de referência
@@ -141,9 +141,9 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 
 | Entrega | Estado | Notas |
 |---|---|---|
-| Galeria com pesquisa e filtros | Implementado | Validar visualmente na revisão da galeria |
+| Galeria com pesquisa e filtros | Implementado | Pesquisa, filtros independentes e curadoria de 51 modelos; revisão visual pendente |
 | Famílias estruturais por setor | Implementado | 7 famílias definidas; não equivalem às novas composições |
-| Curadoria da galeria para 50–60 modelos | Por fazer | Reduzir opções visíveis sem eliminar compatibilidade |
+| Curadoria da galeria para 51 modelos | Implementado | Três opções por atividade; quatro estilos selecionados; IDs antigos preservados |
 | Três direções estruturais reutilizáveis | Por fazer | Classic, editorial e conversion |
 | Modelos individuais do catálogo | Por fazer | Seguir prioridades P1/P2 |
 | Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
