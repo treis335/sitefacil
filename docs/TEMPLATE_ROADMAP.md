@@ -10,7 +10,7 @@
 - Apresentar **51 opções curadas de atividade + estilo (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis. Estas opções reutilizam as composições atuais; não devem ser apresentadas como 51 arquiteturas de página totalmente independentes.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
 - Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
-- Disponibilizar **3 direções de composição** distintas. Os primeiros pilotos estão implementados para Canalizador (conversion), Fotografia (editorial) e Construção (classic); os restantes setores ainda não herdam automaticamente estes modelos.
+- Disponibilizar composições estruturais distintas e reutilizáveis. Existem agora nove modelos-piloto mapeados por atividade + estilo; os restantes setores ainda não herdam automaticamente estes modelos.
 - Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
 
 ## 2. Regras de produto e qualidade
@@ -101,6 +101,7 @@ Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos mo
 ### Fase 2 — Setores prioritários P1
 - [x] Primeira fornada P1: Canalizador, Fotografia e Construção.
 - [x] Segunda fornada P1: Mecânico, Eletricista e Limpezas, com layouts próprios (`workshop`, `technical`, `care`).
+- [x] Terceira fornada P1: Cabeleireiro, Barbearia e Estética, com layouts próprios (`salon`, `barber`, `studio`).
 - [ ] Construir os restantes modelos dos setores P1.
 - [ ] Garantir diferenças reais de layout, não apenas de paleta.
 - [ ] Completar imagens, conteúdo, navegação, CTA e estados sem conteúdo opcional.
@@ -149,7 +150,8 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 | Curadoria da galeria para 51 opções | Implementado | Três combinações atividade + estilo por setor; quatro estilos selecionados; IDs antigos preservados. Não equivale ainda a 51 layouts exclusivos. |
 | Primeira fornada de 3 modelos-piloto | Implementado | Canalizador/conversion, Fotografia/editorial e Construção/classic; testes e auditoria adicionados; revisão visual desktop/mobile pendente |
 | Segunda fornada de 3 modelos | Implementado | Mecânico/workshop, Eletricista/technical e Limpezas/care; três composições novas; revisão visual desktop/mobile pendente |
-| Direções estruturais reutilizáveis | Implementado | Seis layouts de referência no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
+| Terceira fornada de 3 modelos | Implementado | Cabeleireiro/salon, Barbearia/barber e Estética/studio; três composições novas; revisão visual desktop/mobile pendente |
+| Direções estruturais reutilizáveis | Implementado | Nove layouts de referência no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
 | Restantes modelos individuais do catálogo | Por fazer | Continuar em fornadas de três, seguindo prioridades P1/P2 |
 | Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
 
