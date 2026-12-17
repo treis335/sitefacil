@@ -215,6 +215,9 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     dining: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     property: ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     craft: ["galeria", "servicos", "sobre", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
+    landscape: ["galeria", "sobre", "servicos", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
+    laundry: ["servicos", "vantagens", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    fitness: ["sobre", "servicos", "vantagens", "galeria", "como", "faq", "cta", "contacto", "rodape"],
   };
   const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
