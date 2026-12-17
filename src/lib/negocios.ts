@@ -258,3 +258,25 @@ Object.assign(PASSOS, {
 Object.assign(CHAMADA, {
   "vendas-diretas": "À procura de algo especial? Vamos encontrar juntos."
 });
+
+
+// Direção estrutural por setor: a identidade não depende apenas da paleta de cores.
+export const FAMILIA_TEMPLATE: Record<string, "tecnico" | "servicos" | "beleza" | "hospitalidade" | "portfolio" | "imobiliario" | "consultoria"> = {
+  construcao: "tecnico",
+  mecanico: "tecnico",
+  pintor: "tecnico",
+  canalizador: "tecnico",
+  eletricista: "tecnico",
+  jardinagem: "tecnico",
+  lavandaria: "servicos",
+  limpezas: "servicos",
+  cabeleireiro: "beleza",
+  barbearia: "beleza",
+  estetica: "beleza",
+  restaurante: "hospitalidade",
+  pastelaria: "hospitalidade",
+  fotografia: "portfolio",
+  imobiliaria: "imobiliario",
+  personal: "consultoria",
+  "vendas-diretas": "consultoria",
+};
