@@ -26,7 +26,7 @@ O código mantém `LEGAL_REVISAO_APROVADA = false`. O preenchimento dos dados de
 |---|---|---|
 | Termos e Condições | Página `/termos`, versão de trabalho | Revisão jurídica e alinhamento com checkout, renovação, suporte, domínio e alojamento reais |
 | Política de Privacidade | Página `/privacidade` | Inventário técnico completo, prazos, bases legais, fornecedores, transferências e acordo de subcontratação |
-| Política de Cookies | Página `/cookies` e gestor de preferências | Corrigir inventário para refletir exatamente cookies e armazenamento local usados em runtime |
+| Política de Cookies | Página `/cookies` e gestor de preferências; inventário agora separa cookies de localStorage, sessionStorage, IndexedDB e Cache Storage | Fazer inspeção final em browser limpo e confirmar cookies de infraestrutura/fornecedores e parâmetros de sessão Supabase |
 | Banner de consentimento | Opções “Só essenciais” e “Aceitar” | Testar equivalência visual, bloqueio prévio e registo/revogação; confirmar o armazenamento real |
 | Livro de Reclamações | Ligação `https://www.livroreclamacoes.pt` no rodapé | Confirmar âmbito, inscrição do prestador, categoria, endereço de email de resposta e ligação oficial |
 | RAL | Termos ainda não identificam entidade concreta | Identificar a entidade competente e publicar nome, endereço postal, email e site; não basta indicar um portal genérico |
