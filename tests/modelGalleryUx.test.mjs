@@ -17,7 +17,7 @@ test("a pesquisa pode ser limpa pelo teclado e tem rótulos acessíveis", () => 
 });
 
 test("a galeria informa resultados vazios e permite repor filtros", () => {
-  assert.match(source, /Não encontrámos essa atividade/);
+  assert.match(source, /Não encontrámos modelos com estes critérios/);
   assert.match(source, /function limparFiltros\(\)/);
   assert.match(source, /Limpar filtros/);
 });
