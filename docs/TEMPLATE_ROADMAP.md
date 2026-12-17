@@ -1,0 +1,162 @@
+# Roadmap de Modelos — SiteFácil
+
+> Documento de referência permanente para planear, construir e validar a galeria de modelos. Atualizar este ficheiro sempre que um modelo seja iniciado, concluído, alterado ou retirado.
+>
+> **Princípio:** privilegiar poucos modelos excelentes, distintos e completos. Não aumentar números através de combinações artificiais de cores.
+
+## 1. Objetivo da primeira versão
+
+- Manter os **17 setores atualmente definidos** em `src/lib/negocios.ts`.
+- Apresentar uma seleção curada de aproximadamente **50–60 modelos**, em vez de expor todas as combinações possíveis.
+- Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
+- Começar com **4 estilos visuais recomendados** na experiência de escolha. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
+- Evoluir para **3 direções de composição** distintas. Estas são uma direção de produto para o futuro, não uma funcionalidade que se deva considerar implementada só por estar documentada.
+- Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
+
+## 2. Regras de produto e qualidade
+
+1. Um modelo só é distinto se tiver composição, hierarquia, ritmo visual e tratamento de conteúdo próprios. Mudar apenas a cor, fonte ou imagem não cria um novo modelo.
+2. A estrutura deve servir o setor: conteúdo, secções, chamadas à ação e ordem de informação adequados ao negócio.
+3. Cada modelo deve ter identidade própria em desktop e mobile; mobile não pode ser apenas uma versão comprimida.
+4. Usar imagens relevantes e consistentes. Nunca deixar imagens partidas, blocos vazios ou imagens genéricas que contradigam a atividade.
+5. Garantir contraste, legibilidade, navegação por teclado, estados de foco, labels e semântica acessível.
+6. Os textos de demonstração devem ser naturais em português de Portugal e não podem inventar certificações, resultados, preços, testemunhos ou garantias.
+7. A pré-visualização deve representar fielmente o site que será publicado.
+8. Antes de retirar ou alterar um ID de estilo/modelo, procurar referências em código, URLs, Firebase e dados persistidos. IDs existentes são contratos de compatibilidade.
+9. Não copiar layouts, textos, imagens ou identidade visual de concorrentes. Usar referências externas apenas para inspiração de organização, variedade e qualidade.
+10. Não declarar um modelo concluído sem testes automatizados e revisão visual desktop/mobile.
+
+## 3. Direções de composição a desenvolver
+
+Estas composições devem ser estruturalmente diferentes e reutilizáveis entre setores, sem apagar a identidade específica de cada atividade.
+
+| ID de trabalho | Direção | Utilização prevista | Estado |
+|---|---|---|---|
+| `classic` | Clássica / confiança | Serviços locais, profissionais e negócios tradicionais; navegação clara e CTA direto | Por fazer |
+| `editorial` | Editorial / imagem | Fotografia, beleza, restauração e marcas com forte componente visual; grelhas e tipografia expressivas | Por fazer |
+| `conversion` | Conversão / serviço | Técnicos, reparações e serviços com pedido de orçamento ou contacto rápido | Por fazer |
+
+**Nota técnica:** a aplicação já tem famílias estruturais por setor em `FAMILIA_TEMPLATE`. Não confundir essas famílias com as três direções acima. Antes de introduzir um novo campo `layout`, desenhar migração compatível e um valor predefinido para sites antigos.
+
+## 4. Estilos visuais recomendados para a galeria inicial
+
+A galeria deve começar com uma seleção pequena e deliberada. A seleção abaixo é uma proposta de curadoria; não implica remover os restantes IDs de `ESTILOS`.
+
+| ID existente | Nome | Papel na seleção inicial | Estado |
+|---|---|---|---|
+| `moderno` | Moderno | Atual, versátil e comercial | Candidato |
+| `elegante` | Elegante | Sofisticado, claro e discreto | Candidato |
+| `minimal` | Minimal | Simples, funcional e muito legível | Candidato |
+| `luxo` | Luxo | Premium, editorial e de detalhe | Candidato |
+
+Os estilos `ousado`, `vidro`, `pop`, `editorial`, `natureza` e `industrial` ficam preservados enquanto se avalia se devem ser opções avançadas, variantes de modelos específicos ou estilos a consolidar. Não os apagar nesta fase.
+
+## 5. Catálogo de setores e modelos planeados
+
+Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos modelos são nomes de trabalho para orientar o design, não novos IDs de produção. Cada setor começa com três propostas; só se acrescentam variantes quando a diferença estrutural for clara.
+
+| Setor / ID | Modelo A | Modelo B | Modelo C | Prioridade |
+|---|---|---|---|---|
+| Construção `construcao` | Empreiteiro de confiança | Remodelações premium | Obras e projetos | P1 |
+| Mecânico `mecanico` | Oficina moderna | Especialista automóvel | Serviço rápido e contacto | P1 |
+| Canalizador `canalizador` | Assistência local | Emergência e reparações | Instalações e remodelações | P1 |
+| Eletricista `eletricista` | Eletricista profissional | Instalações técnicas | Assistência e orçamento | P1 |
+| Pintor `pintor` | Pintura residencial | Acabamentos premium | Pintura comercial | P2 |
+| Jardinagem `jardinagem` | Jardins e manutenção | Paisagismo editorial | Serviços de exterior | P2 |
+| Lavandaria `lavandaria` | Lavandaria de bairro | Serviço premium | Recolha e entrega | P2 |
+| Limpezas `limpezas` | Limpeza residencial | Limpeza empresarial | Pós-obra e serviços especializados | P1 |
+| Cabeleireiro `cabeleireiro` | Salão contemporâneo | Atelier de cabelo | Salão familiar | P1 |
+| Barbearia `barbearia` | Barber shop clássico | Barbearia urbana | Grooming premium | P1 |
+| Estética e bem-estar `estetica` | Clínica/estúdio de estética | Spa minimal | Unhas e beleza | P1 |
+| Personal trainer `personal` | Treino personalizado | Estúdio de treino | Treino outdoor | P2 |
+| Restaurante `restaurante` | Restaurante contemporâneo | Tasca / cozinha tradicional | Restaurante premium | P1 |
+| Pastelaria e café `pastelaria` | Pastelaria artesanal | Café de especialidade | Padaria e encomendas | P2 |
+| Imobiliária `imobiliaria` | Agência imobiliária | Consultor independente | Portefólio de imóveis | P1 |
+| Fotografia `fotografia` | Portefólio editorial | Fotógrafo de eventos | Estúdio / produto | P1 |
+| Vendas diretas `vendas-diretas` | Consultor pessoal | Catálogo de produtos | Campanhas e novidades | P2 |
+
+### Critério de prioridade
+
+- **P1:** desenvolver primeiro, por serem atividades comuns ou com uma necessidade de conversão/identidade visual muito clara.
+- **P2:** desenvolver depois da primeira ronda P1 e da validação da qualidade.
+- A prioridade não significa que o setor esteja concluído ou que os modelos já existam.
+
+## 6. Plano de execução
+
+### Fase 0 — Auditoria e curadoria
+- [ ] Inventariar todos os IDs, estilos, famílias, imagens e variantes atuais.
+- [ ] Identificar modelos repetidos, fracos, incompletos ou sem imagens adequadas.
+- [ ] Confirmar quais os estilos usados por sites existentes e links partilhados.
+- [ ] Definir os 50–60 modelos que efetivamente aparecem na galeria.
+- [ ] Não quebrar IDs, URLs nem configurações persistidas.
+
+### Fase 1 — Primeiros modelos de referência
+- [ ] Construir um modelo de conversão para serviços técnicos.
+- [ ] Construir um modelo editorial para fotografia/beleza.
+- [ ] Construir um modelo clássico para negócios locais.
+- [ ] Validar os três modelos em desktop e mobile antes de os usar como padrão.
+- [ ] Confirmar que os dados reais do utilizador substituem corretamente todos os conteúdos de demonstração.
+
+### Fase 2 — Setores prioritários P1
+- [ ] Construir os três modelos de cada setor P1.
+- [ ] Garantir diferenças reais de layout, não apenas de paleta.
+- [ ] Completar imagens, conteúdo, navegação, CTA e estados sem conteúdo opcional.
+- [ ] Rever acessibilidade e desempenho.
+
+### Fase 3 — Setores P2 e expansão controlada
+- [ ] Construir os modelos P2.
+- [ ] Rever a distribuição de modelos por setor com base em utilização e conversão.
+- [ ] Só adicionar novos setores quando os atuais tiverem qualidade consistente.
+
+### Fase 4 — Galeria e seleção
+- [ ] Mostrar primeiro os modelos recomendados e relevantes para a atividade selecionada.
+- [ ] Manter pesquisa e filtros simples; evitar dezenas de filtros.
+- [ ] Distinguir claramente pré-visualização de modelo e personalização de estilo.
+- [ ] Medir quais os modelos escolhidos e onde os utilizadores abandonam o fluxo.
+
+## 7. Checklist obrigatória por modelo
+
+- [ ] Identidade visual e composição próprias.
+- [ ] Hero forte, com título, descrição e CTA adequados.
+- [ ] Secções específicas da atividade e na ordem certa.
+- [ ] Imagens relevantes, otimizadas e com fallback verificado.
+- [ ] Tipografia, espaçamento e contraste consistentes.
+- [ ] Mobile revisto em larguras pequenas e médias.
+- [ ] Navegação, botões, links, formulários e telefone/WhatsApp funcionais quando aplicável.
+- [ ] Estados sem imagem, sem descrição, sem serviços e sem dados opcionais testados.
+- [ ] Conteúdo de demonstração em português de Portugal, sem alegações inventadas.
+- [ ] Pré-visualização coerente com a publicação final.
+- [ ] Testes automatizados e auditoria de assets aprovados.
+- [ ] Revisão visual concluída antes de marcar como validado.
+
+## 8. Registo de progresso
+
+Atualizar esta secção em cada entrega. Usar apenas estes estados:
+
+- **Por fazer** — ainda não iniciado.
+- **Em desenvolvimento** — implementação em curso.
+- **Implementado** — código concluído, mas ainda sem validação visual completa.
+- **Validado** — testes e revisão visual desktop/mobile concluídos.
+- **Adiado** — decisão consciente de não desenvolver nesta fase.
+
+| Entrega | Estado | Notas |
+|---|---|---|
+| Galeria com pesquisa e filtros | Implementado | Validar visualmente na revisão da galeria |
+| Famílias estruturais por setor | Implementado | 7 famílias definidas; não equivalem às novas composições |
+| Curadoria da galeria para 50–60 modelos | Por fazer | Reduzir opções visíveis sem eliminar compatibilidade |
+| Três direções estruturais reutilizáveis | Por fazer | Classic, editorial e conversion |
+| Modelos individuais do catálogo | Por fazer | Seguir prioridades P1/P2 |
+| Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
+
+## 9. Instrução de continuidade para futuros developers/agentes
+
+Antes de alterar modelos:
+1. Ler este ficheiro integralmente.
+2. Consultar `src/lib/negocios.ts`, `src/components/SiteView.tsx`, a galeria e os testes/auditorias relacionados.
+3. Confirmar o estado real do branch e da pull request; não assumir que alterações documentadas já estão integradas ou publicadas.
+4. Escolher a próxima tarefa marcada como **Por fazer**, respeitando as prioridades.
+5. Implementar apenas um conjunto coerente de alterações, acrescentar testes e atualizar este roadmap no mesmo trabalho.
+6. Não declarar conclusão sem executar os testes aplicáveis e, para validação visual, inspecionar efetivamente desktop e mobile.
+7. Preservar dados e compatibilidade de sites já publicados.
+
+**Regra final:** qualidade e diferenciação acima da quantidade. A meta inicial é uma galeria curta, clara e convincente — não um contador elevado de combinações.
