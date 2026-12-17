@@ -204,3 +204,8 @@ Antes de alterar modelos:
 - Esta alteração é uma correção baseada na cascata CSS; não substitui a revisão visual manual em browser.
 
 - Refinamento adicional: os seletores foram alinhados à estrutura real do DOM (`.site[data-layout] .st-hero.st-com-foto .st-hero-in`), garantindo que as regras desktop e mobile incidam sobre a secção correta.
+
+## Regressões cobertas — ordem e contraste dos dois layouts P1 (17/12/2026)
+- Teste de regressão confirma a ordem de secções própria de bakery e catalog.
+- Auditoria estática exige os tokens de texto/fundo da Pastelaria e o contraste do CTA de Vendas Diretas.
+- Mantém-se pendente a inspeção visual real em browser, nos dois formatos desktop e mobile.
