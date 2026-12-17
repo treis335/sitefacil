@@ -475,6 +475,9 @@ const pilotLayouts = [
   ["cabeleireiro", "elegante", "salon", "Atelier de cabelo"],
   ["barbearia", "luxo", "barber", "Barbearia urbana"],
   ["estetica", "elegante", "studio", "Estúdio de beleza"],
+  ["restaurante", "luxo", "dining", "Mesa com identidade"],
+  ["imobiliaria", "elegante", "property", "Imóveis em destaque"],
+  ["pintor", "minimal", "craft", "Pintura e acabamentos"],
 ];
 if (!negocios.includes("export const MODELOS_DESTAQUE") || !siteView.includes("data-layout={layoutModelo}")) {
   throw new Error("Os modelos-piloto não estão ligados ao renderer principal.");
