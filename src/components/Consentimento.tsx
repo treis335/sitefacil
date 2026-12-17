@@ -67,7 +67,7 @@ export default function Consentimento() {
   if (!ver) return null;
   return (
     <div className="cookies" role="dialog" aria-label="Preferências de cookies">
-      <p><strong>A sua privacidade.</strong> Usamos apenas armazenamento essencial para o site funcionar. Com a sua autorização, guardamos também o código de parceiro de quem o recomendou. Não usamos publicidade nem análises de terceiros. <Link href="/cookies">Saber mais</Link></p>
+      <p><strong>A sua privacidade.</strong> Usamos armazenamento técnico para manter a sessão, guardar preferências e permitir retomar formulários e fotografias escolhidas. Com a sua autorização, guardamos também o código de parceiro de quem o recomendou. Não usamos publicidade nem análises de terceiros. <Link href="/cookies">Saber mais</Link></p>
       <div className="linha">
         <button className="btn btn-sec btn-sm" onClick={() => escolher(false)}>Só essenciais</button>
         <button className="btn btn-sm" onClick={() => escolher(true)}>Aceitar</button>
