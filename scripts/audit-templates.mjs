@@ -146,16 +146,26 @@ const familySource = familyStart >= 0 && familyEnd >= 0 ? negocios.slice(familyS
 const missingFamilies = businessIds.filter((id) => !familySource.includes(id + ":") && !familySource.includes("\"" + id + "\":"));
 if (missingFamilies.length) throw new Error(`Atividades sem família de layout: ${missingFamilies.join(", ")}`);
 
-const totalTemplateCombinations = businessIds.length * styleIds.length;
-if (!modelosPage.includes("NEGOCIOS.flatMap") || !modelosPage.includes("ESTILOS.map") ||
-    !modelosPage.includes("data-estilo={estilo.id}") ||
+const curatedStart = negocios.indexOf("export const MODELOS_RECOMENDADOS");
+const curatedEnd = negocios.indexOf("\\n};", curatedStart);
+const curatedSource = curatedStart >= 0 && curatedEnd >= 0 ? negocios.slice(curatedStart, curatedEnd) : "";
+const curatedEntries = [...curatedSource.matchAll(/^\\s+("[^"]+"|[a-z-]+): \\[([^\\]]+)\\],?$/gm)];
+const curatedCount = curatedEntries.reduce((total, [, , styles]) => total + [...styles.matchAll(/"[^"]+"/g)].length, 0);
+if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length < 3)) {
+  throw new Error("A curadoria deve definir pelo menos três modelos para cada atividade.");
+}
+if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
+    !modelosPage.includes("MODELOS_RECOMENDADOS[negocio.id]") ||
+    !modelosPage.includes("totalModelos = NEGOCIOS.reduce") ||
+    !modelosPage.includes("ESTILOS_RECOMENDADOS.map") ||
     !galeriaFiltro.includes("correspondeGrupo && correspondeEstilo && correspondeTexto") ||
     !galeriaFiltro.includes("Filtrar modelos por estilo visual")) {
-  throw new Error("A galeria não apresenta ou não filtra todas as combinações de atividade e estilo.");
+  throw new Error("A galeria não respeita a curadoria de modelos e os filtros independentes.");
 }
-if (!modelosPage.includes("totalModelos = NEGOCIOS.length * ESTILOS.length")) {
-  throw new Error("O total de combinações da galeria não é calculado dinamicamente.");
+if (curatedCount > 60 || curatedCount < 50) {
+  throw new Error(`A galeria curada deve conter entre 50 e 60 modelos; encontrados: ${curatedCount}.`);
 }
+const totalTemplateCombinations = curatedCount;
 
 if (!modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
   throw new Error("A página de modelos perdeu a pesquisa/filtros ou o comparador de estilos.");
@@ -284,7 +294,7 @@ const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
 if (css.includes('"DM Sans"')) throw new Error("Foi encontrada uma fonte sem carregamento: DM Sans.");
 
-console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, ${totalTemplateCombinations} combinações, galerias com 4 imagens, navegação e fontes validadas.`);
+console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos disponíveis, ${totalTemplateCombinations} modelos curados, galerias com 4 imagens, navegação e fontes validadas.`);
 
 
 const responsiveFinishes = [
