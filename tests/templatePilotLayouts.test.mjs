@@ -31,7 +31,7 @@ const pilots = [
 test("os modelos de referência têm atividade, estilo, layout e nome próprios", () => {
   for (const pilot of pilots) {
     const entry = new RegExp(`(?:"${pilot.business}"|${pilot.business}):\\s*\\{[\\s\\S]*?estilo: "${pilot.style}"[\\s\\S]*?layout: "${pilot.layout}"[\\s\\S]*?nome: "${pilot.title}"`);
-    assert.match(negocios, entry);
+    assert.match(alternativesBlock, entry);
   }
 });
 
@@ -100,7 +100,8 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
     { business: "mecanico", style: "minimal", layout: "workshop-clean", title: "Oficina essencial" },
     { business: "restaurante", style: "moderno", layout: "dining-bistro", title: "Bistrô contemporâneo" },
   ];
-  assert.match(negocios, /export const MODELOS_ALTERNATIVOS/);
+  const alternativesBlock = negocios.split("export const MODELOS_ALTERNATIVOS")[1]?.split("export const getModeloDestaque")[0] ?? "";
+  assert.ok(alternativesBlock.length > 0, "o mapa de modelos alternativos deve existir");
   assert.match(negocios, /MODELOS_ALTERNATIVOS\[tipoId\]/);
   for (const variant of alternatives) {
     const entry = new RegExp(
