@@ -60,3 +60,8 @@ test("a galeria permite pesquisar atividades sem acentos e apresenta estado vazi
 test("a atividade inicial acompanha alterações do parâmetro sem recarregar a página", () => {
   assert.match(comparador, /useEffect\(\(\) => \{[\s\S]*?setTipoAtivo\(tipoInicial\)[\s\S]*?\}, \[tipoInicial, tipos\]\)/);
 });
+
+
+test("a atividade inicial acompanha alterações do parâmetro sem recarregar a página", () => {
+  assert.match(comparador, /useEffect\(\(\) => \{[\s\S]*?setTipoAtivo\(tipoInicial\)[\s\S]*?\}, \[tipoInicial, tipos\]\)/);
+});
