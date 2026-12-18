@@ -6176,3 +6176,11 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout="catalog"] .st-com-foto .st-hero-in { padding-top:56px !important; padding-bottom:72px !important; }
   .site[data-layout="catalog"] .st-hero-arte { min-height:220px; }
 }
+
+
+/* Pesquisa da galeria: campo visível, legível e confortável em mobile. */
+.modelos-pesquisa-wrap { display:grid; gap:7px; max-width:440px; margin:0 0 14px; color:#d5dfeb; font-size:13px; font-weight:650; }
+.modelos-pesquisa { width:100%; min-height:48px; padding:12px 15px; border:1px solid rgba(255,255,255,.2); border-radius:12px; background:#111d2e; color:#fff; font:500 16px "Public Sans",sans-serif; }
+.modelos-pesquisa::placeholder { color:#91a1b5; }
+.modelos-pesquisa:focus { border-color:#ffd166; outline:3px solid rgba(255,209,102,.24); outline-offset:2px; }
+.modelos-sem-resultados { margin:18px 0 0; padding:18px 20px; border:1px dashed rgba(255,255,255,.25); border-radius:14px; color:#c0ccda; background:#111d2e; }
