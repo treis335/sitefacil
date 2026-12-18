@@ -7547,11 +7547,24 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .modelos-negocio-bloco { padding:12px; border-radius:16px; }
   .modelos-negocio-cabecalho { margin-bottom:11px; }
   .modelos-negocio-cabecalho h3 { font-size:20px; }
-  .modelos-negocio-estilos { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-  .modelos-estilo-card-compacto .modelos-estilo-preview { padding:4px 4px 0; }
+  .modelos-negocio-estilos {
+    display:flex;
+    gap:9px;
+    overflow-x:auto;
+    padding:0 1px 9px;
+    scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,218,130,.35) transparent;
+  }
+  .modelos-estilo-card-compacto {
+    flex:0 0 min(43vw,168px);
+    scroll-snap-align:start;
+  }
+  .modelos-estilo-card-compacto .modelos-estilo-preview { padding:5px 5px 0; }
   .modelos-estilo-card-compacto .cart-browser-bar { height:12px; }
   .modelos-estilo-card-compacto .cart-browser-bar span { display:none; }
-  .modelos-estilo-card-compacto .mini-thumb { height:76px; }
+  .modelos-estilo-card-compacto .mini-thumb { height:108px; }
   .modelos-estilo-card-compacto .mini-in { zoom:1!important; }
   .modelos-estilo-card-compacto .modelos-estilo-card-copy { padding:7px 6px 8px; gap:3px; }
   .modelos-estilo-card-compacto .modelos-estilo-meta { font-size:8px; }
