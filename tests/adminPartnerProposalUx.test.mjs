@@ -33,3 +33,19 @@ test("o link criado pode ser copiado ou partilhado por WhatsApp", () => {
   assert.match(form, /https:\/\/wa\.me/);
   assert.match(form, /válido durante 7 dias/);
 });
+
+test("a lista de serviços usa os mesmos limites do site e evita truncagem silenciosa", () => {
+  assert.match(form, /const separarServicos =/);
+  assert.match(form, /servicosUnicos\.length <= 12/);
+  assert.match(form, /servicosLongos === 0/);
+  assert.match(form, /item\.length > 60/);
+  assert.match(form, /disabled=\{aCriar \|\| !servicosValidos\}/);
+  assert.match(form, /aria-invalid=\{!servicosValidos\}/);
+  assert.match(form, /aria-describedby="prop-servicos-ajuda"/);
+  assert.match(form, /servicos: servicosUnicos/);
+  assert.match(form, /join\("\\n"\)/);
+});
+
+test("o campo de telefone usa teclado e preenchimento automáticos adequados", () => {
+  assert.match(form, /type="tel" inputMode="tel" autoComplete="tel"/);
+});
