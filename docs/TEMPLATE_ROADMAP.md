@@ -213,7 +213,7 @@ Antes de alterar modelos:
 
 ## Variantes estruturais secundárias — 18/12/2026
 
-A seleção de estilos passa a incluir, em três atividades, uma segunda composição estrutural específica, para que as alternativas não dependam apenas de diferenças cromáticas:
+A seleção de estilos passa a incluir, em nove atividades, uma segunda composição estrutural específica, para que as alternativas não dependam apenas de diferenças cromáticas:
 
 - **Lavandaria:** `Lavandaria simples` (minimal/laundry) e `Lavandaria urbana` (moderno/laundry-editorial).
 - **Mecânico:** `Oficina de confiança` (moderno/workshop) e `Oficina essencial` (minimal/workshop-clean).
