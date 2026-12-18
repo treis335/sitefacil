@@ -103,6 +103,9 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
     { business: "construcao", style: "moderno", layout: "build-showcase", title: "Obras em destaque" },
     { business: "eletricista", style: "elegante", layout: "electric-grid", title: "Instalações em detalhe" },
     { business: "limpezas", style: "elegante", layout: "clean-air", title: "Espaços cuidados" },
+    { business: "barbearia", style: "moderno", layout: "barber-club", title: "Clube do barbeiro" },
+    { business: "imobiliaria", style: "minimal", layout: "property-listing", title: "Imóveis com destaque" },
+    { business: "jardinagem", style: "natureza", layout: "garden-studio", title: "Atelier verde" },
   ];
   const alternativesBlock = negocios.split("export const MODELOS_ALTERNATIVOS")[1]?.split("export const getModeloDestaque")[0] ?? "";
   assert.ok(alternativesBlock.length > 0, "o mapa de modelos alternativos deve existir");
@@ -127,4 +130,5 @@ test("as variantes secundárias têm adaptação mobile própria", () => {
     assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-arte`), `${layout} deve ter composição visual própria`);
   }
   assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="build-showcase"[\s\S]*?data-layout="electric-grid"[\s\S]*?data-layout="clean-air"/);
+  assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="barber-club"[\s\S]*?data-layout="property-listing"[\s\S]*?data-layout="garden-studio"/);
 });
