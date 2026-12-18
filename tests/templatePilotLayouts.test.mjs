@@ -110,7 +110,7 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
       variant.style + '"[\\s\\S]*?layout: "' + variant.layout + '"[\\s\\S]*?nome: "' +
       variant.title + '"',
     );
-    assert.match(negocios, entry);
+    assert.match(alternativesBlock, entry);
     assert.ok(css.includes('.site[data-layout="' + variant.layout + '"] .st-hero'));
     assert.ok(siteView.includes('"' + variant.layout + '": ['));
   }});
