@@ -10,7 +10,7 @@
 - Apresentar **51 opções curadas de atividade + estilo (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis. Estas opções reutilizam as composições atuais; não devem ser apresentadas como 51 arquiteturas de página totalmente independentes.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
 - Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
-- Disponibilizar composições estruturais distintas e reutilizáveis. Existem 17 composições principais e quinze alternativas estruturais mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
+- Disponibilizar composições estruturais distintas e reutilizáveis. Existem 17 composições principais e 17 alternativas estruturais mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
 - Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
 
 ## 2. Regras de produto e qualidade
@@ -51,33 +51,32 @@ A galeria deve começar com uma seleção pequena e deliberada. A seleção abai
 
 Os estilos `ousado`, `vidro`, `pop`, `editorial`, `natureza` e `industrial` ficam preservados enquanto se avalia se devem ser opções avançadas, variantes de modelos específicos ou estilos a consolidar. Não os apagar nesta fase.
 
-## 5. Catálogo de setores e modelos planeados
+## 5. Catálogo de setores e modelos implementados
 
-Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos modelos são nomes de trabalho para orientar o design, não novos IDs de produção. Cada setor começa com três propostas; só se acrescentam variantes quando a diferença estrutural for clara.
+Cada atividade aparece uma única vez na galeria. A coluna de composição principal identifica o modelo de referência; a alternativa identifica uma segunda composição estrutural, não uma nova atividade. Os IDs de atividade e estilo existentes são preservados.
 
-| Setor / ID | Modelo A | Modelo B | Modelo C | Prioridade |
-|---|---|---|---|---|
-| Construção `construcao` | Empreiteiro de confiança | Remodelações premium | Obras e projetos | P1 |
-| Mecânico `mecanico` | Oficina moderna | Especialista automóvel | Serviço rápido e contacto | P1 |
-| Canalizador `canalizador` | Assistência local | Emergência e reparações | Instalações e remodelações | P1 |
-| Eletricista `eletricista` | Eletricista profissional | Instalações técnicas | Assistência e orçamento | P1 |
-| Pintor `pintor` | Pintura residencial | Acabamentos premium | Pintura comercial | P2 |
-| Jardinagem `jardinagem` | Jardins e manutenção | Paisagismo editorial | Serviços de exterior | P2 |
-| Canalizador `canalizador` | Assistência imediata | Canalização cuidada | Reparações e instalações | P1 |
-| Fotografia `fotografia` | Portefólio editorial | Arquivo fotográfico | Estúdio / produto | P1 |
-| Cabeleireiro `cabeleireiro` | Atelier de cabelo | Atelier noturno | Salão familiar | P1 |
-| Lavandaria `lavandaria` | Lavandaria de bairro | Serviço premium | Recolha e entrega | P2 |
-| Limpezas `limpezas` | Limpeza residencial | Limpeza empresarial | Pós-obra e serviços especializados | P1 |
-| Cabeleireiro `cabeleireiro` | Salão contemporâneo | Atelier de cabelo | Salão familiar | P1 |
-| Barbearia `barbearia` | Barber shop clássico | Barbearia urbana | Grooming premium | P1 |
-| Estética e bem-estar `estetica` | Clínica/estúdio de estética | Spa minimal | Unhas e beleza | P1 |
-| Personal trainer `personal` | Treino personalizado | Estúdio de treino | Treino outdoor | P2 |
-| Restaurante `restaurante` | Restaurante contemporâneo | Tasca / cozinha tradicional | Restaurante premium | P1 |
-| Pastelaria e café `pastelaria` | Pastelaria artesanal | Café de especialidade | Padaria e encomendas | P2 |
-| Imobiliária `imobiliaria` | Agência imobiliária | Consultor independente | Portefólio de imóveis | P1 |
-| Fotografia `fotografia` | Portefólio editorial | Fotógrafo de eventos | Estúdio / produto | P1 |
-| Vendas diretas `vendas-diretas` | Consultor pessoal | Catálogo de produtos | Campanhas e novidades | P2 |
+| Setor / ID | Composição principal | Composição alternativa | Estado |
+|---|---|---|---|
+| Canalizador `canalizador` | `conversion` — Assistência imediata | `plumbing-calm` — Canalização cuidada | Implementado |
+| Fotografia `fotografia` | `editorial` — Portefólio editorial | `photo-contact-sheet` — Arquivo fotográfico | Implementado |
+| Construção `construcao` | `classic` — Obra de confiança | `build-showcase` — Obras em destaque | Implementado |
+| Mecânico `mecanico` | `workshop` — Oficina de confiança | `workshop-clean` — Oficina essencial | Implementado |
+| Eletricista `eletricista` | `technical` — Instalação inteligente | `electric-grid` — Instalações em detalhe | Implementado |
+| Limpezas `limpezas` | `care` — Limpeza com cuidado | `clean-air` — Espaços cuidados | Implementado |
+| Cabeleireiro `cabeleireiro` | `salon` — Atelier de cabelo | `salon-noir` — Atelier noturno | Implementado |
+| Barbearia `barbearia` | `barber` — Barbearia urbana | `barber-club` — Clube do barbeiro | Implementado |
+| Estética `estetica` | `studio` — Estúdio de beleza | `beauty-gallery` — Galeria de beleza | Implementado |
+| Restaurante `restaurante` | `dining` — Mesa com identidade | `dining-bistro` — Bistrô contemporâneo | Implementado |
+| Imobiliária `imobiliaria` | `property` — Imóveis em destaque | `property-listing` — Imóveis com destaque | Implementado |
+| Pintor `pintor` | `craft` — Pintura e acabamentos | `painter-studio` — Atelier de pintura | Implementado |
+| Jardinagem `jardinagem` | `landscape` — Jardins com vida | `garden-studio` — Atelier verde | Implementado |
+| Lavandaria `lavandaria` | `laundry` — Lavandaria simples | `laundry-editorial` — Lavandaria urbana | Implementado |
+| Personal Trainer `personal` | `fitness` — Treino à medida | `fitness-coach` — Treino com método | Implementado |
+| Pastelaria `pastelaria` | `bakery` — Pastelaria artesanal | `bakery-counter` — Balcão contemporâneo | Implementado |
+| Vendas Diretas `vendas-diretas` | `catalog` — Catálogo pessoal | `direct-edit` — Seleção pessoal | Implementado |
 
+A implementação está coberta por testes de estrutura, ordem de secções e presença de regras desktop/tablet/mobile. **Implementado não significa validado visualmente**: a revisão real em browser continua pendente.
+ 
 ### Critério de prioridade
 
 - **P1:** desenvolver primeiro, por serem atividades comuns ou com uma necessidade de conversão/identidade visual muito clara.
@@ -98,7 +97,7 @@ Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos mo
 - [x] Implementar o modelo editorial para Fotografia (estilo Luxo).
 - [x] Implementar o modelo clássico para Construção (estilo Elegante).
 - [ ] Validar visualmente os modelos em desktop e mobile antes de os usar como padrão.
-- [x] Implementar doze variantes estruturais secundárias, incluindo Canalização cuidada, Arquivo fotográfico e Atelier noturno.
+- [x] Implementar 17 variantes estruturais secundárias, uma por atividade, mantendo os IDs de atividade e estilo existentes.
 - [ ] Confirmar que os dados reais do utilizador substituem corretamente todos os conteúdos de demonstração.
 - [ ] Repetir a validação visual para a segunda fornada (Mecânico, Eletricista e Limpezas).
 
@@ -217,7 +216,7 @@ Antes de alterar modelos:
 
 ## Variantes estruturais secundárias — 18/12/2026
 
-A seleção de estilos passa a incluir, em nove atividades, uma segunda composição estrutural específica, para que as alternativas não dependam apenas de diferenças cromáticas:
+A seleção de estilos passa a incluir, nas 17 atividades, uma segunda composição estrutural específica, para que as alternativas não dependam apenas de diferenças cromáticas:
 
 - **Lavandaria:** `Lavandaria simples` (minimal/laundry) e `Lavandaria urbana` (moderno/laundry-editorial).
 - **Mecânico:** `Oficina de confiança` (moderno/workshop) e `Oficina essencial` (minimal/workshop-clean).
