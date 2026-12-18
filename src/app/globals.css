@@ -6869,3 +6869,59 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site .st-passos p {
   color: var(--mut) !important;
 }
+
+
+/* Últimos detalhes de interação para telemóveis compactos. */
+@media (max-width: 719px) {
+  .site .st-nav-mobile {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+  }
+  .site .st-nav-mobile a {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .site .st-nav-mobile a:focus-visible {
+    outline: 2px solid var(--cor);
+    outline-offset: -3px;
+    border-radius: 8px;
+  }
+  .site .st-hero .st-botoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .site .st-hero .st-botoes .st-btn {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 10px;
+    gap: 7px;
+    font-size: 13px;
+    white-space: normal;
+    text-align: center;
+  }
+  .site .st-hero .st-botoes .st-btn svg {
+    flex: 0 0 auto;
+  }
+  .site .st-hero-arte-foto .st-hero-picture {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+  }
+  .site .st-hero-arte-foto .st-hero-image {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+@media (max-width: 380px) {
+  .site .st-hero .st-botoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site .st-hero .st-botoes .st-btn {
+    min-height: 48px;
+  }
+}
