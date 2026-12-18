@@ -6256,3 +6256,19 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout="workshop-clean"] .st-hero-arte,
   .site[data-layout="dining-bistro"] .st-hero-arte { max-width: 520px; margin-inline: auto; }
 }
+
+
+/* Galeria: estados de pesquisa claros e controlos confortáveis em mobile. */
+.modelos-resultados { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:32px; margin:18px 0 12px; color:#aab6c7; font-size:14px; }
+.modelos-resultados button, .modelos-sem-resultados button { border:1px solid rgba(255,255,255,.24); border-radius:999px; padding:8px 14px; background:rgba(255,255,255,.07); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+.modelos-resultados button:hover, .modelos-sem-resultados button:hover { border-color:#ffc21a; background:rgba(255,194,26,.12); }
+.modelos-sem-resultados { display:grid; justify-items:start; gap:8px; padding:28px; border:1px dashed rgba(255,255,255,.24); border-radius:16px; color:#fff; }
+.modelos-sem-resultados p { margin:0 0 8px; color:#aab6c7; }
+.modelos-tipos { scrollbar-width:thin; scrollbar-color:rgba(255,194,26,.65) rgba(255,255,255,.08); }
+@media (max-width:719px) {
+  .modelos-resultados { align-items:flex-start; flex-direction:column; }
+  .modelos-tipos { display:flex; flex-wrap:nowrap; overflow-x:auto; max-width:calc(100vw - 40px); padding:4px 2px 12px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
+  .modelos-tipos button { flex:0 0 auto; scroll-snap-align:start; min-height:42px; }
+  .modelos-estilos-cab { align-items:flex-start; gap:8px; flex-direction:column; }
+  .modelos-estilos-grelha { grid-template-columns:minmax(0,1fr); }
+}
