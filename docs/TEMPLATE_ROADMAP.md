@@ -231,3 +231,12 @@ As variantes reutilizam os IDs de atividade e estilo existentes. O renderer reso
 - As três variantes reutilizam estilos e IDs existentes, sem alterar dados persistidos ou rotas.
 - Ordem de secções e CSS responsivo próprios; testes de regressão acrescentados para composição e mobile.
 - Estado: implementado; CI e revisão visual real desktop/mobile ainda pendentes.
+
+
+## Oitava fornada — alternativas para Barbearia, Imobiliária e Jardinagem (18/12/2026)
+- Barbearia: `barber-club` / «Clube do barbeiro», com identidade urbana escura, tipografia expressiva e serviços em destaque.
+- Imobiliária: `property-listing` / «Imóveis com destaque», com apresentação clara de imóveis, imagens e contacto para visitas.
+- Jardinagem: `garden-studio` / «Atelier verde», com linguagem orgânica, formas suaves e projetos em primeiro plano.
+- As variantes reutilizam estilos e IDs existentes, sem criar atividades duplicadas na galeria nem alterar dados persistidos.
+- Ordem de secções, direção visual e adaptações mobile próprias; testes de regressão acrescentados.
+- Estado: implementado; CI e revisão visual manual desktop/mobile pendentes.
