@@ -13,7 +13,10 @@ export default async function Modelo({ params, searchParams }: { params: Promise
   const modeloDestaque = MODELOS_DESTAQUE[t.id as keyof typeof MODELOS_DESTAQUE];
   const estiloInicial = modeloDestaque?.estilo ?? recomendados[0] ?? "moderno";
   const estilo = query.estilo ? getEstilo(query.estilo) : getEstilo(estiloInicial);
-  const estilosPrincipais = ESTILOS.filter((item) => recomendados.includes(item.id));
+  const estilosPrincipais = recomendados.flatMap((id) => {
+    const estilo = ESTILOS.find((item) => item.id === id);
+    return estilo ? [estilo] : [];
+  });
   const estilosAdicionais = ESTILOS.filter((item) => !recomendados.includes(item.id));
   return (
     <>
