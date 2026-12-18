@@ -6,9 +6,10 @@ import Miniatura from "./Miniatura";
 import { getModeloDestaque } from "@/lib/negocios";
 
 type Tipo = { id: string; nome: string };
-
-const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
 type Estilo = { id: string; nome: string; desc: string };
+
+const normalizar = (valor: string) =>
+  valor.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
 
 export default function EstilosPorAtividade({
   tipos,
@@ -23,12 +24,13 @@ export default function EstilosPorAtividade({
 }) {
   const [tipoAtivo, setTipoAtivo] = useState(tipoInicial ?? tipos[0]?.id ?? "");
   const [pesquisa, setPesquisa] = useState("");
-  const tiposFiltrados = tipos.filter((item) => normalizar(item.nome).includes(normalizar(pesquisa)));
-  const tipo = tiposFiltrados.find((item) => item.id === tipoAtivo) ?? tiposFiltrados[0];
-
-  const estilosDoTipo = estilos.filter((estilo) =>
-    modelosPorAtividade[tipo.id]?.includes(estilo.id),
+  const tiposFiltrados = tipos.filter((item) =>
+    normalizar(item.nome).includes(normalizar(pesquisa)),
   );
+  const tipo = tiposFiltrados.find((item) => item.id === tipoAtivo) ?? tiposFiltrados[0];
+  const estilosDoTipo = tipo
+    ? estilos.filter((estilo) => modelosPorAtividade[tipo.id]?.includes(estilo.id))
+    : [];
 
   return (
     <section className="sec l-escuro modelos-estilos" aria-labelledby="modelos-estilos-titulo">
@@ -38,28 +40,57 @@ export default function EstilosPorAtividade({
           <h2 id="modelos-estilos-titulo">Primeiro o negócio. Depois o estilo.</h2>
           <p>Cada atividade aparece uma única vez. Selecione o seu setor e compare lado a lado as três propostas visuais disponíveis.</p>
         </div>
-        <div className="modelos-tipos" role="group" aria-label="Escolher atividade para comparar modelos">
-          {tipos.map((item) => (
-            <button key={item.id} type="button" className={item.id === tipoAtivo ? "on" : ""} aria-pressed={item.id === tipoAtivo} onClick={() => setTipoAtivo(item.id)}>
-              {item.nome}
-            </button>
-          ))}
-        </div>
-        <div className="modelos-estilos-cab">
-          <div><strong>{tipo.nome}</strong><span> — escolha a direção visual</span></div>
-          <span>{estilosDoTipo.length} opções</span>
-        </div>
-        <div className="l-estilos modelos-estilos-grelha">
-          {estilosDoTipo.map((estilo) => (
-            <Link key={estilo.id} href={`/modelo/${tipo.id}?estilo=${estilo.id}`} className="l-estilo modelos-estilo-card">
-              <div className="modelos-estilo-preview">
-                <div className="cart-browser-bar" aria-hidden="true"><i /><i /><i /><span>Pré-visualização</span></div>
-                <Miniatura tipoId={tipo.id} estilo={estilo.id} />
-              </div>
-              <div><strong>{getModeloDestaque(tipo.id, estilo.id)?.nome ?? estilo.nome}</strong><span>{getModeloDestaque(tipo.id, estilo.id)?.descricao ?? estilo.desc}</span><b>Ver demonstração <i aria-hidden="true">→</i></b></div>
-            </Link>
-          ))}
-        </div>
+
+        <label className="modelos-pesquisa-wrap">
+          <span>Encontrar atividade</span>
+          <input
+            className="modelos-pesquisa"
+            type="search"
+            value={pesquisa}
+            onChange={(event) => setPesquisa(event.target.value)}
+            placeholder="Ex.: mecânico, restaurante..."
+            aria-label="Pesquisar atividade"
+          />
+        </label>
+
+        {tiposFiltrados.length > 0 && tipo ? (
+          <>
+            <div className="modelos-tipos" role="group" aria-label="Escolher atividade para comparar modelos">
+              {tiposFiltrados.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={item.id === tipo.id ? "on" : ""}
+                  aria-pressed={item.id === tipo.id}
+                  onClick={() => setTipoAtivo(item.id)}
+                >
+                  {item.nome}
+                </button>
+              ))}
+            </div>
+            <div className="modelos-estilos-cab">
+              <div><strong>{tipo.nome}</strong><span> — escolha a direção visual</span></div>
+              <span>{estilosDoTipo.length} opções</span>
+            </div>
+            <div className="l-estilos modelos-estilos-grelha">
+              {estilosDoTipo.map((estilo) => (
+                <Link key={estilo.id} href={`/modelo/${tipo.id}?estilo=${estilo.id}`} className="l-estilo modelos-estilo-card">
+                  <div className="modelos-estilo-preview">
+                    <div className="cart-browser-bar" aria-hidden="true"><i /><i /><i /><span>Pré-visualização</span></div>
+                    <Miniatura tipoId={tipo.id} estilo={estilo.id} />
+                  </div>
+                  <div>
+                    <strong>{getModeloDestaque(tipo.id, estilo.id)?.nome ?? estilo.nome}</strong>
+                    <span>{getModeloDestaque(tipo.id, estilo.id)?.descricao ?? estilo.desc}</span>
+                    <b>Ver demonstração <i aria-hidden="true">→</i></b>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="modelos-sem-resultados" role="status">Não encontrámos essa atividade. Experimente outra palavra.</p>
+        )}
       </div>
     </section>
   );
