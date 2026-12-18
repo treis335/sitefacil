@@ -89,7 +89,7 @@ A implementação está coberta por testes de estrutura, ordem de secções e pr
 - [ ] Inventariar todos os IDs, estilos, famílias, imagens e variantes atuais.
 - [ ] Identificar modelos repetidos, fracos, incompletos ou sem imagens adequadas.
 - [ ] Confirmar quais os estilos usados por sites existentes e links partilhados.
-- [x] Definir 51 modelos (3 por atividade) na curadoria `MODELOS_RECOMENDADOS`.
+- [x] Definir 51 combinações atividade + estilo (3 por atividade) na curadoria `MODELOS_RECOMENDADOS`; não são 51 layouts independentes.
 - [ ] Não quebrar IDs, URLs nem configurações persistidas.
 
 ### Fase 1 — Primeiros modelos de referência
@@ -150,7 +150,7 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 
 | Entrega | Estado | Notas |
 |---|---|---|
-| Galeria com pesquisa e filtros | Implementado | Pesquisa, filtros independentes e curadoria de 51 modelos; revisão visual pendente |
+| Galeria agrupada por atividade | Implementado | Pesquisa por nome/aliases, atividades únicas e três estilos recomendados por atividade; revisão visual pendente |
 | Famílias estruturais por setor | Implementado | 7 famílias definidas; não equivalem às novas composições |
 | Curadoria da galeria para 51 opções | Implementado | Três combinações atividade + estilo por setor; quatro estilos selecionados; IDs antigos preservados. Não equivale ainda a 51 layouts exclusivos. |
 | Primeira fornada de 3 modelos-piloto | Implementado | Canalizador/conversion, Fotografia/editorial e Construção/classic; testes e auditoria adicionados; revisão visual desktop/mobile pendente |
