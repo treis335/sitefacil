@@ -506,6 +506,37 @@ for (const [business, style, layoutId, label] of pilotLayouts) {
     throw new Error(`Composição visual em falta para o modelo ${label}.`);
   }
 }
+const secondaryLayouts = [
+  "laundry-editorial", "workshop-clean", "dining-bistro", "build-showcase",
+  "electric-grid", "clean-air", "barber-club", "property-listing", "garden-studio",
+  "plumbing-calm", "photo-contact-sheet", "salon-noir", "beauty-gallery",
+  "fitness-coach", "bakery-counter", "painter-studio", "direct-edit",
+];
+const tabletStyles = css.slice(css.indexOf("@media (max-width:899px)"));
+const mobileStyles = css.slice(css.indexOf("@media (max-width:480px)"));
+const layoutOrders = siteView.slice(
+  siteView.indexOf("const ordemPorLayout:"),
+  siteView.indexOf("const ordemAtiva"),
+);
+for (const layoutId of secondaryLayouts) {
+  if (!css.includes(`.site[data-layout="${layoutId}"] .st-hero`)) {
+    throw new Error(`Direção visual desktop em falta: ${layoutId}.`);
+  }
+  if (!tabletStyles.includes(`data-layout="${layoutId}"`)) {
+    throw new Error(`Adaptação tablet em falta: ${layoutId}.`);
+  }
+  if (!mobileStyles.includes(`data-layout="${layoutId}"`)) {
+    throw new Error(`Adaptação mobile em falta: ${layoutId}.`);
+  }
+  const escapedLayout = layoutId.replace(/[.*+?^${}()|[\]\\\\]/g, "\\\\if (!siteView.includes("ordemPorLayout[layoutModelo]") ||");
+  const order = layoutOrders.match(new RegExp('"' + escapedLayout + '": \\\\[([^\\\\]]+)\\\\]'))?.[1] ?? "";
+  const sections = [...order.matchAll(/"([^"]+)"/g)].map((item) => item[1]);
+  if (sections.length !== 9 || new Set(sections).size !== 9 ||
+      sections.slice(-3).join(",") !== "cta,contacto,rodape") {
+    throw new Error(`Sequência de secções incompleta ou repetida: ${layoutId}.`);
+  }
+}
+
 if (!siteView.includes("ordemPorLayout[layoutModelo]") ||
     !estilosPorAtividade.includes("getModeloDestaque") ||
     !estilosPorAtividade.includes("getModeloDestaque(tipo.id, estilo.id)")) {
