@@ -77,6 +77,11 @@ test("a galeria mantém os filtros utilizáveis em mobile e respeita navegação
   assert.match(comparador, /aria-pressed=\{item\.id === tipo\.id\}/);
 });
 
+test("a pesquisa reconhece take-away escrito com e sem hífen", () => {
+  assert.match(comparador, /restaurante: \[[^\]]*"takeaway"[^\]]*"take-away"[^\]]*"take away"/);
+  assert.match(comparador, /placeholder="Ex\\.\: mecânico, engomadoria, take-away\\.\.\."/);
+});
+
 test("a pesquisa aceita vários termos em qualquer ordem e associa o campo aos filtros", () => {
   assert.match(comparador, /split\(\x2f\\s\+\x2f\)/);
   assert.match(comparador, /termos\.every\(\(termo\) => indice\.includes\(termo\)\)/);
