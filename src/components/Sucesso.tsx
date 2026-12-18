@@ -44,7 +44,7 @@ export default function Sucesso({ sessao }: { sessao: string }) {
     }
   }, [e]);
 
-  if (falhou && !e) return <div className="pcard" role="alert"><h2>Não encontrámos este pagamento</h2><p className="nota">Se pagou, não se preocupe: o site aparece na sua conta assim que o Stripe confirmar.</p><Link className="btn" href="/conta">Ir para a minha conta</Link></div>;
+  if (falhou && !e && !/^cs_/.test(sessao)) return <div className="pcard" role="alert"><h2>Não encontrámos este pagamento</h2><p className="nota">Se pagou, não se preocupe: o site aparece na sua conta assim que o Stripe confirmar.</p><Link className="btn" href="/conta">Ir para a minha conta</Link></div>;
   if (!e || e.estado === "desconhecido") return (
     <div className="pcard" role="status" aria-live="polite">
       <h2>{tentativas >= 20 ? "Ainda não conseguimos confirmar" : "A confirmar o pagamento…"}</h2>
