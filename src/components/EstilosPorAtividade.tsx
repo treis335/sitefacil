@@ -32,8 +32,11 @@ const ALIASES_PESQUISA: Record<string, string[]> = {
   "vendas-diretas": ["catálogo", "revenda", "produtos", "vendedora", "vendedor"],
 };
 
-const correspondePesquisa = (tipo: Tipo, pesquisa: string) =>
-  normalizar([tipo.nome, ...(ALIASES_PESQUISA[tipo.id] ?? [])].join(" ")).includes(normalizar(pesquisa));
+const correspondePesquisa = (tipo: Tipo, pesquisa: string) => {
+  const indice = normalizar([tipo.nome, ...(ALIASES_PESQUISA[tipo.id] ?? [])].join(" "));
+  const termos = normalizar(pesquisa).split(/\\s+/).filter(Boolean);
+  return termos.every((termo) => indice.includes(termo));
+};
 
 export default function EstilosPorAtividade({
   tipos,
@@ -80,6 +83,7 @@ export default function EstilosPorAtividade({
             onChange={(event) => setPesquisa(event.target.value)}
             placeholder="Ex.: mecânico, restaurante..."
             aria-label="Pesquisar atividade"
+            aria-controls="modelos-atividades"
           />
         </label>
 
@@ -91,7 +95,7 @@ export default function EstilosPorAtividade({
 
         {tiposFiltrados.length > 0 && tipo ? (
           <>
-            <div className="modelos-tipos" role="group" aria-label="Escolher atividade para comparar modelos">
+            <div id="modelos-atividades" className="modelos-tipos" role="group" aria-label="Escolher atividade para comparar modelos">
               {tiposFiltrados.map((item) => (
                 <button
                   key={item.id}
