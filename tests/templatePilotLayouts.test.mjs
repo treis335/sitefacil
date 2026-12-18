@@ -129,7 +129,8 @@ test("dezassete atividades oferecem uma composição estrutural alternativa", ()
     const entry = alternativesBlock.slice(start, end === -1 ? undefined : end + 2);
     assert.ok(entry.includes('estilo: "' + variant.style + '"'));
     assert.ok(estilosBlock.includes('id: "' + variant.style + '"'), `o estilo ${variant.style} deve continuar disponível no catálogo`);
-    const recomendadosDaAtividade = recomendadosBlock.match(new RegExp(variant.business + ': \\[([^\\]]+)\\]'))?.[1] ?? "";
+    const recommendationKey = variant.business.includes("-") ? '"' + variant.business + '"' : variant.business;
+    const recomendadosDaAtividade = recomendadosBlock.match(new RegExp(recommendationKey + ': \\\\[([^\\\\]]+)\\\\]'))?.[1] ?? "";
     assert.ok(recomendadosDaAtividade.includes('"' + variant.style + '"'), `a variante ${variant.title} deve estar entre os três estilos visíveis na galeria`);
     assert.ok(entry.includes('layout: "' + variant.layout + '"'));
     assert.ok(entry.includes('nome: "' + variant.title + '"'));
