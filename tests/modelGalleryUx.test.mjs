@@ -43,3 +43,11 @@ test("a curadoria cobre todos os 17 setores com três modelos cada", () => {
     assert.match(negocios, new RegExp(`"${style}"`));
   }
 });
+
+\ntest("a galeria permite pesquisar atividades sem acentos e apresenta estado vazio", () => {
+  assert.match(comparador, /normalizar\(item\.nome\)\.includes\(normalizar\(pesquisa\)\)/);
+  assert.match(comparador, /type="search"/);
+  assert.match(comparador, /aria-label="Pesquisar atividade"/);
+  assert.match(comparador, /Não encontrámos essa atividade/);
+  assert.match(comparador, /tiposFiltrados\.map/);
+});
