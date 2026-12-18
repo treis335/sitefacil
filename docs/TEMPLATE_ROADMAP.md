@@ -160,7 +160,7 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 | Quarta fornada de 3 modelos | Implementado | Restaurante/dining, Imobiliária/property e Pintor/craft; três composições novas; revisão visual desktop/mobile pendente |
 | Quinta fornada de 3 modelos | Implementado | Jardinagem/landscape, Lavandaria/laundry e Personal Trainer/fitness; três composições novas; revisão visual desktop/mobile pendente |
 | Sexta fornada de 2 modelos P1 | Implementado | Pastelaria/bakery e Vendas Diretas/catalog; revisão visual desktop/mobile pendente |
-| Direções estruturais reutilizáveis | Implementado | Dezassete layouts principais e quinze composições alternativas no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
+| Direções estruturais reutilizáveis | Implementado | Dezassete layouts principais e dezassete composições alternativas no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
 | Restantes modelos individuais do catálogo | Por fazer | Continuar em fornadas de três, seguindo prioridades P1/P2 |
 | Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
 
@@ -253,3 +253,12 @@ As variantes reutilizam os IDs de atividade e estilo existentes. O renderer reso
 - As três variantes reutilizam estilos recomendados e IDs existentes, sem criar novas atividades na galeria.
 - Ordem de secções e CSS responsivo próprios; testes de regressão acrescentados para composição e mobile.
 - Estado: implementado; CI da fornada e revisão visual manual desktop/mobile pendentes.
+
+
+## Décima fornada — alternativas para Pintura e Vendas Diretas (18/12/2026)
+- Pintor: `painter-studio` / «Atelier de pintura», com composição editorial clara, portefólio em destaque e direção orgânica.
+- Vendas Diretas: `direct-edit` / «Seleção pessoal», com montra editorial, catálogo em primeiro plano e identidade violeta suave.
+- As duas variantes usam estilos já existentes e recomendados para cada atividade; não criam novos setores nem alteram dados persistidos.
+- Ordem de secções própria e regras responsivas desktop/tablet/mobile acrescentadas.
+- Testes de regressão passam a cobrir 17 atividades com alternativas estruturais.
+- Estado: implementado; CI e revisão visual manual desktop/mobile ainda por concluir.
