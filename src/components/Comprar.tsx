@@ -61,10 +61,35 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
 
   // Guarda o rascunho neste separador, para não perder o que já preencheu.
   const chave = `sf_rascunho_${tipoId}`;
+  const [rascunhoPronto, setRascunhoPronto] = useState(false);
   useEffect(() => {
-    try { const r = sessionStorage.getItem(chave); if (r) { const d = JSON.parse(r); if (d.f) setF((a) => { const { emailConta: _x, ...resto } = d.f; void _x; return { ...a, ...resto }; }); if (d.textos) setTextos(limparTextos(d.textos)); if (d.passo === "ver") setPasso("ver"); } } catch {}
+    try {
+      const r = sessionStorage.getItem(chave);
+      if (r) {
+        const d = JSON.parse(r);
+        let nomeRestaurado = f.nome;
+        if (d.f) setF((a) => {
+          const { emailConta: _x, ...resto } = d.f;
+          void _x;
+          nomeRestaurado = resto.nome ?? a.nome;
+          return { ...a, ...resto };
+        });
+        if (d.textos) setTextos(limparTextos(d.textos));
+        if (d.passo === "ver") setPasso("ver");
+        if (typeof d.endereco === "string") {
+          setEndereco(d.endereco);
+          setEnderecoEditado(d.enderecoEditado === true);
+        } else if (d.f?.nome) {
+          setEndereco(slugify(d.f.nome));
+        }
+      }
+    } catch {}
+    finally { setRascunhoPronto(true); }
   }, [chave]);
-  useEffect(() => { try { sessionStorage.setItem(chave, JSON.stringify({ f, passo, textos })); } catch {} }, [chave, f, passo, textos]);
+  useEffect(() => {
+    if (!rascunhoPronto) return;
+    try { sessionStorage.setItem(chave, JSON.stringify({ f, passo, textos, endereco, enderecoEditado })); } catch {}
+  }, [chave, f, passo, textos, endereco, enderecoEditado, rascunhoPronto]);
   useEffect(() => {
     let vivo = true;
     (async () => {
