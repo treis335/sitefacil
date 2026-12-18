@@ -162,6 +162,29 @@ test("as variantes secundárias têm adaptação mobile própria", () => {
 });
 
 
+test("todas as 17 variantes têm regras responsivas e sequência de secções exclusivas", () => {
+  const layouts = [
+    "laundry-editorial", "workshop-clean", "dining-bistro", "build-showcase",
+    "electric-grid", "clean-air", "barber-club", "property-listing", "garden-studio",
+    "plumbing-calm", "photo-contact-sheet", "salon-noir", "beauty-gallery",
+    "fitness-coach", "bakery-counter", "painter-studio", "direct-edit",
+  ];
+  const tabletCss = css.slice(css.indexOf("@media (max-width:899px)"));
+  const mobileCss = css.slice(css.indexOf("@media (max-width:480px)"));
+  const orderBlock = siteView.split("const ordemPorLayout:")[1]?.split("const ordemAtiva")[0] ?? "";
+
+  for (const layout of layouts) {
+    assert.ok(css.includes('.site[data-layout="' + layout + '"] .st-hero'), layout + " deve ter direção visual desktop");
+    assert.ok(tabletCss.includes('data-layout="' + layout + '"'), layout + " deve ter regra tablet");
+    assert.ok(mobileCss.includes('data-layout="' + layout + '"'), layout + " deve ter regra mobile");
+    const order = orderBlock.match(new RegExp('"' + layout + '": \\[([^\\]]+)\\]'))?.[1] ?? "";
+    const sections = [...order.matchAll(/"([^"]+)"/g)].map((item) => item[1]);
+    assert.equal(sections.length, 9, layout + " deve definir as nove secções");
+    assert.equal(new Set(sections).size, 9, layout + " não pode repetir secções");
+    assert.deepEqual(sections.slice(-3), ["faq", "cta", "contacto"].concat(["rodape"]).slice(-3), layout + " deve preservar contacto e rodapé no final");
+  }
+});
+
 test("as variantes imobiliária e jardinagem têm uma hierarquia editorial diferente do modelo principal", () => {
   const orderBlock = siteView.split("const ordemPorLayout:")[1]?.split("const ordemAtiva")[0] ?? "";
   const readOrder = (layout) => {
