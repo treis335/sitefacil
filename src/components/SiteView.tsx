@@ -235,6 +235,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     "beauty-gallery": ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     "fitness-coach": ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
     "bakery-counter": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "painter-studio": ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "direct-edit": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
   };
   const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
