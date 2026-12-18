@@ -198,6 +198,8 @@ if (!estilosPorAtividade.includes("estilosDoTipo.map") ||
     !estilosPorAtividade.includes('aria-live="polite"') ||
     !estilosPorAtividade.includes("modelos-negocios-grelha") ||
     !estilosPorAtividade.includes("modelos-negocio-estilos") ||
+    !css.includes("scroll-snap-type:x mandatory") ||
+    !css.includes("overflow-x:auto") ||
     estilosPorAtividade.includes("aria-pressed") ||
     estilosPorAtividade.includes("dez visuais")) {
   throw new Error("A vitrine de negócios perdeu acessibilidade, pesquisa ou estilos sempre visíveis.");
