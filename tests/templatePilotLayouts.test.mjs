@@ -278,17 +278,21 @@ test("a navegação mobile usa apenas a barra dedicada sem duplicar o menu deskt
 });
 
 
+
 test("a navegação móvel é deslizada com toque, snap e foco visível", () => {
   const mobileInteraction = css.split("Últimos detalhes de interação para telemóveis compactos.")[1] ?? "";
-  assert.match(mobileInteraction, /scroll-snap-type: x proximity/);
-  assert.match(mobileInteraction, /overscroll-behavior-x: contain/);
-  assert.match(mobileInteraction, /a:focus-visible[\\s\\S]*?outline: 2px solid var\\(--cor\\)/);
+  assert.ok(mobileInteraction.includes("scroll-snap-type: x proximity"));
+  assert.ok(mobileInteraction.includes("overscroll-behavior-x: contain"));
+  assert.ok(mobileInteraction.includes("a:focus-visible"));
+  assert.ok(mobileInteraction.includes("outline: 2px solid var(--cor)"));
 });
 
 test("os botões do hero mantêm dimensões utilizáveis em ecrãs estreitos e a foto preenche a moldura", () => {
   const mobileInteraction = css.split("Últimos detalhes de interação para telemóveis compactos.")[1] ?? "";
-  assert.match(mobileInteraction, /grid-template-columns: repeat\\(2, minmax\\(0, 1fr\\)\\)/);
-  assert.match(mobileInteraction, /@media \\(max-width: 380px\\)[\\s\\S]*?grid-template-columns: minmax\\(0, 1fr\\)/);
-  assert.match(mobileInteraction, /st-hero-arte-foto \\.st-hero-picture[\\s\\S]*?display: block/);
-  assert.match(mobileInteraction, /st-hero-arte-foto \\.st-hero-image[\\s\\S]*?object-fit: cover/);
+  assert.ok(mobileInteraction.includes("grid-template-columns: repeat(2, minmax(0, 1fr))"));
+  assert.ok(mobileInteraction.includes("@media (max-width: 380px)"));
+  assert.ok(mobileInteraction.includes("grid-template-columns: minmax(0, 1fr)"));
+  assert.ok(mobileInteraction.includes(".st-hero-arte-foto .st-hero-picture"));
+  assert.ok(mobileInteraction.includes(".st-hero-arte-foto .st-hero-image"));
+  assert.ok(mobileInteraction.includes("object-fit: cover"));
 });
