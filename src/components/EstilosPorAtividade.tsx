@@ -9,7 +9,7 @@ type Tipo = { id: string; nome: string };
 type Estilo = { id: string; nome: string; desc: string };
 
 const normalizar = (valor: string) =>
-  valor.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
+  valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
 
 // Termos que um cliente pode usar para descrever a atividade, mesmo sem saber o nome do setor.
 const ALIASES_PESQUISA: Record<string, string[]> = {
