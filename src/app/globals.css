@@ -6444,3 +6444,60 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout="photo-contact-sheet"] .st-hero h1,
   .site[data-layout="salon-noir"] .st-hero h1 { font-size:clamp(38px,10.5vw,50px); }
 }
+
+
+/* Quarta fornada: três composições editoriais para setores ainda sem variante. */
+.site[data-layout="beauty-gallery"] .st-hero { color:#f8f1ed !important; background:#28201f !important; }
+.site[data-layout="beauty-gallery"] .st-hero-in { grid-template-columns:minmax(0,.9fr) minmax(280px,1.1fr); gap:clamp(28px,5vw,68px); padding-block:clamp(56px,7vw,92px); }
+.site[data-layout="beauty-gallery"] .st-hero h1 { max-width:10ch; color:#f7e9df !important; font-family:"Fraunces",Georgia,serif; font-size:clamp(48px,6.3vw,80px); font-weight:500; letter-spacing:-.06em; line-height:.94; }
+.site[data-layout="beauty-gallery"] .st-hero-txt > p { max-width:44ch; color:#d0bdb4 !important; }
+.site[data-layout="beauty-gallery"] .st-chip { color:#f1d3c3 !important; background:#493632; border:1px solid #73564d; }
+.site[data-layout="beauty-gallery"] .st-hero-arte { aspect-ratio:1.12; border-radius:48% 48% 3px 3px; overflow:hidden; background:#59443d; border:1px solid #806359; box-shadow:16px 16px 0 rgba(206,157,133,.13); }
+.site[data-layout="beauty-gallery"] .st-hero .st-btn-claro { color:#2b211e !important; background:#e8c2ad !important; border-color:#e8c2ad !important; }
+.site[data-layout="beauty-gallery"] .st-hero .st-btn-vazio { color:#f1d3c3 !important; border-color:#806359 !important; }
+.site[data-layout="beauty-gallery"] .st-sec-galeria { background:#f3eae4; }
+.site[data-layout="beauty-gallery"] .st-sec-galeria .st-gi { border-radius:3px; box-shadow:0 12px 30px rgba(48,31,26,.12); }
+.site[data-layout="beauty-gallery"] .st-sec-servicos .st-servico { border:1px solid #eadbd2; border-radius:8px; background:#fffaf6; }
+
+.site[data-layout="fitness-coach"] .st-hero { color:#1e302b !important; background:#e9f0e9 !important; }
+.site[data-layout="fitness-coach"] .st-hero-in { grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr); gap:clamp(28px,5vw,64px); padding-block:clamp(52px,6.5vw,88px); }
+.site[data-layout="fitness-coach"] .st-hero h1 { max-width:10ch; color:#183d31 !important; font-family:"Inter Tight",Arial,sans-serif; font-size:clamp(48px,6.2vw,78px); font-weight:750; letter-spacing:-.07em; line-height:.94; }
+.site[data-layout="fitness-coach"] .st-hero-txt > p { max-width:45ch; color:#536b60 !important; }
+.site[data-layout="fitness-coach"] .st-chip { color:#24513f !important; background:#d6e5d8; border:1px solid #bfd4c3; }
+.site[data-layout="fitness-coach"] .st-hero-arte { aspect-ratio:1.02; border-radius:18px 18px 42% 18px; overflow:hidden; background:#d0e0d2; border:1px solid #b9cfbd; box-shadow:14px 14px 0 rgba(49,101,72,.12); }
+.site[data-layout="fitness-coach"] .st-hero .st-btn-claro { color:#fff !important; background:#245b43 !important; border-color:#245b43 !important; }
+.site[data-layout="fitness-coach"] .st-hero .st-btn-vazio { color:#245b43 !important; border-color:#a9c5b0 !important; }
+.site[data-layout="fitness-coach"] .st-sec-sobre { background:#f6f8f4; }
+.site[data-layout="fitness-coach"] .st-sec-servicos .st-servico { border:1px solid #dce8dd; border-radius:14px; background:#fff; }
+
+.site[data-layout="bakery-counter"] .st-hero { color:#422e28 !important; background:#fff0df !important; }
+.site[data-layout="bakery-counter"] .st-hero-in { grid-template-columns:minmax(0,1fr) minmax(280px,1fr); gap:clamp(28px,4.5vw,62px); padding-block:clamp(52px,6.5vw,88px); }
+.site[data-layout="bakery-counter"] .st-hero h1 { max-width:11ch; color:#633c30 !important; font-family:"Fraunces",Georgia,serif; font-size:clamp(48px,6.2vw,78px); font-weight:500; letter-spacing:-.055em; line-height:.96; }
+.site[data-layout="bakery-counter"] .st-hero-txt > p { max-width:44ch; color:#806357 !important; }
+.site[data-layout="bakery-counter"] .st-chip { color:#754532 !important; background:#f8dfc7; border:1px solid #edc9a8; }
+.site[data-layout="bakery-counter"] .st-hero-arte { aspect-ratio:1.08; border-radius:12px 12px 42% 12px; overflow:hidden; background:#f1d3b8; border:1px solid #e8c09e; box-shadow:14px 14px 0 rgba(154,91,55,.11); }
+.site[data-layout="bakery-counter"] .st-hero .st-btn-claro { color:#fff !important; background:#98563b !important; border-color:#98563b !important; }
+.site[data-layout="bakery-counter"] .st-hero .st-btn-vazio { color:#874a34 !important; border-color:#d8aa8a !important; }
+.site[data-layout="bakery-counter"] .st-sec-servicos { background:#fff9f1; }
+.site[data-layout="bakery-counter"] .st-sec-galeria { background:#f8e6d4; }
+.site[data-layout="bakery-counter"] .st-sec-galeria .st-gi { border-radius:8px; box-shadow:0 10px 24px rgba(110,66,43,.1); }
+
+@media (max-width:899px) {
+  .site[data-layout="beauty-gallery"] .st-hero-in,
+  .site[data-layout="fitness-coach"] .st-hero-in,
+  .site[data-layout="bakery-counter"] .st-hero-in { grid-template-columns:1fr; gap:28px; padding-block:44px; }
+  .site[data-layout="beauty-gallery"] .st-hero h1,
+  .site[data-layout="fitness-coach"] .st-hero h1,
+  .site[data-layout="bakery-counter"] .st-hero h1 { max-width:12ch; font-size:clamp(42px,10vw,62px); }
+  .site[data-layout="beauty-gallery"] .st-hero-arte,
+  .site[data-layout="fitness-coach"] .st-hero-arte,
+  .site[data-layout="bakery-counter"] .st-hero-arte { width:100%; max-width:540px; margin-inline:auto; }
+}
+@media (max-width:480px) {
+  .site[data-layout="beauty-gallery"] .st-hero-in,
+  .site[data-layout="fitness-coach"] .st-hero-in,
+  .site[data-layout="bakery-counter"] .st-hero-in { padding-block:36px; }
+  .site[data-layout="beauty-gallery"] .st-hero h1,
+  .site[data-layout="fitness-coach"] .st-hero h1,
+  .site[data-layout="bakery-counter"] .st-hero h1 { font-size:clamp(38px,10.5vw,50px); }
+}
