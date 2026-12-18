@@ -208,3 +208,25 @@ test("as variantes imobiliária e jardinagem têm uma hierarquia editorial difer
     assert.equal(new Set(order).size, 9, "cada secção deve aparecer uma única vez");
   }
 });
+
+
+test("as 17 atividades têm fotografias de demonstração completas e sem reutilização", () => {
+  const fotos = readFileSync("src/lib/fotos.ts", "utf8");
+  const idsUsados = [];
+  for (const pilot of pilots) {
+    const key = pilot.business.includes("-") ? '"' + pilot.business + '"' : pilot.business;
+    const block = fotos.split(key + ": {")[1]?.split("\n  },")[0] ?? "";
+    assert.ok(block, pilot.business + " deve ter fotografias próprias");
+    const hero = block.match(/hero: "([^"]+)"/)?.[1];
+    const sobre = block.match(/sobre: "([^"]+)"/)?.[1];
+    const galleryMatch = block.match(/galeria: \\[([^\\]]+)\\]/);
+    const galleryIds = [...(galleryMatch?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((item) => item[1]);
+    assert.ok(hero, pilot.business + " deve ter fotografia de hero");
+    assert.ok(sobre, pilot.business + " deve ter fotografia de apresentação");
+    assert.equal(galleryIds.length, 4, pilot.business + " deve ter quatro fotografias de galeria");
+    idsUsados.push(hero, sobre, ...galleryIds);
+  }
+  assert.equal(idsUsados.length, 102, "17 atividades × 6 fotografias");
+  assert.equal(new Set(idsUsados).size, idsUsados.length, "as fotografias não devem ser repetidas entre atividades");
+  assert.ok(fotos.includes("images.pexels.com/photos/") && fotos.includes("images.unsplash.com/photo-"));
+});
