@@ -458,6 +458,24 @@ export const MODELOS_ALTERNATIVOS: Record<string, readonly {
     nome: "Espaços cuidados",
     descricao: "Uma apresentação leve e luminosa para serviços domésticos e empresariais.",
   }],
+  barbearia: [{
+    estilo: "moderno",
+    layout: "barber-club",
+    nome: "Clube do barbeiro",
+    descricao: "Uma identidade urbana com cortes em destaque, serviços claros e marcação direta.",
+  }],
+  imobiliaria: [{
+    estilo: "minimal",
+    layout: "property-listing",
+    nome: "Imóveis com destaque",
+    descricao: "Uma montra organizada para apresentar imóveis, características e visitas.",
+  }],
+  jardinagem: [{
+    estilo: "natureza",
+    layout: "garden-studio",
+    nome: "Atelier verde",
+    descricao: "Uma composição orgânica para projetos, manutenção e transformação de jardins.",
+  }],
 };
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
