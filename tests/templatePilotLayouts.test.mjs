@@ -95,7 +95,7 @@ test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada"
 });
 
 
-test("três atividades oferecem uma segunda composição estrutural", () => {
+test("nove atividades oferecem uma composição estrutural alternativa", () => {
   const alternatives = [
     { business: "lavandaria", style: "moderno", layout: "laundry-editorial", title: "Lavandaria urbana" },
     { business: "mecanico", style: "minimal", layout: "workshop-clean", title: "Oficina essencial" },
@@ -108,6 +108,8 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
     { business: "jardinagem", style: "natureza", layout: "garden-studio", title: "Atelier verde" },
   ];
   const alternativesBlock = negocios.split("export const MODELOS_ALTERNATIVOS")[1]?.split("export const getModeloDestaque")[0] ?? "";
+  const estilosBlock = negocios.split("export const ESTILOS = [")[1]?.split("] as const")[0] ?? "";
+  assert.equal(new Set(alternatives.map((variant) => variant.business)).size, 9, "cada alternativa deve pertencer a uma atividade única");
   assert.ok(alternativesBlock.length > 0, "o mapa de modelos alternativos deve existir");
   assert.match(negocios, /MODELOS_ALTERNATIVOS\[tipoId\]/);
   for (const variant of alternatives) {
@@ -116,6 +118,7 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
     const end = alternativesBlock.indexOf("}],", start);
     const entry = alternativesBlock.slice(start, end === -1 ? undefined : end + 2);
     assert.ok(entry.includes('estilo: "' + variant.style + '"'));
+    assert.ok(estilosBlock.includes('id: "' + variant.style + '"'), `o estilo ${variant.style} deve continuar disponível no catálogo`);
     assert.ok(entry.includes('layout: "' + variant.layout + '"'));
     assert.ok(entry.includes('nome: "' + variant.title + '"'));
     assert.ok(css.includes('.site[data-layout="' + variant.layout + '"] .st-hero'));
