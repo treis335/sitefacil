@@ -244,3 +244,55 @@ test("o roadmap documenta exatamente as 17 atividades sem duplicar setores", () 
   }
   assert.match(roadmap, /17 composições principais e 17 alternativas estruturais/);
 });
+
+
+test("todos os templates recebem uma composição mobile consistente e sem overflow", () => {
+  const mobilePass = css.split("Mobile-first finishing pass — all template families and structural variants.")[1] ?? "";
+  assert.ok(mobilePass.length > 1000, "falta a camada mobile-first global");
+  assert.match(mobilePass, /\.site\[data-layout\] \.st-hero-in[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
+  assert.match(mobilePass, /\.site \.st-gal[\s\S]*?repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(mobilePass, /overflow-x: clip/);
+  assert.match(mobilePass, /\.disp-toggle[\s\S]*?display: none !important/);
+});
+
+test("a informação legal da proposta fica discreta e recolhida por defeito", () => {
+  const proposal = readFileSync("src/app/proposta/[token]/page.tsx", "utf8");
+  assert.match(proposal, /className="prop-nota"/);
+  assert.match(proposal, /<details>/);
+  assert.match(proposal, /Ainda não foi publicado nem aprovado pelo negócio/);
+  assert.doesNotMatch(proposal, /className="prop-aviso"/);
+  assert.match(css, /\.prop-nota[\s\S]*?background: #f8fafb/);
+});
+
+
+test("os templates não mostram o aviso genérico de contactos e imagens ilustrativos", () => {
+  assert.doesNotMatch(siteView, /Demonstração · contactos, dados e imagens meramente ilustrativos/);
+  assert.match(siteView, /preview && !demo/);
+  assert.match(siteView, /st-preview-label/);
+});
+
+test("a navegação mobile usa apenas a barra dedicada sem duplicar o menu desktop", () => {
+  const mobileNav = css.split("Mobile navigation: keep a single, dedicated horizontal navigation row.")[1] ?? "";
+  assert.match(mobileNav, /\.site \.st-nav\s*\{\s*display: none !important/);
+  assert.match(mobileNav, /\.site \.st-nav-mobile\s*\{\s*display: flex !important/);
+});
+
+
+
+test("a navegação móvel é deslizada com toque, snap e foco visível", () => {
+  const mobileInteraction = css.split("Últimos detalhes de interação para telemóveis compactos.")[1] ?? "";
+  assert.ok(mobileInteraction.includes("scroll-snap-type: x proximity"));
+  assert.ok(mobileInteraction.includes("overscroll-behavior-x: contain"));
+  assert.ok(mobileInteraction.includes("a:focus-visible"));
+  assert.ok(mobileInteraction.includes("outline: 2px solid var(--cor)"));
+});
+
+test("os botões do hero mantêm dimensões utilizáveis em ecrãs estreitos e a foto preenche a moldura", () => {
+  const mobileInteraction = css.split("Últimos detalhes de interação para telemóveis compactos.")[1] ?? "";
+  assert.ok(mobileInteraction.includes("grid-template-columns: repeat(2, minmax(0, 1fr))"));
+  assert.ok(mobileInteraction.includes("@media (max-width: 380px)"));
+  assert.ok(mobileInteraction.includes("grid-template-columns: minmax(0, 1fr)"));
+  assert.ok(mobileInteraction.includes(".st-hero-arte-foto .st-hero-picture"));
+  assert.ok(mobileInteraction.includes(".st-hero-arte-foto .st-hero-image"));
+  assert.ok(mobileInteraction.includes("object-fit: cover"));
+});

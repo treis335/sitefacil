@@ -6537,3 +6537,390 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout="painter-studio"] .st-hero-arte,
   .site[data-layout="direct-edit"] .st-hero-arte { aspect-ratio:1.05; }
 }
+
+
+/* Mobile-first finishing pass — all template families and structural variants. */
+@media (max-width: 719px) {
+  .site {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .site *,
+  .site *::before,
+  .site *::after {
+    box-sizing: border-box;
+  }
+  .site .st-w {
+    width: min(100% - 32px, 620px);
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .site .st-topo {
+    position: relative;
+    z-index: 5;
+  }
+  .site .st-topo-in {
+    width: calc(100% - 28px);
+    min-height: 62px;
+    height: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-block: 10px;
+  }
+  .site .st-marca {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+  .site .st-nome {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: clamp(14px, 4vw, 17px);
+  }
+  .site .st-topo-in > .st-btn {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .site .st-nav,
+  .site .st-nav-mobile {
+    display: flex;
+    flex: 1 0 100%;
+    width: 100%;
+    max-width: 100%;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 5px;
+  }
+  .site .st-nav::-webkit-scrollbar,
+  .site .st-nav-mobile::-webkit-scrollbar { display: none; }
+  .site .st-nav a,
+  .site .st-nav-mobile a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .site .st-hero-in,
+  .site .st-hero.st-com-foto .st-hero-in,
+  .site[data-layout] .st-hero-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: start;
+    gap: 24px;
+    width: 100%;
+    min-height: 0;
+    padding: 38px 16px 48px;
+  }
+  .site .st-hero-txt {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .site .st-hero h1,
+  .site[data-layout] .st-hero h1 {
+    max-width: 13ch;
+    margin-inline: 0;
+    font-size: clamp(36px, 10.2vw, 52px);
+    line-height: .98;
+    letter-spacing: -.055em;
+    overflow-wrap: anywhere;
+  }
+  .site .st-hero-txt > p {
+    max-width: 46ch;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .site .st-hero-arte,
+  .site .st-hero-arte-foto,
+  .site .st-hero-arte-foto .st-hero-picture,
+  .site .st-hero-arte-foto .st-hero-image {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin-inline: auto;
+  }
+  .site .st-hero-arte {
+    aspect-ratio: 1.12;
+    max-height: 420px;
+  }
+  .site .st-hero-arte img,
+  .site .st-hero-arte-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .site .st-hero .st-botoes,
+  .site .st-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .site .st-botoes .st-btn {
+    min-height: 46px;
+    justify-content: center;
+  }
+  .site .st-sec {
+    padding-block: 52px;
+  }
+  .site .st-sec h2,
+  .site .st-sec-galeria h2,
+  .site .st-sec-servicos h2 {
+    max-width: 15ch;
+    font-size: clamp(28px, 7.5vw, 38px);
+    line-height: 1.05;
+    letter-spacing: -.04em;
+  }
+  .site .st-vant,
+  .site .st-serv,
+  .site .st-passos,
+  .site .st-contacto,
+  .site .st-sobre {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px;
+    min-width: 0;
+  }
+  .site .st-card,
+  .site .st-servico,
+  .site .st-passos > li {
+    min-width: 0;
+    min-height: 0;
+    padding: 20px;
+  }
+  .site .st-servico > div,
+  .site .st-card p,
+  .site .st-passos p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .site .st-sobre {
+    gap: 26px;
+  }
+  .site .st-ilus {
+    width: 100%;
+    min-width: 0;
+  }
+  .site .st-gal {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto;
+    gap: 9px;
+  }
+  .site .st-gi,
+  .site .st-gi1,
+  .site .st-gi2,
+  .site .st-gi3,
+  .site .st-gi4,
+  .site .st-gi5,
+  .site .st-gi6 {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .site .st-gi img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .site .st-cta-w {
+    width: min(100% - 28px, 620px);
+  }
+  .site .st-cta {
+    padding: 28px 20px;
+    border-radius: 18px;
+  }
+  .site .st-cta h2 {
+    font-size: clamp(27px, 7.5vw, 36px);
+  }
+  .site .st-cta .st-botoes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site .st-cta .st-btn {
+    width: 100%;
+    min-height: 48px;
+  }
+  .site .st-lista {
+    min-width: 0;
+    width: 100%;
+  }
+  .site .st-linha {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .site .st-rodape .st-w {
+    display: grid;
+    gap: 10px;
+    padding-block: 26px;
+  }
+  .disp-toggle {
+    display: none !important;
+  }
+}
+@media (max-width: 380px) {
+  .site .st-w { width: calc(100% - 26px); }
+  .site .st-hero-in,
+  .site .st-hero.st-com-foto .st-hero-in,
+  .site[data-layout] .st-hero-in { padding-inline: 13px; }
+  .site .st-hero h1,
+  .site[data-layout] .st-hero h1 { font-size: clamp(34px, 9.5vw, 42px); }
+  .site .st-gal { gap: 7px; }
+}
+
+
+/* Informação legal da proposta: presente, mas sem dominar a experiência. */
+.prop-nota {
+  width: min(1100px, calc(100% - 40px));
+  margin: 14px auto 18px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  border: 1px solid #e5e9ed;
+  border-radius: 12px;
+  background: #f8fafb;
+  color: #536170;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.prop-nota-estado {
+  color: #34495b;
+  font-weight: 700;
+}
+.prop-nota-validade {
+  color: #778492;
+}
+.prop-nota details {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.prop-nota summary {
+  width: fit-content;
+  color: #647487;
+  cursor: pointer;
+  font-weight: 600;
+}
+.prop-nota details p {
+  max-width: 850px;
+  margin: 8px 0 2px;
+  color: #65717e;
+}
+@media (max-width: 600px) {
+  .prop-nota {
+    width: calc(100% - 24px);
+    margin: 10px auto 14px;
+    padding: 10px 12px;
+    gap: 4px 10px;
+  }
+  .prop-nota details { flex-basis: 100%; }
+}
+
+
+/* Mobile navigation: keep a single, dedicated horizontal navigation row. */
+@media (max-width: 719px) {
+  .site .st-nav {
+    display: none !important;
+  }
+  .site .st-nav-mobile {
+    display: flex !important;
+    flex: initial;
+    width: 100%;
+    padding: 0 16px;
+  }
+}
+
+/* Preview label replaces the large yellow demo banner. */
+.st-preview-label {
+  position: relative;
+  z-index: 2;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 10px auto 0;
+  padding: 5px 10px;
+  border: 1px solid rgba(100, 116, 139, .18);
+  border-radius: 999px;
+  background: rgba(248, 250, 252, .88);
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .02em;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+
+/* Manter contraste legível nos cartões em todos os estilos e breakpoints. */
+.site .st-card p {
+  color: var(--mut) !important;
+}
+.site .st-passos p {
+  color: var(--mut) !important;
+}
+
+
+/* Últimos detalhes de interação para telemóveis compactos. */
+@media (max-width: 719px) {
+  .site .st-nav-mobile {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
+    overscroll-behavior-x: contain;
+  }
+  .site .st-nav-mobile a {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .site .st-nav-mobile a:focus-visible {
+    outline: 2px solid var(--cor);
+    outline-offset: -3px;
+    border-radius: 8px;
+  }
+  .site .st-hero .st-botoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .site .st-hero .st-botoes .st-btn {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 10px;
+    gap: 7px;
+    font-size: 13px;
+    white-space: normal;
+    text-align: center;
+  }
+  .site .st-hero .st-botoes .st-btn svg {
+    flex: 0 0 auto;
+  }
+  .site .st-hero-arte-foto .st-hero-picture {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+  }
+  .site .st-hero-arte-foto .st-hero-image {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+@media (max-width: 380px) {
+  .site .st-hero .st-botoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site .st-hero .st-botoes .st-btn {
+    min-height: 48px;
+  }
+}
