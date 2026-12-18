@@ -124,6 +124,19 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     if (fs.length) trocar(tipo === "galeria" ? "g:novo" : tipo, fs);
   }
 
+  function descartarAlteracoes() {
+    if (!alterado || aGuardar || aEnviar || uploadLock.current || saveLock.current) return;
+    if (!window.confirm("Descartar todas as alterações ainda não guardadas?")) return;
+    setTextos(guardado);
+    setC(guardadoC);
+    setServTxt(guardadoC.servicos.join("\n"));
+    setIm(guardadoIm);
+    setVersao((v) => v + 1);
+    setErro("");
+    setErroIm("");
+    setMsg("As alterações por guardar foram descartadas.");
+  }
+
   async function guardar() {
     if (aEnviar || uploadLock.current || saveLock.current) return;
     saveLock.current = true;
@@ -149,6 +162,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
         <div className="linha">
           {Object.keys(textos).some((k) => k !== CHAVE_COR) && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar || aEnviar} onClick={() => { setTextos((t): Record<string, string> => (t[CHAVE_COR] ? { [CHAVE_COR]: t[CHAVE_COR] } : {})); setVersao((v) => v + 1); setMsg(""); }}>Repor textos</button>}
           <a className="btn btn-sec btn-sm" href={endereco}>Ver o site</a>
+          {alterado && <button type="button" className="btn btn-sec btn-sm" disabled={aGuardar || aEnviar} onClick={descartarAlteracoes}>Descartar</button>}
           <button type="button" className="btn btn-sm" disabled={!alterado || aGuardar || aEnviar || (dadosAlterados && (!servicosValidos || !dadosValidos))} title={dadosAlterados && !dadosValidos ? erroDados : dadosAlterados && !servicosValidos ? "Corrija a lista de serviços antes de guardar." : undefined} onClick={guardar}>{aGuardar ? "A guardar..." : "Guardar"}</button>
         </div>
       </div>
