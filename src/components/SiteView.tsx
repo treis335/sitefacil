@@ -220,6 +220,9 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     fitness: ["sobre", "servicos", "vantagens", "galeria", "como", "faq", "cta", "contacto", "rodape"],
     bakery: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     catalog: ["servicos", "vantagens", "sobre", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+    "laundry-editorial": ["sobre", "servicos", "vantagens", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+    "workshop-clean": ["servicos", "sobre", "vantagens", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+    "dining-bistro": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
   };
   const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
