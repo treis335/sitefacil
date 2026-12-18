@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Resultado = {
   dominio: string;
@@ -64,7 +64,7 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
   const [nome, setNome] = useState(() => prepararNome(nomeInicial).nome);
   const [resultados, setResultados] = useState<Resultado[]>([]);
   const [erro, setErro] = useState("");
-  const [aPesquisar, setAPesquisar] = useState(false);
+  const [aPesquisar, setAPesquisar] = useState(false);\n  const pesquisaAtual = useRef(0);
 
   async function pesquisar(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
