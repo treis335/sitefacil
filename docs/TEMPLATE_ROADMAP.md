@@ -10,7 +10,7 @@
 - Apresentar **51 opções curadas de atividade + estilo (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis. Estas opções reutilizam as composições atuais; não devem ser apresentadas como 51 arquiteturas de página totalmente independentes.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
 - Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
-- Disponibilizar composições estruturais distintas e reutilizáveis. Existem 17 composições principais e seis alternativas estruturais mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
+- Disponibilizar composições estruturais distintas e reutilizáveis. Existem 17 composições principais e nove alternativas estruturais mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
 - Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
 
 ## 2. Regras de produto e qualidade
@@ -156,7 +156,7 @@ Atualizar esta secção em cada entrega. Usar apenas estes estados:
 | Quarta fornada de 3 modelos | Implementado | Restaurante/dining, Imobiliária/property e Pintor/craft; três composições novas; revisão visual desktop/mobile pendente |
 | Quinta fornada de 3 modelos | Implementado | Jardinagem/landscape, Lavandaria/laundry e Personal Trainer/fitness; três composições novas; revisão visual desktop/mobile pendente |
 | Sexta fornada de 2 modelos P1 | Implementado | Pastelaria/bakery e Vendas Diretas/catalog; revisão visual desktop/mobile pendente |
-| Direções estruturais reutilizáveis | Implementado | Dezassete layouts de referência no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
+| Direções estruturais reutilizáveis | Implementado | Dezassete layouts principais e nove composições alternativas no renderer; aplicados apenas aos pares atividade + estilo explicitamente mapeados |
 | Restantes modelos individuais do catálogo | Por fazer | Continuar em fornadas de três, seguindo prioridades P1/P2 |
 | Auditoria visual integral desktop/mobile | Por fazer | Não assumir validado sem screenshots/revisão |
 
