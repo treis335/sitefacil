@@ -114,7 +114,8 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
     assert.ok(entry.includes('nome: "' + variant.title + '"'));
     assert.ok(css.includes('.site[data-layout="' + variant.layout + '"] .st-hero'));
     assert.ok(siteView.includes('"' + variant.layout + '": ['));
-  });
+  }
+});
 
 test("as variantes secundárias têm adaptação mobile própria", () => {
   assert.match(css, /@media \(max-width: 899px\)[\s\S]*?data-layout="laundry-editorial"[\s\S]*?data-layout="workshop-clean"[\s\S]*?data-layout="dining-bistro"/);
