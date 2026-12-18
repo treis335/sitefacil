@@ -10,7 +10,7 @@
 - Apresentar **51 opções curadas de atividade + estilo (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis. Estas opções reutilizam as composições atuais; não devem ser apresentadas como 51 arquiteturas de página totalmente independentes.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
 - Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
-- Disponibilizar composições estruturais distintas e reutilizáveis. Existem 17 composições principais e nove alternativas estruturais mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
+- Disponibilizar composições estruturais distintas e reutilizáveis. Existem 17 composições principais e doze alternativas estruturais mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
 - Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
 
 ## 2. Regras de produto e qualidade
@@ -63,6 +63,9 @@ Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos mo
 | Eletricista `eletricista` | Eletricista profissional | Instalações técnicas | Assistência e orçamento | P1 |
 | Pintor `pintor` | Pintura residencial | Acabamentos premium | Pintura comercial | P2 |
 | Jardinagem `jardinagem` | Jardins e manutenção | Paisagismo editorial | Serviços de exterior | P2 |
+| Canalizador `canalizador` | Assistência imediata | Canalização cuidada | Reparações e instalações | P1 |
+| Fotografia `fotografia` | Portefólio editorial | Arquivo fotográfico | Estúdio / produto | P1 |
+| Cabeleireiro `cabeleireiro` | Atelier de cabelo | Atelier noturno | Salão familiar | P1 |
 | Lavandaria `lavandaria` | Lavandaria de bairro | Serviço premium | Recolha e entrega | P2 |
 | Limpezas `limpezas` | Limpeza residencial | Limpeza empresarial | Pós-obra e serviços especializados | P1 |
 | Cabeleireiro `cabeleireiro` | Salão contemporâneo | Atelier de cabelo | Salão familiar | P1 |
@@ -94,7 +97,8 @@ Os IDs abaixo correspondem aos setores existentes em `NEGOCIOS`. Os nomes dos mo
 - [x] Implementar o modelo de conversão para Canalizador (estilo Moderno).
 - [x] Implementar o modelo editorial para Fotografia (estilo Luxo).
 - [x] Implementar o modelo clássico para Construção (estilo Elegante).
-- [ ] Validar visualmente os três modelos em desktop e mobile antes de os usar como padrão.
+- [ ] Validar visualmente os modelos em desktop e mobile antes de os usar como padrão.
+- [x] Implementar doze variantes estruturais secundárias, incluindo Canalização cuidada, Arquivo fotográfico e Atelier noturno.
 - [ ] Confirmar que os dados reais do utilizador substituem corretamente todos os conteúdos de demonstração.
 - [ ] Repetir a validação visual para a segunda fornada (Mecânico, Eletricista e Limpezas).
 
