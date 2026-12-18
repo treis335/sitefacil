@@ -6860,3 +6860,12 @@ html.sf-in .topo-av-ph { display: inline-block; }
   text-align: center;
   backdrop-filter: blur(8px);
 }
+
+
+/* Manter contraste legível nos cartões em todos os estilos e breakpoints. */
+.site .st-card p {
+  color: var(--mut) !important;
+}
+.site .st-passos p {
+  color: var(--mut) !important;
+}
