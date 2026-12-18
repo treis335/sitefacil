@@ -34,7 +34,7 @@ const ALIASES_PESQUISA: Record<string, string[]> = {
 
 const correspondePesquisa = (tipo: Tipo, pesquisa: string) => {
   const indice = normalizar([tipo.nome, ...(ALIASES_PESQUISA[tipo.id] ?? [])].join(" "));
-  const termos = normalizar(pesquisa).split(/\\s+/).filter(Boolean);
+  const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
   return termos.every((termo) => indice.includes(termo));
 };
 
