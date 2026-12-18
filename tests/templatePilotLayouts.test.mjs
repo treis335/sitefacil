@@ -7,6 +7,7 @@ const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
 const gallery = readFileSync("src/app/modelos/page.tsx", "utf8");
 const comparator = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
+const roadmap = readFileSync("docs/TEMPLATE_ROADMAP.md", "utf8");
 const destaqueBlock = negocios.split("export const MODELOS_DESTAQUE")[1]?.split("export const MODELOS_ALTERNATIVOS")[0] ?? "";
 
 const pilots = [
@@ -229,4 +230,17 @@ test("as 17 atividades têm fotografias de demonstração completas e sem reutil
   assert.equal(idsUsados.length, 102, "17 atividades × 6 fotografias");
   assert.equal(new Set(idsUsados).size, idsUsados.length, "as fotografias não devem ser repetidas entre atividades");
   assert.ok(fotos.includes("images.pexels.com/photos/") && fotos.includes("images.unsplash.com/photo-"));
+});
+
+
+test("o roadmap documenta exatamente as 17 atividades sem duplicar setores", () => {
+  const section = roadmap.split("## 5. Catálogo de setores e modelos implementados")[1]?.split("### Critério de prioridade")[0] ?? "";
+  const rows = [...section.matchAll(/^\| ([^|]+) \x60([^\x60]+)\x60 \| \x60([^\x60]+)\x60[^|]*\| \x60([^\x60]+)\x60[^|]*\| Implementado \|$/gm)];
+  const ids = rows.map((row) => row[2]);
+  assert.equal(rows.length, 17, "o catálogo documentado deve ter 17 linhas de atividade");
+  assert.equal(new Set(ids).size, 17, "cada atividade deve aparecer uma única vez");
+  for (const pilot of pilots) {
+    assert.ok(ids.includes(pilot.business), "falta a atividade " + pilot.business + " no roadmap");
+  }
+  assert.match(roadmap, /17 composições principais e 17 alternativas estruturais/);
 });
