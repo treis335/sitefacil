@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Miniatura from "./Miniatura";
 import { getModeloDestaque } from "@/lib/negocios";
 
@@ -48,6 +48,12 @@ export default function EstilosPorAtividade({
 }) {
   const [tipoAtivo, setTipoAtivo] = useState(tipoInicial ?? tipos[0]?.id ?? "");
   const [pesquisa, setPesquisa] = useState("");
+
+  useEffect(() => {
+    if (tipoInicial && tipos.some((item) => item.id === tipoInicial)) {
+      setTipoAtivo(tipoInicial);
+    }
+  }, [tipoInicial, tipos]);
   const tiposFiltrados = tipos.filter((item) =>
     correspondePesquisa(item, pesquisa),
   );
