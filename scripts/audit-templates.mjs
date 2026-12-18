@@ -528,7 +528,7 @@ for (const layoutId of secondaryLayouts) {
   if (!mobileStyles.includes(`data-layout="${layoutId}"`)) {
     throw new Error(`Adaptação mobile em falta: ${layoutId}.`);
   }
-  const escapedLayout = layoutId.replace(/[.*+?^${}()|[\]\\\\]/g, "\\\\if (!siteView.includes("ordemPorLayout[layoutModelo]") ||");
+  const order = layoutOrders.split('"' + layoutId + '": [')[1]?.split("]")[0] ?? "";
   const order = layoutOrders.match(new RegExp('"' + escapedLayout + '": \\\\[([^\\\\]]+)\\\\]'))?.[1] ?? "";
   const sections = [...order.matchAll(/"([^"]+)"/g)].map((item) => item[1]);
   if (sections.length !== 9 || new Set(sections).size !== 9 ||
