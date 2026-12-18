@@ -244,3 +244,22 @@ test("o roadmap documenta exatamente as 17 atividades sem duplicar setores", () 
   }
   assert.match(roadmap, /17 composições principais e 17 alternativas estruturais/);
 });
+
+
+test("todos os templates recebem uma composição mobile consistente e sem overflow", () => {
+  const mobilePass = css.split("Mobile-first finishing pass — all template families and structural variants.")[1] ?? "";
+  assert.ok(mobilePass.length > 1000, "falta a camada mobile-first global");
+  assert.match(mobilePass, /\.site\[data-layout\] \.st-hero-in[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
+  assert.match(mobilePass, /\.site \.st-gal[\s\S]*?repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(mobilePass, /overflow-x: clip/);
+  assert.match(mobilePass, /\.disp-toggle[\s\S]*?display: none !important/);
+});
+
+test("a informação legal da proposta fica discreta e recolhida por defeito", () => {
+  const proposal = readFileSync("src/app/proposta/[token]/page.tsx", "utf8");
+  assert.match(proposal, /className="prop-nota"/);
+  assert.match(proposal, /<details>/);
+  assert.match(proposal, /Ainda não foi publicado nem aprovado pelo negócio/);
+  assert.doesNotMatch(proposal, /className="prop-aviso"/);
+  assert.match(css, /\.prop-nota[\s\S]*?background: #f8fafb/);
+});
