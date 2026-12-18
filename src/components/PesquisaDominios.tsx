@@ -64,7 +64,8 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
   const [nome, setNome] = useState(() => prepararNome(nomeInicial).nome);
   const [resultados, setResultados] = useState<Resultado[]>([]);
   const [erro, setErro] = useState("");
-  const [aPesquisar, setAPesquisar] = useState(false);\n  const pesquisaAtual = useRef(0);
+  const [aPesquisar, setAPesquisar] = useState(false);
+  const pesquisaAtual = useRef(0);
 
   async function pesquisar(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
