@@ -9,7 +9,7 @@ type Tipo = { id: string; nome: string };
 type Estilo = { id: string; nome: string; desc: string };
 
 const normalizar = (valor: string) =>
-  valor.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
+  valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
 
 export default function EstilosPorAtividade({
   tipos,
