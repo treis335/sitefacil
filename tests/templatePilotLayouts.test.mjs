@@ -92,3 +92,24 @@ test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada"
   assert.match(comparator, /estilosDoTipo\.map/);
   for (const pilot of pilots) assert.ok(negocios.includes(pilot.title));
 });
+
+
+test("três atividades oferecem uma segunda composição estrutural", () => {
+  const alternatives = [
+    { business: "lavandaria", style: "moderno", layout: "laundry-editorial", title: "Lavandaria urbana" },
+    { business: "mecanico", style: "minimal", layout: "workshop-clean", title: "Oficina essencial" },
+    { business: "restaurante", style: "moderno", layout: "dining-bistro", title: "Bistrô contemporâneo" },
+  ];
+  assert.match(negocios, /export const MODELOS_ALTERNATIVOS/);
+  assert.match(negocios, /MODELOS_ALTERNATIVOS\[tipoId\]/);
+  for (const variant of alternatives) {
+    const entry = new RegExp(`(?:"\u0024{variant.business}"|\u0024{variant.business}): \\[\\s\\S]*?estilo: "\u0024{variant.style}"[\\s\\S]*?layout: "\u0024{variant.layout}"[\\s\\S]*?nome: "\u0024{variant.title}"`);
+    assert.match(negocios, entry);
+    assert.ok(css.includes(`.site[data-layout="\u0024{variant.layout}"] .st-hero`));
+    assert.ok(siteView.includes(`"\u0024{variant.layout}": [`));
+  }
+});
+
+test("as variantes secundárias têm adaptação mobile própria", () => {
+  assert.match(css, /@media \(max-width: 899px\)[\s\S]*?data-layout="laundry-editorial"[\s\S]*?data-layout="workshop-clean"[\s\S]*?data-layout="dining-bistro"/);
+});
