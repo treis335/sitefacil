@@ -7,7 +7,7 @@ import { MARCA } from "@/lib/config";
 
 export const metadata = {
   title: `Modelos de sites | ${MARCA}`,
-  description: "Escolha a atividade do seu negócio e compare três direções visuais criadas para o seu setor.",
+  description: "Explore vários negócios e compare os estilos visuais criados para cada atividade.",
 };
 
 export default async function Modelos({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
@@ -25,7 +25,7 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
       <main>
         <PageHero
           titulo="Um design à altura do seu negócio."
-          sub={`Explore ${totalAtividades} atividades profissionais. Escolha primeiro o seu setor e compare depois ${totalOpcoes / totalAtividades} estilos visuais, sem cartões repetidos.`}
+          sub={`Explore ${totalAtividades} negócios e ${totalOpcoes} propostas visuais. Os modelos de cada atividade estão logo à vista.`}
         />
         <EstilosPorAtividade
           tipos={NEGOCIOS.map(({ id, nome, servicos }) => ({ id, nome, termos: servicos }))}
