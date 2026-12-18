@@ -512,6 +512,18 @@ export const MODELOS_ALTERNATIVOS: Record<string, readonly {
     nome: "Balcão contemporâneo",
     descricao: "Uma montra dinâmica para especialidades, produtos e encomendas por contacto.",
   }],
+  pintor: [{
+    estilo: "elegante",
+    layout: "painter-studio",
+    nome: "Atelier de pintura",
+    descricao: "Uma apresentação de portefólio e acabamentos, com foco na transformação dos espaços.",
+  }],
+  "vendas-diretas": [{
+    estilo: "elegante",
+    layout: "direct-edit",
+    nome: "Seleção pessoal",
+    descricao: "Uma montra editorial para apresentar coleções, recomendações e pedidos por contacto.",
+  }],
 };
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
