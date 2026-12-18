@@ -105,15 +105,16 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
   assert.ok(alternativesBlock.length > 0, "o mapa de modelos alternativos deve existir");
   assert.match(negocios, /MODELOS_ALTERNATIVOS\[tipoId\]/);
   for (const variant of alternatives) {
-    const entry = new RegExp(
-      '(?:"' + variant.business + '"|' + variant.business + '): \\[\\s\\S]*?estilo: "' +
-      variant.style + '"[\\s\\S]*?layout: "' + variant.layout + '"[\\s\\S]*?nome: "' +
-      variant.title + '"',
-    );
-    assert.match(alternativesBlock, entry);
+    const start = alternativesBlock.indexOf(variant.business + ": [{");
+    assert.notEqual(start, -1, "atividade alternativa " + variant.business + " deve existir");
+    const end = alternativesBlock.indexOf("}],", start);
+    const entry = alternativesBlock.slice(start, end === -1 ? undefined : end + 2);
+    assert.ok(entry.includes('estilo: "' + variant.style + '"'));
+    assert.ok(entry.includes('layout: "' + variant.layout + '"'));
+    assert.ok(entry.includes('nome: "' + variant.title + '"'));
     assert.ok(css.includes('.site[data-layout="' + variant.layout + '"] .st-hero'));
     assert.ok(siteView.includes('"' + variant.layout + '": ['));
-  }});
+  });
 
 test("as variantes secundárias têm adaptação mobile própria", () => {
   assert.match(css, /@media \(max-width: 899px\)[\s\S]*?data-layout="laundry-editorial"[\s\S]*?data-layout="workshop-clean"[\s\S]*?data-layout="dining-bistro"/);
