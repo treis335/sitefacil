@@ -192,9 +192,16 @@ if (!galeriaFiltro.includes('type="search"') || !galeriaFiltro.includes("aria-pr
     !galeriaFiltro.includes("modelos-vazio") || !galeriaFiltro.includes("data-busca")) {
   throw new Error("A galeria de modelos perdeu pesquisa acessível, filtros ou estado vazio.");
 }
-if (!estilosPorAtividade.includes("estilosDoTipo.map") || !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") || !estilosPorAtividade.includes("aria-pressed") ||
-    !estilosPorAtividade.includes("aria-labelledby") || estilosPorAtividade.includes("dez visuais")) {
-  throw new Error("O comparador de estilos perdeu acessibilidade, conteúdo dinâmico ou lista de estilos.");
+if (!estilosPorAtividade.includes("estilosDoTipo.map") ||
+    !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
+    !estilosPorAtividade.includes("aria-labelledby") ||
+    !estilosPorAtividade.includes('type="search"') ||
+    !estilosPorAtividade.includes('aria-live="polite"') ||
+    !estilosPorAtividade.includes("modelos-negocios-grelha") ||
+    !estilosPorAtividade.includes("modelos-negocio-estilos") ||
+    estilosPorAtividade.includes("aria-pressed") ||
+    estilosPorAtividade.includes("dez visuais")) {
+  throw new Error("A vitrine de negócios perdeu acessibilidade, pesquisa ou estilos sempre visíveis.");
 }
 
 const sectionClasses = ["st-sec-vantagens", "st-sec-servicos", "st-sec-como", "st-sec-sobre", "st-sec-galeria", "st-sec-faq", "st-sec-cta", "st-sec-contacto"];
