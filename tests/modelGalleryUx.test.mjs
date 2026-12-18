@@ -46,7 +46,10 @@ test("a curadoria cobre todos os 17 setores com três modelos cada", () => {
 
 
 test("a galeria permite pesquisar atividades sem acentos e apresenta estado vazio", () => {
-  assert.match(comparador, /normalizar\(item\.nome\)\.includes\(normalizar\(pesquisa\)\)/);
+  assert.match(comparador, /const ALIASES_PESQUISA: Record<string, string\[\]> =/);
+  assert.match(comparador, /mecanico: \["oficina", "automóvel"/);
+  assert.match(comparador, /canalizador: \["canalização", "canos"/);
+  assert.match(comparador, /correspondePesquisa\(item, pesquisa\)/);
   assert.match(comparador, /type="search"/);
   assert.match(comparador, /aria-label="Pesquisar atividade"/);
   assert.match(comparador, /Não encontrámos essa atividade/);

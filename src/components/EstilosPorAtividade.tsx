@@ -11,6 +11,30 @@ type Estilo = { id: string; nome: string; desc: string };
 const normalizar = (valor: string) =>
   valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
 
+// Termos que um cliente pode usar para descrever a atividade, mesmo sem saber o nome do setor.
+const ALIASES_PESQUISA: Record<string, string[]> = {
+  lavandaria: ["lavagem", "roupa", "engomadoria", "limpeza a seco"],
+  construcao: ["obras", "remodelações", "empreiteiro", "pedreiro", "pladur"],
+  mecanico: ["oficina", "automóvel", "carros", "reparação auto", "revisão"],
+  pintor: ["pinturas", "pintura", "paredes", "fachadas", "pintura de casas"],
+  cabeleireiro: ["salão", "cabelo", "cabeleireira", "cortes", "coloração"],
+  canalizador: ["canalização", "canos", "fugas", "desentupimentos", "picheleiro"],
+  eletricista: ["eletricidade", "instalações elétricas", "avarias", "quadros elétricos"],
+  restaurante: ["comida", "refeições", "ementa", "takeaway", "tasca", "cozinha"],
+  jardinagem: ["jardineiro", "jardins", "relva", "podas", "paisagismo"],
+  limpezas: ["limpeza", "empregada de limpeza", "escritórios", "casas"],
+  barbearia: ["barbeiro", "barba", "corte masculino"],
+  estetica: ["beleza", "unhas", "depilação", "tratamentos"],
+  personal: ["personal trainer", "ginásio", "treino", "fitness"],
+  imobiliaria: ["imóveis", "casas", "apartamentos", "mediação imobiliária"],
+  fotografia: ["fotógrafo", "fotógrafa", "sessões", "casamentos", "fotografias"],
+  pastelaria: ["bolos", "doces", "pastéis", "confeitaria", "padaria"],
+  "vendas-diretas": ["catálogo", "revenda", "produtos", "vendedora", "vendedor"],
+};
+
+const correspondePesquisa = (tipo: Tipo, pesquisa: string) =>
+  normalizar([tipo.nome, ...(ALIASES_PESQUISA[tipo.id] ?? [])].join(" ")).includes(normalizar(pesquisa));
+
 export default function EstilosPorAtividade({
   tipos,
   estilos,
@@ -25,7 +49,7 @@ export default function EstilosPorAtividade({
   const [tipoAtivo, setTipoAtivo] = useState(tipoInicial ?? tipos[0]?.id ?? "");
   const [pesquisa, setPesquisa] = useState("");
   const tiposFiltrados = tipos.filter((item) =>
-    normalizar(item.nome).includes(normalizar(pesquisa)),
+    correspondePesquisa(item, pesquisa),
   );
   const tipo = tiposFiltrados.find((item) => item.id === tipoAtivo) ?? tiposFiltrados[0];
   const estilosDoTipo = tipo
