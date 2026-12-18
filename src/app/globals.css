@@ -6331,3 +6331,59 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout="electric-grid"] .st-hero h1,
   .site[data-layout="clean-air"] .st-hero h1 { font-size:clamp(38px,10.5vw,50px); }
 }
+
+
+/* Composições adicionais: barbearia, imobiliária e jardinagem. */
+.site[data-layout="barber-club"] .st-hero { color:#f7f3ed !important; background:#171b20 !important; }
+.site[data-layout="barber-club"] .st-hero-in { grid-template-columns:minmax(0,1fr) minmax(270px,.9fr); gap:clamp(28px,5vw,72px); padding-block:clamp(60px,7vw,100px); }
+.site[data-layout="barber-club"] .st-hero h1 { max-width:10ch; color:#f7f3ed !important; font-family:"Bebas Neue","Arial Narrow",sans-serif; font-size:clamp(54px,7vw,88px); font-weight:800; letter-spacing:-.025em; line-height:.9; text-transform:uppercase; }
+.site[data-layout="barber-club"] .st-hero-txt > p { max-width:44ch; color:#c2c3c0 !important; }
+.site[data-layout="barber-club"] .st-chip { color:#e7c68e !important; background:rgba(193,148,75,.12); border:1px solid rgba(231,198,142,.35); letter-spacing:.12em; text-transform:uppercase; }
+.site[data-layout="barber-club"] .st-hero-arte { aspect-ratio:1.08; border:1px solid #554b3b; border-radius:2px; overflow:hidden; background:#292d31; box-shadow:12px 12px 0 #9c7945; }
+.site[data-layout="barber-club"] .st-hero .st-btn-claro { color:#171b20 !important; background:#d7b477 !important; border-color:#d7b477 !important; }
+.site[data-layout="barber-club"] .st-hero .st-btn-vazio { color:#f7f3ed !important; border-color:#82745e !important; }
+.site[data-layout="barber-club"] .st-sec-servicos { background:#f3f0e9; }
+.site[data-layout="barber-club"] .st-sec-servicos .st-servico { border:1px solid #ded7ca; border-radius:2px; background:#fffdfa; box-shadow:0 10px 24px rgba(23,27,32,.06); }
+.site[data-layout="barber-club"] .st-sec-galeria { color:#f7f3ed; background:#24282c; }
+
+.site[data-layout="property-listing"] .st-hero { color:#172a36 !important; background:#f3f6f7 !important; }
+.site[data-layout="property-listing"] .st-hero-in { grid-template-columns:minmax(0,1fr) minmax(300px,1.05fr); gap:clamp(26px,4vw,60px); padding-block:clamp(54px,6.5vw,92px); }
+.site[data-layout="property-listing"] .st-hero h1 { max-width:11ch; color:#172a36 !important; font-family:"DM Sans",sans-serif; font-size:clamp(42px,5.6vw,72px); font-weight:650; letter-spacing:-.07em; line-height:1; }
+.site[data-layout="property-listing"] .st-hero-txt > p { max-width:48ch; color:#657681 !important; }
+.site[data-layout="property-listing"] .st-chip { color:#31566b !important; background:#e1edf1; border:1px solid #c5d9e0; }
+.site[data-layout="property-listing"] .st-hero-arte { aspect-ratio:1.22; border-radius:10px; overflow:hidden; background:#dbe5e8; border:1px solid #cbd9de; box-shadow:0 22px 50px rgba(25,49,61,.12); }
+.site[data-layout="property-listing"] .st-hero .st-btn-claro { color:#fff !important; background:#244b60 !important; border-color:#244b60 !important; }
+.site[data-layout="property-listing"] .st-hero .st-btn-vazio { color:#244b60 !important; border-color:#9eb4bf !important; }
+.site[data-layout="property-listing"] .st-sec-galeria { background:#eaf0f2; }
+.site[data-layout="property-listing"] .st-sec-servicos .st-servico { border:1px solid #dfe7ea; border-radius:10px; background:#fff; box-shadow:0 10px 26px rgba(25,49,61,.05); }
+
+.site[data-layout="garden-studio"] .st-hero { color:#203b2c !important; background:#edf2e8 !important; }
+.site[data-layout="garden-studio"] .st-hero-in { grid-template-columns:minmax(0,1fr) minmax(270px,.92fr); gap:clamp(30px,5vw,72px); padding-block:clamp(58px,7vw,96px); }
+.site[data-layout="garden-studio"] .st-hero h1 { max-width:10ch; color:#254a35 !important; font-family:"Fraunces",Georgia,serif; font-size:clamp(48px,6.2vw,78px); font-weight:500; letter-spacing:-.06em; line-height:.97; }
+.site[data-layout="garden-studio"] .st-hero-txt > p { max-width:47ch; color:#627565 !important; }
+.site[data-layout="garden-studio"] .st-chip { color:#426b46 !important; background:#dce9d5; border:1px solid #c4d9b9; }
+.site[data-layout="garden-studio"] .st-hero-arte { aspect-ratio:1.1; border-radius:48% 48% 8px 8px; overflow:hidden; background:#d2dfc8; border:1px solid #b8cdb0; box-shadow:14px 14px 0 rgba(87,123,77,.15); }
+.site[data-layout="garden-studio"] .st-hero .st-btn-claro { color:#fff !important; background:#426b46 !important; border-color:#426b46 !important; }
+.site[data-layout="garden-studio"] .st-hero .st-btn-vazio { color:#426b46 !important; border-color:#a9c19f !important; }
+.site[data-layout="garden-studio"] .st-sec-galeria { background:#e3ecdc; }
+.site[data-layout="garden-studio"] .st-sec-servicos .st-servico { border:1px solid #d9e5d2; border-radius:16px 3px 16px 3px; background:#fbfcf8; box-shadow:0 8px 22px rgba(39,70,43,.05); }
+
+@media (max-width:899px) {
+  .site[data-layout="barber-club"] .st-hero-in,
+  .site[data-layout="property-listing"] .st-hero-in,
+  .site[data-layout="garden-studio"] .st-hero-in { grid-template-columns:1fr; gap:28px; padding-block:44px; }
+  .site[data-layout="barber-club"] .st-hero h1,
+  .site[data-layout="property-listing"] .st-hero h1,
+  .site[data-layout="garden-studio"] .st-hero h1 { max-width:13ch; font-size:clamp(42px,10vw,60px); }
+  .site[data-layout="barber-club"] .st-hero-arte,
+  .site[data-layout="property-listing"] .st-hero-arte,
+  .site[data-layout="garden-studio"] .st-hero-arte { max-width:520px; margin-inline:auto; }
+}
+@media (max-width:480px) {
+  .site[data-layout="barber-club"] .st-hero-in,
+  .site[data-layout="property-listing"] .st-hero-in,
+  .site[data-layout="garden-studio"] .st-hero-in { padding-block:36px; }
+  .site[data-layout="barber-club"] .st-hero h1,
+  .site[data-layout="property-listing"] .st-hero h1,
+  .site[data-layout="garden-studio"] .st-hero h1 { font-size:clamp(38px,10.5vw,50px); }
+}
