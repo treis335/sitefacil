@@ -32,7 +32,7 @@ O código mantém `LEGAL_REVISAO_APROVADA = false`. O preenchimento dos dados de
 | RAL | Termos ainda não identificam entidade concreta | Identificar a entidade competente e publicar nome, endereço postal, email e site; não basta indicar um portal genérico |
 | Identificação do prestador | `EMPRESA` continua com placeholders | Introduzir denominação legal, NIF/NIPC, morada, email e contactos reais |
 | Mecanismo DSA de denúncia | Ainda não existe canal operacional confirmado | Construir formulário eletrónico acessível para notificações de conteúdo ilegal, fila/processo de análise, recibo, decisão e fundamentação |
-| Contrato B2B | Ainda não existe uma versão final autónoma | Redigir contrato e acordo de tratamento de dados (DPA) para clientes profissionais |
+| Contrato B2B / DPA | Existe agora um rascunho interno em `docs/ACORDO-TRATAMENTO-DADOS-DPA-RASCUNHO.md` | Confirmar os fluxos reais, preencher anexos, medidas de segurança e subcontratantes; revisão jurídica obrigatória antes de assinatura |
 | Testemunhos | Não usar testemunhos fictícios | Recolher apenas testemunhos reais, autorizados e verificáveis após piloto |
 
 ## Enquadramento legal a validar com o advogado
