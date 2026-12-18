@@ -476,6 +476,24 @@ export const MODELOS_ALTERNATIVOS: Record<string, readonly {
     nome: "Atelier verde",
     descricao: "Uma composição orgânica para projetos, manutenção e transformação de jardins.",
   }],
+  canalizador: [{
+    estilo: "elegante",
+    layout: "plumbing-calm",
+    nome: "Canalização cuidada",
+    descricao: "Uma apresentação serena e clara para reparações, instalações e assistência.",
+  }],
+  fotografia: [{
+    estilo: "minimal",
+    layout: "photo-contact-sheet",
+    nome: "Arquivo fotográfico",
+    descricao: "Uma grelha editorial e minimalista que dá prioridade ao trabalho fotográfico.",
+  }],
+  cabeleireiro: [{
+    estilo: "luxo",
+    layout: "salon-noir",
+    nome: "Atelier noturno",
+    descricao: "Uma identidade escura e sofisticada para destacar cortes, cor e ambiente.",
+  }],
 };
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
