@@ -494,6 +494,24 @@ export const MODELOS_ALTERNATIVOS: Record<string, readonly {
     nome: "Atelier noturno",
     descricao: "Uma identidade escura e sofisticada para destacar cortes, cor e ambiente.",
   }],
+  estetica: [{
+    estilo: "luxo",
+    layout: "beauty-gallery",
+    nome: "Galeria de beleza",
+    descricao: "Uma experiência visual refinada para tratamentos, resultados e marcação.",
+  }],
+  personal: [{
+    estilo: "minimal",
+    layout: "fitness-coach",
+    nome: "Treino com método",
+    descricao: "Uma apresentação focada no acompanhamento, metodologia e evolução pessoal.",
+  }],
+  pastelaria: [{
+    estilo: "moderno",
+    layout: "bakery-counter",
+    nome: "Balcão contemporâneo",
+    descricao: "Uma montra dinâmica para especialidades, produtos e encomendas por contacto.",
+  }],
 };
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
