@@ -95,7 +95,7 @@ test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada"
 });
 
 
-test("nove atividades oferecem uma composição estrutural alternativa", () => {
+test("doze atividades oferecem uma composição estrutural alternativa", () => {
   const alternatives = [
     { business: "lavandaria", style: "moderno", layout: "laundry-editorial", title: "Lavandaria urbana" },
     { business: "mecanico", style: "minimal", layout: "workshop-clean", title: "Oficina essencial" },
@@ -106,11 +106,14 @@ test("nove atividades oferecem uma composição estrutural alternativa", () => {
     { business: "barbearia", style: "moderno", layout: "barber-club", title: "Clube do barbeiro" },
     { business: "imobiliaria", style: "minimal", layout: "property-listing", title: "Imóveis com destaque" },
     { business: "jardinagem", style: "natureza", layout: "garden-studio", title: "Atelier verde" },
+    { business: "canalizador", style: "elegante", layout: "plumbing-calm", title: "Canalização cuidada" },
+    { business: "fotografia", style: "minimal", layout: "photo-contact-sheet", title: "Arquivo fotográfico" },
+    { business: "cabeleireiro", style: "luxo", layout: "salon-noir", title: "Atelier noturno" },
   ];
   const alternativesBlock = negocios.split("export const MODELOS_ALTERNATIVOS")[1]?.split("export const getModeloDestaque")[0] ?? "";
   const estilosBlock = negocios.split("export const ESTILOS = [")[1]?.split("] as const")[0] ?? "";
   const recomendadosBlock = negocios.split("export const MODELOS_RECOMENDADOS")[1]?.split("export const ESTILOS_RECOMENDADOS")[0] ?? "";
-  assert.equal(new Set(alternatives.map((variant) => variant.business)).size, 9, "cada alternativa deve pertencer a uma atividade única");
+  assert.equal(new Set(alternatives.map((variant) => variant.business)).size, 12, "cada alternativa deve pertencer a uma atividade única");
   assert.ok(alternativesBlock.length > 0, "o mapa de modelos alternativos deve existir");
   assert.match(negocios, /MODELOS_ALTERNATIVOS\[tipoId\]/);
   for (const variant of alternatives) {
@@ -136,7 +139,7 @@ test("as variantes secundárias têm adaptação mobile própria", () => {
     assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-arte`), `${layout} deve ter composição visual própria`);
   }
   assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="build-showcase"[\s\S]*?data-layout="electric-grid"[\s\S]*?data-layout="clean-air"/);
-  assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="barber-club"[\s\S]*?data-layout="property-listing"[\s\S]*?data-layout="garden-studio"/);
+  assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="barber-club"[\s\S]*?data-layout="property-listing"[\s\S]*?data-layout="garden-studio"/);\n  for (const layout of ["plumbing-calm", "photo-contact-sheet", "salon-noir"]) {\n    assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-in`), `${layout} deve ter hero próprio`);\n    assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-arte`), `${layout} deve ter composição visual própria`);\n  }\n  assert.match(css, /@media \(max-width:899px\)[\\s\\S]*?data-layout="plumbing-calm"[\\s\\S]*?data-layout="photo-contact-sheet"[\\s\\S]*?data-layout="salon-noir"/);
 });
 
 
