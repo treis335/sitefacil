@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const page = readFileSync("src/app/modelos/page.tsx", "utf8");
 const negocios = readFileSync("src/lib/negocios.ts", "utf8");
 const comparador = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
+const css = readFileSync("src/app/globals.css", "utf8");
 
 test("a galeria apresenta primeiro atividades únicas, sem cartões repetidos por estilo", () => {
   assert.match(page, /NEGOCIOS\.map/);
@@ -62,9 +63,7 @@ test("a atividade inicial acompanha alterações do parâmetro sem recarregar a 
 });
 
 
-test("a atividade inicial acompanha alterações do parâmetro sem recarregar a página", () => {
-  assert.match(comparador, /useEffect\(\(\) => \{[\s\S]*?setTipoAtivo\(tipoInicial\)[\s\S]*?\}, \[tipoInicial, tipos\]\)/);
-});
+
 
 
 test("a pesquisa apresenta contagem e permite limpar ou recuperar resultados", () => {
@@ -72,4 +71,13 @@ test("a pesquisa apresenta contagem e permite limpar ou recuperar resultados", (
   assert.match(comparador, /Limpar pesquisa/);
   assert.match(comparador, /Ver todas as atividades/);
   assert.match(comparador, /atividades encontradas/);
+});
+
+
+test("a galeria mantém os filtros utilizáveis em mobile e respeita navegação acessível", () => {
+  assert.match(css, /\.modelos-tipos \{ display:flex; flex-wrap:nowrap; overflow-x:auto/);
+  assert.match(css, /scroll-snap-type:x proximity/);
+  assert.match(css, /\.modelos-estilos-grelha \{ grid-template-columns:minmax\(0,1fr\); \}/);
+  assert.match(comparador, /aria-live="polite"/);
+  assert.match(comparador, /aria-pressed=\{item\.id === tipo\.id\}/);
 });
