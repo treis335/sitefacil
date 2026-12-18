@@ -6348,7 +6348,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 
 .site[data-layout="property-listing"] .st-hero { color:#172a36 !important; background:#f3f6f7 !important; }
 .site[data-layout="property-listing"] .st-hero-in { grid-template-columns:minmax(0,1fr) minmax(300px,1.05fr); gap:clamp(26px,4vw,60px); padding-block:clamp(54px,6.5vw,92px); }
-.site[data-layout="property-listing"] .st-hero h1 { max-width:11ch; color:#172a36 !important; font-family:"DM Sans",sans-serif; font-size:clamp(42px,5.6vw,72px); font-weight:650; letter-spacing:-.07em; line-height:1; }
+.site[data-layout="property-listing"] .st-hero h1 { max-width:11ch; color:#172a36 !important; font-family:"Inter Tight",sans-serif; font-size:clamp(42px,5.6vw,72px); font-weight:700; letter-spacing:-.07em; line-height:1; }
 .site[data-layout="property-listing"] .st-hero-txt > p { max-width:48ch; color:#657681 !important; }
 .site[data-layout="property-listing"] .st-chip { color:#31566b !important; background:#e1edf1; border:1px solid #c5d9e0; }
 .site[data-layout="property-listing"] .st-hero-arte { aspect-ratio:1.22; border-radius:10px; overflow:hidden; background:#dbe5e8; border:1px solid #cbd9de; box-shadow:0 22px 50px rgba(25,49,61,.12); }
