@@ -209,3 +209,16 @@ Antes de alterar modelos:
 - Teste de regressão confirma a ordem de secções própria de bakery e catalog.
 - Auditoria estática exige os tokens de texto/fundo da Pastelaria e o contraste do CTA de Vendas Diretas.
 - Mantém-se pendente a inspeção visual real em browser, nos dois formatos desktop e mobile.
+
+
+## Variantes estruturais secundárias — 18/12/2026
+
+A seleção de estilos passa a incluir, em três atividades, uma segunda composição estrutural específica, para que as alternativas não dependam apenas de diferenças cromáticas:
+
+- **Lavandaria:** `Lavandaria simples` (minimal/laundry) e `Lavandaria urbana` (moderno/laundry-editorial).
+- **Mecânico:** `Oficina de confiança` (moderno/workshop) e `Oficina essencial` (minimal/workshop-clean).
+- **Restaurante:** `Mesa com identidade` (luxo/dining) e `Bistrô contemporâneo` (moderno/dining-bistro).
+
+As variantes reutilizam os IDs de atividade e estilo existentes. O renderer resolve primeiro o modelo principal e, em seguida, procura a variante alternativa. Cada nova composição tem ordem de secções, direção de arte e adaptação mobile próprias.
+
+**Validação:** testes de regressão acrescentados para os três layouts. A validação CI completa e a revisão visual desktop/mobile permanecem pendentes; não considerar estas variantes aprovadas visualmente até à inspeção no preview.
