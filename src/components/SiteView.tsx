@@ -1,7 +1,7 @@
 // Template ÚNICO de todos os sites. Cor, textos, ilustração e passos vêm do tipo de negócio.
 import { CHAVE_COR, corSegura, corValida } from "@/lib/cor";
 import type { SiteData } from "@/lib/types";
-import { getTipo, getEstilo, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA } from "@/lib/negocios";
+import { getTipo, getEstilo, getModeloDestaque, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA, FAMILIA_TEMPLATE } from "@/lib/negocios";
 import { fotosDe } from "@/lib/fotos";
 import { MARCA } from "@/lib/config";
 import Ico from "./Icones";
@@ -26,12 +26,15 @@ const rede = (r: "instagram" | "facebook" | "tiktok", v?: string) => {
 // Definido fora do SiteView de propósito: dentro, cada render criava um componente novo e o editor perdia o foco a cada tecla.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function A({ t, href, target, rel, children, ...r }: any) {
-  return t ? <span {...r}>{children}</span> : <a href={href} target={target} rel={rel} {...r}>{children}</a>;
+  return t ? <span {...r} aria-disabled="true">{children}</span> : <a href={href} target={target} rel={rel} {...r}>{children}</a>;
 }
 
 export default function SiteView({ data, preview, demo, mini, animar, thumb, editavel }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean; editavel?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const estilo = getEstilo(data.estilo);
+  const modeloDestaque = getModeloDestaque(tipo.id, estilo);
+  const layoutModelo = modeloDestaque?.layout ?? "base";
+  const familiaTemplate = FAMILIA_TEMPLATE[tipo.id] ?? "servicos";
   const tel = data.telefone.replace(/\D/g, "");
   const wa = `https://wa.me/${tel.length === 9 ? "351" + tel : tel}`;
   const redes = (["instagram", "facebook", "tiktok"] as const).map((r) => [r, rede(r, data[r])] as const).filter(([, u]) => u);
@@ -56,7 +59,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   const tx = data.textos ?? {};
   const ed = !!editavel && !mini && !thumb;
   const T = (k: string, def: string) => (ed ? <Txt k={k} def={def} valor={tx[k]} /> : (tx[k] || def));
-  const L = (url: string) => (ed ? undefined : url); // em edição, os links não navegam
+  const L = (url: string) => (ed || demo ? undefined : url); // em edição ou demonstração, os links não navegam
 
   const perguntas: [string, string, string][] = [
     ["orc", "Como posso pedir um orçamento?", `Ligue para ${data.telefone} ou envie uma mensagem por WhatsApp. Respondemos assim que possível.`],
@@ -137,8 +140,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <h2>{T("cta.titulo", CHAMADA[tipo.id] ?? "Fale connosco.")}</h2>
           <p>{T("cta.sub", vendasDiretas ? "Envie-me uma mensagem para receber informações, conhecer as campanhas e confirmar disponibilidade." : "Ligue ou envie mensagem. Respondemos o mais depressa possível.")}</p>
           <div className="st-botoes">
-            <A t={thumb} className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("cta.ligar", "Ligar agora")}</A>
-            <A t={thumb} className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cta.wa", "WhatsApp")}</A>
+            <A t={thumb || demo} className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("cta.ligar", "Ligar agora")}</A>
+            <A t={thumb || demo} className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cta.wa", "WhatsApp")}</A>
           </div>
         </div>
       </section>
@@ -150,18 +153,18 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("cont.titulo", vendasDiretas ? "Peça informações ou catálogo" : "Contacto")}</h2>
           <div className="st-contacto">
             <div className="st-lista" data-an="left">
-              <A t={thumb} className="st-linha" href={L(`tel:${tel}`)}><span className="st-ic"><Ico n="telefone" size={20} /></span>{data.telefone}</A>
-              {data.email && <A t={thumb} className="st-linha" href={L(`mailto:${data.email}`)}><span className="st-ic"><Ico n="email" size={20} /></span>{data.email}</A>}
+              <A t={thumb || demo} className="st-linha" href={L(`tel:${tel}`)}><span className="st-ic"><Ico n="telefone" size={20} /></span>{data.telefone}</A>
+              {data.email && <A t={thumb || demo} className="st-linha" href={L(`mailto:${data.email}`)}><span className="st-ic"><Ico n="email" size={20} /></span>{data.email}</A>}
               {data.morada && <p className="st-linha"><span className="st-ic"><Ico n="pin" size={20} /></span>{data.morada}, {data.cidade}</p>}
               {data.horario && <p className="st-linha"><span className="st-ic"><Ico n="relogio" size={20} /></span>{data.horario}</p>}
             </div>
             <div className="st-lista" data-an="right">
               <div className="st-botoes">
-                <A t={thumb} className="st-btn" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cont.wa", vendasDiretas ? "Pedir catálogo no WhatsApp" : "Falar no WhatsApp")}</A>
-                {mapa && <A t={thumb} className="st-btn st-btn-escuro" href={L(mapa)} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />{T("cont.mapa", "Ver no mapa")}</A>}
+                <A t={thumb || demo} className="st-btn" href={L(wa)}><Ico n="whatsapp" size={20} />{T("cont.wa", vendasDiretas ? "Pedir catálogo no WhatsApp" : "Falar no WhatsApp")}</A>
+                {mapa && <A t={thumb || demo} className="st-btn st-btn-escuro" href={L(mapa)} target="_blank" rel="noreferrer"><Ico n="pin" size={20} />{T("cont.mapa", "Ver no mapa")}</A>}
               </div>
               {redes.length > 0 && (
-                <div className="st-redes"><span>{T("cont.redes", "Siga-nos")}</span>{redes.map(([r, u]) => (<A t={thumb} key={r} href={u} target="_blank" rel="noreferrer" aria-label={r}><Ico n={r} size={22} /></A>))}</div>
+                <div className="st-redes"><span>{T("cont.redes", "Siga-nos")}</span>{redes.map(([r, u]) => (<A t={thumb || demo} key={r} href={u} target="_blank" rel="noreferrer" aria-label={r}><Ico n={r} size={22} /></A>))}</div>
               )}
             </div>
           </div>
@@ -190,6 +193,52 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     industrial: ["servicos", "vantagens", "como", "sobre", "galeria", "cta", "contacto", "faq", "rodape"],
     luxo: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
   };
+  const ordemPorFamilia: Record<string, (keyof typeof secoes)[]> = {
+    tecnico: ["servicos", "vantagens", "como", "sobre", "galeria", "faq", "cta", "contacto", "rodape"],
+    servicos: ["vantagens", "servicos", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    beleza: ["sobre", "vantagens", "galeria", "servicos", "como", "faq", "cta", "contacto", "rodape"],
+    hospitalidade: ["galeria", "servicos", "vantagens", "sobre", "como", "faq", "cta", "contacto", "rodape"],
+    portfolio: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    imobiliario: ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
+    consultoria: ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+  };
+  const ordemPorLayout: Record<string, (keyof typeof secoes)[]> = {
+    conversion: ["servicos", "vantagens", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    editorial: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    classic: ["sobre", "servicos", "como", "vantagens", "galeria", "faq", "cta", "contacto", "rodape"],
+    workshop: ["servicos", "galeria", "vantagens", "como", "sobre", "faq", "cta", "contacto", "rodape"],
+    technical: ["servicos", "como", "vantagens", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    care: ["vantagens", "servicos", "sobre", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+    salon: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    barber: ["sobre", "servicos", "galeria", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    studio: ["sobre", "vantagens", "servicos", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+    dining: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    property: ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    craft: ["galeria", "servicos", "sobre", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
+    landscape: ["galeria", "sobre", "servicos", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
+    laundry: ["servicos", "vantagens", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
+    fitness: ["sobre", "servicos", "vantagens", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+    bakery: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    catalog: ["servicos", "vantagens", "sobre", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+    "laundry-editorial": ["sobre", "servicos", "vantagens", "galeria", "como", "faq", "cta", "contacto", "rodape"],
+    "workshop-clean": ["servicos", "sobre", "vantagens", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+    "dining-bistro": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "build-showcase": ["galeria", "servicos", "sobre", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
+    "electric-grid": ["servicos", "vantagens", "como", "sobre", "galeria", "faq", "cta", "contacto", "rodape"],
+    "clean-air": ["vantagens", "sobre", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+    "barber-club": ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "property-listing": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "garden-studio": ["sobre", "servicos", "galeria", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "plumbing-calm": ["servicos", "sobre", "vantagens", "como", "faq", "galeria", "cta", "contacto", "rodape"],
+    "photo-contact-sheet": ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
+    "salon-noir": ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "beauty-gallery": ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "fitness-coach": ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
+    "bakery-counter": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "painter-studio": ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "direct-edit": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+  };
+  const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
     servicos: { href: "#servicos", key: "nav.servicos", label: vendasDiretas ? "Produtos" : "Serviços" },
     como: { href: "#como", key: "nav.como", label: vendasDiretas ? "Como encomendar" : "Como trabalhamos" },
@@ -197,19 +246,20 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     galeria: { href: "#galeria", key: "nav.galeria", label: "Galeria" },
     contacto: { href: "#contacto", key: "nav.contacto", label: "Contacto" },
   };
-  const navItens = ordemSecoes[estilo].filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
+  const navItens = ordemAtiva.filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
   return (
-    <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
+    <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
-      {preview && <div className="st-aviso">Pré-visualização do seu site</div>}
+      {preview && <div className="st-aviso">Pré-visualização do seu site</div>} 
+      {demo && <div className="st-aviso">Demonstração · contactos, dados e imagens meramente ilustrativos</div>}
 
       <header className="st-topo">
         <div className="st-w st-topo-in">
-          <A t={thumb} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}><span className="st-logo-fallback">{inicial}</span>{im.logo && <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" />}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
-          <nav className="st-nav" aria-label="Navegação principal">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
-          <A t={thumb} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
+          <A t={thumb || demo} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}><span className="st-logo-fallback">{inicial}</span>{im.logo && <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" />}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
+          <nav className="st-nav" aria-label="Navegação principal">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
+          <A t={thumb || demo} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
         </div>
-        {!mini && !thumb && <nav className="st-nav-mobile" aria-label="Navegação rápida">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>}
+        {!mini && !thumb && <nav className="st-nav-mobile" aria-label="Navegação rápida">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>}
       </header>
 
       <section id="topo" className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}>
@@ -223,8 +273,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
             <h1>{T("hero.titulo", tipo.titulo(data.nome, data.cidade))}</h1>
             <p>{T("hero.sub", data.descricao)}</p>
             <div className="st-botoes">
-              <A t={thumb} className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("hero.ligar", "Ligar agora")}</A>
-              <A t={thumb} className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("hero.wa", "WhatsApp")}</A>
+              <A t={thumb || demo} className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />{T("hero.ligar", "Ligar agora")}</A>
+              <A t={thumb || demo} className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={20} />{T("hero.wa", "WhatsApp")}</A>
             </div>
             {data.horario && <p className="st-hora"><Ico n="relogio" size={18} />{data.horario}</p>}
           </div>
@@ -235,12 +285,12 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
 
 
-      {thumb ? secoes.vantagens : ordemSecoes[estilo].map((secao) => secoes[secao])}
+      {thumb ? secoes.vantagens : ordemAtiva.map((secao) => secoes[secao])}
 
       {real && (
         <div className="st-acoes">
-          <A t={thumb} href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />Ligar</A>
-          <A t={thumb} href={L(wa)}><Ico n="whatsapp" size={20} />WhatsApp</A>
+          <A t={thumb || demo} href={L(`tel:${tel}`)}><Ico n="telefone" size={20} />Ligar</A>
+          <A t={thumb || demo} href={L(wa)}><Ico n="whatsapp" size={20} />WhatsApp</A>
         </div>
       )}
     </div>

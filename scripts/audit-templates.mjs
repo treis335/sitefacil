@@ -102,6 +102,15 @@ const missingLayouts = styleIds.filter((id) =>
   !css.includes(`.site[data-estilo="${id}"] .st-passos`)
 );
 if (missingLayouts.length) throw new Error(`Estilos sem composição própria de serviços/etapas: ${missingLayouts.join(", ")}`);
+if (!css.includes("--bakery-paper:#fffaf2") || !css.includes("color:#70594b")) {
+  throw new Error("A Pastelaria perdeu o contraste de texto sobre o fundo claro.");
+}
+if (!css.includes('.site[data-layout="catalog"] .st-btn { background:#6d28d9;') || !css.includes("color:#fff;")) {
+  throw new Error("O CTA de Vendas Diretas perdeu o contraste do botão.");
+}
+if (!css.includes('.site[data-layout="catalog"] .st-hero .st-hero-txt > p') || !css.includes('color:#5d5273 !important')) {
+  throw new Error("O hero claro de Vendas Diretas não garante contraste no texto quando tem fotografia.");
+}
 if (!css.includes("@media (max-width: 640px)") || !css.includes(".site[data-estilo] .st-passos { grid-template-columns:minmax(0,1fr);")) {
   throw new Error("As composições não têm regras de adaptação para telemóvel.");
 }
@@ -140,25 +149,61 @@ if (!css.includes(".site .st-nav-mobile") || !css.includes("overscroll-behavior-
   throw new Error("A navegação mobile não tem scroll horizontal controlado ou foco visível.");
 }
 
-if (!modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
-  throw new Error("A página de modelos perdeu a pesquisa/filtros ou o comparador de estilos.");
+const familyStart = negocios.indexOf("export const FAMILIA_TEMPLATE");
+const familyEnd = negocios.indexOf("\n};", familyStart);
+const familySource = familyStart >= 0 && familyEnd >= 0 ? negocios.slice(familyStart, familyEnd) : "";
+const missingFamilies = businessIds.filter((id) => !familySource.includes(id + ":") && !familySource.includes("\"" + id + "\":"));
+if (missingFamilies.length) throw new Error(`Atividades sem família de layout: ${missingFamilies.join(", ")}`);
+
+const curatedStart = negocios.indexOf("export const MODELOS_RECOMENDADOS");
+const curatedEnd = negocios.indexOf("\n};", curatedStart);
+const curatedSource = curatedStart >= 0 && curatedEnd >= 0 ? negocios.slice(curatedStart, curatedEnd) : "";
+const curatedEntries = [...curatedSource.matchAll(/^\s+("[^"]+"|[a-z-]+): \[([^\]]+)\],?$/gm)];
+const curatedCount = curatedEntries.reduce((total, [, , styles]) => total + [...styles.matchAll(/"[^"]+"/g)].length, 0);
+const curatedUnknownStyles = curatedEntries.flatMap(([, , styles]) =>
+  [...styles.matchAll(/"([^"]+)"/g)].map(([, style]) => style).filter((style) => !styleIds.includes(style))
+);
+if (curatedUnknownStyles.length) {
+  throw new Error(`A curadoria referencia estilos inexistentes: ${[...new Set(curatedUnknownStyles)].join(", ")}.`);
+}
+if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length !== 3)) {
+  throw new Error("A curadoria deve definir exatamente três modelos para cada atividade.");
+}
+if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
+    !modelosPage.includes("NEGOCIOS.map") ||
+    !modelosPage.includes("MODELOS_RECOMENDADOS[negocio.id]") ||
+    !modelosPage.includes("tipoInicial={tipoInicial}") ||
+    !modelosPage.includes("ESTILOS_RECOMENDADOS") ||
+    !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
+    !estilosPorAtividade.includes("estilosDoTipo.map") ||
+    !estilosPorAtividade.includes("Miniatura tipoId={tipo.id} estilo={estilo.id}") ||
+    modelosPage.includes("<GaleriaFiltro")) {
+  throw new Error("A galeria deve agrupar cada atividade uma única vez e apresentar os estilos dentro da atividade.");
+}
+if (curatedCount > 60 || curatedCount < 50) {
+  throw new Error(`A galeria curada deve conter entre 50 e 60 modelos; encontrados: ${curatedCount}.`);
+}
+const totalTemplateCombinations = curatedCount;
+
+if (modelosPage.includes("<GaleriaFiltro") || !modelosPage.includes("<EstilosPorAtividade")) {
+  throw new Error("A página de modelos não está a respeitar a navegação agrupada por atividade.");
 }
 if (!galeriaFiltro.includes('type="search"') || !galeriaFiltro.includes("aria-pressed") ||
     !galeriaFiltro.includes("modelos-vazio") || !galeriaFiltro.includes("data-busca")) {
   throw new Error("A galeria de modelos perdeu pesquisa acessível, filtros ou estado vazio.");
 }
-if (!estilosPorAtividade.includes("estilos.map") || !estilosPorAtividade.includes("aria-pressed") ||
+if (!estilosPorAtividade.includes("estilosDoTipo.map") || !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") || !estilosPorAtividade.includes("aria-pressed") ||
     !estilosPorAtividade.includes("aria-labelledby") || estilosPorAtividade.includes("dez visuais")) {
   throw new Error("O comparador de estilos perdeu acessibilidade, conteúdo dinâmico ou lista de estilos.");
 }
 
 const sectionClasses = ["st-sec-vantagens", "st-sec-servicos", "st-sec-como", "st-sec-sobre", "st-sec-galeria", "st-sec-faq", "st-sec-cta", "st-sec-contacto"];
-if (!siteView.includes("st-layout-\u0024{estilo}")) throw new Error("A raiz do site não recebe a direção editorial do estilo.");
+if (!siteView.includes("st-layout-${estilo}") || !siteView.includes("data-familia={familiaTemplate}")) throw new Error("A raiz do site não recebe a direção editorial do estilo e do setor.");
 for (const className of sectionClasses) {
   if (!siteView.includes(className)) throw new Error(`A secção ${className} não tem identificador para composição editorial.`);
 }
 const orderBlock = siteView.match(/const ordemSecoes: Record<string, \(keyof typeof secoes\)\[]> = \{([\s\S]*?)\n  \};/);
-if (!orderBlock || !siteView.includes("ordemSecoes[estilo].map")) throw new Error("Falta a composição editorial renderizada na ordem do DOM.");
+if (!orderBlock || !siteView.includes("ordemAtiva.map") || !siteView.includes("ordemAtiva.filter")) throw new Error("Falta a composição editorial renderizada na ordem do DOM.");
 const parsedOrders = [...orderBlock[1].matchAll(/^\s+([a-z]+): \[([^\]]+)\],?$/gm)];
 if (parsedOrders.length !== styleIds.length) throw new Error("A ordem editorial não está definida para todos os estilos.");
 const normalizedOrders = parsedOrders.map(([, id, items]) => {
@@ -168,7 +213,7 @@ const normalizedOrders = parsedOrders.map(([, id, items]) => {
 });
 if (new Set(normalizedOrders).size !== styleIds.length) throw new Error("Existem estilos com percursos editoriais repetidos.");
 if (!/id="sobre" className="st-sec st-sec-sobre"/.test(siteView)) throw new Error("A secção Sobre não pode ser reordenada no fluxo editorial.");
-if (!siteView.includes("const navItens = ordemSecoes[estilo].filter") || !siteView.includes("navItens.map((secao)")) {
+if (!siteView.includes("const ordemPorFamilia: Record<string") || !siteView.includes("FAMILIA_TEMPLATE") || !negocios.includes("export const FAMILIA_TEMPLATE") || !siteView.includes("const navItens = ordemAtiva.filter") || !siteView.includes("navItens.map((secao)")) {
   throw new Error("A navegação não acompanha a sequência editorial de cada estilo.");
 }
 const pesosTipograficos = [
@@ -267,7 +312,7 @@ const fontesSemCarregamento = fontesPersonalizadas.filter((font) => css.includes
 if (fontesSemCarregamento.length) throw new Error(`Fontes usadas no CSS mas não carregadas: ${fontesSemCarregamento.join(", ")}`);
 if (css.includes('"DM Sans"')) throw new Error("Foi encontrada uma fonte sem carregamento: DM Sans.");
 
-console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos, galerias com 4 imagens, navegação e fontes validadas.`);
+console.log(`Auditoria aprovada: ${businessIds.length} atividades, ${styleIds.length} estilos disponíveis, ${totalTemplateCombinations} modelos curados, galerias com 4 imagens, navegação e fontes validadas.`);
 
 
 const responsiveFinishes = [
@@ -308,8 +353,8 @@ if (!siteView.includes('<nav className="st-nav-mobile"')) {
 
 
 const professionalPresentationChecks = [
-  [modelosPage.includes('className="cart-browser-bar"'), "Galeria principal sem moldura de browser."],
-  [modelosPage.includes('className="cart-preview"'), "Galeria principal sem área de pré-visualização."],
+  [modelosPage.includes("<EstilosPorAtividade") && estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Galeria agrupada sem pré-visualizações de estilos."],
+  [estilosPorAtividade.includes('className="cart-browser-bar"'), "Pré-visualizações dos estilos sem moldura de browser."],
   [estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Comparador de estilos sem moldura de browser."],
   [css.includes(".site .st-hero.st-com-foto > .st-foto.st-kb"), "Fotografia de hero sem composição mobile dedicada."],
   [css.includes("object-position: center 45%"), "Enquadramento mobile das fotografias de hero em falta."],
@@ -377,7 +422,11 @@ if (!css.includes(".site .st-hero-arte-foto {") ||
     !css.includes(".site .st-hero-arte-foto .st-hero-picture")) {
   throw new Error("As molduras fotográficas não têm fallback ou suporte para movimento reduzido.");
 }
-const orderMatches = [...siteView.matchAll(/^\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \[(.*?)\],?$/gm)];
+const sectionOrderBlock = siteView.slice(
+  siteView.indexOf("const ordemSecoes:"),
+  siteView.indexOf("const ordemPorFamilia:"),
+);
+const orderMatches = [...sectionOrderBlock.matchAll(/^\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \[(.*?)\],?$/gm)];
 if (orderMatches.length !== 10 || new Set(orderMatches.map((match) => match[2])).size !== 10) {
   throw new Error("Os dez estilos não têm sequências de secções distintas.");
 }
@@ -425,4 +474,70 @@ const tabletNavigationChecks = [
 const missingTabletNavigation = tabletNavigationChecks.filter(([ok]) => !ok).map(([, message]) => message);
 if (missingTabletNavigation.length) {
   throw new Error(`Navegação tablet incompleta: ${missingTabletNavigation.join(" ")}`);
+}
+
+
+const pilotLayouts = [
+  ["canalizador", "moderno", "conversion", "Assistência imediata"],
+  ["fotografia", "luxo", "editorial", "Portefólio editorial"],
+  ["construcao", "elegante", "classic", "Obra de confiança"],
+  ["mecanico", "moderno", "workshop", "Oficina de confiança"],
+  ["eletricista", "minimal", "technical", "Instalação inteligente"],
+  ["limpezas", "minimal", "care", "Limpeza com cuidado"],
+  ["cabeleireiro", "elegante", "salon", "Atelier de cabelo"],
+  ["barbearia", "luxo", "barber", "Barbearia urbana"],
+  ["estetica", "elegante", "studio", "Estúdio de beleza"],
+  ["restaurante", "luxo", "dining", "Mesa com identidade"],
+  ["imobiliaria", "elegante", "property", "Imóveis em destaque"],
+  ["pintor", "minimal", "craft", "Pintura e acabamentos"],
+  ["jardinagem", "elegante", "landscape", "Jardins com vida"],
+  ["lavandaria", "minimal", "laundry", "Lavandaria simples"],
+  ["personal", "moderno", "fitness", "Treino à medida"],
+  ["pastelaria", "elegante", "bakery", "Pastelaria artesanal"],
+  ["vendas-diretas", "moderno", "catalog", "Catálogo pessoal"],
+];
+if (!negocios.includes("export const MODELOS_DESTAQUE") || !siteView.includes("data-layout={layoutModelo}")) {
+  throw new Error("Os modelos-piloto não estão ligados ao renderer principal.");
+}
+for (const [business, style, layoutId, label] of pilotLayouts) {
+  const entry = new RegExp(`(?:"${business}"|${business}):\\s*\\{[\\s\\S]*?estilo: "${style}"[\\s\\S]*?layout: "${layoutId}"[\\s\\S]*?nome: "${label}"`);
+  if (!entry.test(negocios)) throw new Error(`Modelo-piloto em falta ou incompleto: ${label}.`);
+  if (!css.includes(`.site[data-layout="${layoutId}"] .st-hero`)) {
+    throw new Error(`Composição visual em falta para o modelo ${label}.`);
+  }
+}
+const secondaryLayouts = [
+  "laundry-editorial", "workshop-clean", "dining-bistro", "build-showcase",
+  "electric-grid", "clean-air", "barber-club", "property-listing", "garden-studio",
+  "plumbing-calm", "photo-contact-sheet", "salon-noir", "beauty-gallery",
+  "fitness-coach", "bakery-counter", "painter-studio", "direct-edit",
+];
+const tabletStyles = css.slice(css.indexOf("@media (max-width:899px)"));
+const mobileStyles = css.slice(css.indexOf("@media (max-width:480px)"));
+const layoutOrders = siteView.slice(
+  siteView.indexOf("const ordemPorLayout:"),
+  siteView.indexOf("const ordemAtiva"),
+);
+for (const layoutId of secondaryLayouts) {
+  if (!css.includes(`.site[data-layout="${layoutId}"] .st-hero`)) {
+    throw new Error(`Direção visual desktop em falta: ${layoutId}.`);
+  }
+  if (!tabletStyles.includes(`data-layout="${layoutId}"`)) {
+    throw new Error(`Adaptação tablet em falta: ${layoutId}.`);
+  }
+  if (!mobileStyles.includes(`data-layout="${layoutId}"`)) {
+    throw new Error(`Adaptação mobile em falta: ${layoutId}.`);
+  }
+  const order = layoutOrders.split('"' + layoutId + '": [')[1]?.split("]")[0] ?? "";
+  const sections = [...order.matchAll(/"([^"]+)"/g)].map((item) => item[1]);
+  if (sections.length !== 9 || new Set(sections).size !== 9 ||
+      sections.slice(-3).join(",") !== "cta,contacto,rodape") {
+    throw new Error(`Sequência de secções incompleta ou repetida: ${layoutId}.`);
+  }
+}
+
+if (!siteView.includes("ordemPorLayout[layoutModelo]") ||
+    !estilosPorAtividade.includes("getModeloDestaque") ||
+    !estilosPorAtividade.includes("getModeloDestaque(tipo.id, estilo.id)")) {
+  throw new Error("Os modelos-piloto não estão ligados à galeria, ao comparador e à ordem das secções.");
 }
