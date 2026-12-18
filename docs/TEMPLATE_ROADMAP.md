@@ -10,7 +10,7 @@
 - Apresentar **51 opções curadas de atividade + estilo (3 por cada uma das 17 atividades)**, em vez de expor todas as combinações possíveis. Estas opções reutilizam as composições atuais; não devem ser apresentadas como 51 arquiteturas de página totalmente independentes.
 - Disponibilizar, em média, **3 modelos recomendados por setor**, com setores prioritários a poderem ter 4 ou 5 quando existir variedade visual real.
 - Começar com **4 estilos visuais recomendados** na experiência de escolha, distribuídos por atividade numa curadoria de três modelos. A lista atual de estilos não deve ser apagada nem renomeada sem auditoria de compatibilidade com URLs, configurações e sites já publicados.
-- Disponibilizar composições estruturais distintas e reutilizáveis. Existem agora 17 composições de referência mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
+- Disponibilizar composições estruturais distintas e reutilizáveis. Existem 17 composições principais e seis alternativas estruturais mapeadas por atividade + estilo; a validação visual manual desktop/mobile continua pendente.
 - Preservar compatibilidade com sites existentes, dados guardados, URLs, personalização, pagamentos e publicação.
 
 ## 2. Regras de produto e qualidade
@@ -222,3 +222,12 @@ A seleção de estilos passa a incluir, em três atividades, uma segunda composi
 As variantes reutilizam os IDs de atividade e estilo existentes. O renderer resolve primeiro o modelo principal e, em seguida, procura a variante alternativa. Cada nova composição tem ordem de secções, direção de arte e adaptação mobile próprias.
 
 **Validação:** testes de regressão acrescentados para os três layouts. A validação CI completa e a revisão visual desktop/mobile permanecem pendentes; não considerar estas variantes aprovadas visualmente até à inspeção no preview.
+
+
+## Sétima fornada — alternativas para Obras, Eletricidade e Limpezas (18/12/2026)
+- Construção: `build-showcase` / «Obras em destaque», com direção escura e editorial, destaque de projetos e serviços.
+- Eletricista: `electric-grid` / «Instalações em detalhe», com linguagem técnica, grelha visual e hierarquia de serviços.
+- Limpezas: `clean-air` / «Espaços cuidados», com identidade luminosa, formas suaves e vantagens em primeiro plano.
+- As três variantes reutilizam estilos e IDs existentes, sem alterar dados persistidos ou rotas.
+- Ordem de secções e CSS responsivo próprios; testes de regressão acrescentados para composição e mobile.
+- Estado: implementado; CI e revisão visual real desktop/mobile ainda pendentes.
