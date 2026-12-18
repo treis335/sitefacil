@@ -140,7 +140,11 @@ test("as variantes secundárias têm adaptação mobile própria", () => {
   }
   assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="build-showcase"[\s\S]*?data-layout="electric-grid"[\s\S]*?data-layout="clean-air"/);
   assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="barber-club"[\s\S]*?data-layout="property-listing"[\s\S]*?data-layout="garden-studio"/);
-  for (const layout of ["plumbing-calm", "photo-contact-sheet", "salon-noir"]) {\n    assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-in`), `${layout} deve ter hero próprio`);\n    assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-arte`), `${layout} deve ter composição visual própria`);\n  }\n  assert.match(css, /@media \(max-width:899px\)[\\s\\S]*?data-layout="plumbing-calm"[\\s\\S]*?data-layout="photo-contact-sheet"[\\s\\S]*?data-layout="salon-noir"/);
+  for (const layout of ["plumbing-calm", "photo-contact-sheet", "salon-noir"]) {
+    assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-in`), `${layout} deve ter hero próprio`);
+    assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-arte`), `${layout} deve ter composição visual própria`);
+  }
+  assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="plumbing-calm"[\s\S]*?data-layout="photo-contact-sheet"[\s\S]*?data-layout="salon-noir"/);
 });
 
 
