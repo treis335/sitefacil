@@ -36,11 +36,14 @@ export default async function PropostaPage({ params }: { params: Promise<{ token
 
   return (
     <main className="prop-pagina">
-      <div className="prop-aviso">
-        <strong>Proposta de demonstração preparada pelo SiteFácil</strong>
-        <p>Este é apenas um exemplo criado com informação fornecida por um parceiro. Não é um site oficial, não foi publicado pelo negócio nem foi aprovado pelo respetivo proprietário. Os dados devem ser confirmados pelo negócio.</p>
-        <span>Link privado · válido até {new Date(proposta.expira_em).toLocaleDateString("pt-PT")}</span>
-      </div>
+      <aside className="prop-nota" aria-label="Informação da pré-visualização">
+        <span className="prop-nota-estado">Pré-visualização privada</span>
+        <span className="prop-nota-validade">Disponível até {new Date(proposta.expira_em).toLocaleDateString("pt-PT")}</span>
+        <details>
+          <summary>Informação sobre esta proposta</summary>
+          <p>Este site foi preparado com informação fornecida por um parceiro. Ainda não foi publicado nem aprovado pelo negócio. Os dados e conteúdos devem ser confirmados pelo respetivo proprietário antes da publicação.</p>
+        </details>
+      </aside>
       <SiteView data={dados} demo preview />
       <ReclamarProposta token={token} autenticado={!!u} />
     </main>
