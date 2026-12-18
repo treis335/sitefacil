@@ -227,8 +227,8 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     "electric-grid": ["servicos", "vantagens", "como", "sobre", "galeria", "faq", "cta", "contacto", "rodape"],
     "clean-air": ["vantagens", "sobre", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
     "barber-club": ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
-    "property-listing": ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
-    "garden-studio": ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "property-listing": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "garden-studio": ["sobre", "servicos", "galeria", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
   };
   const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
