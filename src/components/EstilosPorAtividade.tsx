@@ -61,7 +61,7 @@ export default function EstilosPorAtividade({
         <div className="modelos-estilos-intro">
           <span className="modelos-kicker">{tipos.length} atividades · vários estilos por negócio</span>
           <h2 id="modelos-estilos-titulo">Encontre o visual certo para o seu negócio.</h2>
-          <p>Veja as atividades logo à partida e compare as propostas visuais sem abrir categorias nem expandir listas. Cada negócio tem os seus próprios modelos.</p>
+          <p>Veja as atividades logo à partida e compare as propostas visuais sem abrir categorias nem revelar listas. Cada negócio tem os seus próprios modelos.</p>
         </div>
 
         <label className="modelos-pesquisa-wrap">
