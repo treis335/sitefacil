@@ -100,6 +100,9 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
     { business: "lavandaria", style: "moderno", layout: "laundry-editorial", title: "Lavandaria urbana" },
     { business: "mecanico", style: "minimal", layout: "workshop-clean", title: "Oficina essencial" },
     { business: "restaurante", style: "moderno", layout: "dining-bistro", title: "Bistrô contemporâneo" },
+    { business: "construcao", style: "moderno", layout: "build-showcase", title: "Obras em destaque" },
+    { business: "eletricista", style: "elegante", layout: "electric-grid", title: "Instalações em detalhe" },
+    { business: "limpezas", style: "elegante", layout: "clean-air", title: "Espaços cuidados" },
   ];
   const alternativesBlock = negocios.split("export const MODELOS_ALTERNATIVOS")[1]?.split("export const getModeloDestaque")[0] ?? "";
   assert.ok(alternativesBlock.length > 0, "o mapa de modelos alternativos deve existir");
@@ -119,4 +122,9 @@ test("três atividades oferecem uma segunda composição estrutural", () => {
 
 test("as variantes secundárias têm adaptação mobile própria", () => {
   assert.match(css, /@media \(max-width: 899px\)[\s\S]*?data-layout="laundry-editorial"[\s\S]*?data-layout="workshop-clean"[\s\S]*?data-layout="dining-bistro"/);
+  for (const layout of ["build-showcase", "electric-grid", "clean-air"]) {
+    assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-in`), `${layout} deve ter hero próprio`);
+    assert.ok(css.includes(`.site[data-layout="${layout}"] .st-hero-arte`), `${layout} deve ter composição visual própria`);
+  }
+  assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="build-showcase"[\s\S]*?data-layout="electric-grid"[\s\S]*?data-layout="clean-air"/);
 });
