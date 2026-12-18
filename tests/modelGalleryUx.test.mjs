@@ -81,3 +81,11 @@ test("a galeria mantém os filtros utilizáveis em mobile e respeita navegação
   assert.match(comparador, /aria-live="polite"/);
   assert.match(comparador, /aria-pressed=\{item\.id === tipo\.id\}/);
 });
+
+
+test("a pesquisa aceita vários termos em qualquer ordem e associa o campo aos filtros", () => {
+  assert.match(comparador, /split\(\x2f\\s\+\x2f\)/);
+  assert.match(comparador, /termos\.every\(\(termo\) => indice\.includes\(termo\)\)/);
+  assert.match(comparador, /aria-controls="modelos-atividades"/);
+  assert.match(comparador, /id="modelos-atividades"/);
+});
