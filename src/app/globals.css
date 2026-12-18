@@ -7344,7 +7344,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
   text-wrap: balance;
 }
 .site .st-cta h2 { max-width: 19ch; }
-.site .st-cta p { max-width: 58ch; line-height: 1.65; }
+.site .st-cta p { max-width: 58ch; line-height: 1.65; opacity: 1; }
 .site .st-gi { isolation: isolate; }
 .site .st-gi .st-foto {
   object-fit: cover;
@@ -7393,6 +7393,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .site .st-faq p {
   max-width: 68ch;
   line-height: 1.75;
+  opacity: 1 !important;
 }
 .estilos-sel a:focus-visible,
 .estilos-extra summary:focus-visible,
