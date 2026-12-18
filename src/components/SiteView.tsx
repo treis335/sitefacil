@@ -251,7 +251,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
       {preview && <div className="st-aviso">Pré-visualização do seu site</div>} 
-      {demo && <div className="st-aviso">Demonstração · contactos e dados meramente ilustrativos</div>}
+      {demo && <div className="st-aviso">Demonstração · contactos, dados e imagens meramente ilustrativos</div>}
 
       <header className="st-topo">
         <div className="st-w st-topo-in">
