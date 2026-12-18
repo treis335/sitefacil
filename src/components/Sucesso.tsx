@@ -10,8 +10,12 @@ export default function Sucesso({ sessao }: { sessao: string }) {
   const [e, setE] = useState<Estado | null>(null);
   const [falhou, setFalhou] = useState(false);
   const [tentativas, setTentativas] = useState(0);
+  const [rever, setRever] = useState(0);
 
   useEffect(() => {
+    setTentativas(0);
+    setFalhou(false);
+    setE(null);
     if (!/^cs_/.test(sessao)) { setFalhou(true); return; }
     let vivo = true, n = 0, t: ReturnType<typeof setTimeout>;
     const ver = async () => {
@@ -29,7 +33,7 @@ export default function Sucesso({ sessao }: { sessao: string }) {
     };
     ver();
     return () => { vivo = false; clearTimeout(t); };
-  }, [sessao]);
+  }, [sessao, rever]);
 
   // Pago: o rascunho guardado neste navegador já não serve.
   useEffect(() => {
@@ -41,7 +45,18 @@ export default function Sucesso({ sessao }: { sessao: string }) {
   }, [e]);
 
   if (falhou && !e) return <div className="pcard" role="alert"><h2>Não encontrámos este pagamento</h2><p className="nota">Se pagou, não se preocupe: o site aparece na sua conta assim que o Stripe confirmar.</p><Link className="btn" href="/conta">Ir para a minha conta</Link></div>;
-  if (!e || e.estado === "desconhecido") return <div className="pcard" role="status" aria-live="polite"><h2>A confirmar o pagamento…</h2><p className="nota">Demora normalmente alguns segundos.</p></div>;
+  if (!e || e.estado === "desconhecido") return (
+    <div className="pcard" role="status" aria-live="polite">
+      <h2>{tentativas >= 20 ? "Ainda não conseguimos confirmar" : "A confirmar o pagamento…"}</h2>
+      <p className="nota">{tentativas >= 20
+        ? "O Stripe ainda não nos enviou confirmação. Não pague outra vez: o estado será atualizado assim que recebermos essa informação."
+        : "Demora normalmente alguns segundos."}</p>
+      {tentativas >= 20 && <div className="linha">
+        <button type="button" className="btn btn-sec" onClick={() => setRever((n) => n + 1)}>Voltar a verificar</button>
+        <Link className="btn" href="/conta">Ver a minha conta</Link>
+      </div>}
+    </div>
+  );
 
   if (e.estado === "pago") return (
     <div className="pcard" role="status" aria-live="polite">
@@ -72,7 +87,7 @@ export default function Sucesso({ sessao }: { sessao: string }) {
     <div className="pcard" role="status" aria-live="polite">
       <h2>{tentativas < 20 ? "A confirmar o pagamento…" : "Ainda a confirmar"}</h2>
       <p className="nota">{tentativas < 20 ? "Demora normalmente alguns segundos." : "O Stripe ainda não nos avisou. Não pague outra vez: o site fica online assim que o pagamento for confirmado, e verá o estado na sua conta."}</p>
-      {tentativas >= 20 && <Link className="btn" href={e.siteId ? `/conta/sites/${e.siteId}` : "/conta"}>Ver na minha conta</Link>}
+      {tentativas >= 20 && <div className="linha"><button type="button" className="btn btn-sec" onClick={() => setRever((n) => n + 1)}>Voltar a verificar</button><Link className="btn" href={e.siteId ? `/conta/sites/${e.siteId}` : "/conta"}>Ver na minha conta</Link></div>}
     </div>
   );
 }
