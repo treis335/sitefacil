@@ -138,3 +138,28 @@ test("as variantes secundárias têm adaptação mobile própria", () => {
   assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="build-showcase"[\s\S]*?data-layout="electric-grid"[\s\S]*?data-layout="clean-air"/);
   assert.match(css, /@media \(max-width:899px\)[\s\S]*?data-layout="barber-club"[\s\S]*?data-layout="property-listing"[\s\S]*?data-layout="garden-studio"/);
 });
+
+
+test("as variantes imobiliária e jardinagem têm uma hierarquia editorial diferente do modelo principal", () => {
+  const orderBlock = siteView.split("const ordemPorLayout:")[1]?.split("const ordemAtiva")[0] ?? "";
+  const readOrder = (layout) => {
+    const escaped = layout.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = orderBlock.match(new RegExp('"' + escaped + '": \\[([^\\]]+)\\]'));
+    return [...(match?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((item) => item[1]);
+  };
+
+  const property = readOrder("property");
+  const propertyListing = readOrder("property-listing");
+  const landscape = readOrder("landscape");
+  const gardenStudio = readOrder("garden-studio");
+
+  assert.equal(propertyListing[0], "servicos", "a montra alternativa deve começar pelas oportunidades/imóveis");
+  assert.equal(gardenStudio[0], "sobre", "o atelier verde deve começar pela apresentação do espaço e abordagem");
+  assert.notDeepEqual(propertyListing, property, "a alternativa imobiliária não pode repetir a ordem principal");
+  assert.notDeepEqual(gardenStudio, landscape, "a alternativa de jardinagem não pode repetir a ordem principal");
+
+  for (const order of [propertyListing, gardenStudio]) {
+    assert.equal(order.length, 9);
+    assert.equal(new Set(order).size, 9, "cada secção deve aparecer uma única vez");
+  }
+});
