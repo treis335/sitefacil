@@ -6777,3 +6777,52 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout] .st-hero h1 { font-size: clamp(34px, 9.5vw, 42px); }
   .site .st-gal { gap: 7px; }
 }
+
+
+/* Informação legal da proposta: presente, mas sem dominar a experiência. */
+.prop-nota {
+  width: min(1100px, calc(100% - 40px));
+  margin: 14px auto 18px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  border: 1px solid #e5e9ed;
+  border-radius: 12px;
+  background: #f8fafb;
+  color: #536170;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.prop-nota-estado {
+  color: #34495b;
+  font-weight: 700;
+}
+.prop-nota-validade {
+  color: #778492;
+}
+.prop-nota details {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.prop-nota summary {
+  width: fit-content;
+  color: #647487;
+  cursor: pointer;
+  font-weight: 600;
+}
+.prop-nota details p {
+  max-width: 850px;
+  margin: 8px 0 2px;
+  color: #65717e;
+}
+@media (max-width: 600px) {
+  .prop-nota {
+    width: calc(100% - 24px);
+    margin: 10px auto 14px;
+    padding: 10px 12px;
+    gap: 4px 10px;
+  }
+  .prop-nota details { flex-basis: 100%; }
+}
