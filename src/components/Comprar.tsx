@@ -67,20 +67,17 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
       const r = sessionStorage.getItem(chave);
       if (r) {
         const d = JSON.parse(r);
-        let nomeRestaurado = f.nome;
-        if (d.f) setF((a) => {
-          const { emailConta: _x, ...resto } = d.f;
-          void _x;
-          nomeRestaurado = resto.nome ?? a.nome;
-          return { ...a, ...resto };
-        });
+        const dadosGuardados = d.f && typeof d.f === "object" ? d.f : null;
+        const { emailConta: _x, ...dadosRestaurados } = dadosGuardados ?? {};
+        void _x;
+        if (dadosGuardados) setF((a) => ({ ...a, ...dadosRestaurados }));
         if (d.textos) setTextos(limparTextos(d.textos));
         if (d.passo === "ver") setPasso("ver");
         if (typeof d.endereco === "string") {
           setEndereco(d.endereco);
           setEnderecoEditado(d.enderecoEditado === true);
-        } else if (d.f?.nome) {
-          setEndereco(slugify(d.f.nome));
+        } else if (dadosRestaurados.nome) {
+          setEndereco(slugify(dadosRestaurados.nome));
         }
       }
     } catch {}
