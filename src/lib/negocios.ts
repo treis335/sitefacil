@@ -415,7 +415,35 @@ export const MODELOS_DESTAQUE = {
   },
 } as const;
 
+// Segundas direções de arte: estilos alternativos com composição própria, não apenas outra paleta.
+export const MODELOS_ALTERNATIVOS: Record<string, readonly {
+  estilo: string;
+  layout: string;
+  nome: string;
+  descricao: string;
+}[]> = {
+  lavandaria: [{
+    estilo: "moderno",
+    layout: "laundry-editorial",
+    nome: "Lavandaria urbana",
+    descricao: "Uma apresentação contemporânea, com serviços rápidos e recolha em destaque.",
+  }],
+  mecanico: [{
+    estilo: "minimal",
+    layout: "workshop-clean",
+    nome: "Oficina essencial",
+    descricao: "Uma composição clara e técnica, centrada nos serviços e na confiança.",
+  }],
+  restaurante: [{
+    estilo: "moderno",
+    layout: "dining-bistro",
+    nome: "Bistrô contemporâneo",
+    descricao: "Uma experiência luminosa e descontraída, com a ementa e a visita em primeiro plano.",
+  }],
+};
+
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
-  const modelo = MODELOS_DESTAQUE[tipoId as keyof typeof MODELOS_DESTAQUE];
-  return modelo?.estilo === estiloId ? modelo : null;
+  const principal = MODELOS_DESTAQUE[tipoId as keyof typeof MODELOS_DESTAQUE];
+  if (principal?.estilo === estiloId) return principal;
+  return MODELOS_ALTERNATIVOS[tipoId]?.find((modelo) => modelo.estilo === estiloId) ?? null;
 };
