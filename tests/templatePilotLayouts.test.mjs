@@ -7,6 +7,7 @@ const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
 const gallery = readFileSync("src/app/modelos/page.tsx", "utf8");
 const comparator = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
+const destaqueBlock = negocios.split("export const MODELOS_DESTAQUE")[1]?.split("export const MODELOS_ALTERNATIVOS")[0] ?? "";
 
 const pilots = [
   { business: "canalizador", style: "moderno", layout: "conversion", title: "Assistência imediata" },
@@ -31,7 +32,7 @@ const pilots = [
 test("os modelos de referência têm atividade, estilo, layout e nome próprios", () => {
   for (const pilot of pilots) {
     const entry = new RegExp(`(?:"${pilot.business}"|${pilot.business}):\\s*\\{[\\s\\S]*?estilo: "${pilot.style}"[\\s\\S]*?layout: "${pilot.layout}"[\\s\\S]*?nome: "${pilot.title}"`);
-    assert.match(alternativesBlock, entry);
+    assert.match(destaqueBlock, entry);
   }
 });
 
