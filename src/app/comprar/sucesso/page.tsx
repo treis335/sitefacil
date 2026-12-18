@@ -15,7 +15,7 @@ export default async function SucessoPage({ searchParams }: { searchParams: Prom
     <>
       <Topo escuro />
       <PageHero titulo="O seu pagamento" sub="Estamos a confirmar com o Stripe. Não feche esta página." />
-      <main className="wrap estreito form-wrap"><Sucesso sessao={s} /></main>
+      <main className="wrap estreito form-wrap"><Sucesso key={s} sessao={s} /></main>
     </>
   );
 }
