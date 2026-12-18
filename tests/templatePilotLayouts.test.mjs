@@ -263,3 +263,16 @@ test("a informação legal da proposta fica discreta e recolhida por defeito", (
   assert.doesNotMatch(proposal, /className="prop-aviso"/);
   assert.match(css, /\.prop-nota[\s\S]*?background: #f8fafb/);
 });
+
+
+test("os templates não mostram o aviso genérico de contactos e imagens ilustrativos", () => {
+  assert.doesNotMatch(siteView, /Demonstração · contactos, dados e imagens meramente ilustrativos/);
+  assert.match(siteView, /preview && !demo/);
+  assert.match(siteView, /st-preview-label/);
+});
+
+test("a navegação mobile usa apenas a barra dedicada sem duplicar o menu desktop", () => {
+  const mobileNav = css.split("Mobile navigation: keep a single, dedicated horizontal navigation row.")[1] ?? "";
+  assert.match(mobileNav, /\.site \.st-nav\s*\{\s*display: none !important/);
+  assert.match(mobileNav, /\.site \.st-nav-mobile\s*\{\s*display: flex !important/);
+});
