@@ -72,6 +72,9 @@ test("a vitrine mantém três estilos lado a lado e adapta a apresentação a mo
   assert.match(visual, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(visual, /@media\(max-width:900px\)/);
   assert.match(visual, /@media\(max-width:480px\)/);
+  assert.match(visual, /overflow-x:auto/);
+  assert.match(visual, /scroll-snap-type:x mandatory/);
+  assert.match(visual, /flex:0 0 min\\(43vw,168px\\)/);
   assert.match(visual, /prefers-reduced-motion:reduce/);
   assert.match(visual, /zoom:1!important/);
 });
