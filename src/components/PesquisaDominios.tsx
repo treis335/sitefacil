@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type Resultado = {
   dominio: string;
@@ -65,6 +65,7 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
   const [resultados, setResultados] = useState<Resultado[]>([]);
   const [erro, setErro] = useState("");
   const [aPesquisar, setAPesquisar] = useState(false);
+  const pesquisaAtual = useRef(0);
 
   async function pesquisar(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,6 +76,7 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
       return;
     }
 
+    const idPesquisa = ++pesquisaAtual.current;
     setNome(preparado.nome);
     setErro("");
     setResultados([]);
@@ -87,14 +89,16 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
         body: JSON.stringify({ nome: preparado.nome }),
       });
       const dados = await resposta.json();
+      if (idPesquisa !== pesquisaAtual.current) return;
       if (!resposta.ok) throw new Error(dados.erro ?? "Não foi possível pesquisar.");
       const lista = Array.isArray(dados.resultados) ? dados.resultados as Resultado[] : [];
       setResultados(lista);
       if (lista.length === 0) setErro("Não recebemos resultados do fornecedor. Tente novamente dentro de momentos.");
     } catch (e) {
+      if (idPesquisa !== pesquisaAtual.current) return;
       setErro(e instanceof Error ? e.message : "Não foi possível pesquisar.");
     } finally {
-      setAPesquisar(false);
+      if (idPesquisa === pesquisaAtual.current) setAPesquisar(false);
     }
   }
 
@@ -107,6 +111,8 @@ export default function PesquisaDominios({ nomeInicial = "" }: { nomeInicial?: s
             id="dominio-nome"
             value={nome}
             onChange={(event) => {
+              pesquisaAtual.current += 1;
+              setAPesquisar(false);
               setNome(event.target.value.slice(0, 100));
               setResultados([]);
               setErro("");
