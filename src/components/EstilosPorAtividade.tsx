@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Miniatura from "./Miniatura";
 import { getModeloDestaque } from "@/lib/negocios";
 
-type Tipo = { id: string; nome: string };
+type Tipo = { id: string; nome: string; termos?: readonly string[] };
 type Estilo = { id: string; nome: string; desc: string };
 
 const normalizar = (valor: string) =>
@@ -33,7 +33,11 @@ const ALIASES_PESQUISA: Record<string, string[]> = {
 };
 
 const correspondePesquisa = (tipo: Tipo, pesquisa: string) => {
-  const indice = normalizar([tipo.nome, ...(ALIASES_PESQUISA[tipo.id] ?? [])].join(" "));
+  const indice = normalizar([
+    tipo.nome,
+    ...(ALIASES_PESQUISA[tipo.id] ?? []),
+    ...(tipo.termos ?? []),
+  ].join(" "));
   const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
   return termos.every((termo) => indice.includes(termo));
 };
@@ -75,14 +79,14 @@ export default function EstilosPorAtividade({
         </div>
 
         <label className="modelos-pesquisa-wrap">
-          <span>Encontrar atividade</span>
+          <span>Encontrar atividade ou serviço</span>
           <input
             className="modelos-pesquisa"
             type="search"
             value={pesquisa}
             onChange={(event) => setPesquisa(event.target.value)}
-            placeholder="Ex.: mecânico, restaurante..."
-            aria-label="Pesquisar atividade"
+            placeholder="Ex.: mecânico, engomadoria, take-away..."
+            aria-label="Pesquisar atividade ou serviço"
             aria-controls="modelos-atividades"
           />
         </label>
@@ -130,7 +134,7 @@ export default function EstilosPorAtividade({
           </>
         ) : (
           <div id="modelos-atividades" className="modelos-sem-resultados" role="status">
-            <strong>Não encontrámos essa atividade.</strong>
+            <strong>Não encontrámos essa atividade ou serviço.</strong>
             <p>Experimente outro termo ou volte a ver todas as atividades.</p>
             <button type="button" onClick={() => setPesquisa("")}>Ver todas as atividades</button>
           </div>

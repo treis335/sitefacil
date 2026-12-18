@@ -28,7 +28,7 @@ export default async function Modelos({ searchParams }: { searchParams: Promise<
           sub={`Explore ${totalAtividades} atividades profissionais. Escolha primeiro o seu setor e compare depois ${totalOpcoes / totalAtividades} estilos visuais, sem cartões repetidos.`}
         />
         <EstilosPorAtividade
-          tipos={NEGOCIOS.map(({ id, nome }) => ({ id, nome }))}
+          tipos={NEGOCIOS.map(({ id, nome, servicos }) => ({ id, nome, termos: servicos }))}
           estilos={ESTILOS_RECOMENDADOS}
           modelosPorAtividade={MODELOS_RECOMENDADOS}
           tipoInicial={tipoInicial}

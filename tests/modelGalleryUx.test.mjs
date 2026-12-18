@@ -45,26 +45,22 @@ test("a curadoria cobre todos os 17 setores com três modelos cada", () => {
   }
 });
 
-
-test("a galeria permite pesquisar atividades sem acentos e apresenta estado vazio", () => {
+test("a pesquisa encontra atividades por nome, sinónimos e serviços reais do catálogo", () => {
   assert.match(comparador, /const ALIASES_PESQUISA: Record<string, string\[\]> =/);
   assert.match(comparador, /mecanico: \["oficina", "automóvel"/);
   assert.match(comparador, /canalizador: \["canalização", "canos"/);
+  assert.match(comparador, /\...\(tipo\.termos \?\? \[\]\)/);
   assert.match(comparador, /correspondePesquisa\(item, pesquisa\)/);
   assert.match(comparador, /type="search"/);
-  assert.match(comparador, /aria-label="Pesquisar atividade"/);
-  assert.match(comparador, /Não encontrámos essa atividade/);
+  assert.match(comparador, /aria-label="Pesquisar atividade ou serviço"/);
+  assert.match(comparador, /Não encontrámos essa atividade ou serviço/);
+  assert.match(page, /termos: servicos/);
   assert.match(comparador, /tiposFiltrados\.map/);
 });
-
 
 test("a atividade inicial acompanha alterações do parâmetro sem recarregar a página", () => {
   assert.match(comparador, /useEffect\(\(\) => \{[\s\S]*?setTipoAtivo\(tipoInicial\)[\s\S]*?\}, \[tipoInicial, tipos\]\)/);
 });
-
-
-
-
 
 test("a pesquisa apresenta contagem e permite limpar ou recuperar resultados", () => {
   assert.match(comparador, /aria-live="polite"/);
@@ -73,7 +69,6 @@ test("a pesquisa apresenta contagem e permite limpar ou recuperar resultados", (
   assert.match(comparador, /atividades encontradas/);
 });
 
-
 test("a galeria mantém os filtros utilizáveis em mobile e respeita navegação acessível", () => {
   assert.match(css, /\.modelos-tipos \{ display:flex; flex-wrap:nowrap; overflow-x:auto/);
   assert.match(css, /scroll-snap-type:x proximity/);
@@ -81,7 +76,6 @@ test("a galeria mantém os filtros utilizáveis em mobile e respeita navegação
   assert.match(comparador, /aria-live="polite"/);
   assert.match(comparador, /aria-pressed=\{item\.id === tipo\.id\}/);
 });
-
 
 test("a pesquisa aceita vários termos em qualquer ordem e associa o campo aos filtros", () => {
   assert.match(comparador, /split\(\x2f\\s\+\x2f\)/);
