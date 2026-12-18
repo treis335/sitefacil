@@ -6501,3 +6501,39 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-layout="fitness-coach"] .st-hero h1,
   .site[data-layout="bakery-counter"] .st-hero h1 { font-size:clamp(38px,10.5vw,50px); }
 }
+
+
+/* Décima fornada: Pintura e Vendas Diretas — duas composições editoriais distintas. */
+.site[data-layout="painter-studio"] .st-hero { color:#26352d !important; background:#f0f1e9 !important; }
+.site[data-layout="painter-studio"] .st-hero-in { grid-template-columns:minmax(0,1.02fr) minmax(280px,.98fr); gap:clamp(28px,5vw,72px); padding-block:clamp(64px,8vw,112px); }
+.site[data-layout="painter-studio"] .st-hero h1 { max-width:10ch; color:#263b30 !important; font-family:"Fraunces",Georgia,serif; font-size:clamp(50px,6.6vw,82px); font-weight:500; letter-spacing:-.06em; line-height:.96; }
+.site[data-layout="painter-studio"] .st-hero-txt > p { max-width:44ch; color:#657366 !important; }
+.site[data-layout="painter-studio"] .st-chip { color:#3e634b !important; background:#e0e8dc; border:1px solid #cbd9c8; }
+.site[data-layout="painter-studio"] .st-hero-arte { aspect-ratio:.92; border-radius:48% 48% 12px 12px; overflow:hidden; background:#dce4d6; border:1px solid #cbd9c8; box-shadow:18px 18px 0 rgba(68,102,76,.12); }
+.site[data-layout="painter-studio"] .st-sec-galeria { background:#f7f8f3; }
+.site[data-layout="painter-studio"] .st-sec-servicos { background:#fff; }
+.site[data-layout="direct-edit"] .st-hero { color:#352d43 !important; background:#f5f0f7 !important; }
+.site[data-layout="direct-edit"] .st-hero-in { grid-template-columns:minmax(0,.92fr) minmax(300px,1.08fr); gap:clamp(28px,5vw,72px); padding-block:clamp(64px,8vw,112px); }
+.site[data-layout="direct-edit"] .st-hero h1 { max-width:11ch; color:#392d49 !important; font-family:"Fraunces",Georgia,serif; font-size:clamp(48px,6.2vw,78px); font-weight:500; letter-spacing:-.055em; line-height:.98; }
+.site[data-layout="direct-edit"] .st-hero-txt > p { max-width:44ch; color:#70657b !important; }
+.site[data-layout="direct-edit"] .st-chip { color:#684b79 !important; background:#ebe1f0; border:1px solid #ddcce5; }
+.site[data-layout="direct-edit"] .st-hero-arte { aspect-ratio:1.12; border-radius:20px 20px 110px 20px; overflow:hidden; background:#e9dfee; border:1px solid #ddcce5; box-shadow:16px 16px 0 rgba(111,78,129,.10); }
+.site[data-layout="direct-edit"] .st-sec-servicos { background:#fff; }
+.site[data-layout="direct-edit"] .st-sec-galeria { background:#faf7fb; }
+
+@media (max-width:899px) {
+  .site[data-layout="painter-studio"] .st-hero-in,
+  .site[data-layout="direct-edit"] .st-hero-in { grid-template-columns:1fr; gap:28px; padding-block:42px 54px; }
+  .site[data-layout="painter-studio"] .st-hero h1,
+  .site[data-layout="direct-edit"] .st-hero h1 { max-width:12ch; font-size:clamp(42px,10vw,58px); }
+  .site[data-layout="painter-studio"] .st-hero-arte { width:min(100%,520px); aspect-ratio:1.2; border-radius:38% 38% 12px 12px; margin-inline:auto; }
+  .site[data-layout="direct-edit"] .st-hero-arte { width:min(100%,560px); aspect-ratio:1.25; border-radius:18px 18px 72px 18px; margin-inline:auto; }
+}
+@media (max-width:480px) {
+  .site[data-layout="painter-studio"] .st-hero-in,
+  .site[data-layout="direct-edit"] .st-hero-in { padding-block:32px 42px; }
+  .site[data-layout="painter-studio"] .st-hero h1,
+  .site[data-layout="direct-edit"] .st-hero h1 { font-size:clamp(38px,11vw,48px); }
+  .site[data-layout="painter-studio"] .st-hero-arte,
+  .site[data-layout="direct-edit"] .st-hero-arte { aspect-ratio:1.05; }
+}
