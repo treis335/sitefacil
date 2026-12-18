@@ -219,7 +219,7 @@ test("as 17 atividades têm fotografias de demonstração completas e sem reutil
     assert.ok(block, pilot.business + " deve ter fotografias próprias");
     const hero = block.match(/hero: "([^"]+)"/)?.[1];
     const sobre = block.match(/sobre: "([^"]+)"/)?.[1];
-    const galleryMatch = block.match(/galeria: \\[([^\\]]+)\\]/);
+    const galleryMatch = block.match(/galeria: \[([^\]]+)\]/);
     const galleryIds = [...(galleryMatch?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((item) => item[1]);
     assert.ok(hero, pilot.business + " deve ter fotografia de hero");
     assert.ok(sobre, pilot.business + " deve ter fotografia de apresentação");
