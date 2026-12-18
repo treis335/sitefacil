@@ -7427,7 +7427,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
   padding:4px 0;
   background:transparent;
   color:#ffda82;
-  font:700 12px inherit;
+  font:700 12px/1.2 "Public Sans",sans-serif;
   text-decoration:underline;
   cursor:pointer;
 }
