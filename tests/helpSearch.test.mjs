@@ -79,3 +79,9 @@ test("o conteúdo de apoio não contém entradas vazias nem valores da política
   assert.ok(dominio?.verificacoes?.some((item) => item.includes("não é cobrado qualquer valor de domínio")));
   assert.ok([...(dominio?.passos.map((passo) => passo.descricao) ?? []), ...(dominio?.verificacoes ?? [])].some((item) => item.includes("não cria uma reserva")));
 });
+
+
+test("os filtros de categoria são expostos como grupo acessível", () => {
+  assert.match(componente, /role="group" aria-label="Filtrar por categoria"/);
+  assert.match(componente, /aria-pressed=\{ativo\}/);
+});
