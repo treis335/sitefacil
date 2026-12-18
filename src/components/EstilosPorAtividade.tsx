@@ -20,7 +20,7 @@ const ALIASES_PESQUISA: Record<string, string[]> = {
   cabeleireiro: ["salão", "cabelo", "cabeleireira", "cortes", "coloração"],
   canalizador: ["canalização", "canos", "fugas", "desentupimentos", "picheleiro"],
   eletricista: ["eletricidade", "instalações elétricas", "avarias", "quadros elétricos"],
-  restaurante: ["comida", "refeições", "ementa", "takeaway", "tasca", "cozinha"],
+  restaurante: ["comida", "refeições", "ementa", "takeaway", "take-away", "take away", "tasca", "cozinha"],
   jardinagem: ["jardineiro", "jardins", "relva", "podas", "paisagismo"],
   limpezas: ["limpeza", "empregada de limpeza", "escritórios", "casas"],
   barbearia: ["barbeiro", "barba", "corte masculino"],
