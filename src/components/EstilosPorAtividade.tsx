@@ -6,6 +6,8 @@ import Miniatura from "./Miniatura";
 import { getModeloDestaque } from "@/lib/negocios";
 
 type Tipo = { id: string; nome: string };
+
+const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
 type Estilo = { id: string; nome: string; desc: string };
 
 export default function EstilosPorAtividade({
@@ -20,8 +22,9 @@ export default function EstilosPorAtividade({
   tipoInicial?: string;
 }) {
   const [tipoAtivo, setTipoAtivo] = useState(tipoInicial ?? tipos[0]?.id ?? "");
-  const tipo = tipos.find((item) => item.id === tipoAtivo) ?? tipos[0];
-  if (!tipo) return null;
+  const [pesquisa, setPesquisa] = useState("");
+  const tiposFiltrados = tipos.filter((item) => normalizar(item.nome).includes(normalizar(pesquisa)));
+  const tipo = tiposFiltrados.find((item) => item.id === tipoAtivo) ?? tiposFiltrados[0];
 
   const estilosDoTipo = estilos.filter((estilo) =>
     modelosPorAtividade[tipo.id]?.includes(estilo.id),
