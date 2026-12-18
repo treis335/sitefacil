@@ -49,3 +49,10 @@ test("os estilos dos modelos de destaque também pertencem à curadoria recomend
     assert.ok(recomendados.get(tipo)?.includes(estilo), `O destaque de ${tipo} usa ${estilo}, que não está recomendado`);
   }
 });
+
+
+test("a ordem dos estilos apresentados respeita a prioridade definida por atividade", () => {
+  assert.match(page, /recomendados\.flatMap\(\(id\) => \{/);
+  assert.match(page, /ESTILOS\.find\(\(item\) => item\.id === id\)/);
+  assert.doesNotMatch(page, /ESTILOS\.filter\(\(item\) => recomendados\.includes\(item\.id\)\)/);
+});
