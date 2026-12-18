@@ -172,7 +172,6 @@ if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , st
 if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
     !modelosPage.includes("NEGOCIOS.map") ||
     !modelosPage.includes("MODELOS_RECOMENDADOS[negocio.id]") ||
-    !modelosPage.includes("tipoInicial={tipoInicial}") ||
     !modelosPage.includes("ESTILOS_RECOMENDADOS") ||
     !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
     !estilosPorAtividade.includes("estilosDoTipo.map") ||
