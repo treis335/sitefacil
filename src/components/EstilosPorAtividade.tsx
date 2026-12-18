@@ -129,7 +129,7 @@ export default function EstilosPorAtividade({
             </div>
           </>
         ) : (
-          <div className="modelos-sem-resultados" role="status">
+          <div id="modelos-atividades" className="modelos-sem-resultados" role="status">
             <strong>Não encontrámos essa atividade.</strong>
             <p>Experimente outro termo ou volte a ver todas as atividades.</p>
             <button type="button" onClick={() => setPesquisa("")}>Ver todas as atividades</button>
