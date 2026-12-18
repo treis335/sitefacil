@@ -57,3 +57,15 @@ test("as demonstrações não ativam telefones, WhatsApp ou redes sociais fictí
   assert.match(view, /return t \? <span \{\.\.\.r\} aria-disabled="true">/);
   assert.equal((view.match(/t=\{thumb \|\| demo\}/g) ?? []).length, 15);
 });
+
+
+test("os modelos mantêm hierarquia tipográfica e interações visuais consistentes", () => {
+  const visual = css.slice(css.lastIndexOf("/* Acabamento transversal dos modelos: tipografia, fotografia e FAQ. */"));
+  assert.match(visual, /text-wrap: balance/);
+  assert.match(visual, /\.st-eyebrow::before/);
+  assert.match(visual, /\.st-faq\[open\] summary::after/);
+  assert.match(visual, /\.st-faq summary:focus-visible/);
+  assert.match(visual, /object-fit: cover/);
+  assert.match(visual, /@media \(max-width: 719px\)/);
+  assert.match(visual, /prefers-reduced-motion: reduce/);
+});

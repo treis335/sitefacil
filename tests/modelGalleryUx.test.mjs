@@ -83,3 +83,24 @@ test("a pesquisa aceita vários termos em qualquer ordem e associa o campo aos f
   assert.match(comparador, /aria-controls="modelos-atividades"/);
   assert.match(comparador, /id="modelos-atividades"/);
 });
+
+
+test("os cartões da galeria apresentam miniaturas e hierarquia editorial consistentes", () => {
+  assert.match(comparador, /modelos-estilo-card-copy/);
+  assert.match(comparador, /modelos-estilo-meta/);
+  assert.match(comparador, /Proposta visual 0\{index \+ 1\}/);
+  assert.match(comparador, /Pré-visualização do site/);
+  assert.match(comparador, /aria-label=\{\`Ver demonstração/);
+  assert.match(css, /\.modelos-estilo-preview \.cart-browser-bar/);
+  assert.match(css, /\.modelos-estilo-card-copy \{/);
+});
+
+test("a apresentação da galeria tem composição responsiva premium sem cortar miniaturas", () => {
+  const visual = css.slice(css.lastIndexOf("/* Gallery art direction — premium presentation for the model catalogue. */"));
+  assert.ok(visual.length > 5000);
+  assert.match(visual, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(visual, /@media \(max-width: 1020px\)[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(visual, /@media \(max-width: 719px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(visual, /height: clamp\(185px, 58vw, 245px\)/);
+  assert.match(visual, /prefers-reduced-motion: reduce/);
+});

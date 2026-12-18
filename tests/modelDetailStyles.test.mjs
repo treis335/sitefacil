@@ -56,3 +56,24 @@ test("a ordem dos estilos apresentados respeita a prioridade definida por ativid
   assert.match(page, /ESTILOS\.find\(\(item\) => item\.id === id\)/);
   assert.doesNotMatch(page, /ESTILOS\.filter\(\(item\) => recomendados\.includes\(item\.id\)\)/);
 });
+
+
+test("o seletor de dispositivo tem estado acessível e iconografia própria", () => {
+  const component = readFileSync("src/components/DispositivoToggle.tsx", "utf8");
+  assert.match(component, /aria-label="Pré-visualização do modelo"/);
+  assert.match(component, /aria-pressed=\{modo === "pc"\}/);
+  assert.match(component, /aria-pressed=\{modo === "tel"\}/);
+  assert.match(component, /disp-toggle-label/);
+  assert.match(component, /disp-palco-topo/);
+  assert.match(component, /disp-notch/);
+});
+
+test("a vista de telemóvel apresenta uma moldura realista e mantém-se responsiva", () => {
+  const visual = css.slice(css.lastIndexOf("/* Apresentação da demonstração: seletor de dispositivo e moldura mobile. */"));
+  assert.match(visual, /\.disp-toggle button:focus-visible/);
+  assert.match(visual, /\.disp-toggle button svg/);
+  assert.match(visual, /\.disp-palco-topo/);
+  assert.match(visual, /\.disp-notch/);
+  assert.match(visual, /@media \(max-width: 719px\)/);
+  assert.match(visual, /prefers-reduced-motion: reduce/);
+});

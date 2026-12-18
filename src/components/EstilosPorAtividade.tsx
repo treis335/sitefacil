@@ -117,16 +117,22 @@ export default function EstilosPorAtividade({
               <span>{estilosDoTipo.length} opções</span>
             </div>
             <div className="l-estilos modelos-estilos-grelha">
-              {estilosDoTipo.map((estilo) => (
-                <Link key={estilo.id} href={`/modelo/${tipo.id}?estilo=${estilo.id}`} className="l-estilo modelos-estilo-card">
+              {estilosDoTipo.map((estilo, index) => (
+                <Link
+                  key={estilo.id}
+                  href={`/modelo/${tipo.id}?estilo=${estilo.id}`}
+                  className="l-estilo modelos-estilo-card"
+                  aria-label={`Ver demonstração ${getModeloDestaque(tipo.id, estilo.id)?.nome ?? estilo.nome} para ${tipo.nome}`}
+                >
                   <div className="modelos-estilo-preview">
-                    <div className="cart-browser-bar" aria-hidden="true"><i /><i /><i /><span>Pré-visualização</span></div>
+                    <div className="cart-browser-bar" aria-hidden="true"><i /><i /><i /><span>Pré-visualização do site</span></div>
                     <Miniatura tipoId={tipo.id} estilo={estilo.id} />
                   </div>
-                  <div>
+                  <div className="modelos-estilo-card-copy">
+                    <span className="modelos-estilo-meta">Proposta visual 0{index + 1} · {estilo.nome}</span>
                     <strong>{getModeloDestaque(tipo.id, estilo.id)?.nome ?? estilo.nome}</strong>
                     <span>{getModeloDestaque(tipo.id, estilo.id)?.descricao ?? estilo.desc}</span>
-                    <b>Ver demonstração <i aria-hidden="true">→</i></b>
+                    <b>Explorar este modelo <i aria-hidden="true">→</i></b>
                   </div>
                 </Link>
               ))}
