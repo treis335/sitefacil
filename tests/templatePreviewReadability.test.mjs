@@ -52,7 +52,8 @@ test("cada setor recebe uma família de layout e uma sequência de secções pr�
 
 test("as demonstrações não ativam telefones, WhatsApp ou redes sociais fictícias", () => {
   assert.match(view, /const L = \(url: string\) => \(ed \|\| demo \? undefined : url\)/);
-  assert.match(view, /Demonstração · contactos, dados e imagens meramente ilustrativos/);
+  assert.doesNotMatch(view, /Demonstração · contactos, dados e imagens meramente ilustrativos/);
+  assert.match(view, /preview && !demo/);
   assert.match(view, /return t \? <span \{\.\.\.r\} aria-disabled="true">/);
   assert.equal((view.match(/t=\{thumb \|\| demo\}/g) ?? []).length, 15);
 });
