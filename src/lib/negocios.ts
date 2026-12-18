@@ -440,6 +440,24 @@ export const MODELOS_ALTERNATIVOS: Record<string, readonly {
     nome: "Bistrô contemporâneo",
     descricao: "Uma experiência luminosa e descontraída, com a ementa e a visita em primeiro plano.",
   }],
+  construcao: [{
+    estilo: "moderno",
+    layout: "build-showcase",
+    nome: "Obras em destaque",
+    descricao: "Uma apresentação visual de projetos, especialidades e pedido de orçamento.",
+  }],
+  eletricista: [{
+    estilo: "elegante",
+    layout: "electric-grid",
+    nome: "Instalações em detalhe",
+    descricao: "Uma composição técnica e organizada para instalações, manutenção e assistência.",
+  }],
+  limpezas: [{
+    estilo: "elegante",
+    layout: "clean-air",
+    nome: "Espaços cuidados",
+    descricao: "Uma apresentação leve e luminosa para serviços domésticos e empresariais.",
+  }],
 };
 
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
