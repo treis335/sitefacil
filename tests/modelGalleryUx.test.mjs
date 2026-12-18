@@ -7,27 +7,40 @@ const negocios = readFileSync("src/lib/negocios.ts", "utf8");
 const comparador = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
 
-test("a galeria apresenta primeiro atividades únicas, sem cartões repetidos por estilo", () => {
+test("a página apresenta diretamente as atividades e a curadoria de modelos", () => {
   assert.match(page, /NEGOCIOS\.map/);
   assert.match(page, /EstilosPorAtividade/);
-  assert.doesNotMatch(page, /NEGOCIOS\.flatMap/);
-  assert.doesNotMatch(page, /<GaleriaFiltro/);
+  assert.match(page, /MODELOS_RECOMENDADOS/);
+  assert.doesNotMatch(page, /searchParams/);
+  assert.doesNotMatch(page, /tipoInicial/);
 });
 
-test("cada atividade apresenta as suas direções visuais dentro do mesmo grupo", () => {
-  assert.match(comparador, /modelosPorAtividade\[tipo\.id\]/);
+test("cada negócio mostra todos os seus estilos sem interação de expansão", () => {
+  assert.match(comparador, /modelos-negocios-grelha/);
+  assert.match(comparador, /modelos-negocio-bloco/);
+  assert.match(comparador, /modelos-negocio-estilos/);
   assert.match(comparador, /estilosDoTipo\.map/);
-  assert.match(comparador, /Primeiro o negócio\. Depois o estilo\./);
-  assert.match(comparador, /tipoInicial/);
   assert.match(comparador, /Miniatura tipoId=\{tipo\.id\} estilo=\{estilo\.id\}/);
+  assert.match(comparador, /getModeloDestaque\(tipo\.id, estilo\.id\)/);
+  assert.doesNotMatch(comparador, /aria-pressed/);
+  assert.doesNotMatch(comparador, /setTipoAtivo|expandir|ver mais estilos/i);
 });
 
-test("a galeria permite abrir diretamente uma atividade através do URL", () => {
-  assert.match(page, /searchParams: Promise<\{ tipo\?: string \}>/);
-  assert.match(page, /tipoInicial=\{tipoInicial\}/);
+test("a pesquisa filtra negócios por nome, sinónimos e serviços", () => {
+  assert.match(comparador, /const ALIASES_PESQUISA: Record<string, string\[\]> =/);
+  assert.match(comparador, /mecanico: \["oficina", "automóvel"/);
+  assert.match(comparador, /canalizador: \["canalização", "canos"/);
+  assert.match(comparador, /tipo\.termos \?\? \[\]/);
+  assert.match(comparador, /correspondePesquisa\(tipo, pesquisa\)/);
+  assert.match(comparador, /type="search"/);
+  assert.match(comparador, /aria-label="Pesquisar negócio ou serviço"/);
+  assert.match(comparador, /aria-live="polite"/);
+  assert.match(comparador, /Limpar pesquisa/);
+  assert.match(comparador, /Ver todos os negócios/);
+  assert.match(page, /termos: servicos/);
 });
 
-test("a curadoria cobre todos os 17 setores com três modelos cada", () => {
+test("a curadoria cobre os 17 negócios com três estilos por negócio", () => {
   const start = negocios.indexOf("export const MODELOS_RECOMENDADOS");
   const end = negocios.indexOf("\n};", start);
   const mapping = negocios.slice(start, end);
@@ -40,67 +53,28 @@ test("a curadoria cobre todos os 17 setores com três modelos cada", () => {
     total += selected.length;
   }
   assert.equal(total, 51);
-  for (const style of ["moderno", "elegante", "minimal", "luxo"]) {
-    assert.match(negocios, new RegExp(`"${style}"`));
-  }
 });
 
-test("a pesquisa encontra atividades por nome, sinónimos e serviços reais do catálogo", () => {
-  assert.match(comparador, /const ALIASES_PESQUISA: Record<string, string\[\]> =/);
-  assert.match(comparador, /mecanico: \["oficina", "automóvel"/);
-  assert.match(comparador, /canalizador: \["canalização", "canos"/);
-  assert.match(comparador, /\...\(tipo\.termos \?\? \[\]\)/);
-  assert.match(comparador, /correspondePesquisa\(item, pesquisa\)/);
-  assert.match(comparador, /type="search"/);
-  assert.match(comparador, /aria-label="Pesquisar atividade ou serviço"/);
-  assert.match(comparador, /Não encontrámos essa atividade ou serviço/);
-  assert.match(page, /termos: servicos/);
-  assert.match(comparador, /tiposFiltrados\.map/);
-});
-
-test("a atividade inicial acompanha alterações do parâmetro sem recarregar a página", () => {
-  assert.match(comparador, /useEffect\(\(\) => \{[\s\S]*?setTipoAtivo\(tipoInicial\)[\s\S]*?\}, \[tipoInicial, tipos\]\)/);
-});
-
-test("a pesquisa apresenta contagem e permite limpar ou recuperar resultados", () => {
-  assert.match(comparador, /aria-live="polite"/);
-  assert.match(comparador, /Limpar pesquisa/);
-  assert.match(comparador, /Ver todas as atividades/);
-  assert.match(comparador, /atividades encontradas/);
-});
-
-test("a galeria mantém os filtros utilizáveis em mobile e respeita navegação acessível", () => {
-  assert.match(css, /\.modelos-tipos \{ display:flex; flex-wrap:nowrap; overflow-x:auto/);
-  assert.match(css, /scroll-snap-type:x proximity/);
-  assert.match(css, /\.modelos-estilos-grelha \{ grid-template-columns:minmax\(0,1fr\); \}/);
-  assert.match(comparador, /aria-live="polite"/);
-  assert.match(comparador, /aria-pressed=\{item\.id === tipo\.id\}/);
-});
-
-test("a pesquisa aceita vários termos em qualquer ordem e associa o campo aos filtros", () => {
-  assert.match(comparador, /split\(\x2f\\s\+\x2f\)/);
-  assert.match(comparador, /termos\.every\(\(termo\) => indice\.includes\(termo\)\)/);
-  assert.match(comparador, /aria-controls="modelos-atividades"/);
-  assert.match(comparador, /id="modelos-atividades"/);
-});
-
-
-test("os cartões da galeria apresentam miniaturas e hierarquia editorial consistentes", () => {
+test("os cartões mantêm hierarquia, identificação do estilo e pré-visualização", () => {
   assert.match(comparador, /modelos-estilo-card-copy/);
   assert.match(comparador, /modelos-estilo-meta/);
-  assert.match(comparador, /Proposta visual 0\{index \+ 1\}/);
-  assert.match(comparador, /Pré-visualização do site/);
-  assert.match(comparador, /aria-label=\{\`Ver demonstração/);
+  assert.match(comparador, /Pré-visualização/);
+  assert.ok(comparador.includes("aria-label={`Ver "));
   assert.match(css, /\.modelos-estilo-preview \.cart-browser-bar/);
-  assert.match(css, /\.modelos-estilo-card-copy \{/);
+  assert.match(css, /\.modelos-estilo-card-compacto \.mini-thumb/);
 });
 
-test("a apresentação da galeria tem composição responsiva premium sem cortar miniaturas", () => {
-  const visual = css.slice(css.lastIndexOf("/* Gallery art direction — premium presentation for the model catalogue. */"));
-  assert.ok(visual.length > 5000);
-  assert.match(visual, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(visual, /@media \(max-width: 1020px\)[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(visual, /@media \(max-width: 719px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(visual, /height: clamp\(185px, 58vw, 245px\)/);
-  assert.match(visual, /prefers-reduced-motion: reduce/);
+test("a vitrine mantém três estilos lado a lado e adapta a apresentação a mobile", () => {
+  const start = css.lastIndexOf("/* Vitrine: negócios e respetivos estilos sempre visíveis");
+  const visual = css.slice(start);
+  assert.ok(visual.length > 2500);
+  assert.match(visual, /\.modelos-negocios-grelha/);
+  assert.match(visual, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(visual, /@media\(max-width:900px\)/);
+  assert.match(visual, /@media\(max-width:480px\)/);
+  assert.match(visual, /overflow-x:auto/);
+  assert.match(visual, /scroll-snap-type:x mandatory/);
+  assert.ok(visual.includes("flex:0 0 min(43vw,168px)"));
+  assert.match(visual, /prefers-reduced-motion:reduce/);
+  assert.match(visual, /zoom:1!important/);
 });

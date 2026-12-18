@@ -7411,3 +7411,166 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-faq,
   .site .st-faq summary::after { transition: none; }
 }
+
+
+/* Vitrine: negócios e respetivos estilos sempre visíveis, sem categorias expansíveis. */
+.modelos-vitrine .modelos-resultados {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:0 0 24px;
+  color:#aebdd0;
+  font-size:12px;
+}
+.modelos-vitrine .modelos-resultados button {
+  border:0;
+  padding:4px 0;
+  background:transparent;
+  color:#ffda82;
+  font:700 12px/1.2 "Public Sans",sans-serif;
+  text-decoration:underline;
+  cursor:pointer;
+}
+.modelos-negocios-grelha {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:22px;
+}
+.modelos-negocio-bloco {
+  min-width:0;
+  padding:17px;
+  border:1px solid rgba(193,208,227,.13);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(24,39,59,.82),rgba(13,24,39,.94));
+  box-shadow:0 14px 36px rgba(0,0,0,.14);
+}
+.modelos-negocio-cabecalho {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+.modelos-negocio-supra {
+  display:block;
+  margin-bottom:4px;
+  color:#9eafc3;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.16em;
+}
+.modelos-negocio-cabecalho h3 {
+  margin:0;
+  color:#fff;
+  font:700 clamp(19px,2vw,25px)/1.1 "Bricolage Grotesque",sans-serif;
+  letter-spacing:-.035em;
+}
+.modelos-negocio-contagem {
+  flex:none;
+  padding:6px 9px;
+  border:1px solid rgba(255,209,102,.2);
+  border-radius:999px;
+  color:#ffda82;
+  font-size:10px;
+  font-weight:700;
+}
+.modelos-negocio-estilos {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+.modelos-estilo-card-compacto {
+  min-width:0;
+  border-radius:12px;
+  background:#101c2c;
+}
+.modelos-estilo-card-compacto .modelos-estilo-preview {
+  padding:6px 6px 0;
+}
+.modelos-estilo-card-compacto .cart-browser-bar {
+  height:15px;
+  padding-inline:5px;
+}
+.modelos-estilo-card-compacto .cart-browser-bar span {
+  font-size:7px;
+}
+.modelos-estilo-card-compacto .mini-thumb {
+  height:94px;
+  overflow:hidden;
+}
+.modelos-estilo-card-compacto .mini-in {
+  width:100%!important;
+  min-width:0!important;
+  zoom:1!important;
+}
+.modelos-estilo-card-compacto .modelos-estilo-card-copy {
+  display:flex;
+  min-height:0;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  padding:9px 9px 10px;
+}
+.modelos-estilo-card-compacto .modelos-estilo-meta {
+  min-height:0;
+  color:#ffda82;
+  font-size:9px;
+  font-weight:700;
+}
+.modelos-estilo-card-compacto strong {
+  display:-webkit-box;
+  overflow:hidden;
+  min-height:0;
+  color:#fff;
+  font-size:11px;
+  line-height:1.25;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.modelos-estilo-card-compacto b {
+  width:100%;
+  margin-top:3px;
+  padding-top:6px;
+  font-size:9px;
+}
+@media(max-width:900px) {
+  .modelos-negocios-grelha { grid-template-columns:minmax(0,1fr); gap:15px; }
+  .modelos-negocio-bloco { padding:15px; }
+  .modelos-negocio-estilos { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .modelos-estilo-card-compacto .mini-thumb { height:clamp(84px,19vw,132px); }
+  .modelos-estilo-card-compacto .mini-in { zoom:1!important; }
+}
+@media(max-width:480px) {
+  .modelos-vitrine .modelos-estilos-intro { margin-bottom:22px; }
+  .modelos-vitrine .modelos-estilos-intro h2 { font-size:clamp(32px,9vw,40px); }
+  .modelos-negocio-bloco { padding:12px; border-radius:16px; }
+  .modelos-negocio-cabecalho { margin-bottom:11px; }
+  .modelos-negocio-cabecalho h3 { font-size:20px; }
+  .modelos-negocio-estilos {
+    display:flex;
+    gap:9px;
+    overflow-x:auto;
+    padding:0 1px 9px;
+    scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,218,130,.35) transparent;
+  }
+  .modelos-estilo-card-compacto {
+    flex:0 0 min(43vw,168px);
+    scroll-snap-align:start;
+  }
+  .modelos-estilo-card-compacto .modelos-estilo-preview { padding:5px 5px 0; }
+  .modelos-estilo-card-compacto .cart-browser-bar { height:12px; }
+  .modelos-estilo-card-compacto .cart-browser-bar span { display:none; }
+  .modelos-estilo-card-compacto .mini-thumb { height:108px; }
+  .modelos-estilo-card-compacto .mini-in { zoom:1!important; }
+  .modelos-estilo-card-compacto .modelos-estilo-card-copy { padding:7px 6px 8px; gap:3px; }
+  .modelos-estilo-card-compacto .modelos-estilo-meta { font-size:8px; }
+  .modelos-estilo-card-compacto strong { font-size:9px; }
+  .modelos-estilo-card-compacto b { font-size:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .modelos-estilo-card-compacto { transition:none!important; }
+}
