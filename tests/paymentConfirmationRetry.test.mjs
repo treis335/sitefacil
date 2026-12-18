@@ -15,3 +15,8 @@ test("an unconfirmed payment tells customers not to pay again and keeps account 
   assert.match(source, /Não pague outra vez/);
   assert.match(source, /href="\/conta"/);
 });
+
+test("transient status errors keep the bounded retry flow instead of ending the page early", () => {
+  assert.doesNotMatch(source, /if \(falhou && !e\) return/);
+  assert.match(source, /falhou && !e && !\/\^cs_\//);
+});
