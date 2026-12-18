@@ -83,6 +83,12 @@ export default function EstilosPorAtividade({
           />
         </label>
 
+        <p className="modelos-resultados" role="status" aria-live="polite">
+          {tiposFiltrados.length === 1 ? "1 atividade encontrada" : `${tiposFiltrados.length} atividades encontradas`}
+          {pesquisa ? ` para “${pesquisa}”` : ""}
+          {pesquisa && <button type="button" onClick={() => setPesquisa("")}>Limpar pesquisa</button>}
+        </p>
+
         {tiposFiltrados.length > 0 && tipo ? (
           <>
             <div className="modelos-tipos" role="group" aria-label="Escolher atividade para comparar modelos">
@@ -119,7 +125,11 @@ export default function EstilosPorAtividade({
             </div>
           </>
         ) : (
-          <p className="modelos-sem-resultados" role="status">Não encontrámos essa atividade. Experimente outra palavra.</p>
+          <div className="modelos-sem-resultados" role="status">
+            <strong>Não encontrámos essa atividade.</strong>
+            <p>Experimente outro termo ou volte a ver todas as atividades.</p>
+            <button type="button" onClick={() => setPesquisa("")}>Ver todas as atividades</button>
+          </div>
         )}
       </div>
     </section>
