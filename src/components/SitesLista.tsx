@@ -19,7 +19,7 @@ export default function SitesLista({ sites }: { sites: SiteConta[] }) {
   const [filtro, setFiltro] = useState<Filtro>("todos");
 
   const filtrados = useMemo(() => {
-    const q = normalizar(pesquisa);
+    const termos = normalizar(pesquisa).split(/\s+/).filter(Boolean);
     return sites.filter((s) => {
       const estado = estadoSite(s.renovaEm, s.estado);
       const correspondeFiltro = filtro === "todos"
@@ -27,7 +27,8 @@ export default function SitesLista({ sites }: { sites: SiteConta[] }) {
         || (filtro === "atencao" && estado.atencao && !estado.pendente)
         || (filtro === "pendentes" && estado.pendente);
       const texto = normalizar([s.dados.nome, s.dados.cidade, s.dados.tipo, s.slug, ...s.dominios.map((d) => d.dominio)].join(" "));
-      return correspondeFiltro && (!q || texto.includes(q));
+      const correspondePesquisa = termos.every((termo) => texto.includes(termo));
+      return correspondeFiltro && correspondePesquisa;
     });
   }, [sites, pesquisa, filtro]);
 

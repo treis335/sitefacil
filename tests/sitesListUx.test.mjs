@@ -13,6 +13,12 @@ test("lista de sites permite pesquisar por nome, cidade, tipo, slug e domínio",
   assert.ok(lista.includes('type="search"'));
 });
 
+test("pesquisa combina todos os termos sem depender da ordem", () => {
+  assert.ok(lista.includes("split(/\\s+/).filter(Boolean)"));
+  assert.ok(lista.includes("termos.every((termo) => texto.includes(termo))"));
+  assert.ok(lista.includes('replace(/[\\u0300-\\u036f]/g, "")'));
+});
+
 test("filtros de estado são acessíveis e mostram resultados", () => {
   assert.ok(lista.includes('role="group" aria-label="Filtrar sites"'));
   assert.ok(lista.includes("aria-pressed={filtro === f.id}"));
