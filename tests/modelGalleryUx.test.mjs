@@ -65,3 +65,11 @@ test("a atividade inicial acompanha alterações do parâmetro sem recarregar a 
 test("a atividade inicial acompanha alterações do parâmetro sem recarregar a página", () => {
   assert.match(comparador, /useEffect\(\(\) => \{[\s\S]*?setTipoAtivo\(tipoInicial\)[\s\S]*?\}, \[tipoInicial, tipos\]\)/);
 });
+
+
+test("a pesquisa apresenta contagem e permite limpar ou recuperar resultados", () => {
+  assert.match(comparador, /aria-live="polite"/);
+  assert.match(comparador, /Limpar pesquisa/);
+  assert.match(comparador, /Ver todas as atividades/);
+  assert.match(comparador, /atividades encontradas/);
+});
