@@ -229,6 +229,9 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     "barber-club": ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     "property-listing": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     "garden-studio": ["sobre", "servicos", "galeria", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    "plumbing-calm": ["servicos", "sobre", "vantagens", "como", "faq", "galeria", "cta", "contacto", "rodape"],
+    "photo-contact-sheet": ["galeria", "sobre", "vantagens", "servicos", "como", "faq", "cta", "contacto", "rodape"],
+    "salon-noir": ["galeria", "servicos", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
   };
   const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
