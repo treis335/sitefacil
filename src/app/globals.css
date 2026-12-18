@@ -7245,3 +7245,75 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .modelos-estilo-card:hover,
   .modelos-tipos button:hover { transform: none; }
 }
+
+
+/* Apresentação da demonstração: seletor de dispositivo e moldura mobile. */
+@media (min-width: 960px) {
+  .disp-toggle {
+    top: 82px;
+    right: max(24px, calc((100vw - 1320px) / 2));
+    gap: 3px;
+    align-items: center;
+    padding: 5px;
+    border: 1px solid rgba(148,163,184,.2);
+    border-radius: 16px;
+    background: rgba(8,15,28,.94);
+    box-shadow: 0 14px 38px rgba(2,8,23,.3);
+  }
+  .disp-toggle-label { padding: 0 9px 0 11px; color: #8fa2ba; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+  .disp-toggle button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 40px; padding: 8px 13px; border: 1px solid transparent; border-radius: 11px;
+    color: #b9c7d8; font-size: 12px; font-weight: 700;
+    transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .disp-toggle button:hover { color: #fff; background: rgba(255,255,255,.07); }
+  .disp-toggle button.on {
+    border-color: rgba(255,209,102,.28);
+    background: linear-gradient(135deg, #ffe09a, #ffd166);
+    color: #182337;
+    box-shadow: 0 4px 12px rgba(255,209,102,.12);
+  }
+  .disp-toggle button svg {
+    width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .disp-toggle button:focus-visible { outline: 3px solid rgba(255,209,102,.65); outline-offset: 3px; }
+}
+.disp-palco {
+  position: relative; min-height: 100vh; padding: 88px 20px 116px;
+  background: radial-gradient(ellipse at 50% 5%, rgba(52,94,139,.34), transparent 38%),
+    radial-gradient(ellipse at 50% 85%, rgba(255,209,102,.07), transparent 36%), #080f1c;
+}
+.disp-palco::before {
+  position: absolute; inset: 0; content: ""; pointer-events: none; opacity: .16;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 36px 36px; mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+.disp-palco-topo {
+  position: relative; display: flex; justify-content: space-between;
+  width: min(412px, 100%); margin: 0 auto 17px;
+  color: #91a4bc; font-size: 9px; font-weight: 800; letter-spacing: .14em;
+}
+.disp-palco-topo span:last-child { color: #ffda82; font-variant-numeric: tabular-nums; }
+.disp-fone {
+  position: relative; width: 412px; height: min(820px, calc(100vh - 220px)); min-height: 500px;
+  padding: 0; border: 8px solid #111a2a; border-radius: 42px; background: #fff;
+  box-shadow: 0 34px 90px rgba(0,0,0,.52), 0 0 0 1px rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.disp-fone iframe { width: 100%; height: 100%; border: 0; border-radius: 33px; background: #fff; }
+.disp-notch {
+  position: absolute; z-index: 2; top: 7px; left: 50%; width: 88px; height: 19px;
+  border-radius: 0 0 13px 13px; background: #111a2a; transform: translateX(-50%); pointer-events: none;
+}
+@media (max-width: 959px) {
+  .disp-palco { padding-top: 40px; }
+  .disp-fone { height: min(820px, calc(100vh - 180px)); }
+}
+@media (max-width: 719px) {
+  .disp-palco { padding: 28px 12px 96px; }
+  .disp-palco-topo { width: min(412px, 100%); }
+  .disp-fone { min-height: 480px; border-radius: 34px; }
+  .disp-fone iframe { border-radius: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .disp-toggle button { transition: none; } }
