@@ -52,7 +52,7 @@ export default function AjudaPesquisa() {
         {termo && <button type="button" onClick={() => setTermo("")} aria-label="Limpar pesquisa" style={{ border: 0, background: "transparent", color: "#607487", cursor: "pointer", fontSize: 18 }}>×</button>}
       </div>
       <p style={{ color: "#718395", fontSize: 12, margin: "8px 0 0" }}>Também encontra resultados sem acentos e com termos equivalentes: login ou acesso, foto ou imagem, pagar ou pagamento.</p>
-      <div aria-label="Filtrar por categoria" style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "16px 0 24px" }}>
+      <div role="group" aria-label="Filtrar por categoria" style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "16px 0 24px" }}>
         {categorias.map((item) => {
           const ativo = categoria === item;
           return <button key={item} type="button" aria-pressed={ativo} onClick={() => setCategoria(item)} style={{ border: "1px solid " + (ativo ? "#173b59" : "#dce5ec"), borderRadius: 99, padding: "8px 12px", background: ativo ? "#173b59" : "#fff", color: ativo ? "#fff" : "#536a7c", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{item}</button>;
