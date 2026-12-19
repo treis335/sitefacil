@@ -362,7 +362,7 @@ if (!siteView.includes('<nav className="st-nav-mobile"')) {
 
 const professionalPresentationChecks = [
   [modelosPage.includes("<EstilosPorAtividade") && estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Galeria agrupada sem pré-visualizações de estilos."],
-  [estilosPorAtividade.includes('className="cart-browser-bar"'), "Pré-visualizações dos estilos sem moldura de browser."],
+  [!estilosPorAtividade.includes('className="cart-browser-bar"'), "A galeria ainda apresenta molduras artificiais de browser nos estilos."],
   [estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Comparador de estilos sem moldura de browser."],
   [css.includes(".site .st-hero.st-com-foto > .st-foto.st-kb"), "Fotografia de hero sem composição mobile dedicada."],
   [css.includes("object-position: center 45%"), "Enquadramento mobile das fotografias de hero em falta."],
