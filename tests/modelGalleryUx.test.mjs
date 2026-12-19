@@ -75,7 +75,7 @@ test("a vitrine expõe todos os estilos em grelha, incluindo em mobile, sem carr
   assert.match(visual, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(visual, /overflow: visible/);
   assert.doesNotMatch(visual, /overflow-x: auto/);
-  assert.doesNotMatch(visual, /scroll-snap-type/);
+  assert.match(visual, /scroll-snap-type: none/);
   assert.match(visual, /prefers-reduced-motion: reduce/);
   assert.match(visual, /zoom: \.14 !important/);
 });
