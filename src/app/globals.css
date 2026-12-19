@@ -7607,8 +7607,8 @@ html.sf-in .topo-av-ph { display: inline-block; }
   background: #f5f6f8;
 }
 .modelos-vitrine .modelos-estilo-card-compacto .mini-in {
-  width: 1000px !important;
-  min-width: 1000px !important;
+  width: 714.2857% !important;
+  min-width: 714.2857% !important;
   zoom: .25 !important;
   transform-origin: top left;
 }
