@@ -64,12 +64,12 @@ test("os cartões mantêm hierarquia, identificação do estilo e pré-visualiza
   assert.match(css, /\.modelos-estilo-card-compacto \.mini-thumb/);
 });
 
-test("a vitrine mantém três estilos lado a lado e adapta a apresentação a mobile", () => {
+test("a vitrine mantém quatro estilos lado a lado e adapta a apresentação a mobile", () => {
   const start = css.lastIndexOf("/* Vitrine: negócios e respetivos estilos sempre visíveis");
   const visual = css.slice(start);
   assert.ok(visual.length > 2500);
   assert.match(visual, /\.modelos-negocios-grelha/);
-  assert.match(visual, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(visual, /grid-template-columns:repeat\\(4,minmax\\(0,1fr)\\)/);
   assert.match(visual, /@media\(max-width:900px\)/);
   assert.match(visual, /@media\(max-width:480px\)/);
   assert.match(visual, /overflow-x:auto/);
