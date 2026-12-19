@@ -70,7 +70,7 @@ test("a vitrine mantém quatro estilos lado a lado e adapta a apresentação a m
   const visual = css.slice(start);
   assert.ok(visual.length > 2500);
   assert.match(visual, /\.modelos-negocios-grelha/);
-  assert.match(visual, /\\.modelos-negocio-estilos\\s*\\{[^}]*grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
+  assert.match(visual, /\.modelos-negocio-estilos\s*\{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(visual, /@media\(max-width:900px\)/);
   assert.match(visual, /@media\(max-width:480px\)/);
   assert.match(visual, /overflow-x:auto/);
