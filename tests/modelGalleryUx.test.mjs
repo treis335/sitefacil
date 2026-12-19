@@ -79,3 +79,19 @@ test("a vitrine mantém quatro estilos lado a lado e adapta a apresentação a m
   assert.match(visual, /prefers-reduced-motion:reduce/);
   assert.match(visual, /zoom:1!important/);
 });
+
+
+test("os modelos de destaque usam estilos presentes na curadoria do respetivo negócio", () => {
+  const start = negocios.indexOf("export const MODELOS_RECOMENDADOS");
+  const end = negocios.indexOf("\n};", start);
+  const mapping = negocios.slice(start, end);
+  const highlightsStart = negocios.indexOf("export const MODELOS_DESTAQUE");
+  const highlightsEnd = negocios.indexOf("\n} as const;", highlightsStart);
+  const highlights = negocios.slice(highlightsStart, highlightsEnd);
+  for (const match of highlights.matchAll(/^\\s+(?:"([^"]+)"|([a-z-]+)): \\{\\s*estilo: "([^"]+)"/gm)) {
+    const tipo = match[1] ?? match[2];
+    const estilo = match[3];
+    const entry = mapping.match(new RegExp(`^\\\\s+${tipo}: \\\\[(.*)\\\\],?$`, "m"));
+    assert.ok(entry?.[1].includes(`"${estilo}"`), `O destaque de ${tipo} usa ${estilo}, que não está recomendado`);
+  }
+});
