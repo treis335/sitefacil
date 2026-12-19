@@ -282,31 +282,29 @@ export const FAMILIA_TEMPLATE: Record<string, "tecnico" | "servicos" | "beleza" 
 };
 
 
-// Curadoria inicial: três modelos recomendados por atividade, escolhidos entre quatro estilos.
-// Os restantes estilos continuam disponíveis para sites existentes e futuras experiências.
+// Curadoria visual: quatro direções distintas por atividade, escolhidas entre os dez estilos.
+// A seleção privilegia variedade real de ambiente e mantém todos os estilos públicos disponíveis.
 export const MODELOS_RECOMENDADOS: Record<string, readonly string[]> = {
-  lavandaria: ["moderno", "elegante", "minimal"],
-  construcao: ["moderno", "minimal", "elegante"],
-  mecanico: ["moderno", "minimal", "luxo"],
-  pintor: ["elegante", "minimal", "moderno"],
-  cabeleireiro: ["elegante", "luxo", "moderno"],
-  canalizador: ["moderno", "minimal", "elegante"],
-  eletricista: ["moderno", "minimal", "elegante"],
-  restaurante: ["elegante", "luxo", "moderno"],
-  jardinagem: ["natureza", "elegante", "moderno"],
-  limpezas: ["minimal", "moderno", "elegante"],
-  barbearia: ["luxo", "moderno", "minimal"],
-  estetica: ["elegante", "luxo", "minimal"],
-  personal: ["moderno", "minimal", "elegante"],
-  imobiliaria: ["elegante", "luxo", "minimal"],
-  fotografia: ["luxo", "elegante", "minimal"],
-  pastelaria: ["elegante", "moderno", "luxo"],
-  "vendas-diretas": ["moderno", "elegante", "minimal"],
+  lavandaria: ["minimal", "moderno", "vidro", "editorial"],
+  construcao: ["industrial", "minimal", "elegante", "moderno"],
+  mecanico: ["industrial", "moderno", "minimal", "luxo"],
+  pintor: ["editorial", "minimal", "moderno", "natureza"],
+  cabeleireiro: ["luxo", "elegante", "vidro", "pop"],
+  canalizador: ["moderno", "industrial", "minimal", "vidro"],
+  eletricista: ["industrial", "minimal", "moderno", "vidro"],
+  restaurante: ["luxo", "editorial", "moderno", "elegante"],
+  jardinagem: ["natureza", "editorial", "elegante", "moderno"],
+  limpezas: ["minimal", "vidro", "moderno", "elegante"],
+  barbearia: ["luxo", "industrial", "moderno", "minimal"],
+  estetica: ["elegante", "luxo", "vidro", "minimal"],
+  personal: ["moderno", "industrial", "minimal", "pop"],
+  imobiliaria: ["elegante", "luxo", "editorial", "minimal"],
+  fotografia: ["editorial", "luxo", "elegante", "minimal"],
+  pastelaria: ["editorial", "elegante", "moderno", "pop"],
+  "vendas-diretas": ["moderno", "editorial", "elegante", "minimal"],
 };
 
-export const ESTILOS_RECOMENDADOS = ESTILOS.filter((estilo) =>
-  ["moderno", "elegante", "minimal", "luxo"].includes(estilo.id),
-);
+export const ESTILOS_RECOMENDADOS = ESTILOS;
 
 // Três modelos-piloto com composição própria. O estilo continua a ser o ID público
 // já existente, pelo que sites guardados, URLs e integrações mantêm compatibilidade.
