@@ -75,7 +75,7 @@ test("a vitrine mantém quatro estilos lado a lado e adapta a apresentação a m
   assert.match(visual, /@media\(max-width:480px\)/);
   assert.match(visual, /overflow-x:auto/);
   assert.match(visual, /scroll-snap-type:x mandatory/);
-  assert.ok(visual.includes("flex:0 0 min(43vw,168px)"));
+  assert.ok(visual.includes("flex:0 0 min(43vw,180px)"));
   assert.match(visual, /prefers-reduced-motion:reduce/);
   assert.match(visual, /zoom:1!important/);
 });
