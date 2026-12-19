@@ -40,7 +40,7 @@ test("a pesquisa filtra negócios por nome, sinónimos e serviços", () => {
   assert.match(page, /termos: servicos/);
 });
 
-test("a curadoria cobre os 17 negócios com três estilos por negócio", () => {
+test("a curadoria cobre os 17 negócios com quatro estilos por negócio", () => {
   const start = negocios.indexOf("export const MODELOS_RECOMENDADOS");
   const end = negocios.indexOf("\n};", start);
   const mapping = negocios.slice(start, end);
@@ -49,10 +49,10 @@ test("a curadoria cobre os 17 negócios com três estilos por negócio", () => {
   let total = 0;
   for (const [, , styles] of entries) {
     const selected = [...styles.matchAll(/"[^"]+"/g)];
-    assert.equal(selected.length, 3);
+    assert.equal(selected.length, 4);
     total += selected.length;
   }
-  assert.equal(total, 51);
+  assert.equal(total, 68);
 });
 
 test("os cartões mantêm hierarquia, identificação do estilo e pré-visualização", () => {
