@@ -290,7 +290,7 @@ export const MODELOS_RECOMENDADOS: Record<string, readonly string[]> = {
   mecanico: ["industrial", "moderno", "minimal", "luxo"],
   pintor: ["editorial", "minimal", "moderno", "natureza"],
   cabeleireiro: ["luxo", "elegante", "vidro", "pop"],
-  canalizador: ["moderno", "industrial", "minimal", "vidro"],
+  canalizador: ["moderno", "industrial", "minimal", "elegante"],
   eletricista: ["industrial", "minimal", "moderno", "elegante"],
   restaurante: ["luxo", "editorial", "moderno", "elegante"],
   jardinagem: ["natureza", "editorial", "elegante", "moderno"],
