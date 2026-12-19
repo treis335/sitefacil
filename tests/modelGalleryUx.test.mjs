@@ -53,6 +53,7 @@ test("a curadoria cobre os 17 negócios com quatro estilos por negócio", () => 
     total += selected.length;
   }
   assert.equal(total, 68);
+  assert.match(negocios, /barbearia: \["luxo", "industrial", "moderno", "ousado"\]/);
 });
 
 test("os cartões mantêm hierarquia, identificação do estilo e pré-visualização", () => {
