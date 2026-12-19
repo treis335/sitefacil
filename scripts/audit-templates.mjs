@@ -166,8 +166,8 @@ const curatedUnknownStyles = curatedEntries.flatMap(([, , styles]) =>
 if (curatedUnknownStyles.length) {
   throw new Error(`A curadoria referencia estilos inexistentes: ${[...new Set(curatedUnknownStyles)].join(", ")}.`);
 }
-if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length !== 3)) {
-  throw new Error("A curadoria deve definir exatamente três modelos para cada atividade.");
+if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length !== 4)) {
+  throw new Error("A curadoria deve definir exatamente quatro modelos para cada atividade.");
 }
 if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
     !modelosPage.includes("NEGOCIOS.map") ||
@@ -179,8 +179,8 @@ if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
     modelosPage.includes("<GaleriaFiltro")) {
   throw new Error("A galeria deve agrupar cada atividade uma única vez e apresentar os estilos dentro da atividade.");
 }
-if (curatedCount > 60 || curatedCount < 50) {
-  throw new Error(`A galeria curada deve conter entre 50 e 60 modelos; encontrados: ${curatedCount}.`);
+if (curatedCount !== 68) {
+  throw new Error(`A galeria curada deve conter 68 modelos; encontrados: ${curatedCount}.`);
 }
 const totalTemplateCombinations = curatedCount;
 
