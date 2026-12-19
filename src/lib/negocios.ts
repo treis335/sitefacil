@@ -295,7 +295,7 @@ export const MODELOS_RECOMENDADOS: Record<string, readonly string[]> = {
   restaurante: ["luxo", "editorial", "moderno", "elegante"],
   jardinagem: ["natureza", "editorial", "elegante", "moderno"],
   limpezas: ["minimal", "vidro", "moderno", "elegante"],
-  barbearia: ["luxo", "industrial", "moderno", "minimal"],
+  barbearia: ["luxo", "industrial", "moderno", "ousado"],
   estetica: ["elegante", "luxo", "vidro", "minimal"],
   personal: ["moderno", "industrial", "minimal", "pop"],
   imobiliaria: ["elegante", "luxo", "editorial", "minimal"],
