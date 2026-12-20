@@ -85,3 +85,17 @@ test("o modelo de destaque de pintor mantém o estilo presente na curadoria", ()
   assert.match(negocios, /pintor: \["editorial", "elegante", "moderno", "minimal"\]/);
   assert.match(negocios, /pintor: \{\s*estilo: "minimal"/);
 });
+
+
+test("as miniaturas mostram secções reais do modelo e não apenas o hero vazio", () => {
+  const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
+  assert.match(siteView, /thumb \? <>\{secoes\.servicos\}\{secoes\.vantagens\}<\>/);
+  assert.match(css, /mini-thumb \.site\[data-thumb="true"\] \.st-sec-servicos/);
+  assert.match(css, /mini-thumb \.site\[data-thumb="true"\] \.st-serv/);
+});
+
+test("os cabeçalhos globais e dos modelos têm regras explícitas para mobile estreito", () => {
+  assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.topo-in/);
+  assert.match(css, /@media \(max-width: 719px\)[\s\S]*?\.site \.st-topo-in/);
+  assert.match(css, /\.site \.st-nav-mobile a \{ font-size: 12px; \}/);
+});
