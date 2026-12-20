@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import Miniatura from "./Miniatura";
-import { getModeloDestaque } from "@/lib/negocios";
+import { ESTILOS_RECOMENDADOS, getModeloDestaque } from "@/lib/negocios";
 
 type Tipo = { id: string; nome: string; termos?: readonly string[] };
 type Estilo = { id: string; nome: string; desc: string };
 
 const normalizar = (valor: string) =>
-  valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
+  valor.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
 
 const ALIASES_PESQUISA: Record<string, string[]> = {
   lavandaria: ["lavagem", "roupa", "engomadoria", "limpeza a seco"],
@@ -33,7 +33,7 @@ const ALIASES_PESQUISA: Record<string, string[]> = {
 
 function correspondePesquisa(tipo: Tipo, pesquisa: string) {
   const indice = normalizar([tipo.nome, ...(ALIASES_PESQUISA[tipo.id] ?? []), ...(tipo.termos ?? [])].join(" "));
-  return normalizar(pesquisa).split(/\s+/).filter(Boolean).every((termo) => indice.includes(termo));
+  return normalizar(pesquisa).split(/\\s+/).filter(Boolean).every((termo) => indice.includes(termo));
 }
 
 export default function EstilosPorAtividade({
@@ -46,7 +46,9 @@ export default function EstilosPorAtividade({
   modelosPorAtividade: Record<string, readonly string[]>;
 }) {
   const [pesquisa, setPesquisa] = useState("");
+  const [estiloComparacao, setEstiloComparacao] = useState("recomendado");
   const atividades = useMemo(() => tipos.filter((tipo) => correspondePesquisa(tipo, pesquisa)), [tipos, pesquisa]);
+  const opcoesEstilo = ESTILOS_RECOMENDADOS;
 
   return (
     <section className="sec l-escuro modelos-estilos modelos-vitrine" aria-labelledby="modelos-estilos-titulo">
@@ -60,15 +62,28 @@ export default function EstilosPorAtividade({
           <span>Pesquisar negócio ou serviço</span>
           <input className="modelos-pesquisa" type="search" value={pesquisa} onChange={(event) => setPesquisa(event.target.value)} placeholder="Ex.: mecânico, engomadoria, take-away..." aria-label="Pesquisar negócio ou serviço" />
         </label>
+        <div className="modelos-comparador-estilos">
+          <div className="modelos-comparador-copy">
+            <span>EXPERIMENTE A DIREÇÃO VISUAL</span>
+            <strong>Veja o mesmo negócio com outro estilo.</strong>
+          </div>
+          <div className="modelos-estilos-opcoes" role="group" aria-label="Comparar estilos visuais">
+            <button type="button" className={estiloComparacao === "recomendado" ? "ativo" : ""} aria-pressed={estiloComparacao === "recomendado"} onClick={() => setEstiloComparacao("recomendado")}>Recomendado</button>
+            {opcoesEstilo.map((opcao) => (
+              <button key={opcao.id} type="button" className={estiloComparacao === opcao.id ? "ativo" : ""} aria-pressed={estiloComparacao === opcao.id} onClick={() => setEstiloComparacao(opcao.id)}>{opcao.nome}</button>
+            ))}
+          </div>
+        </div>
         <p className="modelos-resultados" role="status" aria-live="polite">
           {atividades.length} {atividades.length === 1 ? "negócio" : "negócios"}
+          {estiloComparacao !== "recomendado" && <span> · Pré-visualização: {opcoesEstilo.find((item) => item.id === estiloComparacao)?.nome}</span>}
           {pesquisa && <button type="button" onClick={() => setPesquisa("")}>Limpar pesquisa</button>}
         </p>
         {atividades.length ? (
           <div className="modelos-negocios-grelha">
             {atividades.map((tipo) => {
               const ids = modelosPorAtividade[tipo.id] ?? [];
-              const estiloId = ids[0];
+              const estiloId = estiloComparacao === "recomendado" ? ids[0] : estiloComparacao;
               const estilo = estilos.find((item) => item.id === estiloId);
               if (!estilo) return null;
               const destaque = getModeloDestaque(tipo.id, estilo.id);
