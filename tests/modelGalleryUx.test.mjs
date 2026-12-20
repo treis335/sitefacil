@@ -266,8 +266,8 @@ test("a galeria desktop usa miniaturas horizontais e o website desktop, sem alte
   assert.match(desktopRefresh, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(desktopRefresh, /height:clamp\(230px,19vw,290px\)/);
   assert.match(desktopRefresh, /width:1120px!important/);
-  assert.match(desktopRefresh, /st-mobile-hero\)\s*\{\s*display:none!important/);
-  assert.match(desktopRefresh, /st-hero\)\s*\{\s*display:block!important/);
+  assert.match(desktopRefresh, /st-mobile-hero\s*\{\s*display:none!important/);
+  assert.match(desktopRefresh, /st-hero\s*\{\s*display:block!important/);
   assert.match(desktopRefresh, /@media \(min-width:761px\) and \(max-width:1099px\)/);
   assert.match(desktopRefresh, /@container \(min-width:490px\)/);
   assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
