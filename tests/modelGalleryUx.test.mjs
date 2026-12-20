@@ -43,6 +43,9 @@ test("a página individual apresenta todos os estilos numa faixa horizontal infe
   assert.doesNotMatch(modeloPage, /estilos-extra|Explorar mais/);
   assert.match(css, /\.barra-compra \.estilos-sel[\s\S]*?overflow-x:auto/);
   assert.match(css, /\.barra-compra \{ position:sticky; bottom:0/);
+  assert.match(modeloPage, /className="modelo-pagina"/);
+  assert.match(css, /\.modelo-pagina \{ min-height:100vh; padding-bottom:/);
+  assert.match(css, /\.barra-compra \{ position:fixed; left:0; right:0; bottom:0/);
 });
 
 test("o cabeçalho mobile utiliza um menu hambúrguer acessível", () => {
