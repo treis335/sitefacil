@@ -8319,7 +8319,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
     display:grid; grid-template-columns:34px minmax(0,1fr); align-items:center; gap:12px;
     padding:17px 2px; border-bottom:1px solid rgba(73,48,29,.18);
   }
-  .site .st-serv-familia-hospitalidade .st-servico .st-num { color:#98724d; font-family:Georgia,serif; font-size:17px; }
+  .site .st-serv-familia-hospitalidade .st-servico .st-num { position:static; color:#98724d; font-family:Georgia,serif; font-size:17px; }
   .site .st-serv-familia-hospitalidade .st-servico .st-ic { display:none; }
   .site .st-serv-familia-hospitalidade .st-servico strong { color:#39291f; font-family:Georgia,serif; font-size:18px; font-weight:500; }
   .site .st-serv-familia-hospitalidade .st-servico p { color:#796b60; font-size:13px; }
@@ -8335,7 +8335,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-serv-familia-portfolio { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
   .site .st-serv-familia-portfolio .st-servico { display:grid; grid-template-columns:38px minmax(0,1fr); gap:12px; padding:16px 0; border-bottom:1px solid rgba(255,255,255,.18); }
   .site .st-serv-familia-portfolio .st-servico .st-ic { display:none; }
-  .site .st-serv-familia-portfolio .st-servico .st-num { color:#aaa; font-size:12px; }
+  .site .st-serv-familia-portfolio .st-servico .st-num { position:static; color:#aaa; font-size:12px; }
   .site .st-serv-familia-portfolio .st-servico strong { color:#fff; font-size:17px; font-weight:600; }
   .site .st-serv-familia-imobiliario { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
   .site .st-serv-familia-imobiliario .st-servico { display:flex; min-height:126px; flex-direction:column; align-items:flex-start; gap:12px; padding:15px; border:1px solid #ded9cf; border-radius:4px; background:#faf9f6; }
@@ -8343,18 +8343,18 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-serv-familia-imobiliario .st-servico strong { color:#252a2d; font-size:13px; line-height:1.3; }
   .site .st-serv-familia-consultoria { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
   .site .st-serv-familia-consultoria .st-servico { display:grid; grid-template-columns:42px minmax(0,1fr); gap:14px; padding:18px 0; border-bottom:1px solid rgba(63,55,43,.16); }
-  .site .st-serv-familia-consultoria .st-servico .st-num { color:#9b8669; font-family:Georgia,serif; font-size:22px; }
+  .site .st-serv-familia-consultoria .st-servico .st-num { position:static; color:#9b8669; font-family:Georgia,serif; font-size:22px; }
   .site .st-serv-familia-consultoria .st-servico .st-ic { display:none; }
   .site .st-serv-familia-consultoria .st-servico strong { color:#302b24; font-family:Georgia,serif; font-size:19px; font-weight:500; }
   .site .st-serv-familia-servicos { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
   .site .st-serv-familia-servicos .st-servico { display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; padding:15px 0; border-bottom:1px solid rgba(30,40,30,.12); }
   .site .st-serv-familia-servicos .st-servico .st-ic { display:none; }
   .site .st-serv-familia-servicos .st-servico strong { font-size:15px; }
-  .site .st-serv-familia-servicos .st-servico .st-num { color:var(--base); font-size:12px; }
+  .site .st-serv-familia-servicos .st-servico .st-num { position:static; color:var(--base); font-size:12px; }
   .site .st-sec-galeria { padding-block:46px 52px; }
-  .site .st-gal { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
-  .site .st-gal .st-gi { min-height:0; aspect-ratio:1 / 1.12; overflow:hidden; border-radius:13px; }
-  .site .st-gal .st-gi:first-child { grid-column:1 / -1; aspect-ratio:1.55 / 1; }
+  .site .st-gal { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; grid-auto-rows:auto !important; gap:8px !important; }
+  .site .st-gal .st-gi { grid-column:auto !important; grid-row:auto !important; min-height:0; aspect-ratio:1 / 1.12; overflow:hidden; border-radius:13px; }
+  .site .st-gal .st-gi:first-child { grid-column:1 / -1 !important; grid-row:auto !important; aspect-ratio:1.55 / 1; }
   .site .st-gal .st-gi .st-foto { width:100%; height:100%; object-fit:cover; }
   .site .st-gal-familia-hospitalidade .st-gi:first-child { aspect-ratio:1.25 / 1; border-radius:3px; }
   .site .st-gal-familia-beleza .st-gi { border-radius:2px; }
