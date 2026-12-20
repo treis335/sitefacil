@@ -28,7 +28,7 @@ export default function MiniLazy({ children, className = "" }: { children: React
   }, []);
 
   return (
-    <div ref={ref} className={`mini${ligada ? " foto-on" : ""}${className ? " " + className : ""}`} aria-hidden="true">
+    <div ref={ref} className={`mini${ligada ? " foto-on" : " mini-loading"}${className ? " " + className : ""}`} aria-hidden="true" aria-busy={!ligada}>
       {ligada ? children : null}
     </div>
   );
