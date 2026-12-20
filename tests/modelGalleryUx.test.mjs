@@ -170,3 +170,11 @@ test("as miniaturas da galeria mostram o website à escala correta e preservam a
   assert.match(css, /@container \(min-width:500px\)/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?box-shadow:/);
 });
+
+
+test("a galeria funciona como montra com duas colunas desktop e previews maiores", () => {
+  assert.match(css, /\.modelos-vitrine \.modelos-negocios-grelha \{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{\s*height:clamp\(340px,34vw,440px\)/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-copy \{\s*min-height:92px/);
+});
