@@ -89,3 +89,13 @@ test("pesquisa do centro de ajuda evita zoom automático em iOS e tem controlos 
   assert.match(css, /\.ajuda-limpar-pesquisa\s*\{[^}]*width:40px/);
   assert.match(css, /\.ajuda-limpar-pesquisa:focus-visible/);
 });
+
+
+test("a página inicial não publica preços comerciais não aprovados", () => {
+  const home = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes("preço inicial, a renovação anual e eventuais suplementos de domínio"));
+  assert.ok(!home.includes("PRECO"));
+  assert.ok(!home.includes("RENOVACAO"));
+  assert.ok(!home.includes("99 €"));
+  assert.ok(!home.includes("60 €"));
+});
