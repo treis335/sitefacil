@@ -8873,7 +8873,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 }
 
 
-/* Galeria desktop — cartões editoriais em grelha. Mobile/tablet mantém a composição existente. */
+/* Galeria desktop — montra panorâmica / cartões editoriais em grelha. Mobile/tablet mantém a composição existente. */
 @media (min-width:761px) {
   .modelos-vitrine .wrap { width:min(100% - 64px,1440px); max-width:1440px; }
   .modelos-vitrine .modelos-negocios-grelha { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:28px; }
