@@ -9144,3 +9144,59 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   .ajuda-expansivel-summary { gap: 12px; }
   .ajuda-expansivel-seta { flex-basis: 36px; width: 36px; height: 36px; }
 }
+
+
+/* Centro de ajuda — filtros de categoria com navegação horizontal em mobile. */
+.ajuda-categorias {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:16px 0 24px;
+  flex-wrap:wrap;
+}
+.ajuda-categoria {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:9px 14px;
+  border:1px solid #dce5ec;
+  border-radius:999px;
+  background:#fff;
+  color:#536a7c;
+  font:700 12px/1.2 inherit;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.ajuda-categoria[aria-pressed="true"] {
+  border-color:#173b59;
+  background:#173b59;
+  color:#fff;
+}
+.ajuda-categoria:focus-visible {
+  outline:3px solid #8bb9d8;
+  outline-offset:3px;
+}
+.ajuda-categoria:active { transform:scale(.97); }
+@media(max-width:719px) {
+  .ajuda-categorias {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    overflow-y:hidden;
+    margin-right:-20px;
+    margin-left:-20px;
+    padding:3px 20px 9px;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;
+    overscroll-behavior-inline:contain;
+  }
+  .ajuda-categorias::-webkit-scrollbar { display:none; }
+  .ajuda-categoria {
+    min-height:44px;
+    padding:10px 15px;
+    scroll-snap-align:start;
+  }
+}
