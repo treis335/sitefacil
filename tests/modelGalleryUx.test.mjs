@@ -8,6 +8,7 @@ const negocios = readFileSync("src/lib/negocios.ts", "utf8");
 const comparador = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
 const topo = readFileSync("src/components/Topo.tsx", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
+const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
 
 test("a galeria apresenta uma única proposta aleatória por negócio", () => {
   assert.match(page, /dynamic = "force-dynamic"/);
@@ -69,4 +70,55 @@ test("a barra fixa respeita a safe area sem duplicar o espaço inferior", () => 
   assert.match(css, /\.barra-compra \{ padding-bottom:env\(safe-area-inset-bottom\); \}/);
   assert.match(css, /\.barra-compra \.barra-in \{ width:100%; padding:8px 14px 8px;/);
   assert.doesNotMatch(css, /padding:8px 14px calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
+});
+
+
+test("o cabeçalho mobile usa um menu real e elimina a falsa faixa de âncoras", () => {
+  assert.match(siteView, /<details className="st-mobile-menu">/);
+  assert.match(siteView, /<summary aria-label="Abrir ou fechar navegação"/);
+  assert.match(siteView, /const fecharMenu = \(event: MouseEvent<HTMLAnchorElement>\)/);
+  assert.match(siteView, /onClick=\{fecharMenu\}/);
+  assert.match(siteView, /st-mobile-menu-panel/);
+  assert.match(siteView, /navItens\.map/);
+  assert.doesNotMatch(siteView, /className="st-nav-mobile"/);
+  assert.match(css, /\.site \.st-mobile-menu-panel/);
+  assert.match(css, /\.site \.st-mobile-menu\[open\]/);
+});
+
+
+test("cada website usa um hero mobile independente do hero desktop", () => {
+  assert.match(siteView, /className=\{\`st-mobile-hero st-mobile-hero-\$\{familiaTemplate\}/);
+  assert.match(siteView, /st-mobile-hero-visual-cover/);
+  assert.match(siteView, /st-mobile-hero-overlay/);
+  assert.match(siteView, /st-mobile-hero-actions/);
+  assert.match(css, /\.site:not\(\[data-thumb="true"\]\) \.st-hero \{ display:none !important/);
+  assert.match(css, /\.site \.st-mobile-hero \{\s*display:flex/);
+  assert.match(css, /st-mobile-hero-beleza/);
+  assert.match(css, /st-mobile-hero-hospitalidade/);
+  assert.match(css, /st-mobile-hero-portfolio/);
+  assert.match(css, /st-mobile-hero-imobiliario/);
+});
+
+
+test("as famílias de negócio têm direção de arte mobile distinta", () => {
+  for (const family of ["tecnico", "servicos", "beleza", "hospitalidade", "portfolio", "imobiliario", "consultoria"]) {
+    assert.ok(css.includes(`.site .st-mobile-hero-${family}`), `falta direção mobile para ${family}`);
+  }
+  assert.match(css, /\.st-mobile-hero-tecnico \{ background:#101a24/);
+  assert.match(css, /\.st-mobile-hero-beleza \{ background:#171514/);
+  assert.match(css, /\.st-mobile-hero-hospitalidade \{ background:#f5eee4/);
+  assert.match(css, /\.st-mobile-hero-portfolio \{ background:#111/);
+  assert.match(css, /\.st-mobile-hero-consultoria \{ background:#f5f0e8/);
+});
+
+
+test("serviços e galerias recebem composição mobile por família de negócio", () => {
+  assert.match(siteView, /st-serv-familia-\$\{familiaTemplate\}/);
+  assert.match(siteView, /st-gal-familia-\$\{familiaTemplate\}/);
+  for (const family of ["tecnico", "hospitalidade", "beleza", "portfolio", "imobiliario", "consultoria", "servicos"]) {
+    assert.ok(css.includes(`.site .st-serv-familia-${family}`), `falta layout de serviços mobile para ${family}`);
+  }
+  assert.match(css, /\.site \.st-gal \.st-gi:first-child/);
+  assert.match(css, /\.site \.st-gal-familia-hospitalidade/);
+  assert.match(css, /\.site \.st-gal-familia-portfolio/);
 });
