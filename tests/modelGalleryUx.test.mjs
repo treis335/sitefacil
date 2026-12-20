@@ -15,6 +15,7 @@ test("a galeria apresenta uma única proposta aleatória por negócio", () => {
   assert.match(page, /Math\.random\(\)/);
   assert.match(page, /modelosVariaveis/);
   assert.match(comparador, /modelos-negocio-destaque/);
+  assert.match(comparador, />Ver modelos <i aria-hidden="true">↗<\\/i><\\/b>/);
   assert.match(comparador, /Miniatura tipoId=\{tipo\.id\} estilo=\{estilo\.id\}/);
   assert.doesNotMatch(comparador, /estilosDoTipo\.map|modelos-negocio-estilos/);
 });
