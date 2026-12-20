@@ -200,7 +200,7 @@ test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir 
 test("a galeria preserva a composição mobile/tablet fora do breakpoint desktop", () => {
   assert.match(siteView, /mobileThumb\?: boolean/);
   const desktopStart = css.lastIndexOf("/* Galeria desktop — montra editorial");
-  const desktopRefresh = css.slice(desktopStart);
+  const desktopRefresh = css.slice(desktopStart).split("/* Mobile back-to-top control")[0];
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
   assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
 });
