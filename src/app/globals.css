@@ -7804,3 +7804,109 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-nome { max-width: 34vw; font-size: 14px; }
   .site .st-topo .st-btn-peq { padding-inline: 9px; font-size: 12px; }
 }
+
+
+/* Galeria — renderizar o template à escala natural do cartão.
+   Evita o zoom minúsculo que reduzia o website a faixas de cor. */
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb {
+  height: 276px;
+  overflow: hidden;
+  background: #f5f6f8;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-in {
+  width: 100% !important;
+  min-width: 0 !important;
+  zoom: 1 !important;
+  transform: none !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-in > .site[data-thumb="true"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-hero-in {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 64px !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 12px 10px 24px !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-hero-arte {
+  display: block !important;
+  width: 64px !important;
+  max-width: 64px !important;
+  margin: 0 !important;
+  filter: none !important;
+  animation: none !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-hero p {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-hero .st-botoes {
+  display: none !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-sec-servicos {
+  display: block !important;
+  padding: 10px 0 14px !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-sec-servicos .st-w {
+  padding-inline: 10px !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-sec-servicos .st-eyebrow {
+  margin-bottom: 3px !important;
+  font-size: 7px !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-sec-servicos h2 {
+  margin: 0 0 6px !important;
+  font-size: 13px !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-serv {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-servico {
+  min-width: 0;
+  padding: 5px !important;
+  border-radius: 5px;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-servico strong {
+  display: block;
+  overflow: hidden;
+  font-size: 8px !important;
+  line-height: 1.2 !important;
+  text-overflow: ellipsis;
+}
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-servico p,
+.modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-servico .st-ic {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  .modelos-vitrine .modelos-estilo-card-compacto .mini-thumb { height: 276px; }
+  .modelos-vitrine .modelos-estilo-card-compacto .mini-in {
+    width: 100% !important;
+    min-width: 0 !important;
+    zoom: 1 !important;
+  }
+}
+@media (max-width: 480px) {
+  .modelos-vitrine .modelos-estilo-card-compacto .mini-thumb { height: 258px; }
+  .modelos-vitrine .modelos-estilo-card-compacto .mini-in {
+    width: 100% !important;
+    min-width: 0 !important;
+    zoom: 1 !important;
+  }
+  .modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-hero-in {
+    grid-template-columns: minmax(0, 1fr) 54px !important;
+    gap: 6px !important;
+    padding-inline: 8px !important;
+  }
+  .modelos-vitrine .modelos-estilo-card-compacto .mini-thumb .site[data-thumb="true"] .st-hero-arte {
+    width: 54px !important;
+    max-width: 54px !important;
+  }
+}
