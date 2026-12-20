@@ -130,6 +130,17 @@ test("a composição das secções e a classe do hero seguem o estilo escolhido"
   assert.ok(siteView.includes("st-mobile-hero-estilo-${estilo}"));
 });
 
+
+test("os dez estilos têm sistemas próprios para serviços, passos, galeria e vantagens", () => {
+  for (const style of ["moderno","elegante","ousado","vidro","minimal","pop","editorial","natureza","industrial","luxo"]) {
+    for (const section of ["st-sec-servicos .st-servico","st-sec-como .st-passos","st-sec-galeria .st-gal","st-sec-vantagens .st-card"]) {
+      assert.ok(css.includes(`.site[data-estilo="${style}"] .${section}`), `${style} não tem composição própria em ${section}`);
+    }
+  }
+  assert.match(css, /@media \(max-width:719px\)[\s\S]*?st-sec-servicos/);
+  assert.match(css, /@media \(max-width:380px\)[\s\S]*?st-sec-vantagens/);
+});
+
 test("os dez estilos alteram realmente a direção de arte do hero mobile", () => {
   const styles = ["moderno", "elegante", "ousado", "vidro", "minimal", "pop", "editorial", "natureza", "industrial", "luxo"];
   for (const style of styles) {
