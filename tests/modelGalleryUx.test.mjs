@@ -190,3 +190,10 @@ test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir 
   assert.match(css, /data-mobile-thumb="true"\] \.st-hero \{ display:none!important/);
   assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-hero \{ display:flex!important/);
 });
+
+
+test("a galeria desktop apresenta uma montra ampla do website real", () => {
+  assert.match(css, /@media \(min-width:481px\)[\s\S]*?height:clamp\(460px,36vw,520px\)/);
+  assert.match(css, /@media \(min-width:481px\)[\s\S]*?width:1120px!important[\s\S]*?zoom:\.30!important/);
+  assert.match(css, /@container \(min-width:540px\)[\s\S]*?zoom:\.48!important/);
+});
