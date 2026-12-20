@@ -9046,3 +9046,43 @@ html.sf-in .topo-av-ph { display: inline-block; }
     background:var(--base);
   }
 }
+
+
+/* Mobile back-to-top control — shared by the app and every SiteView page. */
+.sf-voltar-topo {
+  position: fixed;
+  z-index: 999;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  color: #fff;
+  background: #102b43;
+  box-shadow: 0 8px 26px rgba(8,24,39,.24), 0 2px 6px rgba(8,24,39,.16);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s ease, background .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sf-voltar-topo[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.sf-voltar-topo:active { background: #1b405e; transform: scale(.96); }
+.sf-voltar-topo:focus-visible { outline: 3px solid #65b9ff; outline-offset: 3px; }
+.sf-voltar-topo svg { width: 21px; height: 21px; }
+@media (min-width: 761px) {
+  .sf-voltar-topo { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-voltar-topo { transition: none; }
+}
