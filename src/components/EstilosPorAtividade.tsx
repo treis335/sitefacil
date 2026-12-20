@@ -46,86 +46,46 @@ export default function EstilosPorAtividade({
   modelosPorAtividade: Record<string, readonly string[]>;
 }) {
   const [pesquisa, setPesquisa] = useState("");
-  const atividades = useMemo(
-    () => tipos.filter((tipo) => correspondePesquisa(tipo, pesquisa)),
-    [tipos, pesquisa],
-  );
-  const totalModelos = atividades.reduce(
-    (total, tipo) => total + (modelosPorAtividade[tipo.id]?.length ?? 0),
-    0,
-  );
+  const atividades = useMemo(() => tipos.filter((tipo) => correspondePesquisa(tipo, pesquisa)), [tipos, pesquisa]);
+  const totalEstilos = atividades.reduce((total, tipo) => total + (modelosPorAtividade[tipo.id]?.length ?? 0), 0);
 
   return (
     <section className="sec l-escuro modelos-estilos modelos-vitrine" aria-labelledby="modelos-estilos-titulo">
       <div className="wrap">
         <div className="modelos-estilos-intro">
-          <span className="modelos-kicker">{tipos.length} atividades · vários estilos por negócio</span>
+          <span className="modelos-kicker">{tipos.length} atividades · várias direções visuais</span>
           <h2 id="modelos-estilos-titulo">Encontre o visual certo para o seu negócio.</h2>
-          <p>Veja as atividades logo à partida e compare as propostas visuais sem abrir categorias nem revelar listas. Cada negócio tem os seus próprios modelos.</p>
+          <p>Uma primeira impressão de cada negócio. Abra o modelo para explorar todos os estilos disponíveis.</p>
         </div>
-
         <label className="modelos-pesquisa-wrap">
           <span>Pesquisar negócio ou serviço</span>
-          <input
-            className="modelos-pesquisa"
-            type="search"
-            value={pesquisa}
-            onChange={(event) => setPesquisa(event.target.value)}
-            placeholder="Ex.: mecânico, engomadoria, take-away..."
-            aria-label="Pesquisar negócio ou serviço"
-          />
+          <input className="modelos-pesquisa" type="search" value={pesquisa} onChange={(event) => setPesquisa(event.target.value)} placeholder="Ex.: mecânico, engomadoria, take-away..." aria-label="Pesquisar negócio ou serviço" />
         </label>
-
         <p className="modelos-resultados" role="status" aria-live="polite">
-          {atividades.length} {atividades.length === 1 ? "negócio" : "negócios"} · {totalModelos} {totalModelos === 1 ? "modelo" : "modelos"} visíveis
+          {atividades.length} {atividades.length === 1 ? "negócio" : "negócios"} · {totalEstilos} estilos disponíveis
           {pesquisa && <button type="button" onClick={() => setPesquisa("")}>Limpar pesquisa</button>}
         </p>
-
         {atividades.length ? (
           <div className="modelos-negocios-grelha">
             {atividades.map((tipo) => {
-              const estilosDoTipo = estilos.filter((estilo) => modelosPorAtividade[tipo.id]?.includes(estilo.id));
+              const ids = modelosPorAtividade[tipo.id] ?? [];
+              const estiloId = ids[0];
+              const estilo = estilos.find((item) => item.id === estiloId);
+              if (!estilo) return null;
+              const destaque = getModeloDestaque(tipo.id, estilo.id);
               return (
-                <section className="modelos-negocio-bloco" key={tipo.id} id={`negocio-${tipo.id}`} aria-labelledby={`titulo-${tipo.id}`}>
-                  <header className="modelos-negocio-cabecalho">
-                    <div>
-                      <span className="modelos-negocio-supra">WEBSITE PARA</span>
-                      <h3 id={`titulo-${tipo.id}`}>{tipo.nome}</h3>
-                    </div>
-                    <span className="modelos-negocio-contagem">{estilosDoTipo.length} estilos</span>
-                  </header>
-                  <div className="modelos-negocio-estilos">
-                    {estilosDoTipo.map((estilo, index) => {
-                      const destaque = getModeloDestaque(tipo.id, estilo.id);
-                      return (
-                        <Link
-                          key={estilo.id}
-                          href={`/modelo/${tipo.id}?estilo=${estilo.id}`}
-                          className="modelos-estilo-card modelos-estilo-card-compacto"
-                          aria-label={`Ver ${destaque?.nome ?? estilo.nome} para ${tipo.nome}`}
-                        >
-                          <div className="modelos-estilo-preview">
-                            <Miniatura tipoId={tipo.id} estilo={estilo.id} />
-                          </div>
-                          <div className="modelos-estilo-card-copy">
-                            <span className="modelos-estilo-meta">{estilo.nome}</span>
-                            <strong>{destaque?.nome ?? estilo.nome}</strong>
-                            <b>Ver modelo <i aria-hidden="true">↗</i></b>
-                          </div>
-                        </Link>
-                      );
-                    })}
+                <Link key={tipo.id} href={`/modelo/${tipo.id}?estilo=${estilo.id}`} className="modelos-negocio-destaque" aria-label={`Explorar modelos de ${tipo.nome}, exemplo ${destaque?.nome ?? estilo.nome}`}>
+                  <div className="modelos-negocio-preview"><Miniatura tipoId={tipo.id} estilo={estilo.id} /></div>
+                  <div className="modelos-negocio-copy">
+                    <div><span className="modelos-negocio-supra">WEBSITE PARA</span><h3>{tipo.nome}</h3></div>
+                    <div className="modelos-negocio-meta"><span>{destaque?.nome ?? estilo.nome}</span><b>Explorar estilos <i aria-hidden="true">↗</i></b></div>
                   </div>
-                </section>
+                </Link>
               );
             })}
           </div>
         ) : (
-          <div className="modelos-sem-resultados" role="status">
-            <strong>Não encontrámos esse negócio ou serviço.</strong>
-            <p>Experimente outra palavra ou volte a ver todos os negócios.</p>
-            <button type="button" onClick={() => setPesquisa("")}>Ver todos os negócios</button>
-          </div>
+          <div className="modelos-sem-resultados" role="status"><strong>Não encontrámos esse negócio ou serviço.</strong><p>Experimente outra palavra ou volte a ver todos os negócios.</p><button type="button" onClick={() => setPesquisa("")}>Ver todos os negócios</button></div>
         )}
       </div>
     </section>
