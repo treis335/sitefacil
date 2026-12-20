@@ -208,10 +208,10 @@ test("a galeria preserva a composição mobile/tablet fora do breakpoint desktop
 
 test("a galeria desktop mostra o hero e a navegação desktop do website", () => {
   assert.match(css, /@media \(min-width:761px\)[\s\S]*?width:1120px!important/);
-  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-hero,[\s\S]*?display:none!important/);
-  assert.match(css, /data-mobile-thumb="true"\] \.st-hero \{[\s\S]*?display:block!important/);
-  assert.match(css, /data-mobile-thumb="true"\] \.st-topo-in > \.st-nav \{[\s\S]*?display:flex!important/);
-  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-menu \{[\s\S]*?display:none!important/);
+  assert.match(css, /data-desktop-thumb="true"\] \.st-mobile-hero,[\s\S]*?display:none!important/);
+  assert.match(css, /data-desktop-thumb="true"\] \.st-hero \{[\s\S]*?display:block!important/);
+  assert.match(css, /data-desktop-thumb="true"\] \.st-topo-in > \.st-nav \{[\s\S]*?display:flex!important/);
+  assert.match(css, /data-desktop-thumb="true"\] \.st-mobile-menu \{[\s\S]*?display:none!important/);
 });
 
 test("mobile back-to-top is global, accessible and respects reduced motion", () => {
