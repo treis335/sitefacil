@@ -9349,7 +9349,7 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   border-radius:999px;
   background:rgba(255,255,255,.055);
   color:#d5e0eb;
-  font:700 11px/1 inherit;
+  font:inherit; font-size:11px; font-weight:700; line-height:1;
   cursor:pointer;
   transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
 }
