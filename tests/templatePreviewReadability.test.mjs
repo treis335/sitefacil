@@ -42,7 +42,7 @@ test("cada setor recebe uma família de layout e uma sequência de secções pr�
   assert.ok(negocios.includes("export const FAMILIA_TEMPLATE"));
   assert.ok(view.includes("data-familia={familiaTemplate}"));
   assert.ok(view.includes("const ordemPorFamilia"));
-  assert.ok(view.includes("const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate]"));
+  assert.ok(view.includes("const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemSecoes[estilo] ?? ordemPorFamilia[familiaTemplate]"));
   assert.ok(view.includes("ordemAtiva.map((secao) => secoes[secao])"));
   for (const familia of ["tecnico", "servicos", "beleza", "hospitalidade", "portfolio", "imobiliario", "consultoria"]) {
     assert.ok(css.includes(`data-familia="${familia}"`), `Falta composição CSS para ${familia}`);

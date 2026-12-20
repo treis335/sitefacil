@@ -238,7 +238,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     "painter-studio": ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     "direct-edit": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
   };
-  const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate] ?? ordemSecoes[estilo];
+  const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemSecoes[estilo] ?? ordemPorFamilia[familiaTemplate];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
     servicos: { href: "#servicos", key: "nav.servicos", label: vendasDiretas ? "Produtos" : "Serviços" },
     como: { href: "#como", key: "nav.como", label: vendasDiretas ? "Como encomendar" : "Como trabalhamos" },
@@ -273,7 +273,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </header>
 
-      {!mini && !thumb && <section className={`st-mobile-hero st-mobile-hero-${familiaTemplate}${heroUrl ? " st-mobile-hero-has-photo" : ""}`}>
+      {!mini && !thumb && <section className={`st-mobile-hero st-mobile-hero-${familiaTemplate} st-mobile-hero-estilo-${estilo}${heroUrl ? " st-mobile-hero-has-photo" : ""}`}>
         {["beleza", "hospitalidade", "portfolio", "imobiliario"].includes(familiaTemplate) ? (
           <div className="st-mobile-hero-visual st-mobile-hero-visual-cover">
             {heroUrl ? <HeroPhoto src={heroUrl} mobileSrc={heroM} /> : <Cena tipo={tipo.id} />}

@@ -125,6 +125,11 @@ test("serviços e galerias recebem composição mobile por família de negócio"
 });
 
 
+test("a composição das secções e a classe do hero seguem o estilo escolhido", () => {
+  assert.ok(siteView.includes("const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemSecoes[estilo] ?? ordemPorFamilia[familiaTemplate];"));
+  assert.ok(siteView.includes("st-mobile-hero-estilo-${estilo}"));
+});
+
 test("os dez estilos alteram realmente a direção de arte do hero mobile", () => {
   const styles = ["moderno", "elegante", "ousado", "vidro", "minimal", "pop", "editorial", "natureza", "industrial", "luxo"];
   for (const style of styles) {
