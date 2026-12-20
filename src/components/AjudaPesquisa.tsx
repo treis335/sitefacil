@@ -69,10 +69,13 @@ export default function AjudaPesquisa() {
           <div style={{ display: "grid", gap: 12 }}>
             {resultados.guias.map((guia) => (
               <details key={guia.titulo} style={{ border: "1px solid #dce5ec", borderRadius: 15, background: "#fff", overflow: "hidden" }}>
-                <summary style={{ cursor: "pointer", listStylePosition: "outside", padding: "17px 18px", color: "#17334b", fontWeight: 800, lineHeight: 1.45 }}>
-                  <span style={{ display: "block", marginBottom: 5, color: "#a16b2b", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".07em" }}>{guia.categoria}</span>
-                  {guia.titulo}
-                  <span style={{ display: "block", marginTop: 5, color: "#718395", fontSize: 13, fontWeight: 500 }}>{guia.resumo}</span>
+                <summary className="ajuda-expansivel-summary" style={{ cursor: "pointer", listStyle: "none", padding: "17px 18px", color: "#17334b", fontWeight: 800, lineHeight: 1.45 }}>
+                  <span className="ajuda-expansivel-conteudo">
+                    <span style={{ display: "block", marginBottom: 5, color: "#a16b2b", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".07em" }}>{guia.categoria}</span>
+                    <strong style={{ display: "block" }}>{guia.titulo}</strong>
+                    <span style={{ display: "block", marginTop: 5, color: "#718395", fontSize: 13, fontWeight: 500 }}>{guia.resumo}</span>
+                  </span>
+                  <span className="ajuda-expansivel-seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" /></svg></span>
                 </summary>
                 <div style={{ padding: "0 18px 18px", color: "#536a7c", fontSize: 14, lineHeight: 1.75 }}>
                   <ol style={{ margin: "0 0 16px", paddingLeft: 21 }}>
@@ -105,9 +108,12 @@ export default function AjudaPesquisa() {
           <div style={{ display: "grid", gap: 10 }}>
             {resultados.respostas.map((item) => (
               <details key={item.pergunta} style={{ border: "1px solid #e1e8ee", borderRadius: 14, background: "#fff", padding: "0 18px" }}>
-                <summary style={{ cursor: "pointer", listStylePosition: "outside", padding: "18px 0", color: "#17334b", fontWeight: 750, lineHeight: 1.5 }}>
-                  <span style={{ display: "inline-block", marginRight: 9, color: "#b77926", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".06em" }}>{item.categoria}</span>
-                  {item.pergunta}
+                <summary className="ajuda-expansivel-summary" style={{ cursor: "pointer", listStyle: "none", padding: "18px 0", color: "#17334b", fontWeight: 750, lineHeight: 1.5 }}>
+                  <span className="ajuda-expansivel-conteudo">
+                    <span style={{ display: "block", marginBottom: 5, color: "#b77926", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".06em" }}>{item.categoria}</span>
+                    <strong style={{ display: "block" }}>{item.pergunta}</strong>
+                  </span>
+                  <span className="ajuda-expansivel-seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" /></svg></span>
                 </summary>
                 <div style={{ padding: "0 0 18px 18px", color: "#5b7082", fontSize: 14, lineHeight: 1.8 }}>
                   <p style={{ margin: 0 }}>{item.resposta}</p>
