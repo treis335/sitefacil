@@ -9,6 +9,8 @@ const comparador = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8"
 const topo = readFileSync("src/components/Topo.tsx", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
 const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
+const layout = readFileSync("src/app/layout.tsx", "utf8");
+const voltarTopo = readFileSync("src/components/VoltarTopo.tsx", "utf8");
 
 test("a galeria apresenta uma única proposta aleatória por negócio", () => {
   assert.match(page, /dynamic = "force-dynamic"/);
@@ -212,14 +214,11 @@ test("a galeria desktop usa a composição mobile ampliada para tornar o conteú
 });
 
 
-test("mobile back-to-top is global, accessible and respects reduced motion", async () => {
-  const layout = await read("src/app/layout.tsx");
-  const component = await read("src/components/VoltarTopo.tsx");
-  const css = await read("src/app/globals.css");
+test("mobile back-to-top is global, accessible and respects reduced motion", () => {
   assert.match(layout, /<VoltarTopo\s*\/>/);
-  assert.match(component, /window\.addEventListener\("scroll", atualizar, \{ passive: true \}\)/);
-  assert.match(component, /window\.scrollTo\(\{ top: 0, behavior:/);
-  assert.match(component, /aria-label="Voltar ao topo"/);
+  assert.match(voltarTopo, /window\.addEventListener\("scroll", atualizar, \{ passive: true \}\)/);
+  assert.match(voltarTopo, /window\.scrollTo\(\{ top: 0, behavior:/);
+  assert.match(voltarTopo, /aria-label="Voltar ao topo"/);
   assert.match(css, /\.sf-voltar-topo/);
   assert.match(css, /@media \(min-width: 761px\)[\s\S]*?\.sf-voltar-topo \{ display: none; \}/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
