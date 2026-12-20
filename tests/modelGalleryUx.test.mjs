@@ -8,6 +8,7 @@ const negocios = readFileSync("src/lib/negocios.ts", "utf8");
 const comparador = readFileSync("src/components/EstilosPorAtividade.tsx", "utf8");
 const topo = readFileSync("src/components/Topo.tsx", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
+const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
 
 test("a galeria apresenta uma única proposta aleatória por negócio", () => {
   assert.match(page, /dynamic = "force-dynamic"/);
