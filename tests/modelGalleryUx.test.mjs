@@ -210,3 +210,17 @@ test("a galeria desktop usa a composição mobile ampliada para tornar o conteú
   assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-menu \{[\s\S]*?display:block!important/);
   assert.match(css, /data-mobile-thumb="true"\] \.st-topo-in \{[\s\S]*?min-height:68px/);
 });
+
+
+test("mobile back-to-top is global, accessible and respects reduced motion", async () => {
+  const layout = await read("src/app/layout.tsx");
+  const component = await read("src/components/VoltarTopo.tsx");
+  const css = await read("src/app/globals.css");
+  assert.match(layout, /<VoltarTopo\s*\/>/);
+  assert.match(component, /window\.addEventListener\("scroll", atualizar, \{ passive: true \}\)/);
+  assert.match(component, /window\.scrollTo\(\{ top: 0, behavior:/);
+  assert.match(component, /aria-label="Voltar ao topo"/);
+  assert.match(css, /\.sf-voltar-topo/);
+  assert.match(css, /@media \(min-width: 761px\)[\s\S]*?\.sf-voltar-topo \{ display: none; \}/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+});
