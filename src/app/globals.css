@@ -8812,3 +8812,42 @@ html.sf-in .topo-av-ph { display: inline-block; }
     border-radius:12px 12px 4px 4px;
   }
 }
+
+
+/* SITEFÁCIL — galeria em formato de montra: menos cartões, mais website visível. */
+.modelos-vitrine .modelos-negocios-grelha {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:28px;
+}
+.modelos-vitrine .modelos-negocio-preview .mini-thumb {
+  height:clamp(340px,34vw,440px);
+}
+.modelos-vitrine .modelos-negocio-copy {
+  min-height:92px;
+  padding:20px 22px 22px;
+}
+.modelos-vitrine .modelos-negocio-copy h3 {
+  font-size:clamp(21px,2.1vw,26px);
+  letter-spacing:-.035em;
+}
+.modelos-vitrine .modelos-negocio-meta > span {
+  font-size:12px;
+}
+.modelos-vitrine .modelos-negocio-meta b {
+  font-size:13px;
+}
+@media(max-width:760px) {
+  .modelos-vitrine .modelos-negocios-grelha {
+    grid-template-columns:minmax(0,1fr);
+    gap:20px;
+  }
+}
+@media(max-width:600px) {
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb {
+    height:clamp(310px,88vw,390px);
+  }
+  .modelos-vitrine .modelos-negocio-copy {
+    min-height:82px;
+    padding:16px 16px 18px;
+  }
+}
