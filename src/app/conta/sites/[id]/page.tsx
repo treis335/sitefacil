@@ -15,7 +15,7 @@ import DadosTitularDominioForm from "@/components/DadosTitularDominioForm";
 import { fornecedorDominiosSandboxConfigurado } from "@/lib/dominios/openprovider";
 import { dadosTitularCifragemConfigurada } from "@/lib/dominios/dadosTitular";
 import { operacoesCustomerConfiguradas } from "@/lib/dominios/customerOperationStorage";
-import { RENOVACAO, PRECO, DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
+import { DIAS_TOLERANCIA, siteUrl } from "@/lib/config";
 
 export default async function SiteDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pagamento?: string }> }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
@@ -48,7 +48,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
         <div className="pdet-prev">
           <div className="mini mini-grande" aria-hidden><div className="mini-in"><SiteView data={d} demo mini /></div></div>
           {e.pendente
-            ? <div className="linha"><BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${PRECO} €`} pequeno={false} /><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link></div>
+            ? <div className="linha"><BotaoPagar siteId={s.id} modo="pagar" rotulo="Concluir pagamento" pequeno={false} /><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link></div>
             : <div className="linha"><a className="btn btn-sm" href={endereco}>Abrir o site</a><Link className="btn btn-sm btn-sec" href={`/conta/sites/${s.id}/editar`}>Personalizar site</Link><CopiarLink caminho={endereco} /></div>}
         </div>
         <div className="pdet-info">
@@ -63,9 +63,9 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
           {e.pendente
             ? <p className="nota">Este site ainda não está pago, por isso ainda não está online. Pode pagar quando quiser; os seus dados ficam guardados durante 48 horas.</p>
             : <>
-                <p className="nota">Renovação: {RENOVACAO} € por 12 meses, num pagamento único (não é uma subscrição). Se não renovar, o site deixa de estar online.</p>
+                <p className="nota">A renovação é feita por períodos de 12 meses, mediante pagamento único. O valor aplicável é apresentado antes de iniciar o pagamento. Se não renovar, o site deixa de estar online.</p>
                 {e.expirado && <p className="nota" role="status">{Date.now() > new Date(s.renovaEm).getTime() + DIAS_TOLERANCIA * 86400000 ? "O site já não está visível ao público. Renove para o voltar a pôr online." : `O alojamento terminou. O site continua online até ${dataLonga(new Date(new Date(s.renovaEm).getTime() + DIAS_TOLERANCIA * 86400000).toISOString())}.`}</p>}
-                <div className="linha"><BotaoPagar siteId={s.id} modo="renovar" rotulo={`Renovar (${RENOVACAO} €)`} secundario={!e.brevemente && !e.expirado} /></div>
+                <div className="linha"><BotaoPagar siteId={s.id} modo="renovar" rotulo="Renovar por 12 meses" secundario={!e.brevemente && !e.expirado} /></div>
               </>}
         </div>
       </div>
