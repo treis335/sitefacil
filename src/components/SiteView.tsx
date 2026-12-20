@@ -238,7 +238,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     "painter-studio": ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     "direct-edit": ["servicos", "galeria", "sobre", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
   };
-  const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemSecoes[estilo] ?? ordemPorFamilia[familiaTemplate];
+  const ordemAtiva = ordemSecoes[estilo] ?? ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate];
   const navConfig: Record<string, { href: string; key: string; label: string }> = {
     servicos: { href: "#servicos", key: "nav.servicos", label: vendasDiretas ? "Produtos" : "Serviços" },
     como: { href: "#como", key: "nav.como", label: vendasDiretas ? "Como encomendar" : "Como trabalhamos" },
