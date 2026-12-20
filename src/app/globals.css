@@ -9446,3 +9446,56 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
     .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.44!important; }
   }
 }
+
+
+/* Desktop gallery preview — render a real, fully composed desktop website inside the landscape frame. */
+@media (min-width:761px) {
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb {
+    display:block;
+    position:relative;
+    height:clamp(230px,19vw,290px);
+    min-height:230px;
+    overflow:hidden;
+    background:#fff;
+    contain:paint;
+  }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in {
+    display:block;
+    width:1120px!important;
+    min-width:1120px!important;
+    max-width:1120px!important;
+    zoom:.34!important;
+    transform:none!important;
+    transform-origin:top left;
+    margin:0;
+  }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in > .site[data-thumb="true"] {
+    display:block!important;
+    width:1120px!important;
+    min-width:1120px!important;
+    max-width:1120px!important;
+    min-height:0!important;
+    overflow:hidden;
+  }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .site[data-mobile-thumb="true"] .st-mobile-hero,
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .site[data-mobile-thumb="true"] .st-mobile-menu {
+    display:none!important;
+  }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .site[data-mobile-thumb="true"] .st-hero {
+    display:block!important;
+    min-height:0!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .site[data-mobile-thumb="true"] .st-topo-in > .st-nav {
+    display:flex!important;
+  }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .site[data-mobile-thumb="true"] .st-hero-in {
+    display:grid!important;
+  }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb.mini-loading::before,
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb.mini-loading::after {
+    content:none;
+    display:none;
+  }
+}
