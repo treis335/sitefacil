@@ -61,3 +61,14 @@ test("blocos expansíveis do centro de ajuda mostram seta e estado aberto", () =
   assert.match(css, /details\[open\] > \.ajuda-expansivel-summary \.ajuda-expansivel-seta svg\s*\{\s*transform: rotate\(180deg\)/);
   assert.match(css, /\.ajuda-expansivel-summary:focus-visible/);
 });
+
+
+test("filtros de categoria do centro de ajuda são acessíveis e percorríveis em mobile", () => {
+  assert.ok(component.includes('className="ajuda-categorias" role="group" aria-label="Filtrar por categoria"'));
+  assert.ok(component.includes('className="ajuda-categoria"'));
+  assert.ok(component.includes('aria-pressed={ativo}'));
+  assert.match(css, /\.ajuda-categorias\s*\{[^}]*display:flex/s);
+  assert.match(css, /@media\(max-width:719px\)\s*\{\s*\.ajuda-categorias\s*\{[^}]*flex-wrap:nowrap/s);
+  assert.match(css, /\.ajuda-categoria\[aria-pressed="true"\]/);
+  assert.match(css, /\.ajuda-categoria:focus-visible/);
+});
