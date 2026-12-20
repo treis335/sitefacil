@@ -4,6 +4,7 @@ import { getTipo, getEstilo, ESTILOS, MODELOS_RECOMENDADOS } from "@/lib/negocio
 
 import SiteView from "@/components/SiteView";
 import DispositivoToggle from "@/components/DispositivoToggle";
+import PartilharModelo from "@/components/PartilharModelo";
 
 export default async function Modelo({ params, searchParams }: { params: Promise<{ tipo: string }>; searchParams: Promise<{ estilo?: string }> }) {
   const [{ tipo }, query] = await Promise.all([params, searchParams]);
@@ -27,6 +28,7 @@ export default async function Modelo({ params, searchParams }: { params: Promise
             </nav>
           </div>
           <div className="linha">
+            <PartilharModelo negocio={t.nome} />
             <Link href="/modelos" className="btn btn-sec">Modelos</Link>
             <Link href={`/comprar/${t.id}?estilo=${estilo}`} className="btn">Quero este site</Link>
           </div>
