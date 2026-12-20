@@ -8124,7 +8124,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 /* Independent mobile art direction: dedicated hero composition, not a shrunken desktop layout. */
 .site .st-mobile-hero { display:none; }
 @media (max-width:719px) {
-  .site .st-hero { display:none !important; }
+  .site:not([data-thumb="true"]) .st-hero { display:none !important; }
   .site .st-mobile-hero {
     display:flex;
     flex-direction:column;
