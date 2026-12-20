@@ -77,7 +77,7 @@ test("a barra fixa respeita a safe area sem duplicar o espaço inferior", () => 
 test("o cabeçalho mobile usa um menu real e elimina a falsa faixa de âncoras", () => {
   assert.match(siteView, /<details className="st-mobile-menu">/);
   assert.match(siteView, /<summary aria-label="Abrir ou fechar navegação"/);
-  assert.doesNotMatch(siteView, /onClick=\\{fecharMenu\\}/);
+  assert.doesNotMatch(siteView, /onClick/);
   assert.doesNotMatch(siteView, /MouseEvent<HTMLAnchorElement>/);
   assert.match(siteView, /st-mobile-menu-panel/);
   assert.match(siteView, /navItens\.map/);
