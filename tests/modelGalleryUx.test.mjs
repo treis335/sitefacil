@@ -65,7 +65,7 @@ test("os cartões mantêm hierarquia, identificação do estilo e pré-visualiza
   assert.match(css, /\.modelos-estilo-card-compacto \.mini-thumb/);
 });
 
-test("a vitrine expõe todos os estilos em grelha, incluindo em mobile, sem carrossel", () => {
+test("a vitrine expõe quatro estilos em grelha 2×2 no mobile sem carrossel", () => {
   const start = css.lastIndexOf("/* Galeria mobile: os quatro estilos ficam visíveis");
   const visual = css.slice(start);
   assert.ok(visual.length > 1800);
@@ -77,7 +77,12 @@ test("a vitrine expõe todos os estilos em grelha, incluindo em mobile, sem carr
   assert.doesNotMatch(visual, /overflow-x: auto/);
   assert.match(visual, /scroll-snap-type: none/);
   assert.match(visual, /prefers-reduced-motion: reduce/);
-  assert.match(visual, /zoom: \.14 !important/);
+  const previews = css.slice(css.lastIndexOf("/* Galeria — renderizar o template à escala natural"));
+  assert.match(previews, /width: 100% !important/);
+  assert.match(previews, /zoom: 1 !important/);
+  assert.doesNotMatch(previews, /zoom: \.14/);
+  assert.match(previews, /st-sec-servicos/);
+  assert.match(previews, /st-hero-arte/);
 });
 
 
