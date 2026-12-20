@@ -197,3 +197,12 @@ test("a galeria desktop apresenta uma montra ampla do website real", () => {
   assert.match(css, /@media \(min-width:481px\)[\s\S]*?width:1120px!important[\s\S]*?zoom:\.30!important/);
   assert.match(css, /@container \(min-width:540px\)[\s\S]*?zoom:\.48!important/);
 });
+
+
+test("a galeria desktop usa a composição mobile ampliada para tornar o conteúdo legível", () => {
+  assert.match(css, /@media \(min-width:761px\)[\s\S]*?height:760px/);
+  assert.match(css, /@media \(min-width:761px\)[\s\S]*?width:390px!important[\s\S]*?zoom:1\.32!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-hero \{[\s\S]*?display:flex!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-menu \{[\s\S]*?display:block!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-topo-in \{[\s\S]*?min-height:68px/);
+});
