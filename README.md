@@ -314,7 +314,7 @@ A workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa no Git
 6. `npm run test:domains`.
 7. `npm run build`.
 
-A CI é acionada em pull requests dirigidos a `main) e em pushes para as branches configuradas no workflow.
+A CI é acionada em pull requests dirigidos a `main` e em pushes para as branches configuradas no workflow.
 
 A configuração `vercel.json` permite deployments automáticos da branch `main` e desativa deployments automáticos das restantes branches. Não assumir que uma branch de trabalho tem preview Vercel.
 
