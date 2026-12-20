@@ -29,7 +29,7 @@ export const AJUDA_FAQ: AjudaFaq[] = [
   {
     categoria: "Preços e pagamentos",
     pergunta: "Quanto custa criar um site?",
-    resposta: "O preço apresentado atualmente é 99 € e inclui o primeiro ano de alojamento. A renovação, a partir do segundo ano, custa 60 € por ano.",
+    resposta: "O valor pode depender das condições comerciais aplicáveis ao seu pedido. Antes de confirmar a compra, o resumo apresenta o preço inicial, a renovação anual e eventuais suplementos de domínio. Confirme esses valores no resumo do pedido, que prevalece sobre qualquer informação genérica nesta página.",
   },
   {
     categoria: "Preços e pagamentos",

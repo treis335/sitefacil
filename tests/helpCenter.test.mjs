@@ -28,6 +28,12 @@ test("respostas de ajuda ligam às áreas internas e nunca à documentação ext
   assert.ok(sitemap.includes('${SITE_URL}/ajuda'));
 });
 
+test("a ajuda não publica preços comerciais desatualizados ou não aprovados", () => {
+  assert.ok(faq.includes("preço inicial, a renovação anual e eventuais suplementos de domínio"));
+  assert.ok(!faq.includes("99 € e inclui o primeiro ano"));
+  assert.ok(!faq.includes("60 € por ano"));
+});
+
 test("centro de ajuda inclui metadados e FAQ estruturada", () => {
   for (const value of ["title: \"Centro de ajuda", "canonical: \"/ajuda\"", '"@type": "FAQPage"', '"@type": "Question"', "application/ld+json"]) {
     assert.ok(page.includes(value), "Falta metadado/schema: " + value);
