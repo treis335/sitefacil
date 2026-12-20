@@ -171,15 +171,15 @@ test("as miniaturas desktop usam um canvas de website largo e escala adaptada ao
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?container-type:inline-size/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?width:1120px!important/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?zoom:\.32!important/);
-  assert.match(css, /@container \(min-width:390px\)[\s\S]*?zoom:\.34!important/);
-  assert.match(css, /@container \(min-width:510px\)[\s\S]*?zoom:\.45!important/);
+  assert.match(css, /@container \(min-width:500px\)[\s\S]*?zoom:\.52!important/);
+  assert.match(css, /@container \(min-width:640px\)[\s\S]*?zoom:\.60!important/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-destaque \{[\s\S]*?box-shadow:/);
 });
 
-test("a galeria desktop usa cartões compactos em três ou duas colunas sem tocar no mobile", () => {
-  assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media \(min-width:761px\) and \(max-width:1199px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /height:clamp\(235px,18vw,275px\)/);
+test("a galeria desktop usa cartões largos em duas ou três colunas sem tocar no mobile", () => {
+  assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media \(min-width:1700px\)[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /height:clamp\(285px,25vw,350px\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)/);
 });
@@ -200,7 +200,7 @@ test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir 
 test("a galeria preserva o preview intermédio em tablets", () => {
   assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)[\s\S]*?height:clamp\(460px,36vw,520px\)/);
   assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)[\s\S]*?width:1120px!important[\s\S]*?zoom:\.30!important/);
-  assert.match(css, /@container \(min-width:540px\)[\s\S]*?zoom:\.48!important/);
+  assert.match(css, /@container \(min-width:570px\)[\s\S]*?zoom:\.56!important/);
 });
 
 test("a galeria desktop mostra o hero e a navegação desktop do website", () => {
@@ -262,12 +262,12 @@ test("o redesign desktop fica isolado a partir dos 761px", () => {
   const desktopEnd = css.indexOf("/* Mobile back-to-top control", desktopStart);
   const desktopRefresh = css.slice(desktopStart, desktopEnd);
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
-  assert.match(desktopRefresh, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(desktopRefresh, /height:clamp\(235px,18vw,275px\)/);
+  assert.match(desktopRefresh, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(desktopRefresh, /height:clamp\(285px,25vw,350px\)/);
   assert.match(desktopRefresh, /width:1120px!important/);
   assert.match(desktopRefresh, /st-mobile-hero,[\s\S]*?display:none!important/);
   assert.match(desktopRefresh, /st-hero \{[\s\S]*?display:block!important/);
-  assert.match(desktopRefresh, /@media \(min-width:761px\) and \(max-width:1199px\)/);
+  assert.match(desktopRefresh, /@media \(min-width:1700px\)/);
   assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
 });
 
@@ -278,7 +278,7 @@ test("miniaturas montam imediatamente em desktop e preservam lazy loading em mob
   assert.match(lazy, /new IntersectionObserver/);
   const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — pré-visualização real"));
   assert.match(desktopRefresh, /width:1120px!important/);
-  assert.match(desktopRefresh, /zoom:\.32!important/);
+  assert.match(desktopRefresh, /zoom:\.48!important/);
   assert.match(desktopRefresh, /st-mobile-hero/);
   assert.match(desktopRefresh, /st-hero/);
 });
