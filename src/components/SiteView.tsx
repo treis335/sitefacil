@@ -1,6 +1,7 @@
 // Template ÚNICO de todos os sites. Cor, textos, ilustração e passos vêm do tipo de negócio.
 import { CHAVE_COR, corSegura, corValida } from "@/lib/cor";
 import type { SiteData } from "@/lib/types";
+import type { MouseEvent } from "react";
 import { getTipo, getEstilo, getModeloDestaque, NEGOCIOS, VANTAGENS, PASSOS, CHAMADA, FAMILIA_TEMPLATE } from "@/lib/negocios";
 import { fotosDe } from "@/lib/fotos";
 import { MARCA } from "@/lib/config";
@@ -247,6 +248,10 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
     contacto: { href: "#contacto", key: "nav.contacto", label: "Contacto" },
   };
   const navItens = ordemAtiva.filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
+  const fecharMenu = (event: MouseEvent<HTMLAnchorElement>) => {
+    const menu = event.currentTarget.closest("details");
+    if (menu) menu.open = false;
+  };
   return (
     <div id="topo" className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
@@ -259,12 +264,12 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <A t={thumb || demo} className="st-btn st-btn-peq st-topo-ligar" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
           {!mini && !thumb && (
             <details className="st-mobile-menu">
-              <summary aria-label="Abrir navegação" title="Menu">
+              <summary aria-label="Abrir ou fechar navegação" title="Menu">
                 <span /><span /><span />
               </summary>
               <div className="st-mobile-menu-panel">
                 <nav aria-label="Navegação do website">
-                  {navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} className="st-mobile-menu-link" href={L(item.href)}>{T(item.key, item.label)}<span aria-hidden="true">↗</span></A>; })}
+                  {navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} className="st-mobile-menu-link" href={L(item.href)} onClick={fecharMenu}>{T(item.key, item.label)}<span aria-hidden="true">↗</span></A>; })}
                 </nav>
                 <A t={thumb || demo} className="st-btn st-mobile-menu-cta" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar agora")}</A>
               </div>
