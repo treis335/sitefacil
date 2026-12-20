@@ -143,7 +143,7 @@ for (const id of framedHeroStyles) {
 }
 
 if (!siteView.includes('<details className="st-mobile-menu">') ||
-    !siteView.includes('<summary aria-label="Abrir navegação"') ||
+    !siteView.includes('<summary aria-label="Abrir ou fechar navegação"') ||
     !siteView.includes('aria-label="Navegação do website"') ||
     siteView.includes('className="st-nav-mobile"')) {
   throw new Error("O cabeçalho mobile deve usar um menu acessível, sem a antiga faixa de âncoras.");
