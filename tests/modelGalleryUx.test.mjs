@@ -234,3 +234,13 @@ test("as miniaturas adiam a montagem do website até se aproximarem do viewport"
   assert.match(miniLazy, /rootMargin: "300px"/);
   assert.match(miniLazy, /io\.disconnect\(\)/);
 });
+
+
+test("as miniaturas mostram um placeholder estável e acessível enquanto o preview carrega", () => {
+  const miniLazy = readFileSync("src/components/MiniLazy.tsx", "utf8");
+  assert.match(miniLazy, /mini-loading/);
+  assert.match(miniLazy, /aria-busy=\{!ligada\}/);
+  assert.match(css, /\.mini-thumb\.mini-loading::after/);
+  assert.match(css, /sf-preview-shimmer/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?mini-loading::before \{ animation:none/);
+});
