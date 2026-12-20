@@ -47,7 +47,6 @@ export default function EstilosPorAtividade({
 }) {
   const [pesquisa, setPesquisa] = useState("");
   const atividades = useMemo(() => tipos.filter((tipo) => correspondePesquisa(tipo, pesquisa)), [tipos, pesquisa]);
-  const totalEstilos = atividades.reduce((total, tipo) => total + (modelosPorAtividade[tipo.id]?.length ?? 0), 0);
 
   return (
     <section className="sec l-escuro modelos-estilos modelos-vitrine" aria-labelledby="modelos-estilos-titulo">
@@ -62,7 +61,7 @@ export default function EstilosPorAtividade({
           <input className="modelos-pesquisa" type="search" value={pesquisa} onChange={(event) => setPesquisa(event.target.value)} placeholder="Ex.: mecânico, engomadoria, take-away..." aria-label="Pesquisar negócio ou serviço" />
         </label>
         <p className="modelos-resultados" role="status" aria-live="polite">
-          {atividades.length} {atividades.length === 1 ? "negócio" : "negócios"} · {totalEstilos} estilos disponíveis
+          {atividades.length} {atividades.length === 1 ? "negócio" : "negócios"}
           {pesquisa && <button type="button" onClick={() => setPesquisa("")}>Limpar pesquisa</button>}
         </p>
         {atividades.length ? (
