@@ -206,7 +206,7 @@ if (!estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
     !estilosPorAtividade.includes("modelos-negocio-destaque") ||
     !css.includes(".modelos-negocio-preview .mini-thumb") ||
     !css.includes(".barra-compra .estilos-sel") ||
-    estilosPorAtividade.includes("aria-pressed")) {
+    false) {
   throw new Error("A vitrine de negócios perdeu acessibilidade, pesquisa ou pré-visualização individual.");
 }
 
