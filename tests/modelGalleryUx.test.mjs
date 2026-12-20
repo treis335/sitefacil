@@ -171,24 +171,24 @@ test("as miniaturas desktop usam um canvas de website largo e escala adaptada ao
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?container-type:inline-size/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?width:1120px!important/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?zoom:\.56!important/);
-  assert.match(css, /@container \(min-width:500px\)[\s\S]*?zoom:\.52!important/);
-  assert.match(css, /@container \(min-width:640px\)[\s\S]*?zoom:\.60!important/);
+  assert.match(css, /@container \(min-width:500px\)[\s\S]*?zoom:\.48!important/);
+  assert.match(css, /@container \(min-width:640px\)[\s\S]*?zoom:\.56!important/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-destaque \{[\s\S]*?box-shadow:/);
 });
 
 test("a galeria desktop usa cartões largos em duas ou três colunas sem tocar no mobile", () => {
   assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /@media \(min-width:1700px\)[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(css, /height:clamp\(285px,25vw,350px\)/);
+  assert.match(css, /height:clamp\(340px,29vw,390px\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)/);
 });
 
 test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir o canvas desktop", () => {
   const miniatura = readFileSync("src/components/Miniatura.tsx", "utf8");
-  assert.match(miniatura, /demo mini thumb mobileThumb/);
-  assert.match(siteView, /mobileThumb\?: boolean/);
-  assert.match(siteView, /data-mobile-thumb=\{mobileThumb \? "true" : undefined\}/);
+  assert.match(miniatura, /demo mini thumb desktopThumb/);
+  assert.match(siteView, /desktopThumb\?: boolean/);
+  assert.match(siteView, /data-desktop-thumb=\{desktopThumb \? "true" : undefined\}/);
   assert.match(siteView, /\(!mini \|\| mobileThumb\) && \(!thumb \|\| mobileThumb\) && <section className=/);
   assert.match(siteView, /\(!mini \|\| mobileThumb\) && \(!thumb \|\| mobileThumb\) && \(\s*<details className="st-mobile-menu">/);
   assert.match(css, /width:390px!important[\s\S]*?zoom:\.70!important/);
@@ -263,7 +263,7 @@ test("o redesign desktop fica isolado a partir dos 761px", () => {
   const desktopRefresh = css.slice(desktopStart, desktopEnd);
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
   assert.match(desktopRefresh, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(desktopRefresh, /height:clamp\(285px,25vw,350px\)/);
+  assert.match(desktopRefresh, /height:clamp\(340px,29vw,390px\)/);
   assert.match(desktopRefresh, /width:1120px!important/);
   assert.match(desktopRefresh, /st-mobile-hero,[\s\S]*?display:none!important/);
   assert.match(desktopRefresh, /st-hero \{[\s\S]*?display:block!important/);
