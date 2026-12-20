@@ -40,7 +40,7 @@ test("a pesquisa filtra negócios por nome, sinónimos e serviços", () => {
   assert.match(page, /termos: servicos/);
 });
 
-test("a curadoria cobre os 17 negócios com três estilos por negócio", () => {
+test("a curadoria cobre os 17 negócios com quatro estilos por negócio", () => {
   const start = negocios.indexOf("export const MODELOS_RECOMENDADOS");
   const end = negocios.indexOf("\n};", start);
   const mapping = negocios.slice(start, end);
@@ -49,32 +49,39 @@ test("a curadoria cobre os 17 negócios com três estilos por negócio", () => {
   let total = 0;
   for (const [, , styles] of entries) {
     const selected = [...styles.matchAll(/"[^"]+"/g)];
-    assert.equal(selected.length, 3);
+    assert.equal(selected.length, 4);
     total += selected.length;
   }
-  assert.equal(total, 51);
+  assert.equal(total, 68);
+  assert.match(negocios, /barbearia: \["luxo", "industrial", "moderno", "ousado"\]/);
 });
 
 test("os cartões mantêm hierarquia, identificação do estilo e pré-visualização", () => {
   assert.match(comparador, /modelos-estilo-card-copy/);
   assert.match(comparador, /modelos-estilo-meta/);
-  assert.match(comparador, /Pré-visualização/);
+  assert.doesNotMatch(comparador, /cart-browser-bar/);
   assert.ok(comparador.includes("aria-label={`Ver "));
   assert.match(css, /\.modelos-estilo-preview \.cart-browser-bar/);
   assert.match(css, /\.modelos-estilo-card-compacto \.mini-thumb/);
 });
 
-test("a vitrine mantém três estilos lado a lado e adapta a apresentação a mobile", () => {
-  const start = css.lastIndexOf("/* Vitrine: negócios e respetivos estilos sempre visíveis");
+test("a vitrine expõe todos os estilos em grelha, incluindo em mobile, sem carrossel", () => {
+  const start = css.lastIndexOf("/* Galeria mobile: os quatro estilos ficam visíveis");
   const visual = css.slice(start);
-  assert.ok(visual.length > 2500);
-  assert.match(visual, /\.modelos-negocios-grelha/);
-  assert.match(visual, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(visual, /@media\(max-width:900px\)/);
-  assert.match(visual, /@media\(max-width:480px\)/);
-  assert.match(visual, /overflow-x:auto/);
-  assert.match(visual, /scroll-snap-type:x mandatory/);
-  assert.ok(visual.includes("flex:0 0 min(43vw,168px)"));
-  assert.match(visual, /prefers-reduced-motion:reduce/);
-  assert.match(visual, /zoom:1!important/);
+  assert.ok(visual.length > 1800);
+  assert.match(visual, /\.modelos-negocio-estilos/);
+  assert.match(visual, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(visual, /@media \(max-width: 900px\)/);
+  assert.match(visual, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(visual, /overflow: visible/);
+  assert.doesNotMatch(visual, /overflow-x: auto/);
+  assert.match(visual, /scroll-snap-type: none/);
+  assert.match(visual, /prefers-reduced-motion: reduce/);
+  assert.match(visual, /zoom: \.14 !important/);
+});
+
+
+test("o modelo de destaque de pintor mantém o estilo presente na curadoria", () => {
+  assert.match(negocios, /pintor: \["editorial", "elegante", "moderno", "minimal"\]/);
+  assert.match(negocios, /pintor: \{\s*estilo: "minimal"/);
 });

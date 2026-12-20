@@ -166,8 +166,8 @@ const curatedUnknownStyles = curatedEntries.flatMap(([, , styles]) =>
 if (curatedUnknownStyles.length) {
   throw new Error(`A curadoria referencia estilos inexistentes: ${[...new Set(curatedUnknownStyles)].join(", ")}.`);
 }
-if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length !== 3)) {
-  throw new Error("A curadoria deve definir exatamente três modelos para cada atividade.");
+if (curatedEntries.length !== businessIds.length || curatedEntries.some(([, , styles]) => [...styles.matchAll(/"[^"]+"/g)].length !== 4)) {
+  throw new Error("A curadoria deve definir exatamente quatro modelos para cada atividade.");
 }
 if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
     !modelosPage.includes("NEGOCIOS.map") ||
@@ -179,8 +179,8 @@ if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
     modelosPage.includes("<GaleriaFiltro")) {
   throw new Error("A galeria deve agrupar cada atividade uma única vez e apresentar os estilos dentro da atividade.");
 }
-if (curatedCount > 60 || curatedCount < 50) {
-  throw new Error(`A galeria curada deve conter entre 50 e 60 modelos; encontrados: ${curatedCount}.`);
+if (curatedCount !== 68) {
+  throw new Error(`A galeria curada deve conter 68 modelos; encontrados: ${curatedCount}.`);
 }
 const totalTemplateCombinations = curatedCount;
 
@@ -362,7 +362,7 @@ if (!siteView.includes('<nav className="st-nav-mobile"')) {
 
 const professionalPresentationChecks = [
   [modelosPage.includes("<EstilosPorAtividade") && estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Galeria agrupada sem pré-visualizações de estilos."],
-  [estilosPorAtividade.includes('className="cart-browser-bar"'), "Pré-visualizações dos estilos sem moldura de browser."],
+  [!estilosPorAtividade.includes('className="cart-browser-bar"'), "A galeria ainda apresenta molduras artificiais de browser nos estilos."],
   [estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Comparador de estilos sem moldura de browser."],
   [css.includes(".site .st-hero.st-com-foto > .st-foto.st-kb"), "Fotografia de hero sem composição mobile dedicada."],
   [css.includes("object-position: center 45%"), "Enquadramento mobile das fotografias de hero em falta."],

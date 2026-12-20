@@ -105,7 +105,6 @@ export default function EstilosPorAtividade({
                           aria-label={`Ver ${destaque?.nome ?? estilo.nome} para ${tipo.nome}`}
                         >
                           <div className="modelos-estilo-preview">
-                            <div className="cart-browser-bar" aria-hidden="true"><i /><i /><i /><span>Pré-visualização</span></div>
                             <Miniatura tipoId={tipo.id} estilo={estilo.id} />
                           </div>
                           <div className="modelos-estilo-card-copy">
