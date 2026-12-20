@@ -108,3 +108,15 @@ test("as famílias de negócio têm direção de arte mobile distinta", () => {
   assert.match(css, /\.st-mobile-hero-portfolio \{ background:#111/);
   assert.match(css, /\.st-mobile-hero-consultoria \{ background:#f5f0e8/);
 });
+
+
+test("serviços e galerias recebem composição mobile por família de negócio", () => {
+  assert.match(siteView, /st-serv-familia-\$\{familiaTemplate\}/);
+  assert.match(siteView, /st-gal-familia-\$\{familiaTemplate\}/);
+  for (const family of ["tecnico", "hospitalidade", "beleza", "portfolio", "imobiliario", "consultoria", "servicos"]) {
+    assert.ok(css.includes(`.site .st-serv-familia-${family}`), `falta layout de serviços mobile para ${family}`);
+  }
+  assert.match(css, /\.site \.st-gal \.st-gi:first-child/);
+  assert.match(css, /\.site \.st-gal-familia-hospitalidade/);
+  assert.match(css, /\.site \.st-gal-familia-portfolio/);
+});
