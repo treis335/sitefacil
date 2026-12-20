@@ -94,7 +94,7 @@ test("o modelo de destaque de pintor mantém o estilo presente na curadoria", ()
 
 test("as miniaturas mostram secções reais do modelo e não apenas o hero vazio", () => {
   const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
-  assert.match(siteView, /thumb \? <>\{secoes\.servicos\}\{secoes\.vantagens\}<\>/);
+  assert.ok(siteView.includes("{thumb ? <>{secoes.servicos}{secoes.vantagens}</> : ordemAtiva.map((secao) => secoes[secao])}"));
   assert.match(css, /mini-thumb \.site\[data-thumb="true"\] \.st-sec-servicos/);
   assert.match(css, /mini-thumb \.site\[data-thumb="true"\] \.st-serv/);
 });
