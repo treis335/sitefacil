@@ -8873,139 +8873,50 @@ html.sf-in .topo-av-ph { display: inline-block; }
 }
 
 
-/* Galeria desktop — montra editorial com previews reais, largos e legíveis.
-   Em mobile/tablet mantêm-se os previews mobile originais. */
+/* Galeria desktop — montra panorâmica / cartões editoriais em grelha. Mobile/tablet mantém a composição existente. */
 @media (min-width:761px) {
-  .modelos-vitrine .wrap {
-    width:min(100% - 64px, 1360px);
-    max-width:1360px;
-  }
-  .modelos-vitrine .modelos-negocios-grelha {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:30px;
-  }
-  .modelos-vitrine .modelos-negocio-destaque {
-    display:block;
-    overflow:hidden;
-    border:1px solid #e8edf2;
-    border-radius:22px;
-    background:#fff;
-    box-shadow:0 12px 34px rgba(17,34,54,.075);
-    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
-  }
-  .modelos-vitrine .modelos-negocio-destaque:hover {
-    transform:translateY(-5px);
-    border-color:#cbd5e1;
-    box-shadow:0 22px 48px rgba(17,34,54,.14);
-  }
-  .modelos-vitrine .modelos-negocio-preview {
-    padding:14px 14px 0;
-    background:#f3f5f7;
-  }
-  .modelos-vitrine .modelos-negocio-preview .mini-thumb {
-    position:relative;
-    display:block;
-    width:100%;
-    height:clamp(340px,29vw,390px);
-    min-height:340px;
-    overflow:hidden;
-    border:1px solid rgba(15,35,58,.09);
-    border-radius:13px 13px 5px 5px;
-    background:#fff;
-    contain:paint;
-    container-type:inline-size;
-  }
-  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in {
-    position:absolute;
-    inset:0 auto auto 0;
-    display:block;
-    width:1120px!important;
-    min-width:1120px!important;
-    max-width:1120px!important;
-    margin:0;
-    zoom:.52!important;
-    transform:none!important;
-    transform-origin:top left;
-  }
-  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in > .site[data-thumb="true"] {
-    display:block!important;
-    width:1120px!important;
-    min-width:1120px!important;
-    max-width:1120px!important;
-    min-height:0!important;
-    overflow:hidden;
-  }
-  /* O componente fornece as duas composições; desktop mostra apenas o hero desktop. */
+  .modelos-vitrine .wrap { width:min(100% - 64px,1440px); max-width:1440px; }
+  .modelos-vitrine .modelos-negocios-grelha { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:28px; }
+  .modelos-vitrine .modelos-negocio-destaque { display:flex; min-width:0; flex-direction:column; overflow:hidden; border:1px solid rgba(222,231,239,.14); border-radius:18px; background:#101a27; box-shadow:0 12px 32px rgba(0,0,0,.18); transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+  .modelos-vitrine .modelos-negocio-destaque:hover { transform:translateY(-4px); border-color:rgba(255,194,26,.48); box-shadow:0 22px 48px rgba(0,0,0,.28); }
+  .modelos-vitrine .modelos-negocio-preview { min-width:0; padding:0; overflow:hidden; background:#fff; }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb { position:relative; display:block; width:100%; height:clamp(300px,27vw,390px); min-height:300px; overflow:hidden; border:0; border-radius:0; background:#fff; contain:paint; container-type:inline-size; }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { position:absolute; inset:0 auto auto 0; display:block; width:1120px!important; min-width:1120px!important; max-width:1120px!important; margin:0; zoom:calc(100cqw / 1120px)!important; transform:none!important; transform-origin:top left; }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in > .site[data-thumb="true"] { display:block!important; width:1120px!important; min-width:1120px!important; max-width:1120px!important; min-height:0!important; overflow:hidden; }
   .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-mobile-hero,
-  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-mobile-menu {
-    display:none!important;
-  }
-  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero {
-    display:block!important;
-    min-height:0!important;
-    visibility:visible!important;
-    opacity:1!important;
-  }
-  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-topo {
-    position:relative!important;
-  }
-  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-topo-in {
-    width:100%!important;
-    min-height:68px;
-  }
-  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-topo-in > .st-nav {
-    display:flex!important;
-  }
-  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-in {
-    display:grid!important;
-  }
-  .modelos-vitrine .modelos-negocio-copy {
-    display:flex;
-    min-height:92px;
-    align-items:center;
-    justify-content:space-between;
-    gap:18px;
-    padding:19px 22px 20px;
-  }
-  .modelos-vitrine .modelos-negocio-copy h3 {
-    margin:3px 0 0;
-    font-size:clamp(20px,1.55vw,24px);
-  }
-  .modelos-vitrine .modelos-negocio-meta {
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    justify-content:flex-end;
-    gap:9px;
-  }
-  .modelos-vitrine .modelos-negocio-meta b {
-    white-space:nowrap;
-  }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-mobile-menu { display:none!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero { display:block!important; min-height:0!important; visibility:visible!important; opacity:1!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-topo { position:relative!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-topo-in { width:100%!important; min-height:68px; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-topo-in > .st-nav { display:flex!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-in { display:grid!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-arte-foto { width:100%!important; max-width:none!important; min-width:0!important; min-height:240px; aspect-ratio:1.16; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-arte-foto .st-hero-picture,
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-arte-foto .st-hero-image { width:100%!important; height:100%!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-in { grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important; align-items:center!important; gap:clamp(28px,4cqw,52px)!important; padding:clamp(42px,4.6cqw,58px) 48px 60px!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero h1 { max-width:12ch!important; margin-bottom:14px!important; font-size:clamp(48px,6cqw,72px)!important; line-height:.98!important; letter-spacing:-.045em!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero p { display:block!important; max-width:48ch!important; margin:0 0 18px!important; overflow:visible!important; font-size:clamp(17px,1.8cqw,20px)!important; line-height:1.5!important; -webkit-line-clamp:unset!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-chip { margin-bottom:12px!important; padding:7px 12px!important; font-size:13px!important; }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero .st-botoes .st-btn { min-height:42px!important; padding:10px 15px!important; font-size:14px!important; }
+  .modelos-vitrine .modelos-negocio-copy { display:flex; min-width:0; min-height:104px; flex-direction:row; align-items:center; justify-content:space-between; gap:18px; padding:20px 24px; color:#fff; background:linear-gradient(110deg,#152438 0%,#101a27 100%); }
+  .modelos-vitrine .modelos-negocio-copy > div:first-child { min-width:0; }
+  .modelos-vitrine .modelos-negocio-supra { color:#9fb3c7; font-size:10px; font-weight:800; letter-spacing:.15em; }
+  .modelos-vitrine .modelos-negocio-copy h3 { margin:6px 0 0; color:#fff; font-size:clamp(22px,1.9vw,28px); line-height:1.08; }
+  .modelos-vitrine .modelos-negocio-meta { display:flex; flex:0 0 auto; align-items:center; gap:16px; color:#c2ceda; }
+  .modelos-vitrine .modelos-negocio-meta > span { font-size:12px; color:#c2ceda; }
+  .modelos-vitrine .modelos-negocio-meta b { display:inline-flex; align-items:center; gap:8px; padding:11px 15px; border:1px solid rgba(255,194,26,.45); border-radius:999px; background:rgba(255,194,26,.1); color:#ffd45b; font-size:12px; white-space:nowrap; }
+  .modelos-vitrine .modelos-negocio-meta b i { font-size:16px; font-style:normal; }
   .modelos-vitrine .modelos-negocio-preview .mini-thumb.mini-loading::before,
-  .modelos-vitrine .modelos-negocio-preview .mini-thumb.mini-loading::after {
-    content:none;
-    display:none;
-  }
-  @container (min-width:500px) {
-    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.48!important; }
-  }
-  @container (min-width:570px) {
-    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.52!important; }
-  }
-  @container (min-width:640px) {
-    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.56!important; }
-  }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb.mini-loading::after { content:none; display:none; }
 }
-@media (min-width:1700px) {
-  .modelos-vitrine .modelos-negocios-grelha {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:26px;
-  }
-  .modelos-vitrine .modelos-negocio-preview .mini-thumb {
-    height:clamp(280px,18vw,330px);
-  }
+@media (min-width:761px) and (max-width:1050px) {
+  .modelos-vitrine .modelos-negocios-grelha { gap:20px; }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb { height:clamp(270px,30vw,330px); min-height:270px; }
+  .modelos-vitrine .modelos-negocio-copy { min-height:92px; padding:16px 18px; }
+  .modelos-vitrine .modelos-negocio-meta { gap:8px; }
+  .modelos-vitrine .modelos-negocio-meta > span { display:none; }
 }
-
+@media (min-width:1700px) { .modelos-vitrine .modelos-negocios-grelha { gap:32px; } .modelos-vitrine .modelos-negocio-preview .mini-thumb { height:390px; } }
 
 /* Mobile back-to-top control — shared by the app and every SiteView page. */
 .sf-voltar-topo {
