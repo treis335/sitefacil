@@ -46,10 +46,10 @@ export default function AjudaPesquisa() {
   return (
     <div>
       <label htmlFor="ajuda-pesquisa" style={{ display: "block", color: "#17334b", fontSize: 13, fontWeight: 800, marginBottom: 8 }}>O que precisa de resolver?</label>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, border: "1px solid #dce5ec", borderRadius: 14, padding: "0 15px", background: "#fff", boxShadow: "0 8px 26px #17334b0b" }}>
+      <div className="ajuda-pesquisa-campo">
         <span aria-hidden style={{ color: "#7890a2", fontSize: 19 }}>⌕</span>
-        <input id="ajuda-pesquisa" type="search" value={termo} onChange={(event) => setTermo(event.target.value)} placeholder="Ex.: não consigo entrar, foto não carrega, pagar..." style={{ width: "100%", minWidth: 0, border: 0, outline: 0, padding: "16px 0", background: "transparent", color: "#17334b", font: "inherit", fontSize: 15 }} />
-        {termo && <button type="button" onClick={() => setTermo("")} aria-label="Limpar pesquisa" style={{ border: 0, background: "transparent", color: "#607487", cursor: "pointer", fontSize: 18 }}>×</button>}
+        <input id="ajuda-pesquisa" type="search" value={termo} onChange={(event) => setTermo(event.target.value)} placeholder="Ex.: não consigo entrar, foto não carrega, pagar..." />
+        {termo && <button className="ajuda-limpar-pesquisa" type="button" onClick={() => setTermo("")} aria-label="Limpar pesquisa">×</button>}
       </div>
       <p style={{ color: "#718395", fontSize: 12, margin: "8px 0 0" }}>Também encontra resultados sem acentos e com termos equivalentes: login ou acesso, foto ou imagem, pagar ou pagamento.</p>
       <div className="ajuda-categorias" role="group" aria-label="Filtrar por categoria">
