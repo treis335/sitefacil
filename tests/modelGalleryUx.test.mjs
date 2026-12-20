@@ -32,7 +32,8 @@ test("a pesquisa continua a filtrar negócios por nome, sinónimos e serviços",
 
 test("a curadoria mantém quatro estilos disponíveis para cada negócio", () => {
   const start = negocios.indexOf("export const MODELOS_RECOMENDADOS");
-  const end = negocios.indexOf("\n};", start);
+  const end = negocios.indexOf("
+};", start);
   const mapping = negocios.slice(start, end);
   const entries = [...mapping.matchAll(/^\s+("[^"]+"|[a-z-]+): \[([^\]]+)\],?$/gm)];
   assert.equal(entries.length, 17);
@@ -81,11 +82,12 @@ test("o cabeçalho mobile usa um menu real e elimina a falsa faixa de âncoras",
   assert.doesNotMatch(siteView, /MouseEvent<HTMLAnchorElement>/);
   assert.match(siteView, /st-mobile-menu-panel/);
   assert.match(siteView, /navItens\.map/);
-  assert.match(siteView, /t=\{thumb\} className="st-mobile-menu-link" href=\{item\.href\}/);\n  assert.match(siteView, /<nav className="st-nav"[\s\S]*?t=\{thumb\} href=\{L\(item\.href\)\}/);
+  assert.match(siteView, /t=\{thumb\} className="st-mobile-menu-link" href=\{item\.href\}/);
+  assert.match(siteView, /<nav className="st-nav"[\s\S]*?t=\{thumb\} href=\{L\(item\.href\)\}/);
   assert.doesNotMatch(siteView, /st-mobile-menu-link" href=\{L\(item\.href\)\}/);
   assert.doesNotMatch(siteView, /className="st-nav-mobile"/);
   assert.match(css, /\.site \.st-mobile-menu-panel/);
-  assert.match(css, /.site .st-topo \{\s*position:relative;\s*z-index:100/);
+  assert.match(css, /\\.site \.st-topo \{\s*position:relative;\s*z-index:100/);
   assert.match(css, /max-height:min\(70vh,520px\)/);
   assert.match(css, /\.site \.st-mobile-menu\[open\]/);
 });
