@@ -65,7 +65,7 @@ test("os cartões mantêm hierarquia, identificação do estilo e pré-visualiza
   assert.match(css, /\.modelos-estilo-card-compacto \.mini-thumb/);
 });
 
-test("a vitrine expõe todos os estilos em grelha, incluindo em mobile, sem carrossel", () => {
+test("a vitrine expõe quatro estilos em grelha 2×2 no mobile sem carrossel", () => {
   const start = css.lastIndexOf("/* Galeria mobile: os quatro estilos ficam visíveis");
   const visual = css.slice(start);
   assert.ok(visual.length > 1800);
@@ -77,11 +77,30 @@ test("a vitrine expõe todos os estilos em grelha, incluindo em mobile, sem carr
   assert.doesNotMatch(visual, /overflow-x: auto/);
   assert.match(visual, /scroll-snap-type: none/);
   assert.match(visual, /prefers-reduced-motion: reduce/);
-  assert.match(visual, /zoom: \.14 !important/);
+  const previews = css.slice(css.lastIndexOf("/* Galeria — renderizar o template à escala natural"));
+  assert.match(previews, /width: 100% !important/);
+  assert.match(previews, /zoom: 1 !important/);
+  assert.doesNotMatch(previews, /zoom: \.14/);
+  assert.match(previews, /st-sec-servicos/);
+  assert.match(previews, /st-hero-arte/);
 });
 
 
 test("o modelo de destaque de pintor mantém o estilo presente na curadoria", () => {
   assert.match(negocios, /pintor: \["editorial", "elegante", "moderno", "minimal"\]/);
   assert.match(negocios, /pintor: \{\s*estilo: "minimal"/);
+});
+
+
+test("as miniaturas mostram secções reais do modelo e não apenas o hero vazio", () => {
+  const siteView = readFileSync("src/components/SiteView.tsx", "utf8");
+  assert.ok(siteView.includes("{thumb ? <>{secoes.servicos}{secoes.vantagens}</> : ordemAtiva.map((secao) => secoes[secao])}"));
+  assert.match(css, /mini-thumb \.site\[data-thumb="true"\] \.st-sec-servicos/);
+  assert.match(css, /mini-thumb \.site\[data-thumb="true"\] \.st-serv/);
+});
+
+test("os cabeçalhos globais e dos modelos têm regras explícitas para mobile estreito", () => {
+  assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.topo-in/);
+  assert.match(css, /@media \(max-width: 719px\)[\s\S]*?\.site \.st-topo-in/);
+  assert.match(css, /\.site \.st-nav-mobile a \{ font-size: 12px; \}/);
 });

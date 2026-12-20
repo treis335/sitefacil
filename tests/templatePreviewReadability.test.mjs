@@ -12,7 +12,7 @@ const negocios = ler("src/lib/negocios.ts");
 test("os cartões usam um modo de miniatura dedicado e isolado do editor", () => {
   assert.ok(miniatura.includes('<MiniLazy className="mini-thumb">'));
   assert.ok(view.includes('data-thumb={thumb ? "true" : undefined}'));
-  assert.ok(view.includes("{thumb ? secoes.vantagens : ordemAtiva.map((secao) => secoes[secao])}"));
+  assert.ok(view.includes("{thumb ? <>{secoes.servicos}{secoes.vantagens}</> : ordemAtiva.map((secao) => secoes[secao])}"));
 });
 
 test("os previews deixam de encolher uma página desktop de 1000px", () => {
