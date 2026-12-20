@@ -150,3 +150,12 @@ test("os dez estilos alteram realmente a direção de arte do hero mobile", () =
   }
   assert.match(siteView, /data-estilo=\{estilo\}/);
 });
+
+
+test("os dez estilos têm composições próprias de chamada final e contacto", () => {
+  for (const style of ["moderno","elegante","ousado","vidro","minimal","pop","editorial","natureza","industrial","luxo"]) {
+    assert.ok(css.includes(`.site[data-estilo="${style}"] .st-sec-cta .st-cta`), `falta CTA próprio para ${style}`);
+    assert.ok(css.includes(`.site[data-estilo="${style}"] .st-sec-contacto .st-lista`), `falta contacto próprio para ${style}`);
+  }
+  assert.match(css, /@media \(max-width:719px\)[\s\S]*?st-sec-cta/);
+});
