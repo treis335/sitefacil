@@ -11,6 +11,13 @@ export default function MiniLazy({ children, className = "" }: { children: React
     const el = ref.current;
     if (!el) return;
 
+    // Desktop previews are visible as real website showcases; mount them immediately so
+    // the landscape frame never appears empty while waiting for an observer callback.
+    if (window.matchMedia("(min-width: 761px)").matches) {
+      setLigada(true);
+      return;
+    }
+
     if (typeof IntersectionObserver === "undefined") {
       setLigada(true);
       return;

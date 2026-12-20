@@ -29,7 +29,7 @@ function A({ t, href, target, rel, children, ...r }: any) {
   return t ? <span {...r} aria-disabled="true">{children}</span> : <a href={href} target={target} rel={rel} {...r}>{children}</a>;
 }
 
-export default function SiteView({ data, preview, demo, mini, animar, thumb, mobileThumb, editavel }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean; mobileThumb?: boolean; editavel?: boolean }) {
+export default function SiteView({ data, preview, demo, mini, animar, thumb, mobileThumb, desktopThumb, editavel }: { data: SiteData; preview?: boolean; demo?: boolean; mini?: boolean; animar?: boolean; thumb?: boolean; mobileThumb?: boolean; desktopThumb?: boolean; editavel?: boolean }) {
   const tipo = getTipo(data.tipo) ?? NEGOCIOS[0];
   const estilo = getEstilo(data.estilo);
   const modeloDestaque = getModeloDestaque(tipo.id, estilo);
@@ -248,7 +248,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
   };
   const navItens = ordemAtiva.filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
   return (
-    <div id="topo" className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-mobile-thumb={mobileThumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
+    <div id="topo" className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-mobile-thumb={mobileThumb ? "true" : undefined} data-desktop-thumb={desktopThumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
       {preview && !demo && <div className="st-preview-label">Pré-visualização</div>}
 
