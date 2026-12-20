@@ -9085,6 +9085,11 @@ html.sf-in .topo-av-ph { display: inline-block; }
     bottom: calc(124px + env(safe-area-inset-bottom));
   }
 }
+@media (max-width: 719px) {
+  body:has(.site-real) .sf-voltar-topo {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
 @media (min-width: 761px) {
   .sf-voltar-topo { display: none; }
 }
