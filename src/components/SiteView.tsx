@@ -273,7 +273,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </header>
 
-      <section className={`st-mobile-hero st-mobile-hero-${familiaTemplate}${heroUrl ? " st-mobile-hero-has-photo" : ""}`}>
+      {!mini && !thumb && <section className={`st-mobile-hero st-mobile-hero-${familiaTemplate}${heroUrl ? " st-mobile-hero-has-photo" : ""}`}>
         {["beleza", "hospitalidade", "portfolio", "imobiliario"].includes(familiaTemplate) ? (
           <div className="st-mobile-hero-visual st-mobile-hero-visual-cover">
             {heroUrl ? <HeroPhoto src={heroUrl} mobileSrc={heroM} /> : <Cena tipo={tipo.id} />}
@@ -302,7 +302,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
             </div>
           )}
         </div>
-      </section>
+      </section>}
 
       <section className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}>
         {heroUrl && !heroEmMoldura && <div className="st-foto st-kb" aria-hidden="true"><HeroPhoto src={heroUrl} mobileSrc={heroM} /></div>}
