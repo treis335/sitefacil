@@ -167,19 +167,19 @@ test("os dez estilos têm composições próprias de chamada final e contacto", 
 });
 
 
-test("as miniaturas desktop usam um canvas de website largo e escala adaptada ao cartão", () => {
+test("as miniaturas desktop preenchem uma montra panorâmica sem janela vazia", () => {
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?container-type:inline-size/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?width:1120px!important/);
-  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?zoom:\.56!important/);
-  assert.match(css, /@container \(min-width:500px\)[\s\S]*?zoom:\.48!important/);
-  assert.match(css, /@container \(min-width:640px\)[\s\S]*?zoom:\.56!important/);
-  assert.match(css, /\.modelos-vitrine \.modelos-negocio-destaque \{[\s\S]*?box-shadow:/);
+  assert.match(css, /zoom:calc\(100cqw \/ 1120\)!important/);
+  assert.match(css, /grid-template-columns:minmax\(0,1\.8fr\) minmax\(270px,\.72fr\)/);
+  assert.match(css, /height:clamp\(390px,34vw,500px\)/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-copy \{[\s\S]*?flex-direction:column/);
 });
 
-test("a galeria desktop usa cartões largos em duas ou três colunas sem tocar no mobile", () => {
-  assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media \(min-width:1700px\)[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(css, /height:clamp\(340px,29vw,390px\)/);
+test("a galeria desktop usa montras horizontais de largura total sem tocar no mobile", () => {
+  assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /grid-template-columns:minmax\(0,1\.8fr\) minmax\(270px,\.72fr\)/);
+  assert.match(css, /height:clamp\(390px,34vw,500px\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /@media \(min-width:761px\)/);
 });
