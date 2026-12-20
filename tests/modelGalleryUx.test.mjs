@@ -96,3 +96,15 @@ test("cada website usa um hero mobile independente do hero desktop", () => {
   assert.match(css, /st-mobile-hero-portfolio/);
   assert.match(css, /st-mobile-hero-imobiliario/);
 });
+
+
+test("as famílias de negócio têm direção de arte mobile distinta", () => {
+  for (const family of ["tecnico", "servicos", "beleza", "hospitalidade", "portfolio", "imobiliario", "consultoria"]) {
+    assert.ok(css.includes(`.site .st-mobile-hero-${family}`), `falta direção mobile para ${family}`);
+  }
+  assert.match(css, /\.st-mobile-hero-tecnico \{ background:#101a24/);
+  assert.match(css, /\.st-mobile-hero-beleza \{ background:#171514/);
+  assert.match(css, /\.st-mobile-hero-hospitalidade \{ background:#f5eee4/);
+  assert.match(css, /\.st-mobile-hero-portfolio \{ background:#111/);
+  assert.match(css, /\.st-mobile-hero-consultoria \{ background:#f5f0e8/);
+});
