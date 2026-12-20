@@ -264,7 +264,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
               </summary>
               <div className="st-mobile-menu-panel">
                 <nav aria-label="Navegação do website">
-                  {navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} className="st-mobile-menu-link" href={L(item.href)}>{T(item.key, item.label)}<span aria-hidden="true">↗</span></A>; })}
+                  {navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} className="st-mobile-menu-link" href={item.href}>{T(item.key, item.label)}<span aria-hidden="true">↗</span></A>; })}
                 </nav>
                 <A t={thumb || demo} className="st-btn st-mobile-menu-cta" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar agora")}</A>
               </div>

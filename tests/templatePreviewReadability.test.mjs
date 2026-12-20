@@ -55,7 +55,8 @@ test("as demonstrações não ativam telefones, WhatsApp ou redes sociais fictí
   assert.doesNotMatch(view, /Demonstração · contactos, dados e imagens meramente ilustrativos/);
   assert.match(view, /preview && !demo/);
   assert.match(view, /return t \? <span \{\.\.\.r\} aria-disabled="true">/);
-  assert.equal((view.match(/t=\{thumb \|\| demo\}/g) ?? []).length, 18);
+  assert.equal((view.match(/t=\{thumb \|\| demo\}/g) ?? []).length, 17);
+  assert.match(view, /t=\{thumb\} className="st-mobile-menu-link" href=\{item\.href\}/);
 });
 
 
