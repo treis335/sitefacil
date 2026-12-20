@@ -182,7 +182,7 @@ test("os cartões desktop têm foco visível e respeitam movimento reduzido", ()
   const desktopEnd = css.indexOf("/* Mobile back-to-top control", desktopStart);
   const desktop = css.slice(desktopStart, desktopEnd);
   assert.match(desktop, /\.modelos-negocio-destaque:focus-visible \{ outline:3px solid #ffc21a/);
-  assert.match(desktop, /@media \(prefers-reduced-motion:reduce\)[\\s\\S]*?\.modelos-negocio-destaque \{ transition:none/);
+  assert.match(desktop, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?\.modelos-negocio-destaque \{ transition:none/);
   assert.match(desktop, /\.modelos-negocio-destaque:hover \{ transform:none/);
 });
 
