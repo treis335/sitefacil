@@ -177,6 +177,15 @@ test("as miniaturas desktop preenchem uma montra panorâmica sem janela vazia", 
   assert.match(css, /\.st-hero p \{[\s\S]*?font-size:clamp\(17px,1\.8cqw,20px\)!important/);
 });
 
+test("os cartões desktop têm foco visível e respeitam movimento reduzido", () => {
+  const desktopStart = css.lastIndexOf("/* Galeria desktop — montra panorâmica");
+  const desktopEnd = css.indexOf("/* Mobile back-to-top control", desktopStart);
+  const desktop = css.slice(desktopStart, desktopEnd);
+  assert.match(desktop, /\.modelos-negocio-destaque:focus-visible \{ outline:3px solid #ffc21a/);
+  assert.match(desktop, /@media \(prefers-reduced-motion:reduce\)[\\s\\S]*?\.modelos-negocio-destaque \{ transition:none/);
+  assert.match(desktop, /\.modelos-negocio-destaque:hover \{ transform:none/);
+});
+
 test("a galeria desktop usa montras horizontais de largura total sem tocar no mobile", () => {
   assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
