@@ -171,15 +171,15 @@ test("as miniaturas desktop preenchem uma montra panorâmica sem janela vazia", 
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?container-type:inline-size/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?width:1120px!important/);
   assert.match(css, /zoom:calc\(100cqw \/ 1120px\)!important/);
-  assert.match(css, /grid-template-columns:minmax\(0,2\.1fr\) minmax\(270px,\.62fr\)/);
+  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /\.st-hero-arte-foto \{[\s\S]*?max-width:none!important[\s\S]*?min-height:240px/);
-  assert.match(css, /\.st-hero h1 \{[\s\S]*?font-size:clamp\(38px,5\.2cqw,64px\)!important/);
-  assert.match(css, /\.st-hero p \{[\s\S]*?font-size:clamp\(14px,1\.55cqw,17px\)!important/);
+  assert.match(css, /\.st-hero h1 \{[\s\S]*?font-size:clamp\(48px,6cqw,72px\)!important/);
+  assert.match(css, /\.st-hero p \{[\s\S]*?font-size:clamp\(17px,1\.8cqw,20px\)!important/);
 });
 
 test("a galeria desktop usa montras horizontais de largura total sem tocar no mobile", () => {
-  assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(css, /grid-template-columns:minmax\(0,2\.1fr\) minmax\(270px,\.62fr\)/);
+  assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /@media \(min-width:761px\)/);
 });
@@ -264,7 +264,7 @@ test("o redesign desktop fica isolado a partir dos 761px", () => {
   const desktopEnd = css.indexOf("/* Mobile back-to-top control", desktopStart);
   const desktopRefresh = css.slice(desktopStart, desktopEnd);
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
-  assert.match(desktopRefresh, /grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(desktopRefresh, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(desktopRefresh, /width:1120px!important/);
   assert.match(desktopRefresh, /st-mobile-hero,[\s\S]*?display:none!important/);
   assert.match(desktopRefresh, /st-hero \{[\s\S]*?display:block!important/);
