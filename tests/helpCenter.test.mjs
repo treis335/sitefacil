@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const page = readFileSync(new URL("../src/app/ajuda/page.tsx", import.meta.url), "utf8");
 const component = readFileSync(new URL("../src/components/AjudaPesquisa.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
 const faq = readFileSync(new URL("../src/lib/ajuda.ts", import.meta.url), "utf8");
 const footer = readFileSync(new URL("../src/components/Rodape.tsx", import.meta.url), "utf8");
 const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
@@ -50,4 +51,13 @@ test("centro de ajuda inclui guias de tarefas, pesquisa integrada e resolução 
     "Ligar a API a um CRM, bot ou automação",
     "a compra, a confirmação do titular e a ligação DNS/SSL ainda não estão ativas",
   ]) assert.ok(faq.toLocaleLowerCase("pt-PT").includes(value.toLocaleLowerCase("pt-PT")), "Falta conteúdo de guia: " + value);
+});
+
+
+test("blocos expansíveis do centro de ajuda mostram seta e estado aberto", () => {
+  assert.equal((component.match(/className="ajuda-expansivel-summary"/g) ?? []).length, 2);
+  assert.equal((component.match(/className="ajuda-expansivel-seta"/g) ?? []).length, 2);
+  assert.equal((component.match(/aria-hidden="true"><svg viewBox="0 0 24 24"/g) ?? []).length, 2);
+  assert.match(css, /details\[open\] > \.ajuda-expansivel-summary \.ajuda-expansivel-seta svg\s*\{\s*transform: rotate\(180deg\)/);
+  assert.match(css, /\.ajuda-expansivel-summary:focus-visible/);
 });

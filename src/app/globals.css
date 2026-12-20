@@ -9096,3 +9096,51 @@ html.sf-in .topo-av-ph { display: inline-block; }
 @media (prefers-reduced-motion: reduce) {
   .sf-voltar-topo { transition: none; }
 }
+
+
+/* Centro de ajuda: tornar os blocos expansíveis imediatamente reconhecíveis */
+.ajuda-expansivel-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.ajuda-expansivel-summary::-webkit-details-marker { display: none; }
+.ajuda-expansivel-conteudo { display: block; flex: 1; min-width: 0; }
+.ajuda-expansivel-seta {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f0f4f7;
+  color: #24547d;
+  transition: background .2s ease, color .2s ease;
+}
+.ajuda-expansivel-seta svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .22s ease;
+}
+details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta {
+  background: #e4edf4;
+  color: #173b59;
+}
+details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
+  transform: rotate(180deg);
+}
+.ajuda-expansivel-summary:focus-visible {
+  outline: 3px solid #8bb9d8;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+@media (max-width: 719px) {
+  .ajuda-expansivel-summary { gap: 12px; }
+  .ajuda-expansivel-seta { flex-basis: 36px; width: 36px; height: 36px; }
+}
