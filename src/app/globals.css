@@ -7910,3 +7910,35 @@ html.sf-in .topo-av-ph { display: inline-block; }
     max-width: 54px !important;
   }
 }
+
+
+/* Navegação do website em mobile: grelha legível, sem itens encavalitados ou faixa horizontal. */
+@media (max-width: 719px) {
+  .site .st-nav-mobile {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px 8px !important;
+    min-height: 0 !important;
+    padding: 10px 14px !important;
+    overflow: visible !important;
+    border-top: 1px solid var(--brd);
+  }
+  .site .st-nav-mobile a {
+    display: flex;
+    min-width: 0;
+    min-height: 36px;
+    justify-content: center;
+    padding: 6px 5px;
+    border: 1px solid var(--brd);
+    border-radius: 8px;
+    font-size: 11px !important;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 390px) {
+  .site .st-nav-mobile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
