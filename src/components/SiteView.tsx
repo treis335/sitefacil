@@ -255,7 +255,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
       <header className="st-topo">
         <div className="st-w st-topo-in">
           <A t={thumb || demo} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}><span className="st-logo-fallback">{inicial}</span>{im.logo && <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" />}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
-          <nav className="st-nav" aria-label="Navegação principal">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
+          <nav className="st-nav" aria-label="Navegação principal">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
           <A t={thumb || demo} className="st-btn st-btn-peq st-topo-ligar" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
           {(!mini || mobileThumb) && (!thumb || mobileThumb) && (
             <details className="st-mobile-menu">
