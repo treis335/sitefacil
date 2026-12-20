@@ -258,3 +258,17 @@ test("a galeria permite comparar em direto os dez estilos no mesmo conjunto de n
   assert.match(css, /\.modelos-estilos-opcoes button:focus-visible/);
   assert.match(css, /@media \(max-width:760px\)[\s\S]*?\.modelos-estilos-opcoes \{/);
 });
+
+
+test("a galeria desktop usa miniaturas horizontais e o website desktop, sem alterar mobile", () => {
+  const desktopRefresh = css.slice(css.lastIndexOf("/* SITEFÁCIL — desktop gallery refresh:"));
+  assert.match(desktopRefresh, /@media \(min-width:761px\)/);
+  assert.match(desktopRefresh, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(desktopRefresh, /height:clamp\(230px,19vw,290px\)/);
+  assert.match(desktopRefresh, /width:1120px!important/);
+  assert.match(desktopRefresh, /st-mobile-hero\)\s*\{\s*display:none!important/);
+  assert.match(desktopRefresh, /st-hero\)\s*\{\s*display:block!important/);
+  assert.match(desktopRefresh, /@media \(min-width:761px\) and \(max-width:1099px\)/);
+  assert.match(desktopRefresh, /@container \(min-width:490px\)/);
+  assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
+});
