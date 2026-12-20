@@ -77,7 +77,7 @@ export default function EstilosPorAtividade({
                   <div className="modelos-negocio-preview"><Miniatura tipoId={tipo.id} estilo={estilo.id} /></div>
                   <div className="modelos-negocio-copy">
                     <div><span className="modelos-negocio-supra">WEBSITE PARA</span><h3>{tipo.nome}</h3></div>
-                    <div className="modelos-negocio-meta"><span>{destaque?.nome ?? estilo.nome}</span><b>Explorar estilos <i aria-hidden="true">↗</i></b></div>
+                    <div className="modelos-negocio-meta"><span>{destaque?.nome ?? estilo.nome}</span><b>Ver modelos <i aria-hidden="true">↗</i></b></div>
                   </div>
                 </Link>
               );
