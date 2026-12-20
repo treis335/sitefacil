@@ -83,7 +83,7 @@ test("o cabeçalho mobile usa um menu real e elimina a falsa faixa de âncoras",
   assert.match(siteView, /navItens\.map/);
   assert.match(siteView, /className="st-mobile-menu-link" href=\{item\.href\}/);\n  assert.doesNotMatch(siteView, /st-mobile-menu-link" href=\{L\(item\.href\)\}/);
   assert.doesNotMatch(siteView, /className="st-nav-mobile"/);
-  assert.match(css, /\.site \.st-mobile-menu-panel/);
+  assert.match(css, /\.site \.st-mobile-menu-panel/);\n  assert.match(css, /\.site \.st-topo \{\s*position:relative;\s*z-index:100/);\n  assert.match(css, /max-height:min\(70vh,520px\)/);
   assert.match(css, /\.site \.st-mobile-menu\[open\]/);
 });
 
