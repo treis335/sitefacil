@@ -199,7 +199,7 @@ test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir 
 
 test("a galeria preserva a composição mobile/tablet fora do breakpoint desktop", () => {
   assert.match(siteView, /mobileThumb\?: boolean/);
-  const desktopStart = css.lastIndexOf("/* Galeria desktop — montra editorial");
+  const desktopStart = css.lastIndexOf("/* Galeria desktop — montra panorâmica");
   const desktopRefresh = css.slice(desktopStart).split("/* Mobile back-to-top control")[0];
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
   assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
@@ -260,12 +260,12 @@ test("a galeria permite comparar em direto os dez estilos no mesmo conjunto de n
 
 
 test("o redesign desktop fica isolado a partir dos 761px", () => {
-  const desktopStart = css.lastIndexOf("/* Galeria desktop — montra editorial");
+  const desktopStart = css.lastIndexOf("/* Galeria desktop — montra panorâmica");
   const desktopEnd = css.indexOf("/* Mobile back-to-top control", desktopStart);
   const desktopRefresh = css.slice(desktopStart, desktopEnd);
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
-  assert.match(desktopRefresh, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(desktopRefresh, /height:clamp\(340px,29vw,390px\)/);
+  assert.match(desktopRefresh, /grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(desktopRefresh, /height:clamp\(390px,34vw,500px\)/);
   assert.match(desktopRefresh, /width:1120px!important/);
   assert.match(desktopRefresh, /st-mobile-hero,[\s\S]*?display:none!important/);
   assert.match(desktopRefresh, /st-hero \{[\s\S]*?display:block!important/);
@@ -278,9 +278,9 @@ test("miniaturas montam imediatamente em desktop e preservam lazy loading em mob
   assert.match(lazy, /matchMedia\("\(min-width: 761px\)"\)/);
   assert.match(lazy, /setLigada\(true\)/);
   assert.match(lazy, /new IntersectionObserver/);
-  const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — montra editorial"));
+  const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — montra panorâmica"));
   assert.match(desktopRefresh, /width:1120px!important/);
-  assert.match(desktopRefresh, /zoom:\.48!important/);
+  assert.match(desktopRefresh, /zoom:calc\(100cqw \/ 1120\)!important/);
   assert.match(desktopRefresh, /st-mobile-hero/);
   assert.match(desktopRefresh, /st-hero/);
 });
