@@ -89,3 +89,32 @@ test("pesquisa do centro de ajuda evita zoom automático em iOS e tem controlos 
   assert.match(css, /\.ajuda-limpar-pesquisa\s*\{[^}]*width:40px/);
   assert.match(css, /\.ajuda-limpar-pesquisa:focus-visible/);
 });
+
+
+test("a página inicial não publica preços comerciais não aprovados", () => {
+  const home = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes("preço inicial, a renovação anual e eventuais suplementos de domínio"));
+  assert.ok(!home.includes("PRECO"));
+  assert.ok(!home.includes("RENOVACAO"));
+  assert.ok(!home.includes("99 €"));
+  assert.ok(!home.includes("60 €"));
+});
+
+
+test("páginas e mensagens ao cliente não expõem preços de configuração por aprovar", () => {
+  const paths = [
+    "../src/components/Comprar.tsx",
+    "../src/app/sites-para/[slug]/page.tsx",
+    "../src/app/modelo/[tipo]/page.tsx",
+    "../src/app/conta/sites/[id]/page.tsx",
+    "../src/components/SiteCard.tsx",
+    "../src/lib/emailTemplates.ts",
+  ];
+  for (const path of paths) {
+    const source = readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.ok(!source.includes("PRECO"), path + " ainda usa PRECO");
+    assert.ok(!source.includes("RENOVACAO"), path + " ainda usa RENOVACAO");
+    assert.ok(!source.includes("99 €"), path + " publica 99 €");
+    assert.ok(!source.includes("60 €"), path + " publica 60 €");
+  }
+});
