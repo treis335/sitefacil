@@ -244,3 +244,17 @@ test("as miniaturas mostram um placeholder estável e acessível enquanto o prev
   assert.match(css, /sf-preview-shimmer/);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?mini-loading::before \{ animation:none/);
 });
+
+
+test("a galeria permite comparar em direto os dez estilos no mesmo conjunto de negócios", () => {
+  assert.match(comparador, /estiloComparacao/);
+  assert.match(comparador, /Comparar estilos visuais/);
+  assert.match(comparador, /ESTILOS_RECOMENDADOS/);
+  assert.match(comparador, /aria-pressed=\{estiloComparacao === opcao\.id\}/);
+  assert.match(comparador, /estiloComparacao === "recomendado" \? ids\[0\] : estiloComparacao/);
+  assert.match(comparador, /Pré-visualização:/);
+  assert.match(css, /\.modelos-comparador-estilos/);
+  assert.match(css, /\.modelos-estilos-opcoes \{[\s\S]*?overflow-x:auto/);
+  assert.match(css, /\.modelos-estilos-opcoes button:focus-visible/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?\.modelos-estilos-opcoes \{/);
+});
