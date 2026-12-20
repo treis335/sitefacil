@@ -181,7 +181,7 @@ test("a galeria desktop usa cartões largos em duas ou três colunas sem tocar n
   assert.match(css, /@media \(min-width:1700px\)[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /height:clamp\(340px,29vw,390px\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)/);
+  assert.match(css, /@media \(min-width:761px\)/);
 });
 
 test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir o canvas desktop", () => {
@@ -197,10 +197,13 @@ test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir 
 });
 
 
-test("a galeria preserva o preview intermédio em tablets", () => {
-  assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)[\s\S]*?height:clamp\(460px,36vw,520px\)/);
-  assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)[\s\S]*?width:1120px!important[\s\S]*?zoom:\.30!important/);
-  assert.match(css, /@container \(min-width:570px\)[\s\S]*?zoom:\.56!important/);
+test("a galeria preserva a composição mobile/tablet fora do breakpoint desktop", () => {
+  assert.match(siteView, /mobileThumb\?: boolean/);
+  assert.match(miniatura, /mobileThumb desktopThumb/);
+  const desktopStart = css.lastIndexOf("/* Galeria desktop — montra editorial");
+  const desktopRefresh = css.slice(desktopStart);
+  assert.match(desktopRefresh, /@media \(min-width:761px\)/);
+  assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
 });
 
 test("a galeria desktop mostra o hero e a navegação desktop do website", () => {
