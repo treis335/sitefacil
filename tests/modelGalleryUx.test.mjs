@@ -62,3 +62,11 @@ test("a vitrine tem miniaturas maiores, sem moldura artificial de browser", () =
   assert.match(css, /\.modelos-negocio-preview \.mini-in/);
   assert.doesNotMatch(comparador, /cart-browser-bar/);
 });
+
+
+test("a barra fixa respeita a safe area sem duplicar o espaço inferior", () => {
+  assert.match(css, /\.barra-compra \{ position:fixed; left:0; right:0; bottom:0/);
+  assert.match(css, /\.barra-compra \{ padding-bottom:env\(safe-area-inset-bottom\); \}/);
+  assert.match(css, /\.barra-compra \.barra-in \{ width:100%; padding:8px 14px 8px;/);
+  assert.doesNotMatch(css, /padding:8px 14px calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
+});
