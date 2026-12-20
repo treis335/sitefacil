@@ -8887,7 +8887,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
   }
   .modelos-vitrine .modelos-negocio-destaque {
     display:grid;
-    grid-template-columns:minmax(0,1.8fr) minmax(270px,.72fr);
+    grid-template-columns:minmax(0,2.1fr) minmax(270px,.62fr);
     align-items:stretch;
     overflow:hidden;
     border:1px solid rgba(222,231,239,.16);
@@ -8928,7 +8928,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
     min-width:1120px!important;
     max-width:1120px!important;
     margin:0;
-    zoom:calc(100cqw / 1120)!important;
+    zoom:calc(100cqw / 1120px)!important;
     transform:none!important;
     transform-origin:top left;
   }
