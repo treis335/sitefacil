@@ -258,7 +258,9 @@ test("a galeria permite comparar em direto os dez estilos no mesmo conjunto de n
 
 
 test("o redesign desktop fica isolado a partir dos 761px", () => {
-  const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — pré-visualização real"));
+  const desktopStart = css.lastIndexOf("/* Galeria desktop — pré-visualização real");
+  const desktopEnd = css.indexOf("/* Mobile back-to-top control", desktopStart);
+  const desktopRefresh = css.slice(desktopStart, desktopEnd);
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
   assert.match(desktopRefresh, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(desktopRefresh, /height:clamp\(235px,18vw,275px\)/);
