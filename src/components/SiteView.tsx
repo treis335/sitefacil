@@ -257,7 +257,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
           <A t={thumb || demo} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}><span className="st-logo-fallback">{inicial}</span>{im.logo && <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" />}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
           <nav className="st-nav" aria-label="Navegação principal">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
           <A t={thumb || demo} className="st-btn st-btn-peq st-topo-ligar" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
-          {(!mini || mobileThumb) && (!thumb || mobileThumb) && !desktopThumb && (
+          {(!mini || mobileThumb) && (!thumb || mobileThumb) && (
             <details className="st-mobile-menu">
               <summary aria-label="Abrir ou fechar navegação" title="Menu">
                 <span /><span /><span />
@@ -273,7 +273,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
         </div>
       </header>
 
-      {(!mini || mobileThumb) && (!thumb || mobileThumb) && !desktopThumb && <section className={`st-mobile-hero st-mobile-hero-${familiaTemplate} st-mobile-hero-estilo-${estilo}${heroUrl ? " st-mobile-hero-has-photo" : ""}`}>
+      {(!mini || mobileThumb) && (!thumb || mobileThumb) && <section className={`st-mobile-hero st-mobile-hero-${familiaTemplate} st-mobile-hero-estilo-${estilo}${heroUrl ? " st-mobile-hero-has-photo" : ""}`}>
         {["beleza", "hospitalidade", "portfolio", "imobiliario"].includes(familiaTemplate) ? (
           <div className="st-mobile-hero-visual st-mobile-hero-visual-cover">
             {heroUrl ? <HeroPhoto src={heroUrl} mobileSrc={heroM} /> : <Cena tipo={tipo.id} />}
