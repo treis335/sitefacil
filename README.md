@@ -17,6 +17,7 @@ O projeto está orientado inicialmente para o mercado português e para profissi
 
 - [O produto](#o-produto)
 - [Funcionalidades no repositório](#funcionalidades-no-repositório)
+- [Direção visual da galeria](#direção-visual-da-galeria)
 - [Tecnologias e serviços](#tecnologias-e-serviços)
 - [Arquitetura e estrutura](#arquitetura-e-estrutura)
 - [Rotas principais](#rotas-principais)
@@ -58,6 +59,34 @@ O produto inclui ainda ferramentas internas de administração, gestão de propo
 - Metadados e conteúdo SEO por página.
 
 A galeria utiliza os dados e componentes em `src/lib/negocios.ts`, `src/components/EstilosPorAtividade.tsx`, `src/components/Miniatura.tsx` e `src/components/MiniLazy.tsx`. Os identificadores de estilos são mantidos como valores públicos para preservar compatibilidade com sites e ligações existentes.
+
+### Direção visual da galeria
+
+A galeria de modelos deve seguir uma direção **editorial, visual e orientada à demonstração do produto**. O objetivo é que cada proposta pareça um website real que o visitante consegue avaliar imediatamente — não uma miniatura perdida dentro de uma moldura demasiado grande.
+
+#### Desktop
+
+- Apresentar os modelos numa **grelha de dois cartões por linha**, com largura, alinhamento e espaçamento consistentes.
+- Dar prioridade absoluta à pré-visualização: o website ocupa toda a zona superior do cartão e deve preencher a área disponível, sem margens ou espaços vazios desnecessários.
+- Renderizar a composição desktop do website na miniatura, incluindo navegação, hero, imagem e tipografia com escala suficientemente grande para serem reconhecíveis.
+- Colocar o nome do negócio, identificação do estilo e ação principal numa faixa inferior compacta e discreta.
+- Manter os cartões visualmente coesos, com hierarquia clara, contraste cuidado, cantos e sombras subtis; a moldura nunca deve competir com o website apresentado.
+- Adaptar a escala e a altura da pré-visualização à largura real do cartão, evitando conteúdo minúsculo ou cortado.
+
+#### Mobile e tablet
+
+- Preservar a experiência mobile existente quando se altera o layout desktop.
+- Isolar alterações exclusivas de desktop a partir do breakpoint definido para a galeria; não introduzir regressões na composição, navegação ou interação mobile.
+- Validar separadamente os tamanhos mobile, tablet e desktop.
+
+#### Critérios para futuras alterações
+
+- A pré-visualização do website é o elemento principal do cartão; não reduzir o website para dar protagonismo à moldura ou a painéis de informação.
+- Evitar layouts desktop com cartões panorâmicos de uma coluna ou painéis laterais pesados, salvo decisão explícita de produto.
+- Manter a grelha editorial de dois cartões por linha como referência aprovada para desktop.
+- Qualquer mudança nesta direção deve ser comparada com a galeria aprovada e acompanhada por testes de regressão que garantam a preservação do mobile.
+- Antes de integrar alterações visuais, confirmar CI, preview e comportamento nos principais breakpoints. Não declarar uma validação visual sem inspeção efetiva.
+
 
 ### Criação e gestão de sites
 
