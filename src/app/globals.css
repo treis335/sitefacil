@@ -8963,6 +8963,18 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-in {
     display:grid!important;
   }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-arte-foto {
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    min-height:240px;
+    aspect-ratio:1.16;
+  }
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-arte-foto .st-hero-picture,
+  .modelos-vitrine .mini-thumb .site[data-desktop-thumb="true"] .st-hero-arte-foto .st-hero-image {
+    width:100%!important;
+    height:100%!important;
+  }
   .modelos-vitrine .modelos-negocio-copy {
     display:flex;
     min-width:0;
