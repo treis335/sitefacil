@@ -8856,12 +8856,14 @@ html.sf-in .topo-av-ph { display: inline-block; }
 /* Galeria mobile: template no viewport móvel real. */
 @media(max-width:719px) {
   .modelos-vitrine .modelos-negocio-preview .mini-thumb { container-type:inline-size; height:clamp(520px,145vw,620px); overflow:hidden; background:#fff; }
-  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { width:390px!important; min-width:390px!important; max-width:none!important; zoom:.82!important; transform-origin:top left; }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { width:390px!important; min-width:390px!important; max-width:none!important; zoom:.70!important; transform-origin:top left; }
   .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in > .site[data-mobile-thumb="true"] { width:390px!important; min-width:390px!important; max-width:none!important; }
   .modelos-vitrine .modelos-negocio-preview .site[data-mobile-thumb="true"] .st-hero { display:none!important; }
   .modelos-vitrine .modelos-negocio-preview .site[data-mobile-thumb="true"] .st-mobile-hero { display:flex!important; }
   .modelos-vitrine .modelos-negocio-preview .site[data-mobile-thumb="true"] .st-mobile-menu { display:block!important; }
   .modelos-vitrine .modelos-negocio-preview .site[data-mobile-thumb="true"] .st-mobile-menu summary { display:flex!important; }
+  @container (min-width:290px) { .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.76!important; } }
+  @container (min-width:310px) { .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.80!important; } }
   @container (min-width:350px) { .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.90!important; } }
   @container (min-width:370px) { .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.95!important; } }
 }
