@@ -9080,6 +9080,11 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .sf-voltar-topo:active { background: #1b405e; transform: scale(.96); }
 .sf-voltar-topo:focus-visible { outline: 3px solid #65b9ff; outline-offset: 3px; }
 .sf-voltar-topo svg { width: 21px; height: 21px; }
+@media (max-width: 760px) {
+  body:has(.barra-compra) .sf-voltar-topo {
+    bottom: calc(124px + env(safe-area-inset-bottom));
+  }
+}
 @media (min-width: 761px) {
   .sf-voltar-topo { display: none; }
 }
