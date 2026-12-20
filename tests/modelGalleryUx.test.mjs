@@ -275,7 +275,7 @@ test("a galeria desktop usa miniaturas horizontais e o website desktop, sem alte
 
 
 test("miniaturas da galeria montam imediatamente em desktop, mantendo lazy loading em mobile", () => {
-  const lazy = read("src/components/MiniLazy.tsx");
+  const lazy = readFileSync("src/components/MiniLazy.tsx", "utf8");
   assert.match(lazy, /matchMedia\("\(min-width: 761px\)"\)/);
   assert.match(lazy, /setLigada\(true\)/);
   assert.match(lazy, /new IntersectionObserver/);
