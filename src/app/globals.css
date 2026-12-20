@@ -9165,7 +9165,10 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   border-radius:999px;
   background:#fff;
   color:#536a7c;
-  font:700 12px/1.2 inherit;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
   cursor:pointer;
   white-space:nowrap;
   transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
