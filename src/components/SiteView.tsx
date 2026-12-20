@@ -248,7 +248,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
   };
   const navItens = ordemAtiva.filter((secao) => navConfig[secao] && (secao !== "galeria" || (!mini && (!!galeria || ed))));
   return (
-    <div className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
+    <div id="topo" className={`site st-layout-${estilo}${real ? " site-real" : ""}`} data-thumb={thumb ? "true" : undefined} data-estilo={estilo} data-tipo={tipo.id} data-familia={familiaTemplate} data-layout={layoutModelo} style={{ ["--base" as string]: corValida(data.textos?.[CHAVE_COR]) ? corSegura(data.textos![CHAVE_COR]) : tipo.cor, ["--hero-foto" as string]: heroUrl ? `url(${JSON.stringify(heroUrl)})` : "none", ["--hero-foto-m" as string]: heroM ? `url(${JSON.stringify(heroM)})` : "none" }}>
       {(!mini || animar) && !thumb && <Animacoes />}
       {preview && !demo && <div className="st-preview-label">Pré-visualização</div>}
 
@@ -273,7 +273,38 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         </div>
       </header>
 
-      <section id="topo" className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}>
+      <section className={`st-mobile-hero st-mobile-hero-${familiaTemplate}${heroUrl ? " st-mobile-hero-has-photo" : ""}`}>
+        {["beleza", "hospitalidade", "portfolio", "imobiliario"].includes(familiaTemplate) ? (
+          <div className="st-mobile-hero-visual st-mobile-hero-visual-cover">
+            {heroUrl ? <HeroPhoto src={heroUrl} mobileSrc={heroM} /> : <Cena tipo={tipo.id} />}
+            <div className="st-mobile-hero-overlay">
+              <span className="st-mobile-hero-location"><Ico n="pin" size={14} />{data.cidade}</span>
+              <h1>{T("hero.titulo", tipo.titulo(data.nome, data.cidade))}</h1>
+            </div>
+          </div>
+        ) : null}
+        <div className="st-mobile-hero-content">
+          {!["beleza", "hospitalidade", "portfolio", "imobiliario"].includes(familiaTemplate) && (
+            <>
+              <span className="st-mobile-hero-location"><Ico n="pin" size={14} />{data.cidade}</span>
+              <h1>{T("hero.titulo", tipo.titulo(data.nome, data.cidade))}</h1>
+            </>
+          )}
+          <p>{T("hero.sub", data.descricao)}</p>
+          <div className="st-mobile-hero-actions">
+            <A t={thumb || demo} className="st-btn st-btn-claro" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("hero.ligar", "Ligar agora")}</A>
+            <A t={thumb || demo} className="st-btn st-btn-vazio" href={L(wa)}><Ico n="whatsapp" size={18} />{T("hero.wa", "WhatsApp")}</A>
+          </div>
+          {data.horario && <p className="st-mobile-hero-hours"><Ico n="relogio" size={15} />{data.horario}</p>}
+          {!["beleza", "hospitalidade", "portfolio", "imobiliario"].includes(familiaTemplate) && (
+            <div className="st-mobile-hero-visual">
+              {heroUrl ? <HeroPhoto src={heroUrl} mobileSrc={heroM} /> : <Cena tipo={tipo.id} />}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}>
         {heroUrl && !heroEmMoldura && <div className="st-foto st-kb" aria-hidden="true"><HeroPhoto src={heroUrl} mobileSrc={heroM} /></div>}
         {ed && <FotoSlot slot="hero" rotulo={im.hero ? "Mudar a foto do topo" : "Juntar a foto do topo"} modo="pilula" tem={!!im.hero} remover />}
         {fx?.video && !im.hero && !mini && <video className="st-video" src={fx.video} poster={fx.hero} autoPlay muted loop playsInline preload="metadata" />}
