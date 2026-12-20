@@ -222,4 +222,5 @@ test("mobile back-to-top is global, accessible and respects reduced motion", () 
   assert.match(css, /\.sf-voltar-topo/);
   assert.match(css, /@media \(min-width: 761px\)[\s\S]*?\.sf-voltar-topo \{ display: none; \}/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /body:has\(\.barra-compra\) \.sf-voltar-topo \{[\s\S]*?bottom: calc\(124px \+ env\(safe-area-inset-bottom\)\)/);
 });
