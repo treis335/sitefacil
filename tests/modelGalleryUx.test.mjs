@@ -170,15 +170,15 @@ test("os dez estilos têm composições próprias de chamada final e contacto", 
 test("as miniaturas desktop preenchem uma montra panorâmica sem janela vazia", () => {
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?container-type:inline-size/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?width:1120px!important/);
-  assert.match(css, /zoom:calc\(100cqw \/ 1120\)!important/);
-  assert.match(css, /grid-template-columns:minmax\(0,1\.8fr\) minmax\(270px,\.72fr\)/);
+  assert.match(css, /zoom:calc\(100cqw \/ 1120px\)!important/);
+  assert.match(css, /grid-template-columns:minmax\(0,2\.1fr\) minmax\(270px,\.62fr\)/);
   assert.match(css, /height:clamp\(390px,34vw,500px\)/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-copy \{[\s\S]*?flex-direction:column/);
 });
 
 test("a galeria desktop usa montras horizontais de largura total sem tocar no mobile", () => {
   assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(css, /grid-template-columns:minmax\(0,1\.8fr\) minmax\(270px,\.72fr\)/);
+  assert.match(css, /grid-template-columns:minmax\(0,2\.1fr\) minmax\(270px,\.62fr\)/);
   assert.match(css, /height:clamp\(390px,34vw,500px\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /@media \(min-width:761px\)/);
@@ -280,7 +280,7 @@ test("miniaturas montam imediatamente em desktop e preservam lazy loading em mob
   assert.match(lazy, /new IntersectionObserver/);
   const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — montra panorâmica"));
   assert.match(desktopRefresh, /width:1120px!important/);
-  assert.match(desktopRefresh, /zoom:calc\(100cqw \/ 1120\)!important/);
+  assert.match(desktopRefresh, /zoom:calc\(100cqw \/ 1120px\)!important/);
   assert.match(desktopRefresh, /st-mobile-hero/);
   assert.match(desktopRefresh, /st-hero/);
 });
