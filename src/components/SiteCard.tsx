@@ -3,7 +3,7 @@ import SiteView from "./SiteView";
 import MiniLazy from "./MiniLazy";
 import Ico from "./Icones";
 import BotaoPagar from "./BotaoPagar";
-import { PRECO } from "@/lib/config";
+
 import { getTipo } from "@/lib/negocios";
 import { estadoSite, estadoDominio, dataLonga, type SiteConta } from "@/lib/conta";
 
@@ -20,7 +20,7 @@ export default function SiteCard({ s }: { s: SiteConta }) {
           <div className="psite-topo"><h3>{s.dados.nome}</h3><span className={`conta-badge ${e.tom}`}><i className="pdot" />{e.rotulo}</span></div>
           <p className="nota">{getTipo(s.dados.tipo)?.nome ?? s.dados.tipo} · {s.dados.cidade}</p>
           <p className="psite-data">O site só fica online depois de pago. Já guardámos os seus dados e fotos.</p>
-          <BotaoPagar siteId={s.id} modo="pagar" rotulo={`Pagar ${PRECO} €`} pequeno={false} />
+          <BotaoPagar siteId={s.id} modo="pagar" rotulo="Concluir pagamento" pequeno={false} />
         </div>
       </div>
     );
