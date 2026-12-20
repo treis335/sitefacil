@@ -70,3 +70,14 @@ test("a barra fixa respeita a safe area sem duplicar o espaço inferior", () => 
   assert.match(css, /\.barra-compra \.barra-in \{ width:100%; padding:8px 14px 8px;/);
   assert.doesNotMatch(css, /padding:8px 14px calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
 });
+
+
+test("o cabeçalho mobile usa um menu real e elimina a falsa faixa de âncoras", () => {
+  assert.match(siteView, /<details className="st-mobile-menu">/);
+  assert.match(siteView, /<summary aria-label="Abrir navegação"/);
+  assert.match(siteView, /st-mobile-menu-panel/);
+  assert.match(siteView, /navItens\.map/);
+  assert.doesNotMatch(siteView, /className="st-nav-mobile"/);
+  assert.match(css, /\.site \.st-mobile-menu-panel/);
+  assert.match(css, /\.site \.st-mobile-menu\[open\]/);
+});
