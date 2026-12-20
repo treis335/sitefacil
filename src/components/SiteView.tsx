@@ -284,7 +284,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
 
 
 
-      {thumb ? secoes.vantagens : ordemAtiva.map((secao) => secoes[secao])}
+      {thumb ? <>{secoes.servicos}{secoes.vantagens}</> : ordemAtiva.map((secao) => secoes[secao])}
 
       {real && (
         <div className="st-acoes">
