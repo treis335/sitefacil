@@ -9,7 +9,7 @@ type Tipo = { id: string; nome: string; termos?: readonly string[] };
 type Estilo = { id: string; nome: string; desc: string };
 
 const normalizar = (valor: string) =>
-  valor.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
+  valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT").trim();
 
 const ALIASES_PESQUISA: Record<string, string[]> = {
   lavandaria: ["lavagem", "roupa", "engomadoria", "limpeza a seco"],
@@ -33,7 +33,7 @@ const ALIASES_PESQUISA: Record<string, string[]> = {
 
 function correspondePesquisa(tipo: Tipo, pesquisa: string) {
   const indice = normalizar([tipo.nome, ...(ALIASES_PESQUISA[tipo.id] ?? []), ...(tipo.termos ?? [])].join(" "));
-  return normalizar(pesquisa).split(/\\s+/).filter(Boolean).every((termo) => indice.includes(termo));
+  return normalizar(pesquisa).split(/\s+/).filter(Boolean).every((termo) => indice.includes(termo));
 }
 
 export default function EstilosPorAtividade({
