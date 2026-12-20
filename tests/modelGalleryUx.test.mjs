@@ -272,3 +272,16 @@ test("a galeria desktop usa miniaturas horizontais e o website desktop, sem alte
   assert.match(desktopRefresh, /@container \(min-width:490px\)/);
   assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
 });
+
+
+test("miniaturas da galeria montam imediatamente em desktop, mantendo lazy loading em mobile", () => {
+  const lazy = read("src/components/MiniLazy.tsx");
+  assert.match(lazy, /matchMedia\("\(min-width: 761px\)"\)/);
+  assert.match(lazy, /setLigada\(true\)/);
+  assert.match(lazy, /new IntersectionObserver/);
+  const desktopRefresh = css.slice(css.lastIndexOf("/* Desktop gallery preview — render a real"));
+  assert.match(desktopRefresh, /width:1120px!important/);
+  assert.match(desktopRefresh, /zoom:\.34!important/);
+  assert.match(desktopRefresh, /st-mobile-hero/);
+  assert.match(desktopRefresh, /st-hero/);
+});
