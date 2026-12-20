@@ -7971,7 +7971,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .modelos-negocio-preview .mini-thumb { height:clamp(280px,28vw,390px); overflow:hidden; border-radius:13px; background:#fff; }
 .modelos-negocio-preview .mini-in { zoom:.31 !important; }
 .modelos-negocio-preview .mini-in > .site[data-thumb="true"] { width:100%; }
-.modelos-negocio-copy { display:flex; align-items:end; justify-content:space-between; gap:14px; padding:18px 19px 20px; }
+.modelos-negocio-copy { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; padding:18px 19px 20px; }
 .modelos-negocio-copy h3 { margin:5px 0 0; color:#fff; font-size:21px; line-height:1.15; }
 .modelos-negocio-supra { color:#9caec5; font-size:9px; font-weight:800; letter-spacing:.15em; }
 .modelos-negocio-meta { display:grid; justify-items:end; gap:9px; text-align:right; }
@@ -8000,7 +8000,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
 .barra-compra .linha { display:flex; justify-content:space-between; gap:10px; }
 @media(max-width:600px) {
  .barra-compra { padding-bottom:env(safe-area-inset-bottom); }
- .barra-compra .barra-in { width:100%; padding:8px 14px calc(8px + env(safe-area-inset-bottom)); gap:7px; }
+ .barra-compra .barra-in { width:100%; padding:8px 14px 8px; gap:7px; }
  .barra-compra .estilos-sel { gap:7px; padding:2px 1px 7px; }
  .barra-compra .estilos-sel a { min-height:36px; padding:8px 12px; font-size:12px; }
  .barra-compra .linha .btn { min-height:42px; }
