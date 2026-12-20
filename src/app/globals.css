@@ -7781,3 +7781,26 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .topo-dir { gap: 6px; }
   .topo-dir > .btn { padding-inline: 9px; font-size: 12px; }
 }
+
+@media (max-width: 719px) {
+  .site .st-topo-in {
+    min-width: 0;
+    gap: 8px !important;
+    padding-inline: 14px !important;
+  }
+  .site .st-marca { flex: 1 1 auto; }
+  .site .st-nome { max-width: min(38vw, 170px); font-size: 15px; }
+  .site .st-topo .st-btn-peq {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 11px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .site .st-nav-mobile { gap: 18px; min-height: 46px; padding-inline: 16px; }
+  .site .st-nav-mobile a { font-size: 12px; }
+}
+@media (max-width: 370px) {
+  .site .st-nome { max-width: 34vw; font-size: 14px; }
+  .site .st-topo .st-btn-peq { padding-inline: 9px; font-size: 12px; }
+}
