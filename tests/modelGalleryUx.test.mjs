@@ -186,7 +186,7 @@ test("a galeria desktop usa cartões largos em duas ou três colunas sem tocar n
 
 test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir o canvas desktop", () => {
   const miniatura = readFileSync("src/components/Miniatura.tsx", "utf8");
-  assert.match(miniatura, /demo mini thumb desktopThumb/);
+  assert.match(miniatura, /demo mini thumb mobileThumb desktopThumb/);
   assert.match(siteView, /desktopThumb\?: boolean/);
   assert.match(siteView, /data-desktop-thumb=\{desktopThumb \? "true" : undefined\}/);
   assert.match(siteView, /\(!mini \|\| mobileThumb\) && \(!thumb \|\| mobileThumb\) && <section className=/);
