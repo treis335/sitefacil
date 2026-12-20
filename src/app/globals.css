@@ -8254,3 +8254,44 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-mobile-hero-actions { grid-template-columns:minmax(0,1fr); }
   .site .st-mobile-hero-actions .st-btn { min-height:46px; }
 }
+
+
+/* Distinct mobile art direction for the main business families. */
+@media (max-width:719px) {
+  .site .st-mobile-hero-tecnico { background:#101a24; color:#fff; }
+  .site .st-mobile-hero-tecnico .st-mobile-hero-content { padding-top:38px; }
+  .site .st-mobile-hero-tecnico h1 { color:#fff; max-width:11ch; }
+  .site .st-mobile-hero-tecnico .st-mobile-hero-location { color:#9bd7e8; }
+  .site .st-mobile-hero-tecnico .st-mobile-hero-content > p { color:rgba(255,255,255,.72); }
+  .site .st-mobile-hero-tecnico .st-mobile-hero-visual { width:calc(100% + 40px); max-width:none; margin:4px -20px -34px; border-radius:0; aspect-ratio:1.55; }
+  .site .st-mobile-hero-tecnico .st-mobile-hero-actions .st-btn-claro { background:#fff; color:#101a24; }
+  .site .st-mobile-hero-tecnico .st-mobile-hero-actions .st-btn-vazio { border:1px solid rgba(255,255,255,.35); color:#fff; }
+  .site .st-mobile-hero-servicos { background:#f4f6f1; }
+  .site .st-mobile-hero-servicos .st-mobile-hero-content { padding-top:38px; }
+  .site .st-mobile-hero-servicos h1 { max-width:12ch; font-size:clamp(40px,11.5vw,58px); }
+  .site .st-mobile-hero-servicos .st-mobile-hero-visual { aspect-ratio:1.35; border-radius:24px; }
+  .site .st-mobile-hero-beleza { background:#171514; }
+  .site .st-mobile-hero-beleza .st-mobile-hero-visual-cover { height:118vw; max-height:520px; }
+  .site .st-mobile-hero-beleza .st-mobile-hero-content { padding:22px 20px 30px; color:#fff; }
+  .site .st-mobile-hero-beleza .st-mobile-hero-content > p { color:rgba(255,255,255,.72); }
+  .site .st-mobile-hero-beleza .st-mobile-hero-actions .st-btn-claro { background:#f1e4d7; color:#171514; }
+  .site .st-mobile-hero-beleza .st-mobile-hero-actions .st-btn-vazio { border:1px solid rgba(255,255,255,.35); color:#fff; }
+  .site .st-mobile-hero-hospitalidade { background:#f5eee4; }
+  .site .st-mobile-hero-hospitalidade .st-mobile-hero-visual-cover { height:108vw; max-height:500px; }
+  .site .st-mobile-hero-hospitalidade .st-mobile-hero-overlay { background:linear-gradient(transparent,rgba(35,24,16,.82)); }
+  .site .st-mobile-hero-hospitalidade .st-mobile-hero-content { padding:24px 20px 34px; }
+  .site .st-mobile-hero-hospitalidade h1 { color:#34251d; }
+  .site .st-mobile-hero-portfolio { background:#111; }
+  .site .st-mobile-hero-portfolio .st-mobile-hero-visual-cover { height:125vw; max-height:560px; }
+  .site .st-mobile-hero-portfolio .st-mobile-hero-overlay { background:linear-gradient(transparent,rgba(0,0,0,.68)); }
+  .site .st-mobile-hero-portfolio .st-mobile-hero-content { padding:20px; color:#fff; }
+  .site .st-mobile-hero-portfolio .st-mobile-hero-content > p { color:rgba(255,255,255,.74); }
+  .site .st-mobile-hero-imobiliario { background:#f2f0eb; }
+  .site .st-mobile-hero-imobiliario .st-mobile-hero-visual-cover { height:92vw; max-height:440px; }
+  .site .st-mobile-hero-imobiliario .st-mobile-hero-overlay { background:linear-gradient(transparent,rgba(14,22,29,.72)); }
+  .site .st-mobile-hero-imobiliario .st-mobile-hero-content { padding-top:20px; }
+  .site .st-mobile-hero-consultoria { background:#f5f0e8; }
+  .site .st-mobile-hero-consultoria .st-mobile-hero-content { padding:44px 24px 38px; }
+  .site .st-mobile-hero-consultoria h1 { max-width:10ch; font-family:Georgia,serif; font-weight:500; letter-spacing:-.055em; line-height:1.02; }
+  .site .st-mobile-hero-consultoria .st-mobile-hero-visual { aspect-ratio:1.55; border-radius:2px; }
+}
