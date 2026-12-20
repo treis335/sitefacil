@@ -174,6 +174,8 @@ test("as miniaturas desktop preenchem uma montra panorâmica sem janela vazia", 
   assert.match(css, /grid-template-columns:minmax\(0,2\.1fr\) minmax\(270px,\.62fr\)/);
   assert.match(css, /height:clamp\(390px,34vw,500px\)/);
   assert.match(css, /\.st-hero-arte-foto \{[\s\S]*?max-width:none!important[\s\S]*?min-height:240px/);
+  assert.match(css, /\.st-hero h1 \{[\s\S]*?font-size:clamp\(38px,5\.2cqw,64px\)!important/);
+  assert.match(css, /\.st-hero p \{[\s\S]*?font-size:clamp\(14px,1\.55cqw,17px\)!important/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-copy \{[\s\S]*?flex-direction:column/);
 });
 
