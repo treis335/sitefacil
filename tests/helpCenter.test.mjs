@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const page = readFileSync(new URL("../src/app/ajuda/page.tsx", import.meta.url), "utf8");
 const component = readFileSync(new URL("../src/components/AjudaPesquisa.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
 const faq = readFileSync(new URL("../src/lib/ajuda.ts", import.meta.url), "utf8");
 const footer = readFileSync(new URL("../src/components/Rodape.tsx", import.meta.url), "utf8");
 const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
