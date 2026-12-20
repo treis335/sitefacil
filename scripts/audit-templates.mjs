@@ -142,11 +142,16 @@ for (const id of framedHeroStyles) {
   }
 }
 
-if (!siteView.includes('!mini && !thumb && <nav className="st-nav-mobile"') || !siteView.includes('aria-label="Navegação rápida"')) {
-  throw new Error("A navegação rápida mobile não está presente ou não tem nome acessível.");
+if (!siteView.includes('<details className="st-mobile-menu">') ||
+    !siteView.includes('<summary aria-label="Abrir navegação"') ||
+    !siteView.includes('aria-label="Navegação do website"') ||
+    siteView.includes('className="st-nav-mobile"')) {
+  throw new Error("O cabeçalho mobile deve usar um menu acessível, sem a antiga faixa de âncoras.");
 }
-if (!css.includes(".site .st-nav-mobile") || !css.includes("overscroll-behavior-x:contain") || !css.includes(".st-nav-mobile a:focus-visible")) {
-  throw new Error("A navegação mobile não tem scroll horizontal controlado ou foco visível.");
+if (!css.includes(".site .st-mobile-menu-panel") ||
+    !css.includes(".site .st-mobile-menu-link:focus-visible") ||
+    !css.includes(".site .st-mobile-menu[open]")) {
+  throw new Error("O menu mobile não tem painel, foco visível ou estado aberto.");
 }
 
 const familyStart = negocios.indexOf("export const FAMILIA_TEMPLATE");
