@@ -8923,7 +8923,7 @@ html.sf-in .topo-av-ph { display: inline-block; }
     min-width:1120px!important;
     max-width:1120px!important;
     margin:0;
-    zoom:.48!important;
+    zoom:.52!important;
     transform:none!important;
     transform-origin:top left;
   }
@@ -8987,13 +8987,13 @@ html.sf-in .topo-av-ph { display: inline-block; }
     display:none;
   }
   @container (min-width:500px) {
-    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.60!important; }
+    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.48!important; }
   }
   @container (min-width:570px) {
-    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.64!important; }
+    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.52!important; }
   }
   @container (min-width:640px) {
-    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.68!important; }
+    .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.56!important; }
   }
 }
 @media (min-width:1700px) {
