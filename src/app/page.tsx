@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import SiteView from "@/components/SiteView";
 import { db } from "@/lib/db";
 import { redeUrl } from "@/lib/redes";
-import { DIAS_TOLERANCIA, MARCA, PRECO, RENOVACAO, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
+import { DIAS_TOLERANCIA, MARCA, ROOT_DOMAIN, SITE_URL } from "@/lib/config";
 import { NEGOCIOS, ESTILOS, nEstilosTxt, getTipo } from "@/lib/negocios";
 
 const PRINCIPAIS = ["mecanico", "cabeleireiro", "restaurante", "construcao", "lavandaria", "pintor", "barbearia", "estetica", "limpezas"];
@@ -34,7 +34,7 @@ const incluido = ["Site feito para o seu tipo de negócio", "Perfeito no telemó
 const perguntas: [string, string][] = [
   ["Preciso de saber de informática?", "Não. Só preenche os dados do seu negócio. O site é criado e publicado sem instalar nada."],
   ["Quanto tempo demora?", "Poucos minutos. Assim que concluir a compra, o site fica online."],
-  ["E depois do primeiro ano?", `Os ${PRECO} € incluem o primeiro ano de alojamento. A partir do segundo ano, a renovação custa ${RENOVACAO} € por ano. Se não quiser renovar, o site deixa de estar publicado.`],
+  ["E depois do primeiro ano?", "As condições de alojamento e renovação são apresentadas no resumo do pedido antes de confirmar a compra. Consulte aí o preço inicial, a renovação anual e eventuais suplementos de domínio."],
   ["Posso ver antes de comprar?", "Sim. Vê o site com os seus dados antes de finalizar a compra."],
   ["E se quiser mudar alguma coisa?", "Depois de publicado, pode entrar na sua conta e editar os textos, dados do negócio, serviços e fotografias diretamente no seu site."],
 ];
@@ -156,7 +156,7 @@ export default async function Home() {
               </div>
               <ul className="f-trust">
                 <li><Ico n="visto" size={18} />Veja o site antes de comprar</li>
-                <li><Ico n="visto" size={18} />{PRECO} € com o 1.º ano incluído</li>
+                <li><Ico n="visto" size={18} />Condições e preço apresentados antes da compra</li>
               </ul>
             </div>
             <HeroDemo />
@@ -206,7 +206,7 @@ export default async function Home() {
                 <article className="f-conf-card">
                   <span className="f-conf-icon"><Ico n="recibo" size={23} /></span>
                   <h3>Saiba o preço antecipadamente</h3>
-                  <p>{PRECO} € com o primeiro ano incluído. A renovação, a partir do segundo ano, custa {RENOVACAO} € por ano.</p>
+                  <p>Consulte o resumo do pedido para confirmar o preço inicial, a renovação anual e eventuais suplementos de domínio antes de comprar.</p>
                   <Link href="#preco" className="f-conf-link">Ver o que está incluído <span aria-hidden>→</span></Link>
                 </article>
               </Revelar>
@@ -255,9 +255,9 @@ export default async function Home() {
                   <ul className="f-lista">{incluido.map((i) => <li key={i}><Ico n="visto" size={18} />{i}</li>)}</ul>
                 </div>
                 <div className="f-preco-cx">
-                  <b>{PRECO} €</b>
-                  <span>com o 1.º ano incluído</span>
-                  <p>A partir do 2.º ano, a renovação custa {RENOVACAO} € por ano.</p>
+                  <b>Sem surpresas</b>
+                  <span>Condições apresentadas antes da compra</span>
+                  <p>O resumo do pedido apresenta o preço inicial, a renovação anual e eventuais suplementos de domínio.</p>
                   <Link href="/modelos" className="btn btn-grande">Criar o meu site</Link>
                 </div>
               </div>
@@ -284,7 +284,7 @@ export default async function Home() {
         </section>
       </main>
       <Rodape />
-      <BarraCta texto={`Criar o meu site · ${PRECO} €`} />
+      <BarraCta texto="Criar o meu site" />
     </>
   );
 }
