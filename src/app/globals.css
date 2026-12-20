@@ -9203,3 +9203,63 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
     scroll-snap-align:start;
   }
 }
+
+
+/* Centro de ajuda — campo de pesquisa confortável em mobile e com foco evidente. */
+.ajuda-pesquisa-campo {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:54px;
+  border:1px solid #dce5ec;
+  border-radius:14px;
+  padding:0 10px 0 15px;
+  background:#fff;
+  box-shadow:0 8px 26px #17334b0b;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.ajuda-pesquisa-campo:focus-within {
+  border-color:#6b9fc2;
+  box-shadow:0 0 0 4px rgba(107,159,194,.16),0 8px 26px #17334b0b;
+}
+.ajuda-pesquisa-campo > span {
+  flex:0 0 auto;
+  color:#7890a2;
+  font-size:19px;
+}
+.ajuda-pesquisa-campo input {
+  width:100%;
+  min-width:0;
+  min-height:52px;
+  padding:12px 0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:#17334b;
+  font:inherit;
+  font-size:16px;
+}
+.ajuda-pesquisa-campo input::placeholder { color:#8293a1; opacity:1; }
+.ajuda-limpar-pesquisa {
+  display:grid;
+  flex:0 0 40px;
+  place-items:center;
+  width:40px;
+  height:40px;
+  padding:0;
+  border:0;
+  border-radius:10px;
+  background:#f0f4f7;
+  color:#536a7c;
+  font:inherit;
+  font-size:22px;
+  line-height:1;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.ajuda-limpar-pesquisa:hover { background:#e5edf3; color:#173b59; }
+.ajuda-limpar-pesquisa:focus-visible { outline:3px solid #8bb9d8; outline-offset:2px; }
+.ajuda-limpar-pesquisa:active { transform:scale(.96); }
+@media(prefers-reduced-motion:reduce) {
+  .ajuda-pesquisa-campo { transition:none; }
+}

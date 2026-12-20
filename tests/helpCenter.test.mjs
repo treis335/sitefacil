@@ -72,3 +72,14 @@ test("filtros de categoria do centro de ajuda são acessíveis e percorríveis e
   assert.match(css, /\.ajuda-categoria\[aria-pressed="true"\]/);
   assert.match(css, /\.ajuda-categoria:focus-visible/);
 });
+
+
+test("pesquisa do centro de ajuda evita zoom automático em iOS e tem controlos táteis acessíveis", () => {
+  assert.ok(component.includes('className="ajuda-pesquisa-campo"'));
+  assert.ok(component.includes('className="ajuda-limpar-pesquisa"'));
+  assert.ok(component.includes('aria-label="Limpar pesquisa"'));
+  assert.match(css, /\.ajuda-pesquisa-campo input\s*\{[^}]*font-size:16px/s);
+  assert.match(css, /\.ajuda-pesquisa-campo:focus-within/);
+  assert.match(css, /\.ajuda-limpar-pesquisa\s*\{[^}]*width:40px/);
+  assert.match(css, /\.ajuda-limpar-pesquisa:focus-visible/);
+});
