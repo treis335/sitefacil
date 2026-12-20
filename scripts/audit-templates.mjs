@@ -360,8 +360,9 @@ for (const [selector, expected] of mobileNavChecks) {
     throw new Error(`Refinamento mobile em falta: ${selector} / ${expected}`);
   }
 }
-if (!siteView.includes('<nav className="st-nav-mobile"')) {
-  throw new Error("A navegação compacta dedicada a mobile não está presente.");
+if (!siteView.includes('<details className="st-mobile-menu">') ||
+    !siteView.includes('aria-label="Navegação do website"')) {
+  throw new Error("O menu mobile dedicado não está presente ou não é acessível.");
 }
 
 
