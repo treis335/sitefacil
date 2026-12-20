@@ -159,3 +159,14 @@ test("os dez estilos têm composições próprias de chamada final e contacto", 
   }
   assert.match(css, /@media \(max-width:719px\)[\s\S]*?st-sec-cta/);
 });
+
+
+test("as miniaturas da galeria mostram o website à escala correta e preservam a largura desktop", () => {
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \{[\s\S]*?container-type:inline-size/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?width:1120px!important/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?zoom:\.30!important/);
+  assert.match(css, /@container \(min-width:380px\)/);
+  assert.match(css, /@container \(min-width:440px\)/);
+  assert.match(css, /@container \(min-width:500px\)/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?box-shadow:/);
+});
