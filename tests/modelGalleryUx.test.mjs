@@ -258,7 +258,7 @@ test("a galeria permite comparar em direto os dez estilos no mesmo conjunto de n
 
 
 test("o redesign desktop fica isolado a partir dos 761px", () => {
-  const desktopStart = css.lastIndexOf("/* Galeria desktop — pré-visualização real");
+  const desktopStart = css.lastIndexOf("/* Galeria desktop — montra editorial");
   const desktopEnd = css.indexOf("/* Mobile back-to-top control", desktopStart);
   const desktopRefresh = css.slice(desktopStart, desktopEnd);
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
@@ -276,7 +276,7 @@ test("miniaturas montam imediatamente em desktop e preservam lazy loading em mob
   assert.match(lazy, /matchMedia\("\(min-width: 761px\)"\)/);
   assert.match(lazy, /setLigada\(true\)/);
   assert.match(lazy, /new IntersectionObserver/);
-  const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — pré-visualização real"));
+  const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — montra editorial"));
   assert.match(desktopRefresh, /width:1120px!important/);
   assert.match(desktopRefresh, /zoom:\.48!important/);
   assert.match(desktopRefresh, /st-mobile-hero/);
