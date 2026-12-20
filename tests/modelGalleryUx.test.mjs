@@ -126,7 +126,7 @@ test("serviços e galerias recebem composição mobile por família de negócio"
 
 
 test("a composição das secções e a classe do hero seguem o estilo escolhido", () => {
-  assert.ok(siteView.includes("const ordemAtiva = ordemPorLayout[layoutModelo] ?? ordemSecoes[estilo] ?? ordemPorFamilia[familiaTemplate];"));
+  assert.ok(siteView.includes("const ordemAtiva = ordemSecoes[estilo] ?? ordemPorLayout[layoutModelo] ?? ordemPorFamilia[familiaTemplate];"));
   assert.ok(siteView.includes("st-mobile-hero-estilo-${estilo}"));
 });
 
