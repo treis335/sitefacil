@@ -186,7 +186,7 @@ test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir 
   assert.match(siteView, /data-mobile-thumb=\{mobileThumb \? "true" : undefined\}/);
   assert.match(siteView, /\(!mini \|\| mobileThumb\) && \(!thumb \|\| mobileThumb\) && <section className=/);
   assert.match(siteView, /\(!mini \|\| mobileThumb\) && \(!thumb \|\| mobileThumb\) && \(\s*<details className="st-mobile-menu">/);
-  assert.match(css, /width:390px!important[\s\S]*?zoom:\.82!important/);
+  assert.match(css, /width:390px!important[\s\S]*?zoom:\.70!important/);
   assert.match(css, /data-mobile-thumb="true"\] \.st-hero \{ display:none!important/);
   assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-hero \{ display:flex!important/);
 });
