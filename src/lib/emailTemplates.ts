@@ -53,7 +53,7 @@ export function expirou(o: { nome: string; siteId: string; limite: string }): Em
   const m = moldura("O alojamento do seu site terminou", [
     `O alojamento do site <b>${esc(o.nome)}</b> terminou. O site continua online até <b>${esc(data(o.limite))}</b>, para lhe dar tempo de renovar.`,
     "Pode consultar o valor de renovação aplicável na sua conta antes de iniciar o pagamento.",
-  ], { texto: `Renovar (${RENOVACAO} €)`, url: conta(o.siteId) });
+  ], { texto: "Consultar renovação", url: conta(o.siteId) });
   return { assunto: `O alojamento de ${o.nome} terminou`, ...m };
 }
 
