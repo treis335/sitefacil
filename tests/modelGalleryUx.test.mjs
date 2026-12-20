@@ -170,7 +170,7 @@ test("os dez estilos têm composições próprias de chamada final e contacto", 
 test("as miniaturas desktop usam um canvas de website largo e escala adaptada ao cartão", () => {
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?container-type:inline-size/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?width:1120px!important/);
-  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?zoom:\.32!important/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?zoom:\.56!important/);
   assert.match(css, /@container \(min-width:500px\)[\s\S]*?zoom:\.52!important/);
   assert.match(css, /@container \(min-width:640px\)[\s\S]*?zoom:\.60!important/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-destaque \{[\s\S]*?box-shadow:/);
