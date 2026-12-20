@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTipo, getEstilo, ESTILOS, MODELOS_RECOMENDADOS } from "@/lib/negocios";
-import { PRECO } from "@/lib/config";
+
 import SiteView from "@/components/SiteView";
 import DispositivoToggle from "@/components/DispositivoToggle";
 
@@ -28,7 +28,7 @@ export default async function Modelo({ params, searchParams }: { params: Promise
           </div>
           <div className="linha">
             <Link href="/modelos" className="btn btn-sec">Modelos</Link>
-            <Link href={`/comprar/${t.id}?estilo=${estilo}`} className="btn">Quero este site · {PRECO} €</Link>
+            <Link href={`/comprar/${t.id}?estilo=${estilo}`} className="btn">Quero este site</Link>
           </div>
         </div>
       </div>
