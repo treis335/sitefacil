@@ -181,7 +181,7 @@ if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
     !modelosPage.includes("Math.random()") ||
     !modelosPage.includes('dynamic = "force-dynamic"') ||
     !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
-    !estilosPorAtividade.includes("const estiloId = ids[0]") ||
+    !estilosPorAtividade.includes('estiloComparacao === "recomendado" ? ids[0] : estiloComparacao') ||
     !estilosPorAtividade.includes("Miniatura tipoId={tipo.id} estilo={estilo.id}") ||
     modelosPage.includes("<GaleriaFiltro")) {
   throw new Error("A galeria deve mostrar uma única proposta aleatória por atividade.");
