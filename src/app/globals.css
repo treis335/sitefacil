@@ -8005,3 +8005,10 @@ html.sf-in .topo-av-ph { display: inline-block; }
  .barra-compra .estilos-sel a { min-height:36px; padding:8px 12px; font-size:12px; }
  .barra-compra .linha .btn { min-height:42px; }
 }
+
+/* Keep the style selector and purchase action available throughout model browsing. */
+.modelo-pagina { min-height:100vh; padding-bottom:148px; }
+.barra-compra { position:fixed; left:0; right:0; bottom:0; z-index:100; }
+@media(max-width:600px) {
+  .modelo-pagina { padding-bottom:156px; }
+}

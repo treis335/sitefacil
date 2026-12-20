@@ -13,7 +13,7 @@ export default async function Modelo({ params, searchParams }: { params: Promise
   const estiloInicial = recomendados[0] ?? "moderno";
   const estilo = query.estilo ? getEstilo(query.estilo) : getEstilo(estiloInicial);
   return (
-    <>
+    <div className="modelo-pagina">
       <DispositivoToggle src={`/embed/${t.id}?estilo=${estilo}`}>
         <SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "instagram", facebook: "facebook", tiktok: "tiktok", estilo, ...t.demo }} demo />
       </DispositivoToggle>
@@ -32,6 +32,6 @@ export default async function Modelo({ params, searchParams }: { params: Promise
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
