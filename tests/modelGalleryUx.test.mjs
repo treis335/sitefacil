@@ -225,3 +225,12 @@ test("mobile back-to-top is global, accessible and respects reduced motion", () 
   assert.match(css, /body:has\(\.barra-compra\) \.sf-voltar-topo \{[\s\S]*?bottom: calc\(124px \+ env\(safe-area-inset-bottom\)\)/);
   assert.match(css, /body:has\(\.site-real\) \.sf-voltar-topo \{[\s\S]*?bottom: calc\(84px \+ env\(safe-area-inset-bottom\)\)/);
 });
+
+
+test("as miniaturas adiam a montagem do website até se aproximarem do viewport", () => {
+  const miniLazy = readFileSync("src/components/MiniLazy.tsx", "utf8");
+  assert.match(miniLazy, /ligada \? children : null/);
+  assert.match(miniLazy, /IntersectionObserver/);
+  assert.match(miniLazy, /rootMargin: "300px"/);
+  assert.match(miniLazy, /io\.disconnect\(\)/);
+});
