@@ -91,7 +91,7 @@ test("os dois layouts recentes mantêm tokens de contraste e CTAs legíveis", ()
 test("os nomes dos modelos-piloto aparecem nos estilos da atividade selecionada", () => {
   assert.match(gallery, /<EstilosPorAtividade/);
   assert.match(comparator, /getModeloDestaque/);
-  assert.match(comparator, /estilosDoTipo\.map/);
+  assert.match(comparator, /const estiloId = ids\[0\]/);
   for (const pilot of pilots) assert.ok(negocios.includes(pilot.title));
 });
 

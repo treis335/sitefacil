@@ -173,11 +173,13 @@ if (!negocios.includes("export const ESTILOS_RECOMENDADOS") ||
     !modelosPage.includes("NEGOCIOS.map") ||
     !modelosPage.includes("MODELOS_RECOMENDADOS[negocio.id]") ||
     !modelosPage.includes("ESTILOS_RECOMENDADOS") ||
+    !modelosPage.includes("Math.random()") ||
+    !modelosPage.includes('dynamic = "force-dynamic"') ||
     !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
-    !estilosPorAtividade.includes("estilosDoTipo.map") ||
+    !estilosPorAtividade.includes("const estiloId = ids[0]") ||
     !estilosPorAtividade.includes("Miniatura tipoId={tipo.id} estilo={estilo.id}") ||
     modelosPage.includes("<GaleriaFiltro")) {
-  throw new Error("A galeria deve agrupar cada atividade uma única vez e apresentar os estilos dentro da atividade.");
+  throw new Error("A galeria deve mostrar uma única proposta aleatória por atividade.");
 }
 if (curatedCount !== 68) {
   throw new Error(`A galeria curada deve conter 68 modelos; encontrados: ${curatedCount}.`);
@@ -191,18 +193,16 @@ if (!galeriaFiltro.includes('type="search"') || !galeriaFiltro.includes("aria-pr
     !galeriaFiltro.includes("modelos-vazio") || !galeriaFiltro.includes("data-busca")) {
   throw new Error("A galeria de modelos perdeu pesquisa acessível, filtros ou estado vazio.");
 }
-if (!estilosPorAtividade.includes("estilosDoTipo.map") ||
-    !estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
+if (!estilosPorAtividade.includes("modelosPorAtividade[tipo.id]") ||
     !estilosPorAtividade.includes("aria-labelledby") ||
     !estilosPorAtividade.includes('type="search"') ||
     !estilosPorAtividade.includes('aria-live="polite"') ||
     !estilosPorAtividade.includes("modelos-negocios-grelha") ||
-    !estilosPorAtividade.includes("modelos-negocio-estilos") ||
-    !css.includes("scroll-snap-type:x mandatory") ||
-    !css.includes("overflow-x:auto") ||
-    estilosPorAtividade.includes("aria-pressed") ||
-    estilosPorAtividade.includes("dez visuais")) {
-  throw new Error("A vitrine de negócios perdeu acessibilidade, pesquisa ou estilos sempre visíveis.");
+    !estilosPorAtividade.includes("modelos-negocio-destaque") ||
+    !css.includes(".modelos-negocio-preview .mini-thumb") ||
+    !css.includes(".barra-compra .estilos-sel") ||
+    estilosPorAtividade.includes("aria-pressed")) {
+  throw new Error("A vitrine de negócios perdeu acessibilidade, pesquisa ou pré-visualização individual.");
 }
 
 const sectionClasses = ["st-sec-vantagens", "st-sec-servicos", "st-sec-como", "st-sec-sobre", "st-sec-galeria", "st-sec-faq", "st-sec-cta", "st-sec-contacto"];
@@ -361,9 +361,9 @@ if (!siteView.includes('<nav className="st-nav-mobile"')) {
 
 
 const professionalPresentationChecks = [
-  [modelosPage.includes("<EstilosPorAtividade") && estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Galeria agrupada sem pré-visualizações de estilos."],
+  [modelosPage.includes("<EstilosPorAtividade") && estilosPorAtividade.includes('className="modelos-negocio-preview"'), "Galeria sem pré-visualizações individuais por negócio."],
   [!estilosPorAtividade.includes('className="cart-browser-bar"'), "A galeria ainda apresenta molduras artificiais de browser nos estilos."],
-  [estilosPorAtividade.includes('className="modelos-estilo-preview"'), "Comparador de estilos sem moldura de browser."],
+  [estilosPorAtividade.includes('className="modelos-negocio-preview"'), "Vitrine sem área de pré-visualização por negócio."],
   [css.includes(".site .st-hero.st-com-foto > .st-foto.st-kb"), "Fotografia de hero sem composição mobile dedicada."],
   [css.includes("object-position: center 45%"), "Enquadramento mobile das fotografias de hero em falta."],
   [miniatura.includes('className="mini-thumb"'), "Miniaturas não usam o modo de pré-visualização adaptado ao cartão."],
