@@ -178,3 +178,14 @@ test("a galeria funciona como montra com duas colunas desktop e previews maiores
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-copy \{\s*min-height:92px/);
 });
+
+test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir o canvas desktop", () => {
+  const miniatura = readFileSync("src/components/Miniatura.tsx", "utf8");
+  assert.match(miniatura, /demo mini thumb mobileThumb/);
+  assert.match(siteView, /mobileThumb\?: boolean/);
+  assert.match(siteView, /data-mobile-thumb=\{mobileThumb \? "true" : undefined\}/);
+  assert.match(siteView, /!mini && \(!thumb \|\| mobileThumb\) && <section className=/);
+  assert.match(css, /width:390px!important[\s\S]*?zoom:calc\(100cqw \/ 390\)!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-hero \{ display:none!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-hero \{ display:flex!important/);
+});
