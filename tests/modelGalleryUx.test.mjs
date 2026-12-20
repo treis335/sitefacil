@@ -89,7 +89,7 @@ test("cada website usa um hero mobile independente do hero desktop", () => {
   assert.match(siteView, /st-mobile-hero-visual-cover/);
   assert.match(siteView, /st-mobile-hero-overlay/);
   assert.match(siteView, /st-mobile-hero-actions/);
-  assert.match(css, /\.site \.st-hero \{ display:none !important/);
+  assert.match(css, /\.site:not\(\[data-thumb="true"\]\) \.st-hero \{ display:none !important/);
   assert.match(css, /\.site \.st-mobile-hero \{\s*display:flex/);
   assert.match(css, /st-mobile-hero-beleza/);
   assert.match(css, /st-mobile-hero-hospitalidade/);
