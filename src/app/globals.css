@@ -8759,3 +8759,56 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site[data-estilo="pop"] .st-sec-cta .st-cta { box-shadow:6px 6px 0 #17131b; }
   .site[data-estilo] .st-sec-contacto .st-lista { min-width:0; }
 }
+
+
+/* SITEFÁCIL — miniaturas da galeria: pré-visualização real à escala do cartão. */
+.modelos-vitrine .modelos-negocio-preview {
+  container-type:inline-size;
+  position:relative;
+  isolation:isolate;
+  padding:13px 13px 0;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(89,125,183,.22),transparent 48%),
+    linear-gradient(145deg,#172338 0%,#101827 72%);
+}
+.modelos-vitrine .modelos-negocio-preview .mini-thumb {
+  height:clamp(280px,28vw,390px);
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:14px 14px 5px 5px;
+  background:#fff;
+  box-shadow:0 18px 38px rgba(0,0,0,.24),0 2px 8px rgba(0,0,0,.12);
+}
+.modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in {
+  width:1120px!important;
+  min-width:1120px!important;
+  max-width:none!important;
+  zoom:.30!important;
+  transform-origin:top left;
+}
+.modelos-vitrine .modelos-negocio-preview .mini-thumb .site[data-thumb="true"] {
+  width:1120px!important;
+  max-width:none!important;
+}
+@container (min-width:380px) {
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.34!important; }
+}
+@container (min-width:440px) {
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.39!important; }
+}
+@container (min-width:500px) {
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.44!important; }
+}
+@container (min-width:540px) {
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.48!important; }
+}
+@container (max-width:329px) {
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb .mini-in { zoom:.27!important; }
+}
+@media(max-width:600px) {
+  .modelos-vitrine .modelos-negocio-preview { padding:10px 10px 0; }
+  .modelos-vitrine .modelos-negocio-preview .mini-thumb {
+    height:clamp(310px,92vw,390px);
+    border-radius:12px 12px 4px 4px;
+  }
+}
