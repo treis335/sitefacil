@@ -80,7 +80,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         <div className="st-w">
           <span className="st-eyebrow" data-an="up">{T("serv.eyebrow", vendasDiretas ? "Descubra" : "O que fazemos")}</span>
           <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("serv.titulo", vendasDiretas ? "O que pode encontrar" : "Os nossos serviços")}</h2>
-          <div className={`st-serv st-serv-${estilo}`}>
+          <div className={`st-serv st-serv-${estilo} st-serv-familia-${familiaTemplate}`}>
             {data.servicos.map((s, i) => (
               <div key={s} className="st-servico" data-an="up" style={{ ["--i" as string]: i % 6 }}><span className="st-num">{String(i + 1).padStart(2, "0")}</span><span className="st-ic"><Ico n={tipo.id} /></span><div><strong>{T(`serv.${i}.n`, s)}</strong>{(ed || descricaoServico(s) || tx[`serv.${i}.d`]) && <p>{T(`serv.${i}.d`, descricaoServico(s))}</p>}</div></div>
             ))}
@@ -121,7 +121,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
           <div className="st-w">
             <span className="st-eyebrow" data-an="up">{T("gal.eyebrow", "O nosso trabalho")}</span>
             <h2 data-an="up" style={{ ["--i" as string]: 1 }}>{T("gal.titulo", "Galeria")}</h2>
-            <div className={`st-gal${im.galeria || !galeria ? " st-gal-livre" : ""}`}>{(galeria ?? []).map((it, k) => (<div key={it.url} className={`st-gi st-gi${k + 1}`} data-an="zoom" style={{ ["--i" as string]: k }}><SafeImage className="st-foto" src={it.url} alt={`${tipo.nome}: exemplo de trabalho ${k + 1}`} loading="lazy" decoding="async" width={700} height={525} />{ed && <FotoSlot slot={`g:${it.i}`} rotulo="Mudar esta foto" modo="cobrir" tem remover />}</div>))}{ed && listaGaleria(im, f?.galeria.length ?? 0).length < MAX_GALERIA && <div className="st-gi st-gi-novo"><FotoSlot slot="g:novo" rotulo="Adicionar fotos" modo="cobrir" visivel /></div>}</div>
+            <div className={`st-gal st-gal-familia-${familiaTemplate}${im.galeria || !galeria ? " st-gal-livre" : ""}`}>{(galeria ?? []).map((it, k) => (<div key={it.url} className={`st-gi st-gi${k + 1}`} data-an="zoom" style={{ ["--i" as string]: k }}><SafeImage className="st-foto" src={it.url} alt={`${tipo.nome}: exemplo de trabalho ${k + 1}`} loading="lazy" decoding="async" width={700} height={525} />{ed && <FotoSlot slot={`g:${it.i}`} rotulo="Mudar esta foto" modo="cobrir" tem remover />}</div>))}{ed && listaGaleria(im, f?.galeria.length ?? 0).length < MAX_GALERIA && <div className="st-gi st-gi-novo"><FotoSlot slot="g:novo" rotulo="Adicionar fotos" modo="cobrir" visivel /></div>}</div>
           </div>
         </section>
       ) : null,
