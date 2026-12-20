@@ -167,22 +167,21 @@ test("os dez estilos têm composições próprias de chamada final e contacto", 
 });
 
 
-test("as miniaturas da galeria mostram o website à escala correta e preservam a largura desktop", () => {
-  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \{[\s\S]*?container-type:inline-size/);
+test("as miniaturas desktop usam um canvas de website largo e escala adaptada ao cartão", () => {
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?container-type:inline-size/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?width:1120px!important/);
-  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?zoom:\.30!important/);
-  assert.match(css, /@container \(min-width:380px\)/);
-  assert.match(css, /@container \(min-width:440px\)/);
-  assert.match(css, /@container \(min-width:500px\)/);
-  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?box-shadow:/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \.mini-in \{[\s\S]*?zoom:\.32!important/);
+  assert.match(css, /@container \(min-width:390px\)[\s\S]*?zoom:\.34!important/);
+  assert.match(css, /@container \(min-width:510px\)[\s\S]*?zoom:\.45!important/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-destaque \{[\s\S]*?box-shadow:/);
 });
 
-
-test("a galeria funciona como montra com duas colunas desktop e previews maiores", () => {
-  assert.match(css, /\.modelos-vitrine \.modelos-negocios-grelha \{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{\s*height:clamp\(340px,34vw,440px\)/);
+test("a galeria desktop usa cartões compactos em três ou duas colunas sem tocar no mobile", () => {
+  assert.match(css, /@media \(min-width:761px\)[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media \(min-width:761px\) and \(max-width:1199px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /height:clamp\(235px,18vw,275px\)/);
   assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(css, /\.modelos-vitrine \.modelos-negocio-copy \{\s*min-height:92px/);
+  assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)/);
 });
 
 test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir o canvas desktop", () => {
@@ -198,21 +197,19 @@ test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir 
 });
 
 
-test("a galeria desktop apresenta uma montra ampla do website real", () => {
-  assert.match(css, /@media \(min-width:481px\)[\s\S]*?height:clamp\(460px,36vw,520px\)/);
-  assert.match(css, /@media \(min-width:481px\)[\s\S]*?width:1120px!important[\s\S]*?zoom:\.30!important/);
+test("a galeria preserva o preview intermédio em tablets", () => {
+  assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)[\s\S]*?height:clamp\(460px,36vw,520px\)/);
+  assert.match(css, /@media \(min-width:481px\) and \(max-width:760px\)[\s\S]*?width:1120px!important[\s\S]*?zoom:\.30!important/);
   assert.match(css, /@container \(min-width:540px\)[\s\S]*?zoom:\.48!important/);
 });
 
-
-test("a galeria desktop usa a composição mobile ampliada para tornar o conteúdo legível", () => {
-  assert.match(css, /@media \(min-width:761px\)[\s\S]*?height:760px/);
-  assert.match(css, /@media \(min-width:761px\)[\s\S]*?width:390px!important[\s\S]*?zoom:1\.32!important/);
-  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-hero \{[\s\S]*?display:flex!important/);
-  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-menu \{[\s\S]*?display:block!important/);
-  assert.match(css, /data-mobile-thumb="true"\] \.st-topo-in \{[\s\S]*?min-height:68px/);
+test("a galeria desktop mostra o hero e a navegação desktop do website", () => {
+  assert.match(css, /@media \(min-width:761px\)[\s\S]*?width:1120px!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-hero,[\s\S]*?display:none!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-hero \{[\s\S]*?display:block!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-topo-in > \.st-nav \{[\s\S]*?display:flex!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-menu \{[\s\S]*?display:none!important/);
 });
-
 
 test("mobile back-to-top is global, accessible and respects reduced motion", () => {
   assert.match(layout, /<VoltarTopo\s*\/>/);
@@ -260,28 +257,26 @@ test("a galeria permite comparar em direto os dez estilos no mesmo conjunto de n
 });
 
 
-test("a galeria desktop usa miniaturas horizontais e o website desktop, sem alterar mobile", () => {
-  const desktopRefresh = css.slice(css.lastIndexOf("/* SITEFÁCIL — desktop gallery refresh:"));
+test("o redesign desktop fica isolado a partir dos 761px", () => {
+  const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — pré-visualização real"));
   assert.match(desktopRefresh, /@media \(min-width:761px\)/);
   assert.match(desktopRefresh, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(desktopRefresh, /height:clamp\(230px,19vw,290px\)/);
+  assert.match(desktopRefresh, /height:clamp\(235px,18vw,275px\)/);
   assert.match(desktopRefresh, /width:1120px!important/);
-  assert.match(desktopRefresh, /st-mobile-hero\s*\{\s*display:none!important/);
-  assert.match(desktopRefresh, /st-hero\s*\{\s*display:block!important/);
-  assert.match(desktopRefresh, /@media \(min-width:761px\) and \(max-width:1099px\)/);
-  assert.match(desktopRefresh, /@container \(min-width:490px\)/);
+  assert.match(desktopRefresh, /st-mobile-hero,[\s\S]*?display:none!important/);
+  assert.match(desktopRefresh, /st-hero \{[\s\S]*?display:block!important/);
+  assert.match(desktopRefresh, /@media \(min-width:761px\) and \(max-width:1199px\)/);
   assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
 });
 
-
-test("miniaturas da galeria montam imediatamente em desktop, mantendo lazy loading em mobile", () => {
+test("miniaturas montam imediatamente em desktop e preservam lazy loading em mobile", () => {
   const lazy = readFileSync("src/components/MiniLazy.tsx", "utf8");
   assert.match(lazy, /matchMedia\("\(min-width: 761px\)"\)/);
   assert.match(lazy, /setLigada\(true\)/);
   assert.match(lazy, /new IntersectionObserver/);
-  const desktopRefresh = css.slice(css.lastIndexOf("/* Desktop gallery preview — render a real"));
+  const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — pré-visualização real"));
   assert.match(desktopRefresh, /width:1120px!important/);
-  assert.match(desktopRefresh, /zoom:\.34!important/);
+  assert.match(desktopRefresh, /zoom:\.32!important/);
   assert.match(desktopRefresh, /st-mobile-hero/);
   assert.match(desktopRefresh, /st-hero/);
 });
