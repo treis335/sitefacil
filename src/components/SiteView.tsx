@@ -256,9 +256,21 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, edi
         <div className="st-w st-topo-in">
           <A t={thumb || demo} href={L("#topo")} className="st-marca"><span className={`st-logo${im.logo ? " st-logo-img" : ""}`}><span className="st-logo-fallback">{inicial}</span>{im.logo && <SafeImage src={im.logo} alt="" width={38} height={38} decoding="async" />}{ed && <FotoSlot slot="logo" rotulo="Mudar o logótipo" modo="cobrir" />}</span><strong className="st-nome">{data.nome}</strong></A>
           <nav className="st-nav" aria-label="Navegação principal">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>
-          <A t={thumb || demo} className="st-btn st-btn-peq" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
+          <A t={thumb || demo} className="st-btn st-btn-peq st-topo-ligar" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar")}</A>
+          {!mini && !thumb && (
+            <details className="st-mobile-menu">
+              <summary aria-label="Abrir navegação" title="Menu">
+                <span /><span /><span />
+              </summary>
+              <div className="st-mobile-menu-panel">
+                <nav aria-label="Navegação do website">
+                  {navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} className="st-mobile-menu-link" href={L(item.href)}>{T(item.key, item.label)}<span aria-hidden="true">↗</span></A>; })}
+                </nav>
+                <A t={thumb || demo} className="st-btn st-mobile-menu-cta" href={L(`tel:${tel}`)}><Ico n="telefone" size={18} />{T("topo.ligar", "Ligar agora")}</A>
+              </div>
+            </details>
+          )}
         </div>
-        {!mini && !thumb && <nav className="st-nav-mobile" aria-label="Navegação rápida">{navItens.map((secao) => { const item = navConfig[secao]; return <A key={secao} t={thumb || demo} href={L(item.href)}>{T(item.key, item.label)}</A>; })}</nav>}
       </header>
 
       <section id="topo" className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}>
