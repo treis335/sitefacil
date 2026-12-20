@@ -8119,3 +8119,138 @@ html.sf-in .topo-av-ph { display: inline-block; }
   .site .st-topo-in { padding-inline:12px !important; }
   .site .st-mobile-menu-panel { width:min(300px,calc(100vw - 24px)); }
 }
+
+
+/* Independent mobile art direction: dedicated hero composition, not a shrunken desktop layout. */
+.site .st-mobile-hero { display:none; }
+@media (max-width:719px) {
+  .site .st-hero { display:none !important; }
+  .site .st-mobile-hero {
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    overflow:hidden;
+    background:#fff;
+    color:#20242b;
+  }
+  .site .st-mobile-hero-content {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:15px;
+    width:100%;
+    padding:30px 20px 34px;
+  }
+  .site .st-mobile-hero-location {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:var(--base);
+    font-size:11px;
+    font-weight:750;
+    letter-spacing:.09em;
+    line-height:1.2;
+    text-transform:uppercase;
+  }
+  .site .st-mobile-hero h1 {
+    max-width:14ch;
+    margin:0;
+    color:#171a20;
+    font-size:clamp(38px,11vw,54px);
+    font-weight:820;
+    letter-spacing:-.065em;
+    line-height:.96;
+    text-wrap:balance;
+  }
+  .site .st-mobile-hero p {
+    max-width:42ch;
+    margin:0;
+    color:#5c626d;
+    font-size:15px;
+    line-height:1.65;
+  }
+  .site .st-mobile-hero-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    width:100%;
+    gap:9px;
+    margin-top:3px;
+  }
+  .site .st-mobile-hero-actions .st-btn {
+    display:flex;
+    min-width:0;
+    min-height:49px;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:11px 9px;
+    border-radius:13px;
+    font-size:13px;
+    font-weight:750;
+    white-space:normal;
+    text-align:center;
+  }
+  .site .st-mobile-hero-hours {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:#747b85 !important;
+    font-size:12px !important;
+  }
+  .site .st-mobile-hero-visual {
+    position:relative;
+    width:100%;
+    aspect-ratio:1.25;
+    max-height:340px;
+    overflow:hidden;
+    border-radius:18px;
+    background:color-mix(in srgb,var(--base) 9%,#f2f3f5);
+  }
+  .site .st-mobile-hero-visual > *,
+  .site .st-mobile-hero-visual img {
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .site .st-mobile-hero-visual-cover {
+    width:100%;
+    height:min(112vw,470px);
+    max-height:470px;
+    aspect-ratio:auto;
+    border-radius:0;
+  }
+  .site .st-mobile-hero-overlay {
+    position:absolute;
+    inset:auto 0 0;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+    padding:70px 20px 25px;
+    background:linear-gradient(transparent,rgba(8,10,14,.78));
+  }
+  .site .st-mobile-hero-overlay .st-mobile-hero-location { color:rgba(255,255,255,.86); }
+  .site .st-mobile-hero-overlay h1 {
+    max-width:13ch;
+    color:#fff;
+    font-size:clamp(34px,10vw,50px);
+    text-shadow:0 2px 20px rgba(0,0,0,.2);
+  }
+  .site .st-mobile-hero-visual-cover + .st-mobile-hero-content { padding-top:22px; }
+  .site .st-mobile-hero-visual-cover + .st-mobile-hero-content > p { font-size:14px; }
+  .site .st-mobile-hero-beleza .st-mobile-hero-visual-cover,
+  .site .st-mobile-hero-hospitalidade .st-mobile-hero-visual-cover { height:104vw; }
+  .site .st-mobile-hero-portfolio .st-mobile-hero-visual-cover,
+  .site .st-mobile-hero-imobiliario .st-mobile-hero-visual-cover { height:112vw; }
+  .site .st-mobile-hero-tecnico .st-mobile-hero-content,
+  .site .st-mobile-hero-servicos .st-mobile-hero-content { padding-top:34px; }
+  .site .st-mobile-hero-tecnico .st-mobile-hero-visual,
+  .site .st-mobile-hero-servicos .st-mobile-hero-visual { margin-top:5px; }
+  .site .st-mobile-hero-consultoria .st-mobile-hero-content { padding-top:38px; }
+}
+@media (max-width:380px) {
+  .site .st-mobile-hero-content { padding-inline:16px; }
+  .site .st-mobile-hero-actions { grid-template-columns:minmax(0,1fr); }
+  .site .st-mobile-hero-actions .st-btn { min-height:46px; }
+}
