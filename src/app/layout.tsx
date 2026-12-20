@@ -1,6 +1,7 @@
 import "./globals.css";
 import Consentimento from "@/components/Consentimento";
 import RegistarSW from "@/components/RegistarSW";
+import VoltarTopo from "@/components/VoltarTopo";
 import type { Metadata, Viewport } from "next";
 import "@fontsource/public-sans/latin-400.css";
 import "@fontsource/public-sans/latin-500.css";
@@ -56,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
         <link rel="preconnect" href="https://images.pexels.com" crossOrigin="" />
       </head>
-      <body><Consentimento /><RegistarSW />{children}</body>
+      <body><Consentimento /><RegistarSW /><VoltarTopo />{children}</body>
     </html>
   );
 }
