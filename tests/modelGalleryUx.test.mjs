@@ -170,3 +170,23 @@ test("as miniaturas da galeria mostram o website à escala correta e preservam a
   assert.match(css, /@container \(min-width:500px\)/);
   assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{[\s\S]*?box-shadow:/);
 });
+
+
+test("a galeria funciona como montra com duas colunas desktop e previews maiores", () => {
+  assert.match(css, /\.modelos-vitrine \.modelos-negocios-grelha \{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-preview \.mini-thumb \{\s*height:clamp\(340px,34vw,440px\)/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /\.modelos-vitrine \.modelos-negocio-copy \{\s*min-height:92px/);
+});
+
+test("a galeria mobile apresenta o website no viewport mobile real, sem reduzir o canvas desktop", () => {
+  const miniatura = readFileSync("src/components/Miniatura.tsx", "utf8");
+  assert.match(miniatura, /demo mini thumb mobileThumb/);
+  assert.match(siteView, /mobileThumb\?: boolean/);
+  assert.match(siteView, /data-mobile-thumb=\{mobileThumb \? "true" : undefined\}/);
+  assert.match(siteView, /\(!mini \|\| mobileThumb\) && \(!thumb \|\| mobileThumb\) && <section className=/);
+  assert.match(siteView, /\(!mini \|\| mobileThumb\) && \(!thumb \|\| mobileThumb\) && \(\s*<details className="st-mobile-menu">/);
+  assert.match(css, /width:390px!important[\s\S]*?zoom:\.70!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-hero \{ display:none!important/);
+  assert.match(css, /data-mobile-thumb="true"\] \.st-mobile-hero \{ display:flex!important/);
+});

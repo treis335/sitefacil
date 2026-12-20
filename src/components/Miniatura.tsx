@@ -7,7 +7,7 @@ export default function Miniatura({ tipoId, estilo }: { tipoId: string; estilo?:
   const t = getTipo(tipoId)!;
   return (
     <MiniLazy className="mini-thumb">
-      <div className="mini-in"><SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "", facebook: "", tiktok: "", estilo, ...t.demo }} demo mini thumb /></div>
+      <div className="mini-in"><SiteView data={{ tipo: t.id, email: "", servicos: t.servicos, instagram: "", facebook: "", tiktok: "", estilo, ...t.demo }} demo mini thumb mobileThumb /></div>
     </MiniLazy>
   );
 }
