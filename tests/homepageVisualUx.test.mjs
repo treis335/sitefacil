@@ -21,7 +21,6 @@ test("a direção visual clara tem adaptação mobile e respeita movimento reduz
   assert.ok(css.includes(".f-glow { animation: none; }"));
 });
 
-
 test("a homepage alterna superfícies claras com uma secção de benefícios escura e legível", () => {
   assert.ok(home.includes('className="f-sec f-alt f-beneficios"'));
   assert.ok(css.includes("/* Home v5 — contraste equilibrado"));
@@ -31,6 +30,13 @@ test("a homepage alterna superfícies claras com uma secção de benefícios esc
   assert.ok(css.includes("@media (max-width: 719px)"));
 });
 
+test("a homepage impede que o título rotativo e os cartões provoquem overflow em mobile", () => {
+  assert.match(css, /@media \(max-width: 719px\)[\s\S]*?\.f-rot\s*\{[^}]*display:\s*inline;[^}]*overflow:\s*visible;/);
+  assert.match(css, /\.f-rot\s*>\s*span:not\(\.so-sr\)\s*\{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/);
+  assert.match(css, /\.f-hero-in\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\);/);
+  assert.match(css, /\.f-tipos\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/);
+  assert.match(css, /\.f-preco\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\);/);
+});
 
 test("a pesquisa de modelos tem foco discreto sem moldura amarela", () => {
   assert.ok(css.includes(".modelos-pesquisa:focus-within { outline:0;"));
