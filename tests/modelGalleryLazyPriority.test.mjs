@@ -17,7 +17,7 @@ test("a galeria monta imediatamente apenas as duas primeiras montras", () => {
 test("os restantes previews desktop são montados progressivamente perto do viewport", () => {
   assert.match(lazy, /new IntersectionObserver/);
   assert.match(lazy, /rootMargin: desktop \? "650px" : "300px"/);
-  assert.match(lazy, /if \(!el \|\| priority\) return/);
+  assert.match(lazy, /if \(priority\) \{\s*setLigada\(true\);\s*return;/);
   assert.match(lazy, /io\.disconnect\(\)/);
-  assert.doesNotMatch(lazy, /if \(window\.matchMedia\("\(min-width: 761px\)"\)\.matches\)\s*\{\s*setLigada\(true\)/);
+  assert.doesNotMatch(lazy, /if \(!el \|\| priority\) return/);
 });
