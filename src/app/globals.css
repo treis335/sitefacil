@@ -9242,4 +9242,60 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   .modelos-estilos-opcoes button { transition:none; }
 }
 
+/* Home mobile: impedir que títulos e componentes largos aumentem a largura do ecrã. */
+@media (max-width: 719px) {
+  .f-hero-in,
+  .f-copy,
+  .f-demo,
+  .f-escolha,
+  .f-escolha > div,
+  .f-tipos,
+  .f-tipo,
+  .f-sec .wrap,
+  .f-conf-grid,
+  .f-conf-card,
+  .f-bento,
+  .f-b,
+  .f-preco,
+  .f-preco > div,
+  .f-preco-cx,
+  .f-fim-in {
+    min-width: 0;
+    max-width: 100%;
+  }
 
+  .f-hero-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .f-copy h1 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* O texto rotativo não pode impor a largura da frase mais comprida ao título. */
+  .f-rot {
+    display: inline;
+    max-width: 100%;
+    overflow: visible;
+    vertical-align: baseline;
+  }
+
+  .f-rot > span:not(.so-sr) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .f-demo { width: 100%; }
+  .f-fone { right: 0; max-width: calc(100% - 8px); }
+
+  .f-tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .f-tipo { overflow-wrap: anywhere; }
+
+  .f-conf-grid { grid-template-columns: minmax(0, 1fr); }
+  .f-preco { grid-template-columns: minmax(0, 1fr); padding: 22px; }
+  .f-preco-cx b { font-size: clamp(42px, 12vw, 64px); }
+
+  .f-show { max-width: 100%; }
+  .f-sc { max-width: calc(100vw - 64px); }
+}
