@@ -239,7 +239,7 @@ test("as miniaturas adiam a montagem do website até se aproximarem do viewport"
   const miniLazy = readFileSync("src/components/MiniLazy.tsx", "utf8");
   assert.match(miniLazy, /ligada \? children : null/);
   assert.match(miniLazy, /IntersectionObserver/);
-  assert.match(miniLazy, /rootMargin: "300px"/);
+  assert.match(miniLazy, /rootMargin: desktop \? "650px" : "300px"/);
   assert.match(miniLazy, /io\.disconnect\(\)/);
 });
 
@@ -281,10 +281,13 @@ test("o redesign desktop fica isolado a partir dos 761px", () => {
   assert.doesNotMatch(desktopRefresh, /@media\s*\(max-width:/);
 });
 
-test("miniaturas montam imediatamente em desktop e preservam lazy loading em mobile", () => {
+test("as duas primeiras miniaturas têm prioridade e as restantes usam lazy loading em ambos os formatos", () => {
   const lazy = readFileSync("src/components/MiniLazy.tsx", "utf8");
+  assert.match(lazy, /useState\(priority\)/);
+  assert.match(lazy, /if \(!el \|\| priority\) return/);
   assert.match(lazy, /matchMedia\("\(min-width: 761px\)"\)/);
   assert.match(lazy, /setLigada\(true\)/);
+  assert.match(comparador, /priority=\{index < 2\}/);
   assert.match(lazy, /new IntersectionObserver/);
   const desktopRefresh = css.slice(css.lastIndexOf("/* Galeria desktop — montra panorâmica"));
   assert.match(desktopRefresh, /width:1120px!important/);

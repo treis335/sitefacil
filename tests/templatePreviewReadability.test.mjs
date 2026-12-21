@@ -10,7 +10,7 @@ const audit = ler("scripts/audit-templates.mjs");
 const negocios = ler("src/lib/negocios.ts");
 
 test("os cartões usam um modo de miniatura dedicado e isolado do editor", () => {
-  assert.ok(miniatura.includes('<MiniLazy className="mini-thumb">'));
+  assert.ok(miniatura.includes('<MiniLazy className="mini-thumb" priority={priority}>'));
   assert.ok(view.includes('data-thumb={thumb ? "true" : undefined}'));
   assert.ok(view.includes("{thumb ? <>{secoes.servicos}{secoes.vantagens}</> : ordemAtiva.map((secao) => secoes[secao])}"));
 });

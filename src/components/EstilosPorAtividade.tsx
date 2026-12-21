@@ -81,7 +81,7 @@ export default function EstilosPorAtividade({
         </p>
         {atividades.length ? (
           <div className="modelos-negocios-grelha">
-            {atividades.map((tipo) => {
+            {atividades.map((tipo, index) => {
               const ids = modelosPorAtividade[tipo.id] ?? [];
               const estiloId = estiloComparacao === "recomendado" ? ids[0] : estiloComparacao;
               const estilo = estilos.find((item) => item.id === estiloId);
@@ -89,7 +89,7 @@ export default function EstilosPorAtividade({
               const destaque = getModeloDestaque(tipo.id, estilo.id);
               return (
                 <Link key={tipo.id} href={`/modelo/${tipo.id}?estilo=${estilo.id}`} className="modelos-negocio-destaque" aria-label={`Explorar modelos de ${tipo.nome}, exemplo ${destaque?.nome ?? estilo.nome}`}>
-                  <div className="modelos-negocio-preview"><Miniatura tipoId={tipo.id} estilo={estilo.id} /></div>
+                  <div className="modelos-negocio-preview"><Miniatura tipoId={tipo.id} estilo={estilo.id} priority={index < 2} /></div>
                   <div className="modelos-negocio-copy">
                     <div><span className="modelos-negocio-supra">WEBSITE PARA</span><h3>{tipo.nome}</h3></div>
                     <div className="modelos-negocio-meta"><span>{destaque?.nome ?? estilo.nome}</span><b>Ver modelos <i aria-hidden="true">↗</i></b></div>
