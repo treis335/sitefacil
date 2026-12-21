@@ -9275,13 +9275,18 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 
   /* O texto rotativo não pode impor a largura da frase mais comprida ao título. */
   .f-rot {
-    display: inline;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
-    overflow: visible;
+    overflow: hidden;
     vertical-align: baseline;
   }
 
   .f-rot > span:not(.so-sr) {
+    min-width: 0;
+    max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
   }
