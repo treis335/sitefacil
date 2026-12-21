@@ -284,7 +284,7 @@ test("o redesign desktop fica isolado a partir dos 761px", () => {
 test("as duas primeiras miniaturas têm prioridade e as restantes usam lazy loading em ambos os formatos", () => {
   const lazy = readFileSync("src/components/MiniLazy.tsx", "utf8");
   assert.match(lazy, /useState\(priority\)/);
-  assert.match(lazy, /if \(!el \|\| priority\) return/);
+  assert.match(lazy, /if \(priority\) \{\s*setLigada\(true\);\s*return;/);
   assert.match(lazy, /matchMedia\("\(min-width: 761px\)"\)/);
   assert.match(lazy, /setLigada\(true\)/);
   assert.match(comparador, /priority=\{index < 2\}/);

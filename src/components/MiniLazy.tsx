@@ -9,8 +9,13 @@ export default function MiniLazy({ children, className = "", priority = false }:
   const [ligada, setLigada] = useState(priority);
 
   useEffect(() => {
+    if (priority) {
+      setLigada(true);
+      return;
+    }
+
     const el = ref.current;
-    if (!el || priority) return;
+    if (!el) return;
 
     if (typeof IntersectionObserver === "undefined") {
       setLigada(true);
