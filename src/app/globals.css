@@ -9720,3 +9720,156 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
     font-size:clamp(54px,7vw,72px);
   }
 }
+
+
+/* Editorial orgânico — contenção real em ecrãs estreitos (320–760px). */
+@media (max-width:760px) {
+  .site[data-layout="organic-editorial"] {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    overflow-x:clip;
+  }
+  .site[data-layout="organic-editorial"] *,
+  .site[data-layout="organic-editorial"] *::before,
+  .site[data-layout="organic-editorial"] *::after {
+    box-sizing:border-box;
+    min-width:0;
+  }
+  .site[data-layout="organic-editorial"] .st-w {
+    width:calc(100% - 32px);
+    max-width:100%;
+    margin-inline:auto;
+    padding-inline:0;
+  }
+  .site[data-layout="organic-editorial"] .st-topo-in {
+    width:calc(100% - 32px);
+    min-height:68px;
+    padding-inline:0;
+    gap:10px;
+  }
+  .site[data-layout="organic-editorial"] .st-marca {
+    flex:1 1 auto;
+    max-width:calc(100% - 52px);
+  }
+  .site[data-layout="organic-editorial"] .st-nome {
+    min-width:0;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .site[data-layout="organic-editorial"] .st-mobile-menu {
+    flex:0 0 42px;
+    width:42px;
+    max-width:42px;
+  }
+  .site[data-layout="organic-editorial"] .st-hero {
+    width:100%;
+    max-width:100%;
+    min-height:clamp(560px, calc(100svh - 68px), 760px);
+  }
+  .site[data-layout="organic-editorial"] .st-hero-in {
+    width:100%;
+    max-width:100%;
+    padding:clamp(112px, 22svh, 164px) 20px 64px;
+  }
+  .site[data-layout="organic-editorial"] .st-hero-txt {
+    width:100%;
+    max-width:620px;
+    min-width:0;
+  }
+  .site[data-layout="organic-editorial"] .st-hero h1 {
+    width:100%;
+    max-width:10ch;
+    font-size:clamp(42px, 13vw, 72px);
+    line-height:.94;
+    overflow-wrap:anywhere;
+    hyphens:auto;
+  }
+  .site[data-layout="organic-editorial"] .st-hero p,
+  .site[data-layout="organic-editorial"] .st-sec p {
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  .site[data-layout="organic-editorial"] .st-botoes {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    max-width:100%;
+  }
+  .site[data-layout="organic-editorial"] .st-hero .st-btn,
+  .site[data-layout="organic-editorial"] .st-cta .st-btn {
+    flex:1 1 132px;
+    min-width:0;
+    max-width:100%;
+    padding-inline:12px;
+    white-space:normal;
+    text-align:center;
+    overflow-wrap:anywhere;
+  }
+  .site[data-layout="organic-editorial"] .st-sec {
+    width:100%;
+    max-width:100%;
+    overflow-x:clip;
+    padding-block:clamp(56px, 13vw, 78px);
+  }
+  .site[data-layout="organic-editorial"] .st-sec h2 {
+    max-width:100%;
+    font-size:clamp(38px, 11vw, 58px);
+    overflow-wrap:anywhere;
+  }
+  .site[data-layout="organic-editorial"] .st-sobre,
+  .site[data-layout="organic-editorial"] .st-serv,
+  .site[data-layout="organic-editorial"] .st-vant,
+  .site[data-layout="organic-editorial"] .st-gal,
+  .site[data-layout="organic-editorial"] .st-passos,
+  .site[data-layout="organic-editorial"] .st-contacto {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    grid-template-columns:minmax(0,1fr);
+  }
+  .site[data-layout="organic-editorial"] .st-vant {
+    padding-inline:16px;
+  }
+  .site[data-layout="organic-editorial"] .st-vant .st-card {
+    width:100%;
+    max-width:100%;
+    padding-inline:0;
+  }
+  .site[data-layout="organic-editorial"] .st-gi,
+  .site[data-layout="organic-editorial"] .st-gi:first-child {
+    min-width:0;
+    width:100%;
+    max-width:100%;
+    min-height:clamp(190px, 62vw, 300px);
+  }
+  .site[data-layout="organic-editorial"] .st-gi:first-child {
+    grid-column:1;
+  }
+  .site[data-layout="organic-editorial"] .st-ilus,
+  .site[data-layout="organic-editorial"] .st-ilus .st-foto {
+    width:100%;
+    max-width:100%;
+  }
+  .site[data-layout="organic-editorial"] .st-cta {
+    width:100%;
+    max-width:100%;
+    padding:clamp(28px, 8vw, 42px) 20px;
+  }
+  .site[data-layout="organic-editorial"] .st-rodape .st-w {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    overflow-wrap:anywhere;
+  }
+  .site[data-layout="organic-editorial"] img,
+  .site[data-layout="organic-editorial"] video,
+  .site[data-layout="organic-editorial"] svg {
+    max-width:100%;
+  }
+}
+@media (max-width:360px) {
+  .site[data-layout="organic-editorial"] .st-hero-in { padding-inline:16px; }
+  .site[data-layout="organic-editorial"] .st-hero h1 { font-size:clamp(40px, 12.5vw, 48px); }
+  .site[data-layout="organic-editorial"] .st-hero .st-btn { flex-basis:100%; }
+}
