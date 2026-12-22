@@ -9684,3 +9684,8 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 .site[data-estilo="organico"] .st-ilus { background:#d8d9ca; }
 .site[data-estilo="organico"] .st-gi { background:#d8d9ca; }
 .site[data-estilo="organico"] .st-gi .st-foto { object-fit:cover; }
+
+.site[data-estilo="organico"] .st-gal { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:13px; }
+@media(max-width:760px) {
+  .site[data-estilo="organico"] .st-gal { grid-template-columns:1fr 1fr; gap:9px; }
+}
