@@ -9362,7 +9362,7 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   align-items:center;
   overflow:hidden;
   isolation:isolate;
-  padding:150px 0 90px;
+  padding:0;
   color:#fff;
   background:var(--organic-green-deep);
 }
@@ -9389,9 +9389,29 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   display:block;
   width:100%;
   max-width:1440px;
-  padding:clamp(90px,12vw,150px) clamp(26px,10.3vw,150px) 65px;
+  padding:clamp(110px,13vw,160px) clamp(26px,10.3vw,140px) 90px;
 }
-.site[data-layout="organic-editorial"] .st-hero-txt { max-width:900px; }
+.site[data-layout="organic-editorial"] .st-hero-txt { max-width:760px; }
+.site[data-layout="organic-editorial"] .st-hero-arte {
+  display:block!important;
+  position:absolute;
+  z-index:-2;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  min-height:0;
+  border-radius:0;
+}
+.site[data-layout="organic-editorial"] .st-hero-arte img {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 53%;
+}
 .site[data-layout="organic-editorial"] .st-chip {
   padding:0;
   border:0;
@@ -9404,11 +9424,11 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   text-transform:uppercase;
 }
 .site[data-layout="organic-editorial"] .st-hero h1 {
-  max-width:10ch;
-  margin:48px 0 26px;
+  max-width:11ch;
+  margin:36px 0 22px;
   color:#fff;
   font-family:"Manrope","Bricolage Grotesque",sans-serif;
-  font-size:clamp(64px,10.4vw,144px);
+  font-size:clamp(58px,8.5vw,112px);
   font-weight:600;
   line-height:.91;
   letter-spacing:-.085em;
