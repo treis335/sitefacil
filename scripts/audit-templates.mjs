@@ -304,6 +304,7 @@ const heroSurfaceByStyle = {
   natureza: "#315b45",
   industrial: "#171d20",
   luxo: "#10100f",
+  organico: "#10291d",
 };
 const heroContrastTokens = (style) => {
   const tokens = {};
@@ -383,7 +384,7 @@ if (failedPresentationChecks.length) {
 }
 
 
-const heroCompositionStyles = ["moderno", "elegante", "ousado", "vidro", "minimal", "pop", "editorial", "natureza", "industrial", "luxo"];
+const heroCompositionStyles = ["moderno", "elegante", "ousado", "vidro", "minimal", "pop", "editorial", "natureza", "industrial", "luxo", "organico"];
 const expandedFramedHeroStyles = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"];
 if (!siteView.includes('className={`st-hero st-hero-${estilo}${heroUrl ? " st-com-foto" : ""}`}')) {
   throw new Error("O hero não recebe uma classe de composição específica por estilo.");
@@ -394,7 +395,7 @@ const missingHeroCompositions = heroCompositionStyles.filter((id) =>
 if (missingHeroCompositions.length) {
   throw new Error(`Direção de arte do hero em falta: ${missingHeroCompositions.join(", ")}`);
 }
-if (!siteView.includes('"moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"')) {
+if (!siteView.includes('"moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo", "organico"')) {
   throw new Error("A seleção de fotografia em moldura não cobre os modelos editoriais.");
 }
 if (!css.includes(".st-hero-arte-foto .st-hero-picture") || !css.includes(".st-hero-arte-foto .st-hero-image")) {
@@ -418,6 +419,7 @@ const sectionCompositionByStyle = {
   natureza: [".site[data-estilo=\"natureza\"] .st-servico", ".site[data-estilo=\"natureza\"] .st-gi"],
   industrial: [".site[data-estilo=\"industrial\"] .st-servico", ".site[data-estilo=\"industrial\"] .st-gi"],
   luxo: [".site[data-estilo=\"luxo\"] .st-gi1", ".site[data-estilo=\"luxo\"] .st-servico"],
+  organico: [".site[data-estilo=\"organico\"] .st-gal", ".site[data-estilo=\"organico\"] .st-serv"],
 };
 const missingSectionCompositions = Object.entries(sectionCompositionByStyle).flatMap(([style, selectors]) =>
   selectors.filter((selector) => !css.includes(selector)).map((selector) => `${style}: ${selector}`)
@@ -440,8 +442,8 @@ const sectionOrderBlock = siteView.slice(
   siteView.indexOf("const ordemSecoes:"),
   siteView.indexOf("const ordemPorFamilia:"),
 );
-const orderMatches = [...sectionOrderBlock.matchAll(/^\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo): \[(.*?)\],?$/gm)];
-if (orderMatches.length !== 10 || new Set(orderMatches.map((match) => match[2])).size !== 10) {
+const orderMatches = [...sectionOrderBlock.matchAll(/^\s{4}(moderno|elegante|ousado|vidro|minimal|pop|editorial|natureza|industrial|luxo|organico): \[(.*?)\],?$/gm)];
+if (orderMatches.length !== 11 || new Set(orderMatches.map((match) => match[2])).size !== 11) {
   throw new Error("Os dez estilos não têm sequências de secções distintas.");
 }
 
