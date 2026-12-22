@@ -9921,3 +9921,40 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
     translate:none!important;
   }
 }
+
+
+/* Mobile media must follow the actual content column, not source image dimensions. */
+@media (max-width:760px) {
+  .site[data-layout="organic-editorial"] .st-mobile-hero {
+    display:none!important;
+  }
+  .site[data-layout="organic-editorial"] .st-mobile-hero-visual,
+  .site[data-layout="organic-editorial"] .st-mobile-hero-content {
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    overflow:hidden;
+  }
+  .site[data-layout="organic-editorial"] .st-mobile-hero-visual picture {
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:100%!important;
+    overflow:hidden;
+  }
+  .site[data-layout="organic-editorial"] .st-mobile-hero-visual picture img {
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:100%!important;
+    object-fit:cover;
+  }
+  .site[data-layout="organic-editorial"] .st-ilus .st-foto,
+  .site[data-layout="organic-editorial"] .st-gi .st-foto {
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    object-fit:cover;
+  }
+}
