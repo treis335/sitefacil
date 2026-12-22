@@ -23,3 +23,12 @@ test("a direção orgânica tem identidade própria e hero fotográfico em mobil
   assert.match(css, /\.site\[data-layout="organic-editorial"\] \.st-mobile-hero \{ display:none!important; \}/);
   assert.match(css, /\.site\[data-layout="organic-editorial"\] \.st-hero \{\s*display:flex!important/);
 });
+
+
+test("o modelo orgânico contém conteúdo e componentes dentro do viewport mobile estreito", () => {
+  assert.match(css, /Editorial orgânico — contenção real em ecrãs estreitos/);
+  assert.match(css, /\.site\[data-layout="organic-editorial"\] \*\s*,[\s\S]*?min-width:0/);
+  assert.match(css, /\.site\[data-layout="organic-editorial"\] \.st-hero h1\s*\{[\s\S]*?overflow-wrap:anywhere/);
+  assert.match(css, /\.site\[data-layout="organic-editorial"\] \.st-gal[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /@media \(max-width:360px\)[\s\S]*?flex-basis:100%/);
+});
