@@ -1,8 +1,16 @@
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import { utilizador } from "@/lib/auth";
 import Topo from "@/components/Topo";
 import PageHero from "@/components/PageHero";
 import Sucesso from "@/components/Sucesso";
+import { MARCA } from "@/lib/config";
+
+export const metadata: Metadata = {
+  title: `Confirmação de pagamento | ${MARCA}`,
+  description: "Consulte o estado da confirmação do seu pagamento.",
+  robots: { index: false, follow: false },
+};
 
 export const dynamic = "force-dynamic";
 
