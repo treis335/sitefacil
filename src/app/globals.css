@@ -9912,3 +9912,12 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
     overflow-wrap:anywhere;
   }
 }
+
+
+/* Scroll/reveal animations use the individual CSS translate property; on narrow
+   screens keep their content in the layout flow instead of shifting it off-canvas. */
+@media (max-width:760px) {
+  .site[data-layout="organic-editorial"] * {
+    translate:none!important;
+  }
+}
