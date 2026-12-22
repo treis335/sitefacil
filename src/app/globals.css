@@ -9316,7 +9316,7 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   --organic-muted:#777d72;
   color:var(--organic-ink);
   background:var(--organic-paper);
-  font-family:"DM Sans", "Public Sans",system-ui,sans-serif;
+  font-family:"Manrope","Bricolage Grotesque",system-ui,sans-serif;
 }
 .site[data-layout="organic-editorial"] .st-topo {
   position:absolute;
