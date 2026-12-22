@@ -9873,3 +9873,39 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
   .site[data-layout="organic-editorial"] .st-hero h1 { font-size:clamp(40px, 12.5vw, 48px); }
   .site[data-layout="organic-editorial"] .st-hero .st-btn { flex-basis:100%; }
 }
+
+
+/* Mobile grid safety: prevent the editorial "about" columns from keeping desktop intrinsic widths. */
+@media (max-width:760px) {
+  .site[data-layout="organic-editorial"] .st-sobre {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    justify-items:stretch!important;
+    align-items:stretch!important;
+    width:calc(100% - 32px)!important;
+    max-width:100%!important;
+    margin-inline:auto!important;
+    gap:28px!important;
+  }
+  .site[data-layout="organic-editorial"] .st-sobre > * {
+    position:relative!important;
+    inset-inline:auto!important;
+    transform:none!important;
+    justify-self:stretch!important;
+    align-self:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin-inline:0!important;
+  }
+  .site[data-layout="organic-editorial"] .st-sobre .st-ilus,
+  .site[data-layout="organic-editorial"] .st-sobre .st-ilus .st-foto {
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+  }
+  .site[data-layout="organic-editorial"] .st-sobre > * :is(h2,p,ul,li) {
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+}
