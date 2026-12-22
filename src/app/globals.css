@@ -9674,3 +9674,22 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 @media(prefers-reduced-motion:reduce) {
   .site[data-layout="organic-editorial"] .st-gi .st-foto { transition:none; }
 }
+
+
+/* Tokens de acessibilidade e integração com as auditorias globais do renderer. */
+.site[data-estilo="organico"] {
+  --bg:#f2f0e8;
+  --txt:#17251c;
+  --mut:#596057;
+  --alt1:#e9e8dd;
+  --alt2:#e3e3d7;
+  --card:#f8f7f1;
+  --hero-ink:#ffffff;
+  --hero-muted:#e8eee8;
+}
+.site[data-estilo="organico"] .st-hero { background-color:#10291d; }
+.site[data-estilo="organico"] .st-serv { border-color:rgba(23,37,28,.18); }
+.site[data-estilo="organico"] .st-passos { background:transparent; }
+.site[data-estilo="organico"] .st-ilus { background:#d8d9ca; }
+.site[data-estilo="organico"] .st-gi { background:#d8d9ca; }
+.site[data-estilo="organico"] .st-gi .st-foto { object-fit:cover; }
