@@ -182,7 +182,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
     ),
   };
   const ordemSecoes: Record<string, (keyof typeof secoes)[]> = {
-    organico: ["sobre", "galeria", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
+    organico: ["sobre", "servicos", "galeria", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     moderno: ["vantagens", "servicos", "como", "sobre", "galeria", "faq", "cta", "contacto", "rodape"],
     elegante: ["sobre", "servicos", "galeria", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
     ousado: ["servicos", "galeria", "vantagens", "como", "sobre", "cta", "faq", "contacto", "rodape"],
