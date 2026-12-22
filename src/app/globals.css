@@ -9631,7 +9631,9 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
     color:var(--organic-ink);
     background:var(--organic-paper);
   }
+  .site[data-layout="organic-editorial"] .st-mobile-hero { display:none!important; }
   .site[data-layout="organic-editorial"] .st-hero {
+    display:flex!important;
     min-height: min(790px, calc(100svh - 70px));
     padding:0;
     align-items:flex-end;
