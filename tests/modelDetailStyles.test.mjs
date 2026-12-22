@@ -70,3 +70,10 @@ test("a vista de telemóvel apresenta uma moldura realista e mantém-se responsi
   assert.match(visual, /@media \(max-width: 719px\)/);
   assert.match(visual, /prefers-reduced-motion: reduce/);
 });
+
+test("a demonstração tem landmark principal e metadados próprios por atividade", () => {
+  assert.ok(page.includes('<main className="modelo-pagina">'));
+  assert.ok(page.includes("export async function generateMetadata"));
+  assert.ok(page.includes("Modelo de site para ${negocio.nome} | ${MARCA}"));
+  assert.ok(page.includes("alternates: { canonical: `/modelo/${negocio.id}` }"));
+});
