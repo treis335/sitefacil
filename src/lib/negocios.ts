@@ -117,6 +117,7 @@ export const ESTILOS = [
   { id: "natureza", nome: "Natural", desc: "Tons orgânicos e ambiente acolhedor" },
   { id: "industrial", nome: "Industrial", desc: "Contraste forte e linguagem robusta" },
   { id: "luxo", nome: "Luxo", desc: "Minimalismo premium e detalhes dourados" },
+  { id: "organico", nome: "Orgânico", desc: "Editorial, fotográfico e intemporal" },
 ] as const;
 const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
 export const N_ESTILOS = ESTILOS.length;
@@ -527,5 +528,13 @@ export const MODELOS_ALTERNATIVOS: Record<string, readonly {
 export const getModeloDestaque = (tipoId: string, estiloId: string) => {
   const principal = MODELOS_DESTAQUE[tipoId as keyof typeof MODELOS_DESTAQUE];
   if (principal?.estilo === estiloId) return principal;
-  return MODELOS_ALTERNATIVOS[tipoId]?.find((modelo) => modelo.estilo === estiloId) ?? null;
+  const alternativo = MODELOS_ALTERNATIVOS[tipoId]?.find((modelo) => modelo.estilo === estiloId);
+  if (alternativo) return alternativo;
+  if (estiloId === "organico") return {
+    estilo: "organico",
+    layout: "organic-editorial",
+    nome: "Editorial orgânico",
+    descricao: "Uma composição fotográfica, expressiva e intemporal, adaptável a qualquer negócio.",
+  };
+  return null;
 };

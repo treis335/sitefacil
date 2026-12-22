@@ -45,7 +45,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
   const fx = im.semExemplos ? null : f;
   const heroUrl = im.hero ?? fx?.hero;
   const heroM = im.hero ?? fx?.heroM;
-  const heroEmMoldura = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo"].includes(estilo);
+  const heroEmMoldura = ["moderno", "elegante", "vidro", "minimal", "pop", "editorial", "industrial", "luxo", "organico"].includes(estilo);
   // Galeria: as fotos de série mantêm-se; trocar ou remover uma só mexe nessa.
   const itens = itensGaleria(im, f?.galeria);
   const galeria = itens.length ? itens : null;
@@ -182,6 +182,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
     ),
   };
   const ordemSecoes: Record<string, (keyof typeof secoes)[]> = {
+    organico: ["sobre", "servicos", "galeria", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     moderno: ["vantagens", "servicos", "como", "sobre", "galeria", "faq", "cta", "contacto", "rodape"],
     elegante: ["sobre", "servicos", "galeria", "como", "vantagens", "faq", "cta", "contacto", "rodape"],
     ousado: ["servicos", "galeria", "vantagens", "como", "sobre", "cta", "faq", "contacto", "rodape"],
@@ -203,6 +204,7 @@ export default function SiteView({ data, preview, demo, mini, animar, thumb, mob
     consultoria: ["sobre", "vantagens", "servicos", "como", "galeria", "faq", "cta", "contacto", "rodape"],
   };
   const ordemPorLayout: Record<string, (keyof typeof secoes)[]> = {
+    "organic-editorial": ["sobre", "galeria", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     conversion: ["servicos", "vantagens", "como", "sobre", "faq", "galeria", "cta", "contacto", "rodape"],
     editorial: ["galeria", "sobre", "servicos", "vantagens", "como", "faq", "cta", "contacto", "rodape"],
     classic: ["sobre", "servicos", "como", "vantagens", "galeria", "faq", "cta", "contacto", "rodape"],

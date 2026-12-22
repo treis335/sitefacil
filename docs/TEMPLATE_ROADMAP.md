@@ -261,3 +261,13 @@ As variantes reutilizam os IDs de atividade e estilo existentes. O renderer reso
 - Ordem de secções própria e regras responsivas desktop/tablet/mobile acrescentadas.
 - Testes de regressão passam a cobrir 17 atividades com alternativas estruturais.
 - Estado: implementado; CI e revisão visual manual desktop/mobile ainda por concluir.
+
+
+## Nova direção universal — Editorial orgânico (22/12/2026)
+
+- Adicionado o estilo **Orgânico**, com composição universal `organic-editorial`, acessível em qualquer atividade sem alterar os IDs existentes.
+- Direção visual inspirada numa homepage editorial contemporânea: superfícies quentes, verde profundo, acento lima contido, hero fotográfico de grande escala, títulos expressivos, grelhas fotográficas e secções com bastante espaço.
+- Não contém conteúdo, nomes, imagens ou referências temáticas da referência original; todos os textos e secções continuam a usar os dados editáveis do negócio selecionado.
+- Ordem editorial própria: apresentação, galeria, serviços, vantagens, processo, perguntas frequentes, contacto e rodapé.
+- Hero fotográfico unificado em desktop e mobile; menu e CTA mantêm as interações existentes.
+- Estado: implementado; aguarda CI e revisão visual real em desktop e mobile.
