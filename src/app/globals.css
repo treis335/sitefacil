@@ -9891,6 +9891,9 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
     position:relative!important;
     inset-inline:auto!important;
     transform:none!important;
+    translate:none!important;
+    rotate:none!important;
+    scale:none!important;
     justify-self:stretch!important;
     align-self:stretch!important;
     width:100%!important;
