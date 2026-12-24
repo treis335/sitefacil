@@ -10011,4 +10011,4 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 .ed-cor-integrada { display:grid; gap:6px; padding:14px; border:1px solid var(--giz); border-radius:12px; background:var(--papel); }
 .ed-cor-integrada > b { font-size:15px; }
 .ed-cor-integrada > small { color:var(--suave); }
-.ed-cor-integrada .seletor-cor { margin-top:4px; }
+.ed-cor-integrada .cor-sel { margin-top:4px; }
