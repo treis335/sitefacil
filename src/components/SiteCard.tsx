@@ -26,8 +26,10 @@ export default function SiteCard({ s }: { s: SiteConta }) {
     );
   }
   return (
-    <Link href={`/conta/sites/${s.id}`} className="psite pcard">
-      <MiniLazy><div className="mini-in"><SiteView data={s.dados} demo mini thumb /></div></MiniLazy>
+    <article className="psite pcard">
+      <Link href={`/conta/sites/${s.id}`} className="psite-preview" aria-label={`Ver detalhes de ${s.dados.nome}`}>
+        <MiniLazy><div className="mini-in"><SiteView data={s.dados} demo mini thumb /></div></MiniLazy>
+      </Link>
       <div className="psite-info">
         <div className="psite-topo"><h3>{s.dados.nome}</h3><span className={`conta-badge ${e.tom}`}><i className="pdot" />{e.rotulo}</span></div>
         <p className="nota">{getTipo(s.dados.tipo)?.nome ?? s.dados.tipo} · {s.dados.cidade}</p>
@@ -47,8 +49,11 @@ export default function SiteCard({ s }: { s: SiteConta }) {
         )}
         <div className={`pbarra ${e.tom}`} role="img" aria-label={`${e.expirado ? "Expirado" : `Faltam ${e.dias} dias para a renovação`}`}><i style={{ width: `${Math.max(4, resta * 100)}%` }} /></div>
         <p className="psite-data">{e.expirado ? "Expirou em" : "Alojamento até"} <b>{dataLonga(s.renovaEm)}</b></p>
-        <span className="psite-ver">Gerir este site<Ico n="seta" size={16} /></span>
+        <div className="psite-acoes">
+          <Link href={`/conta/sites/${s.id}/editar`} className="btn btn-sm">Editar site<Ico n="lapis" size={16} /></Link>
+          <Link href={`/conta/sites/${s.id}`} className="psite-ver">Gerir detalhes<Ico n="seta" size={16} /></Link>
+        </div>
       </div>
-    </Link>
+    </article>
   );
 }
