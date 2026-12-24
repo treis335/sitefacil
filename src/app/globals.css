@@ -10000,3 +10000,8 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 @media (max-width:420px) {
   .foto-ordem .btn { min-height:40px; }
 }
+
+
+/* Substituição direta de cada fotografia na galeria do editor. */
+.foto-trocar { width:100%; min-height:36px; justify-content:center; padding:5px 8px; }
+@media (max-width:420px) { .foto-trocar { min-height:40px; } }

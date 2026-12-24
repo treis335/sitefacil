@@ -124,6 +124,12 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     if (fs.length) trocar(tipo === "galeria" ? "g:novo" : tipo, fs);
   }
 
+  function escolherSlot(e: React.ChangeEvent<HTMLInputElement>, slot: string) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (f) trocar(slot, [f]);
+  }
+
   function irPara(id: string) {
     const painel = document.getElementById(id) as HTMLDetailsElement | null;
     if (!painel) return;
@@ -217,6 +223,7 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
               <div className="foto-grelha">
                 {itensGaleria(im, exemplos).map((it, k, lista) => (<div className="foto-item" key={`${it.url}-${it.i}`}>
                   <div className="foto-mini"><img src={it.url} alt={`Foto ${k + 1}`} /><button type="button" aria-label={`Remover a foto ${k + 1}`} disabled={aGuardar || aEnviar} onClick={() => remover(`g:${it.i}`)}>×</button></div>
+                  <label className="btn btn-sec btn-sm btn-ficheiro foto-trocar" aria-disabled={aGuardar || aEnviar}>Trocar<input type="file" accept={TIPOS_IMAGEM} disabled={aGuardar || aEnviar} aria-label={`Escolher substituição para a foto ${k + 1}`} onChange={(e) => escolherSlot(e, `g:${it.i}`)} /></label>
                   <div className="foto-ordem" aria-label={`Posição da foto ${k + 1}`}>
                     <button type="button" className="btn btn-sec btn-sm" aria-label={`Mover foto ${k + 1} para a esquerda`} title="Mover para a esquerda" disabled={aGuardar || aEnviar || k === 0} onClick={() => { setMsg(""); setIm((a) => aplicarMovimento(a, it.i, -1, nEx)); }}>←</button>
                     <button type="button" className="btn btn-sec btn-sm" aria-label={`Mover foto ${k + 1} para a direita`} title="Mover para a direita" disabled={aGuardar || aEnviar || k === lista.length - 1} onClick={() => { setMsg(""); setIm((a) => aplicarMovimento(a, it.i, 1, nEx)); }}>→</button>

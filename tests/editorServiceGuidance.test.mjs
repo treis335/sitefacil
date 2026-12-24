@@ -21,7 +21,7 @@ test("editor explica o limite aplicado pelo servidor", () => {
 
 test("editor limita os ficheiros aos formatos aceites e evita uploads concorrentes", () => {
   assert.ok(editor.includes('const TIPOS_IMAGEM = "image/jpeg,image/png,image/webp";'));
-  assert.equal((editor.match(/accept=\{TIPOS_IMAGEM\}/g) ?? []).length, 3);
+  assert.equal((editor.match(/accept=\{TIPOS_IMAGEM\}/g) ?? []).length, 4);
   assert.ok(editor.includes("if (aGuardar || uploadLock.current || saveLock.current) return;"));
   assert.ok(editor.includes("const uploadLock = useRef(false);"));
   assert.ok(editor.includes("uploadLock.current = true;"));
@@ -102,4 +102,14 @@ test("editor expõe controlos acessíveis para ordenar a galeria", () => {
   assert.ok(editor.includes("aplicarMovimento(a, it.i, 1, nEx)"));
   assert.ok(editor.includes("Mover foto"));
   assert.ok(editor.includes('className="foto-ordem"'));
+});
+
+
+test("cada fotografia da galeria pode ser substituída diretamente no painel", () => {
+  assert.ok(editor.includes("function escolherSlot("));
+  assert.ok(editor.includes('className="btn btn-sec btn-sm btn-ficheiro foto-trocar"'));
+  assert.ok(editor.includes('aria-label={`Escolher substituição para a foto ${k + 1}`}'));
+  assert.ok(editor.includes("onChange={(e) => escolherSlot(e, `g:${it.i}`)}"));
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".foto-trocar { width:100%;"));
 });
