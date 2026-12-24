@@ -10005,3 +10005,13 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 /* Substituição direta de cada fotografia na galeria do editor. */
 .foto-trocar { width:100%; min-height:36px; justify-content:center; padding:5px 8px; }
 @media (max-width:420px) { .foto-trocar { min-height:40px; } }
+
+
+/* Endereço automático: informação visível, edição opcional e sem campo obrigatório extra. */
+.endereco-auto { display:grid; gap:5px; padding:12px 14px; border:1px solid var(--giz); border-radius:12px; background:var(--papel); min-width:0; }
+.endereco-auto > small { color:var(--suave); }
+.endereco-auto > p { margin:0; overflow-wrap:anywhere; }
+.endereco-auto > p b { font-weight:650; }
+.endereco-auto .endereco-personalizado { margin-top:4px; }
+.endereco-auto .endereco-personalizado > label { display:block; margin:10px 0 6px; }
+.endereco-auto .endereco-personalizado > input { width:100%; }
