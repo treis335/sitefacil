@@ -23,7 +23,10 @@ test("a etapa de pré-visualização explica que ainda não há pagamento", () =
 
 
 test("a disponibilidade do endereço é anunciada e exposta aos leitores de ecrã", () => {
-  assert.match(source, /aria-invalid=\{!!estEnd && estEnd !== "livre" && estEnd !== "erro" && estEnd !== "a ver"\}/);
-  assert.match(source, /aria-busy=\{estEnd === "a ver"\}/);
-  assert.match(source, /id="end-info" role="status"[^>]*aria-live="polite"/);\n  assert.match(source, /Personalizar endereço/);\n  assert.match(source, /<b>\\{urlEndereco\\}<\\/b>/);\n  assert.doesNotMatch(source, /Endereço do seu site <small>Este será o endereço público/);
+  assert.match(source, /aria-invalid=\\{!!estEnd && estEnd !== "livre" && estEnd !== "erro" && estEnd !== "a ver"\\}/);
+  assert.match(source, /aria-busy=\\{estEnd === "a ver"\\}/);
+  assert.match(source, /id="end-info" role="status"[^>]*aria-live="polite"/);
+  assert.ok(source.includes("Personalizar endereço"));
+  assert.ok(source.includes("<b>{urlEndereco}</b>"));
+  assert.doesNotMatch(source, /Endereço do seu site <small>Este será o endereço público/);
 });
