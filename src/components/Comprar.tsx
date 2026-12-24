@@ -287,10 +287,15 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
           <label>Nome do negócio
             <input required autoComplete="organization" maxLength={80} placeholder="Ex.: Oficina do João" value={f.nome} onChange={set("nome")} />
           </label>
-          <label>Endereço do seu site <small>Este será o endereço público do negócio. Pode ajustá-lo antes de comprar.</small>
-            <input required value={endereco} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="end-info" aria-invalid={!!estEnd && estEnd !== "livre" && estEnd !== "erro" && estEnd !== "a ver"} aria-busy={estEnd === "a ver"} onBlur={() => setEndereco((v) => slugify(v))} onChange={(e) => { setEnderecoEditado(true); setEndereco(e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ _]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-").replace(/^-+/, "").slice(0, 40)); }} />
-            <small id="end-info" role="status" className={estEnd === "livre" ? "ok" : estEnd && estEnd !== "a ver" && estEnd !== "erro" ? "erro" : ""} aria-live="polite">{urlEndereco}{estEnd === "a ver" ? " · a verificar…" : estEnd === "erro" ? " · não foi possível verificar agora" : estEnd ? ` · ${MENSAGENS_ENDERECO[estEnd]}` : ""}</small>
-          </label>
+          <div className="endereco-auto">
+            <small>Endereço do seu site</small>
+            <p id="end-info" role="status" aria-live="polite" className={estEnd === "livre" ? "ok" : estEnd && estEnd !== "a ver" && estEnd !== "erro" ? "erro" : ""}><b>{urlEndereco}</b>{estEnd === "a ver" ? " · a verificar…" : estEnd === "erro" ? " · não foi possível verificar agora" : estEnd ? ` · ${MENSAGENS_ENDERECO[estEnd]}` : ""}</p>
+            <details className="mais endereco-personalizado" open={enderecoEditado}>
+              <summary>Personalizar endereço <small>opcional</small></summary>
+              <label htmlFor="endereco-site">Endereço pretendido</label>
+              <input id="endereco-site" value={endereco} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="end-info" aria-invalid={!!estEnd && estEnd !== "livre" && estEnd !== "erro" && estEnd !== "a ver"} aria-busy={estEnd === "a ver"} onBlur={() => setEndereco((v) => slugify(v))} onChange={(e) => { setEnderecoEditado(true); setEndereco(e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ _]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-").replace(/^-+/, "").slice(0, 40)); }} />
+            </details>
+          </div>
           <div className="duplo">
             <label>Cidade
               <input required autoComplete="address-level2" maxLength={80} placeholder="Ex.: Lisboa" value={f.cidade} onChange={set("cidade")} />
