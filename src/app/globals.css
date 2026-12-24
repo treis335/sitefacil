@@ -9958,3 +9958,35 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
     object-fit:cover;
   }
 }
+
+
+/* Navegação rápida do editor: acessível e utilizável em ecrãs pequenos. */
+.ed-navegacao {
+  position: sticky;
+  top: 10px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 1px solid var(--giz);
+  border-radius: 14px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 8px 24px rgba(15,42,67,.08);
+  -webkit-overflow-scrolling: touch;
+  backdrop-filter: blur(12px);
+}
+.ed-navegacao::-webkit-scrollbar { display: none; }
+.ed-navegacao .btn { flex: 0 0 auto; white-space: nowrap; }
+.ed-painel[id], #ed-previa { scroll-margin-top: 84px; }
+@media (min-width: 760px) {
+  .ed-navegacao { top: 76px; width: fit-content; max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-navegacao { scroll-behavior: auto; }
+}
