@@ -69,8 +69,10 @@ test("editor serializa gravações e impede conflito entre envio e gravação", 
 test("editor oferece atalhos que abrem e levam diretamente a cada área de personalização", () => {
   assert.ok(editor.includes('aria-label="Secções de personalização"'));
   assert.ok(editor.includes('onClick={() => irPara("ed-dados")}'));
-  assert.ok(editor.includes('onClick={() => irPara("ed-cores")}'));
   assert.ok(editor.includes('onClick={() => irPara("ed-fotos")}'));
+  assert.ok(!editor.includes('onClick={() => irPara("ed-cores")}'));
+  assert.ok(editor.includes("Dados e aparência"));
+  assert.ok(editor.includes("className=\"ed-cor-integrada\""));
   assert.ok(editor.includes('id="ed-previa"'));
   assert.ok(editor.includes("painel.open = true;"));
   assert.ok(editor.includes('scrollIntoView({ behavior: "smooth", block: "start" })'));

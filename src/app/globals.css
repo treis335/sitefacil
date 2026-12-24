@@ -10005,3 +10005,10 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 /* Substituição direta de cada fotografia na galeria do editor. */
 .foto-trocar { width:100%; min-height:36px; justify-content:center; padding:5px 8px; }
 @media (max-width:420px) { .foto-trocar { min-height:40px; } }
+
+
+/* Aparência integrada nos dados do negócio: menos secções e menos navegação. */
+.ed-cor-integrada { display:grid; gap:6px; padding:14px; border:1px solid var(--giz); border-radius:12px; background:var(--papel); }
+.ed-cor-integrada > b { font-size:15px; }
+.ed-cor-integrada > small { color:var(--suave); }
+.ed-cor-integrada .cor-sel { margin-top:4px; }

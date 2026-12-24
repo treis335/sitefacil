@@ -168,13 +168,12 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
 
       <nav className="linha ed-navegacao" aria-label="Secções de personalização">
         <button type="button" className="btn btn-sec btn-sm" onClick={() => irPara("ed-dados")}>Dados do negócio</button>
-        <button type="button" className="btn btn-sec btn-sm" onClick={() => irPara("ed-cores")}>Cores</button>
         <button type="button" className="btn btn-sec btn-sm" onClick={() => irPara("ed-fotos")}>Fotografias</button>
         <button type="button" className="btn btn-sec btn-sm" onClick={() => document.getElementById("ed-previa")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Pré-visualização</button>
       </nav>
 
       <details id="ed-dados" className="ed-painel">
-        <summary>Dados do negócio <small>nome, contactos, horário, redes, serviços e estilo</small></summary>
+        <summary>Dados e aparência <small>informações, estilo e cor do site</small></summary>
         <div className="form">
           <label>Nome do negócio<input required value={c.nome} maxLength={80} onChange={set("nome")} /></label>
           <div className="duplo">
@@ -191,13 +190,9 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
           </fieldset>
           <label>Os seus serviços <small>(um por linha, até 12)</small><textarea rows={6} value={servTxt} aria-invalid={!servicosValidos} aria-describedby="ed-servicos-ajuda" onChange={(e) => mudarServicos(e.target.value)} /><small id="ed-servicos-ajuda" className="ed-contagem" aria-live="polite">{numeroServicos} de 12 serviços únicos{numeroServicos > 12 ? " — reduza a lista para poder guardar." : " · linhas repetidas não contam."}{numeroServicos === 0 ? " · indique pelo menos um serviço." : ""}{resumo.longos > 0 ? ` · ${resumo.longos} linha(s) excedem 60 caracteres; encurte-as para guardar.` : " · até 60 caracteres por serviço."}</small></label>
           <label>Estilo do site<select value={c.estilo} onChange={set("estilo")}>{ESTILOS.map((e) => <option key={e.id} value={e.id}>{e.nome}: {e.desc}</option>)}</select></label>
+          <div className="ed-cor-integrada"><b>Cor do site</b><small>Escolha a cor dos botões, destaques e ícones.</small><SeletorCor textos={textos} original={COR_BASE[dados.tipo] ?? "#0e7490"} onChange={(h) => { if (aGuardar || saveLock.current) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; }); }} /></div>
           <p className="nota">Se já alterou o título do topo (ou outro texto), ele não muda sozinho quando muda o nome ou a cidade: edite-o no site, mais abaixo.</p>
         </div>
-      </details>
-
-      <details id="ed-cores" className="ed-painel">
-        <summary>Cor do site <small>a cor dos botões, destaques e ícones</small></summary>
-        <SeletorCor textos={textos} original={COR_BASE[dados.tipo] ?? "#0e7490"} onChange={(h) => { if (aGuardar || saveLock.current) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; }); }} />
       </details>
 
       <details id="ed-fotos" className="ed-painel">
