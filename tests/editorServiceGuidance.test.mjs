@@ -63,3 +63,14 @@ test("editor serializa gravações e impede conflito entre envio e gravação", 
   assert.ok(editor.includes("finally { setAGuardar(false); saveLock.current = false; }"));
   assert.ok(editor.includes("aEnviar || uploadLock.current || saveLock.current"));
 });
+
+
+test("editor oferece atalhos que abrem e levam diretamente a cada área de personalização", () => {
+  assert.ok(editor.includes('aria-label="Secções de personalização"'));
+  assert.ok(editor.includes('onClick={() => irPara("ed-dados")}'));
+  assert.ok(editor.includes('onClick={() => irPara("ed-cores")}'));
+  assert.ok(editor.includes('onClick={() => irPara("ed-fotos")}'));
+  assert.ok(editor.includes('id="ed-previa"'));
+  assert.ok(editor.includes("painel.open = true;"));
+  assert.ok(editor.includes('scrollIntoView({ behavior: "smooth", block: "start" })'));
+});
