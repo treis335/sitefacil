@@ -70,6 +70,14 @@ export function aplicarTroca(im: Imagens, slot: string, urls: string[], nEx = 0)
   return n;
 }
 
+export function aplicarMovimento(im: Imagens, indice: number, direcao: -1 | 1, nEx = 0): Imagens {
+  const gal = [...listaGaleria(im, nEx)];
+  const destino = indice + direcao;
+  if (!Number.isInteger(indice) || indice < 0 || indice >= gal.length || destino < 0 || destino >= gal.length) return im;
+  [gal[indice], gal[destino]] = [gal[destino], gal[indice]];
+  return { ...im, galeria: gal };
+}
+
 export function aplicarRemocao(im: Imagens, slot: string, nEx = 0): Imagens {
   const n: Imagens = { ...im };
   if (slot === "logo" || slot === "hero" || slot === "sobre") { delete n[slot]; return n; }
