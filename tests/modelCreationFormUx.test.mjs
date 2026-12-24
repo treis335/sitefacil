@@ -20,3 +20,10 @@ test("a etapa de pré-visualização explica que ainda não há pagamento", () =
   assert.match(source, /Pré-visualizar site/);
   assert.match(source, /Ainda não há pagamento nem publicação/);
 });
+
+
+test("a disponibilidade do endereço é anunciada e exposta aos leitores de ecrã", () => {
+  assert.match(source, /aria-invalid=\{!!estEnd && estEnd !== "livre" && estEnd !== "erro" && estEnd !== "a ver"\}/);
+  assert.match(source, /aria-busy=\{estEnd === "a ver"\}/);
+  assert.match(source, /id="end-info" role="status"[^>]*aria-live="polite"/);
+});
