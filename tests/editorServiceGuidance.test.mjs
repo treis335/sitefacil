@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { aplicarMovimento } from "../src/lib/imagens.ts";
 
 const editor = readFileSync(new URL("../src/components/EditorSite.tsx", import.meta.url), "utf8");
 
@@ -85,4 +86,20 @@ test("atalhos do editor mantêm navegação horizontal acessível em mobile", ()
   assert.ok(css.includes("scrollbar-width: none;"));
   assert.ok(css.includes("scroll-margin-top: 84px;"));
   assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+});
+
+
+test("galeria permite reordenar fotos sem perder imagens de exemplo", () => {
+  const atual = { galeria: ["ex:0", "https://cdn.example/1.webp", "ex:1"] };
+  assert.deepEqual(aplicarMovimento(atual, 1, -1, 2).galeria, ["https://cdn.example/1.webp", "ex:0", "ex:1"]);
+  assert.deepEqual(aplicarMovimento(atual, 1, 1, 2).galeria, ["ex:0", "ex:1", "https://cdn.example/1.webp"]);
+  assert.equal(aplicarMovimento(atual, 0, -1, 2), atual);
+  assert.equal(aplicarMovimento(atual, 2, 1, 2), atual);
+});
+
+test("editor expõe controlos acessíveis para ordenar a galeria", () => {
+  assert.ok(editor.includes("aplicarMovimento(a, it.i, -1, nEx)"));
+  assert.ok(editor.includes("aplicarMovimento(a, it.i, 1, nEx)"));
+  assert.ok(editor.includes("Mover foto"));
+  assert.ok(editor.includes('className="foto-ordem"'));
 });
