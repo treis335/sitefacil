@@ -103,3 +103,13 @@ test("editor expõe controlos acessíveis para ordenar a galeria", () => {
   assert.ok(editor.includes("Mover foto"));
   assert.ok(editor.includes('className="foto-ordem"'));
 });
+
+
+test("cada fotografia da galeria pode ser substituída diretamente no painel", () => {
+  assert.ok(editor.includes("function escolherSlot("));
+  assert.ok(editor.includes('className="btn btn-sec btn-sm btn-ficheiro foto-trocar"'));
+  assert.ok(editor.includes('aria-label={`Escolher substituição para a foto ${k + 1}`}'));
+  assert.ok(editor.includes("onChange={(e) => escolherSlot(e, `g:${it.i}`)}"));
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".foto-trocar { width:100%;"));
+});
