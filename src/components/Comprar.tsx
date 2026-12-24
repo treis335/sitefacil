@@ -288,8 +288,8 @@ export default function Comprar({ tipoId, estiloInicial = "moderno", emailInicia
             <input required autoComplete="organization" maxLength={80} placeholder="Ex.: Oficina do João" value={f.nome} onChange={set("nome")} />
           </label>
           <label>Endereço do seu site <small>Este será o endereço público do negócio. Pode ajustá-lo antes de comprar.</small>
-            <input required value={endereco} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="end-info" onBlur={() => setEndereco((v) => slugify(v))} onChange={(e) => { setEnderecoEditado(true); setEndereco(e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ _]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-").replace(/^-+/, "").slice(0, 40)); }} />
-            <small id="end-info" className={estEnd === "livre" ? "ok" : estEnd && estEnd !== "a ver" && estEnd !== "erro" ? "erro" : ""} aria-live="polite">{urlEndereco}{estEnd === "a ver" ? " · a verificar…" : estEnd === "erro" ? " · não foi possível verificar agora" : estEnd ? ` · ${MENSAGENS_ENDERECO[estEnd]}` : ""}</small>
+            <input required value={endereco} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby="end-info" aria-invalid={!!estEnd && estEnd !== "livre" && estEnd !== "erro" && estEnd !== "a ver"} aria-busy={estEnd === "a ver"} onBlur={() => setEndereco((v) => slugify(v))} onChange={(e) => { setEnderecoEditado(true); setEndereco(e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ _]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-").replace(/^-+/, "").slice(0, 40)); }} />
+            <small id="end-info" role="status" className={estEnd === "livre" ? "ok" : estEnd && estEnd !== "a ver" && estEnd !== "erro" ? "erro" : ""} aria-live="polite">{urlEndereco}{estEnd === "a ver" ? " · a verificar…" : estEnd === "erro" ? " · não foi possível verificar agora" : estEnd ? ` · ${MENSAGENS_ENDERECO[estEnd]}` : ""}</small>
           </label>
           <div className="duplo">
             <label>Cidade
