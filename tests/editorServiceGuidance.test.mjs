@@ -63,3 +63,26 @@ test("editor serializa gravações e impede conflito entre envio e gravação", 
   assert.ok(editor.includes("finally { setAGuardar(false); saveLock.current = false; }"));
   assert.ok(editor.includes("aEnviar || uploadLock.current || saveLock.current"));
 });
+
+
+test("editor oferece atalhos que abrem e levam diretamente a cada área de personalização", () => {
+  assert.ok(editor.includes('aria-label="Secções de personalização"'));
+  assert.ok(editor.includes('onClick={() => irPara("ed-dados")}'));
+  assert.ok(editor.includes('onClick={() => irPara("ed-cores")}'));
+  assert.ok(editor.includes('onClick={() => irPara("ed-fotos")}'));
+  assert.ok(editor.includes('id="ed-previa"'));
+  assert.ok(editor.includes("painel.open = true;"));
+  assert.ok(editor.includes('scrollIntoView({ behavior: "smooth", block: "start" })'));
+});
+
+
+test("atalhos do editor mantêm navegação horizontal acessível em mobile", () => {
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".ed-navegacao {"));
+  assert.ok(css.includes("flex-wrap: nowrap;"));
+  assert.ok(css.includes("overflow-x: auto;"));
+  assert.ok(css.includes("overscroll-behavior-x: contain;"));
+  assert.ok(css.includes("scrollbar-width: none;"));
+  assert.ok(css.includes("scroll-margin-top: 84px;"));
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+});

@@ -124,6 +124,13 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
     if (fs.length) trocar(tipo === "galeria" ? "g:novo" : tipo, fs);
   }
 
+  function irPara(id: string) {
+    const painel = document.getElementById(id) as HTMLDetailsElement | null;
+    if (!painel) return;
+    painel.open = true;
+    painel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function guardar() {
     if (aEnviar || uploadLock.current || saveLock.current) return;
     saveLock.current = true;
@@ -153,7 +160,14 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
         </div>
       </div>
 
-      <details className="ed-painel">
+      <nav className="linha ed-navegacao" aria-label="Secções de personalização">
+        <button type="button" className="btn btn-sec btn-sm" onClick={() => irPara("ed-dados")}>Dados do negócio</button>
+        <button type="button" className="btn btn-sec btn-sm" onClick={() => irPara("ed-cores")}>Cores</button>
+        <button type="button" className="btn btn-sec btn-sm" onClick={() => irPara("ed-fotos")}>Fotografias</button>
+        <button type="button" className="btn btn-sec btn-sm" onClick={() => document.getElementById("ed-previa")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Pré-visualização</button>
+      </nav>
+
+      <details id="ed-dados" className="ed-painel">
         <summary>Dados do negócio <small>nome, contactos, horário, redes, serviços e estilo</small></summary>
         <div className="form">
           <label>Nome do negócio<input required value={c.nome} maxLength={80} onChange={set("nome")} /></label>
@@ -175,12 +189,12 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
         </div>
       </details>
 
-      <details className="ed-painel">
+      <details id="ed-cores" className="ed-painel">
         <summary>Cor do site <small>a cor dos botões, destaques e ícones</small></summary>
         <SeletorCor textos={textos} original={COR_BASE[dados.tipo] ?? "#0e7490"} onChange={(h) => { if (aGuardar || saveLock.current) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (h) n[CHAVE_COR] = h; else delete n[CHAVE_COR]; return n; }); }} />
       </details>
 
-      <details className="ed-painel">
+      <details id="ed-fotos" className="ed-painel">
         <summary>Fotos e logótipo <small>o seu logótipo, a foto do topo e a galeria</small></summary>
         {!imagensAtivas ? <p className="nota" style={{ padding: "0 18px 18px" }}>O envio de fotos ainda não está ativo. Volte a tentar daqui a pouco.</p> : (
           <div className="ed-fotos">
@@ -214,11 +228,13 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
         )}
       </details>
 
+      <section id="ed-previa" aria-label="Pré-visualização do site">
       <div className="moldura moldura-ed"><div className="moldura-in">
         <EditorProvider versao={versao} busy={aGuardar || aEnviar} imagens={imagensAtivas ? { trocar, remover, ocupado } : undefined} onTexto={(k, v) => { if (aGuardar || saveLock.current) return; setMsg(""); setErro(""); setTextos((a) => { const n = { ...a }; if (v === null) delete n[k]; else n[k] = v; return n; }); }}>
           <SiteView data={{ ...dados, ...atual, textos, imagens: im }} preview editavel />
         </EditorProvider>
       </div></div>
+      </section>
     </>
   );
 }
