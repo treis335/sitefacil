@@ -10005,3 +10005,15 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 /* Substituição direta de cada fotografia na galeria do editor. */
 .foto-trocar { width:100%; min-height:36px; justify-content:center; padding:5px 8px; }
 @media (max-width:420px) { .foto-trocar { min-height:40px; } }
+
+
+/* Ação principal do cartão de site: editar diretamente, sem passar pela página de detalhes. */
+.psite-preview { display:block; min-width:0; color:inherit; text-decoration:none; }
+.psite-preview:focus-visible { outline:3px solid var(--sinal); outline-offset:3px; border-radius:12px; }
+.psite-acoes { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:8px; }
+.psite-acoes .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; }
+.psite-acoes .psite-ver { display:inline-flex; align-items:center; gap:5px; min-height:42px; }
+@media (max-width:420px) {
+  .psite-acoes { gap:8px; }
+  .psite-acoes .btn { flex:1 1 150px; }
+}
