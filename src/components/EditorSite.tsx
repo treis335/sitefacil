@@ -6,7 +6,7 @@ import { CHAVE_COR } from "@/lib/cor";
 import { EditorProvider } from "./Txt";
 import { ESTILOS, NEGOCIOS } from "@/lib/negocios";
 import { limparDados, type DadosEditaveis } from "@/lib/dadosSite";
-import { MAX_GALERIA, aplicarRemocao, aplicarTroca, itensGaleria, listaGaleria, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
+import { MAX_GALERIA, aplicarMovimento, aplicarRemocao, aplicarTroca, itensGaleria, listaGaleria, maxPx, tipoDoSlot, vagasGaleria, type Imagens } from "@/lib/imagens";
 import { fotosDe } from "@/lib/fotos";
 import { redimensionar } from "@/lib/redimensionar";
 import type { SiteData } from "@/lib/types";
@@ -215,7 +215,13 @@ export default function EditorSite({ siteId, dados, inicial, imagens, imagensAti
             <div>
               <h4>Galeria <small>({itensGaleria(im, exemplos).length} de {MAX_GALERIA} fotos. As de exemplo ficam até as trocar ou remover)</small></h4>
               <div className="foto-grelha">
-                {itensGaleria(im, exemplos).map((it, k) => (<div className="foto-mini" key={it.url}><img src={it.url} alt={`Foto ${k + 1}`} /><button type="button" aria-label={`Remover a foto ${k + 1}`} disabled={aGuardar || aEnviar} onClick={() => remover(`g:${it.i}`)}>×</button></div>))}
+                {itensGaleria(im, exemplos).map((it, k, lista) => (<div className="foto-item" key={`${it.url}-${it.i}`}>
+                  <div className="foto-mini"><img src={it.url} alt={`Foto ${k + 1}`} /><button type="button" aria-label={`Remover a foto ${k + 1}`} disabled={aGuardar || aEnviar} onClick={() => remover(`g:${it.i}`)}>×</button></div>
+                  <div className="foto-ordem" aria-label={`Posição da foto ${k + 1}`}>
+                    <button type="button" className="btn btn-sec btn-sm" aria-label={`Mover foto ${k + 1} para a esquerda`} title="Mover para a esquerda" disabled={aGuardar || aEnviar || k === 0} onClick={() => { setMsg(""); setIm((a) => aplicarMovimento(a, it.i, -1, nEx)); }}>←</button>
+                    <button type="button" className="btn btn-sec btn-sm" aria-label={`Mover foto ${k + 1} para a direita`} title="Mover para a direita" disabled={aGuardar || aEnviar || k === lista.length - 1} onClick={() => { setMsg(""); setIm((a) => aplicarMovimento(a, it.i, 1, nEx)); }}>→</button>
+                  </div>
+                </div>))}
                 <label className="btn btn-sec btn-sm btn-ficheiro" aria-disabled={aEnviar || cheia}>Adicionar fotos<input type="file" accept={TIPOS_IMAGEM} multiple disabled={aEnviar || aGuardar || cheia} onChange={(e) => escolher(e, "galeria")} /></label>
               </div>
               {im.galeria && nEx > 0 && !im.semExemplos && <button type="button" className="btn btn-sec btn-sm" disabled={aEnviar || aGuardar} onClick={() => { setMsg(""); setErroIm(""); setIm((a) => { const n = { ...a }; delete n.galeria; return n; }); }}>Repor a galeria de exemplo</button>}

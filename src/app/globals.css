@@ -9990,3 +9990,13 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 @media (prefers-reduced-motion: reduce) {
   .ed-navegacao { scroll-behavior: auto; }
 }
+
+
+/* Controlos de ordenação da galeria no editor. */
+.foto-item { display:grid; gap:6px; min-width:0; }
+.foto-ordem { display:flex; justify-content:center; gap:6px; }
+.foto-ordem .btn { flex:1 1 0; min-width:0; min-height:34px; padding:4px 8px; }
+.foto-ordem .btn:disabled { opacity:.35; cursor:not-allowed; }
+@media (max-width:420px) {
+  .foto-ordem .btn { min-height:40px; }
+}
