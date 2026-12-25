@@ -26,7 +26,7 @@ export function Txt({ k, def, valor }: { k: string; def: string; valor?: string 
   const { onTexto, versao, busy = false } = c;
 
   function fechar(el: HTMLElement) {
-    const v = (el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_TEXTO);
+    const v = (el.textContent ?? "").replace(/\\s+/g, " ").trim().slice(0, MAX_TEXTO);
     // Vazio ou igual ao original = volta ao texto do modelo.
     onTexto(k, !v || v === def ? null : v);
     setRev((n) => n + 1); // volta a desenhar o texto limpo
@@ -38,17 +38,26 @@ export function Txt({ k, def, valor }: { k: string; def: string; valor?: string 
       className="ed"
       data-ed={k}
       role="textbox"
-      aria-label="Texto editável"
+      aria-label={`Editar: ${def.slice(0, 80)}`}
+      aria-multiline="false"
+      aria-keyshortcuts="Enter Escape"
       contentEditable={busy ? false : "plaintext-only"}
       suppressContentEditableWarning
       spellCheck
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (e.key === "Enter") { e.preventDefault(); (e.currentTarget as HTMLElement).blur(); }
+        const el = e.currentTarget as HTMLElement;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          el.textContent = atual;
+          el.blur();
+          return;
+        }
+        if (e.key === "Enter") { e.preventDefault(); el.blur(); }
       }}
       onPaste={(e) => {
         e.preventDefault();
-        const t = e.clipboardData.getData("text/plain").replace(/\s+/g, " ");
+        const t = e.clipboardData.getData("text/plain").replace(/\\s+/g, " ");
         document.execCommand("insertText", false, t);
       }}
       onBlur={(e) => { if (!busy) fechar(e.currentTarget); }}
