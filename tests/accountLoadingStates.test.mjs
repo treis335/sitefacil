@@ -31,3 +31,9 @@ test("site detail and editor distinguish a failed site lookup from a missing sit
   assert.match(detail, /if \(erroSites\) return/);
   assert.match(editor, /if \(erroSites\) return/);
 });
+
+test("site detail never reports no domain when the domain query failed", () => {
+  assert.match(detail, /erroDominios \? \(/);
+  assert.match(detail, /Não foi possível carregar os domínios deste site/);
+  assert.match(detail, /Não alterámos nem removemos qualquer domínio/);
+});
