@@ -22,7 +22,7 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
   const u = await utilizador();
   if (!u) redirect("/entrar");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { sites, compras, pedidos, erroSites, erroCompras, erroPedidos } = await carregarConta(u.sb);
+  const { sites, compras, pedidos, erroSites, erroCompras, erroPedidos, erroDominios } = await carregarConta(u.sb);
   if (erroSites) return <div className="pcard"><p role="alert">Não foi possível carregar este site. Atualize a página dentro de momentos.</p><Link className="btn btn-sm" href="/conta/sites">Voltar aos meus sites</Link></div>;
   const s = sites.find((x) => x.id === id);
   if (!s) notFound();
@@ -78,7 +78,9 @@ export default async function SiteDetalhe({ params, searchParams }: { params: Pr
           </div>
           <Link className="btn btn-sm btn-sec" href={`/conta/dominios?siteId=${encodeURIComponent(s.id)}`}>Pesquisar domínio</Link>
         </div>
-        {s.dominios.length === 0 ? (
+        {erroDominios ? (
+          <p className="nota" role="alert">Não foi possível carregar os domínios deste site. Atualize a página dentro de momentos. Não alterámos nem removemos qualquer domínio.</p>
+        ) : s.dominios.length === 0 ? (
           <div className="dominio-site-vazio">
             <div className="dominio-site-icone" aria-hidden>www</div>
             <div>
