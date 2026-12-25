@@ -8,6 +8,7 @@ const purchases = readFileSync("src/app/conta/compras/page.tsx", "utf8");
 const requests = readFileSync("src/app/conta/pedidos/page.tsx", "utf8");
 const detail = readFileSync("src/app/conta/sites/[id]/page.tsx", "utf8");
 const editor = readFileSync("src/app/conta/sites/[id]/editar/page.tsx", "utf8");
+const domains = readFileSync("src/app/conta/dominios/page.tsx", "utf8");
 
 test("account loader distinguishes failures for each optional dataset", () => {
   assert.match(conta, /erroSites: !!d\.error/);
@@ -25,6 +26,14 @@ test("customer dashboard avoids false zero counts when history is unavailable", 
   assert.match(home, /erroCompras \? "—"/);
   assert.match(home, /erroPedidos \? "—"/);
   assert.match(home, /!erroCompras && !erroPedidos && atividade\.length/);
+});
+
+test("domain manager distinguishes failed site and domain queries from empty results", () => {
+  assert.match(domains, /erroSites \?/);
+  assert.match(domains, /Não foi possível carregar os seus sites/);
+  assert.match(domains, /erroDominios \?/);
+  assert.match(domains, /Não foi possível consultar os domínios já associados/);
+  assert.match(domains, /siteSelecionado && !erroSites/);
 });
 
 test("site detail and editor distinguish a failed site lookup from a missing site", () => {

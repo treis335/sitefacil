@@ -12,7 +12,7 @@ export const metadata = {
 export default async function Dominios({ searchParams }: { searchParams: Promise<{ nome?: string; siteId?: string }> }) {
   const u = await utilizador();
   if (!u) redirect("/entrar");
-  const [{ nome = "", siteId = "" }, { sites }] = await Promise.all([
+  const [{ nome = "", siteId = "" }, { sites, erroSites, erroDominios }] = await Promise.all([
     searchParams,
     carregarConta(u.sb, { compras: false, pedidos: false }),
   ]);
@@ -37,14 +37,16 @@ export default async function Dominios({ searchParams }: { searchParams: Promise
           </div>
           {siteSelecionado && <Link className="btn btn-sm btn-sec" href="/conta/dominios">Alterar site</Link>}
         </div>
-        {siteSelecionado ? (
+        {erroSites ? (
+          <p className="nota" role="alert">Não foi possível carregar os seus sites. Atualize a página dentro de momentos. Não precisa de criar outro site.</p>
+        ) : siteSelecionado ? (
           <p className="nota">Está a pesquisar um endereço para <strong>{siteSelecionado.dados.nome}</strong>.</p>
         ) : sites.length > 0 ? (
           <div className="pgrid">
             {sites.map((site) => (
               <Link className="pcard" key={site.id} href={`/conta/dominios?siteId=${encodeURIComponent(site.id)}`}>
                 <strong>{site.dados.nome}</strong>
-                <span className="nota">{site.dados.cidade} · {site.dominios.length > 0 ? `${site.dominios.length} domínio(s) associado(s)` : "Ainda sem domínio próprio"}</span>
+                <span className="nota">{site.dados.cidade} · {erroDominios ? "Não foi possível consultar os domínios associados" : site.dominios.length > 0 ? `${site.dominios.length} domínio(s) associado(s)` : "Ainda sem domínio próprio"}</span>
                 <span className="psite-ver">Escolher este site →</span>
               </Link>
             ))}
@@ -54,7 +56,8 @@ export default async function Dominios({ searchParams }: { searchParams: Promise
         )}
       </section>
 
-      {siteSelecionado && <PesquisaDominios nomeInicial={nomeInicial} />}
+      {erroDominios && !erroSites && <p className="nota" role="alert">Não foi possível consultar os domínios já associados. A pesquisa de disponibilidade continua separada desta consulta.</p>}
+      {siteSelecionado && !erroSites && <PesquisaDominios nomeInicial={nomeInicial} />}
 
       <section className="dom-como">
         <h2>Como funciona nesta fase</h2>
