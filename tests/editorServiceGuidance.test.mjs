@@ -113,3 +113,23 @@ test("cada fotografia da galeria pode ser substituída diretamente no painel", (
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
   assert.ok(css.includes(".foto-trocar { width:100%;"));
 });
+
+
+test("edição direta permite cancelar com Escape e confirma com Enter", () => {
+  const txt = readFileSync(new URL("../src/components/Txt.tsx", import.meta.url), "utf8");
+  assert.ok(txt.includes('if (e.key === "Escape")'));
+  assert.ok(txt.includes("el.textContent = atual;"));
+  assert.ok(txt.includes("el.blur();"));
+  assert.ok(txt.includes('if (e.key === "Enter")'));
+  assert.ok(txt.includes('aria-keyshortcuts="Enter Escape"'));
+});
+
+test("texto editável identifica o conteúdo para tecnologias de apoio", () => {
+  const txt = readFileSync(new URL("../src/components/Txt.tsx", import.meta.url), "utf8");
+  assert.ok(txt.includes('role="textbox"'));
+  assert.ok(txt.includes('aria-label={`Editar: ${def.slice(0, 80)}`}'));
+  assert.ok(txt.includes('aria-multiline="false"'));
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".ed:focus {"));
+  assert.ok(css.includes(".ed[contenteditable=\"false\"]"));
+});
