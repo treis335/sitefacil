@@ -10005,3 +10005,16 @@ details[open] > .ajuda-expansivel-summary .ajuda-expansivel-seta svg {
 /* Substituição direta de cada fotografia na galeria do editor. */
 .foto-trocar { width:100%; min-height:36px; justify-content:center; padding:5px 8px; }
 @media (max-width:420px) { .foto-trocar { min-height:40px; } }
+
+
+/* Estado de foco explícito para edição direta do conteúdo. */
+.ed:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  background-color: rgba(37,99,235,.12);
+  box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+}
+.ed[contenteditable="false"] { cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .ed { transition: none; }
+}
